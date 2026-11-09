@@ -300,6 +300,12 @@ const NOV5_MAP = {
   'p-three-lollies-preggie-drops-plus': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
   'p-pink-stork-morning-sickness-tea-ginger-peach': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
   'p-earth-mama-organic-ginger-nausea-tea': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  // Nov 9 (team list batch 5, not live yet).
+  'p-paula-s-choice-clinical-discoloration-repair-serum': { 'skin.hormonal': ADJACENT },
+  'p-hero-cosmetics-rescue-balm': { 'skin.acne': ADJACENT },
+  'p-peace-out-dark-spots-microneedling-dots': { 'skin.acne': ADJACENT, 'skin.hormonal': WEAK },
+  'p-tower-28-beauty-sos-rescue-spray': { 'skin.acne': WEAK },
+  'p-tower-28-beauty-sos-rescue-serum': { 'skin.acne': WEAK },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
