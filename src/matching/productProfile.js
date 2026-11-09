@@ -295,6 +295,11 @@ const NOV5_MAP = {
   'p-enzyme-science-pea-ultra-micronized-pea-with-meriva-curcumin': { 'pain.joint': ADJACENT },
   'p-poof-poofcorp-com-founder-named-only-as-annie-no-legal-entity-or-loc': { 'energy.fatigue': WEAK },
   'p-queen-of-the-thrones-pelvic-castor-oil-pack': { 'pain.pelvic': WEAK },
+  // Nov 8 (team list batch 4, not live yet): mapped by the brand's stated use.
+  'p-belly-bandit-c-section-underwear-and-panties-for-postpartum-recovery': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  'p-three-lollies-preggie-drops-plus': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-pink-stork-morning-sickness-tea-ginger-peach': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-earth-mama-organic-ginger-nausea-tea': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
@@ -620,7 +625,8 @@ export const RELEVANCE_RULES = [
 
   // ── Urinary ────────────────────────────────────────────────────────────
   { id: 'uti_prevention', why: 'D-mannose and cranberry are used to help prevent recurrent UTIs, not to treat a current one.',
-    when: (f) => f.t(/d-mannose|cranberry/) && !f.t(/test strip|rapid test|\btest\b/),
+    // Nov 8: a lube 'flavored with cranberry extract' is not a UTI-prevention product.
+    when: (f) => f.t(/d-mannose|cranberry/) && !f.t(/test strip|rapid test|\btest\b/) && !f.isCat('sex-tech') && !f.t(/flavou?red with cranberry/),
     set: { 'urinary.recurrent_uti': STRONG, 'urinary.burning': WEAK, 'urinary.frequency': WEAK, 'urinary.urgency': WEAK }, roles: ['prevention'] },
   { id: 'uti_test', why: 'An at-home UTI test.',
     when: (f) => (f.has('uti') || f.fn('uti-prevention')) && f.t(/test strip|uti test|rapid test|\btest\b/),
