@@ -306,6 +306,10 @@ const NOV5_MAP = {
   'p-peace-out-dark-spots-microneedling-dots': { 'skin.acne': ADJACENT, 'skin.hormonal': WEAK },
   'p-tower-28-beauty-sos-rescue-spray': { 'skin.acne': WEAK },
   'p-tower-28-beauty-sos-rescue-serum': { 'skin.acne': WEAK },
+  // Nov 12 (team list batch 6, not live yet).
+  'p-saje-natural-wellness-period-roll-on': { 'pain.menstrual_cramp': ADJACENT },
+  'p-frida-mom-c-section-recovery-band': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  'p-femiclear-vulva-itch-relief': { 'vaginal.irritation': SECONDARY },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
