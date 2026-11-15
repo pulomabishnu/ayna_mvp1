@@ -300,12 +300,13 @@ const NOV5_MAP = {
   'p-three-lollies-preggie-drops-plus': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
   'p-pink-stork-morning-sickness-tea-ginger-peach': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
   'p-earth-mama-organic-ginger-nausea-tea': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-three-lollies-preggie-hydration': { 'digestive.nausea': ctx(ADJACENT, 'pregnancy') },
   // Nov 9 (team list batch 5, not live yet).
   'p-paula-s-choice-clinical-discoloration-repair-serum': { 'skin.hormonal': ADJACENT },
   'p-hero-cosmetics-rescue-balm': { 'skin.acne': ADJACENT },
   'p-peace-out-dark-spots-microneedling-dots': { 'skin.acne': ADJACENT, 'skin.hormonal': WEAK },
-  'p-tower-28-beauty-sos-rescue-spray': { 'skin.acne': WEAK },
-  'p-tower-28-beauty-sos-rescue-serum': { 'skin.acne': WEAK },
+  'p-tower-28-beauty-sos-rescue-spray': { 'skin.acne': ADJACENT },
+  'p-tower-28-beauty-sos-rescue-serum': { 'skin.acne': ADJACENT },
   // Nov 12 (team list batch 6, not live yet).
   'p-saje-natural-wellness-period-roll-on': { 'pain.menstrual_cramp': ADJACENT },
   'p-frida-mom-c-section-recovery-band': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
