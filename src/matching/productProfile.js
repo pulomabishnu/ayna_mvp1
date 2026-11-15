@@ -310,6 +310,8 @@ const NOV5_MAP = {
   'p-saje-natural-wellness-period-roll-on': { 'pain.menstrual_cramp': ADJACENT },
   'p-frida-mom-c-section-recovery-band': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
   'p-femiclear-vulva-itch-relief': { 'vaginal.irritation': SECONDARY },
+  // Nov 12 (team list batch 7, not live yet).
+  'p-this-works-sleep-plus-pillow-spray': { 'sleep.trouble': SECONDARY, 'menopause.body_changes': ctx(ADJACENT, 'menopause_transition') },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
@@ -722,6 +724,12 @@ export const RELEVANCE_RULES = [
     when: (f) => f.cat === 'sex-tech' && !f.t(/lubricant|\blube\b/),
     set: (f) => ({ 'sexual.wellness': DIRECT, 'sexual.libido': SECONDARY, 'pain.sexual': WEAK,
       ...(f.fn('perimenopause') ? { 'menopause.body_changes': ADJACENT } : {}) }) },
+  // Nov 12: a vibrator whose copy says "use with lube" is still a vibrator, not a lubricant.
+  { id: 'sex_device_mentions_lube', why: 'Sexual wellness device (it mentions lube, but is not one).',
+    when: (f) => f.cat === 'sex-tech' && f.t(/lubricant|\blube\b/) && !f.n(/lubricant|\blube\b|\bgel\b|\boil\b|melts?\b/)
+      && (f.n(/vibrat|\bwand\b|bullet|\bvibe\b/) || f.id === 'p-unbound-bean'),
+    set: { 'sexual.wellness': DIRECT, 'sexual.libido': SECONDARY },
+    cap: { 'vaginal.dryness': WEAK, 'pain.sexual': WEAK } },
   { id: 'libido_supplement', why: 'Marketed to support libido.',
     when: (f) => f.cat === 'supplement' && f.t(/libido/), set: { 'sexual.libido': STRONG, 'menopause.body_changes': ADJACENT } },
 
