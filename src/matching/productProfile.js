@@ -20,6 +20,7 @@
 import { detectIngredientKeys } from './medications.js';
 import { getPassport, OFF_SHELF_STATUSES } from '../data/passport/index.js';
 import SAFETY_RESEARCH from '../data/matching/safety.research.js';
+import NEED_MAP_NOV16 from '../data/matching/needMap.nov16.js';
 
 // Pregnancy / breastfeeding status from the evidence research (credible
 // sources only, scripts/merge-research.mjs). Used to TIGHTEN only: 'avoid'
@@ -728,6 +729,22 @@ export const RELEVANCE_RULES = [
   // percents stay low unless evidence lifts them.
   { id: 'nov5_by_id', why: 'Mapped by what the product is used for.',
     when: (f) => Boolean(NOV5_MAP[f.id]), set: (f) => NOV5_MAP[f.id] },
+  // Nov 16 catalog research pass: per-product needs with a per-need reason (needMap.nov16.js).
+  // Hot flashes, night sweats and menopause body changes count only with menopause context (as the
+  // other menopause rules do); pregnancy-category products count for other needs only when she is pregnant.
+  // REMOVE caps a wrong existing link to 0.
+  { id: 'nov16_research', why: 'ayna research: what this product can help manage.',
+    when: (f) => Boolean(NEED_MAP_NOV16[f.id]),
+    set: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
+      .filter(([, e]) => e.level !== 'REMOVE')
+      .map(([need, e]) => {
+        const level = LEVEL[e.level];
+        if (/^(vasomotor|menopause)\./.test(need)) return [need, ctx(level, 'menopause_transition')];
+        return [need, f.cat === 'pregnancy' && !/^(pregnancy|fertility|postpartum)\./.test(need) ? ctx(level, 'pregnancy') : level];
+      })),
+    whyFor: (f, need) => NEED_MAP_NOV16[f.id]?.[need]?.why || null,
+    cap: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
+      .filter(([, e]) => e.level === 'REMOVE').map(([need]) => [need, 0])) },
   { id: 'postpartum_underwear_not_pain', why: 'Postpartum underwear holds pads; it does not relieve pain.',
     when: (f) => f.id === 'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear',
     set: {}, cap: { 'pain.postpartum': WEAK } },
@@ -1661,12 +1678,12 @@ export function buildProductProfile(product) {
       const e = entryFor(need);
       if (value && typeof value === 'object') {
         const level = rule.broad ? Math.min(WEAK, value.level) : value.level;
-        e.contextual.push({ level, requires: value.requires, rule: rule.id, why: rule.why });
+        e.contextual.push({ level, requires: value.requires, rule: rule.id, why: (rule.whyFor && rule.whyFor(f, need)) || rule.why });
       } else {
         // nov5_by_id was a modest by-use placeholder (Nov 5), so a brand claim may raise it.
         if (rule.fillOnly && e.score > 0 && !MARKETED_MAY_LIFT.has(e.rule)) continue;
         const level = rule.broad ? Math.min(WEAK, value) : value;
-        if (e.score < level) { e.score = level; e.rule = rule.id; e.why = rule.why; e.broad = Boolean(rule.broad); }
+        if (e.score < level) { e.score = level; e.rule = rule.id; e.why = (rule.whyFor && rule.whyFor(f, need)) || rule.why; e.broad = Boolean(rule.broad); }
       }
     }
     const cap = typeof rule.cap === 'function' ? rule.cap(f) : rule.cap;
