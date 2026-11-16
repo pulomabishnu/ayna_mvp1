@@ -4420,7 +4420,7 @@ export const BRAND_PRODUCTS = [
         url: 'https://sootheher.com/',
         // Ayna affiliate partnership, affiliateUrl wins over `url` for the
         // Buy Now / Visit Site destination (see getBuyUrl in ProductModal.jsx).
-        affiliateUrl: 'https://collabs.shop/jfue1u',
+        affiliateUrl: 'https://sootheher.com/AYNA', // SootheHer's own ayna link (brand email 2026-09-22); the collabs.shop link went to the homepage
         image: 'https://sootheher.com/assets/elaris-butterfly-hero-DnUO3OIN.webp',
         summary: 'A discreet, wearable TENS (transcutaneous electrical nerve stimulation) device for menstrual cramps. A butterfly-shaped gel pad worn on the lower abdomen sends adjustable electrical pulses meant to block pain signals, prompt endorphin release, and relax uterine muscles, worn under clothing, drug-free.',
         safety: {
@@ -4469,7 +4469,7 @@ export const BRAND_PRODUCTS = [
         price: '$11.99 (list $16, pack of 4)',
         whereToBuy: [],
         url: 'https://sootheher.com/',
-        affiliateUrl: 'https://collabs.shop/uj8q5x',
+        affiliateUrl: 'https://sootheher.com/AYNA/gel-pad-refills', // SootheHer's own ayna link (brand email 2026-09-22)
         image: '/products/sootheher/gel-pad-refills.png',
         summary: 'A 4-pack of replacement butterfly gel pads for the Elaris Pod. Each gel pad is rated for roughly 30-40 uses; store on the plastic backing between uses to extend pad life, per the brand.',
         safety: {
