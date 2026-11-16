@@ -313,6 +313,13 @@ const NOV5_MAP = {
   'p-femiclear-vulva-itch-relief': { 'vaginal.irritation': SECONDARY },
   // Nov 12 (team list batch 7, not live yet).
   'p-this-works-sleep-plus-pillow-spray': { 'sleep.trouble': SECONDARY, 'menopause.body_changes': ctx(ADJACENT, 'menopause_transition') },
+  // Nov 16, brand partners from Ameera's email (AltroCare, LAVA).
+  // Binder: meta-analyses of C-section RCTs found less pain and distress in the first 24-48 h, no extra complications.
+  'p-altrocare-postpartum-and-post-surgical-abdominal-binder': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  // Disposable postpartum underwear holds pads for lochia; the brand also sells it for bladder leaks.
+  'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear': { 'postpartum.recovery': STRONG, 'urinary.incontinence': SECONDARY },
+  // Pelvic/SI belt: NHS says a physio may recommend a support belt for pelvic girdle pain. "Hip shrinking" is unsupported.
+  'p-altrocare-3-in-1-hip-shrinker-postpartum-back-support-and-sacroiliac': { 'postpartum.recovery': SECONDARY, 'pain.postpartum': SECONDARY, 'pain.pelvic': ADJACENT },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
@@ -721,6 +728,9 @@ export const RELEVANCE_RULES = [
   // percents stay low unless evidence lifts them.
   { id: 'nov5_by_id', why: 'Mapped by what the product is used for.',
     when: (f) => Boolean(NOV5_MAP[f.id]), set: (f) => NOV5_MAP[f.id] },
+  { id: 'postpartum_underwear_not_pain', why: 'Postpartum underwear holds pads; it does not relieve pain.',
+    when: (f) => f.id === 'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear',
+    set: {}, cap: { 'pain.postpartum': WEAK } },
   { id: 'sex_device', why: 'Sexual wellness device.',
     when: (f) => f.cat === 'sex-tech' && !f.t(/lubricant|\blube\b/),
     set: (f) => ({ 'sexual.wellness': DIRECT, 'sexual.libido': SECONDARY, 'pain.sexual': WEAK,

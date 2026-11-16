@@ -76,6 +76,14 @@ export const PARTNER_OFFERS = [
     source: 'The Fertility Class email 2026-11-05',
     show: false,
   },
+  {
+    brand: 'AltroCare',
+    code: 'AYNAHEALTH', discount: '20% off binders, underwear and the hip belt',
+    productIds: ['p-altrocare-postpartum-and-post-surgical-abdominal-binder', 'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear',
+      'p-altrocare-3-in-1-hip-shrinker-postpartum-back-support-and-sacroiliac'],
+    source: 'AltroCare email 2026-10-21 (about six months, to roughly April 2027); Amazon Creator Connection campaign "AltroCare Postpartum 2" from 2026-11-05',
+    show: false,
+  },
 ];
 
 const byId = new Map();

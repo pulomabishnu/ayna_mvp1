@@ -278,5 +278,13 @@ export function itemMatchesMacroGroup(item, groupId) {
     // surface under "Skin" just because its copy happens to say "skin."
     if (Array.isArray(group.excludeCategories) && group.excludeCategories.includes(item?.category)) return false;
     const text = productSearchText(item);
-    return group.keywords.some((keyword) => text.includes(keyword));
+    // Keywords match at the start of a word, so "stress" no longer matches "distress"
+    // ("sleep" still matches "sleepy").
+    return group.keywords.some((keyword) => keywordAtWordStart(text, keyword));
+}
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function keywordAtWordStart(text, keyword) {
+    if (!text.includes(keyword)) return false;
+    return new RegExp(`(^|[^a-z0-9])${escapeRe(keyword)}`, 'i').test(text);
 }
