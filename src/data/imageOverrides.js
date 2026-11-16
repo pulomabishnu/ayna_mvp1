@@ -81,6 +81,15 @@ export const OFFICIAL_IMAGE_OVERRIDES = Object.freeze({
     source: 'https://www.aleve.com/products/aleve-tablets/',
     checkedOn: CHECKED,
   },
+  // Nov 16, 2026: products that had no picture at all (founder: "they all have pics?").
+  // Each URL was copied from the page in `source`, loaded in a browser and looked at.
+  'd-caria-caria-menopause-midlife': { src: appIcon('Purple221/v4/56/d1/fc/56d1fcd2-25fe-f19c-83bc-37f98dd47a37/AppIcon-0-0-1x_U007ephone-0-1-85-220.png'), alt: 'Caria app icon', source: 'https://apps.apple.com/us/app/id1477621356', checkedOn: '2026-11-16' },
+  'd-function-health-function-health-membership': { src: 'https://www.functionhealth.com/_sanity/images/bmk2ab2m/production/85eeee163ac9da85f294bf1a9ec7e2d63b153d81-1600x1400.jpg', alt: 'Function Health results shown in the app on a phone', source: 'https://www.functionhealth.com/pricing', checkedOn: '2026-11-16' },
+  'd-health-her-health-her-app': { src: appIcon('Purple221/v4/b7/90/e7/b790e770-0d61-0097-be10-620d0a4b93f0/AppIcon-0-0-1x_U007ephone-0-1-85-220.png'), alt: 'Health & Her app icon', source: 'https://apps.apple.com/us/app/id1519199698', checkedOn: '2026-11-16' },
+  'd-menolog-listed-as-menelle-perimenopause-tracker': { src: appIcon('Purple221/v4/b4/63/0f/b4630f8b-0576-fc60-adfa-2525fb2c0f07/AppIcon-0-0-1x_U007ephone-0-1-85-220.png'), alt: 'Menelle perimenopause tracker app icon', source: 'https://apps.apple.com/us/app/id6757102221', checkedOn: '2026-11-16' },
+  'd-perry-perry-perimenopause-community': { src: appIcon('Purple211/v4/d3/e5/0e/d3e50e47-bf4b-9181-84cb-7700ee1aea30/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png'), alt: 'perry app icon', source: 'https://apps.apple.com/us/app/id1544428724', checkedOn: '2026-11-16' },
+  'd-stella-stella-menopause-relief': { src: appIcon('Purple221/v4/19/0b/ab/190bab3b-cefa-5e80-3862-55fb6f43e3b5/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png'), alt: 'Stella app icon', source: 'https://apps.apple.com/us/app/id1577904186', checkedOn: '2026-11-16' },
+  'd-twentyeight-health-birth-control-emergency-contr': { src: 'https://cdn.prod.website-files.com/6167603546bbce1fb989bab3/6a679c061e3933b4b6658d00_bc_landing.webp', alt: 'Birth control pills, patch, ring and condoms', source: 'https://www.twentyeighthealth.com/birth-control', checkedOn: '2026-11-16' },
   'p-visby-womens-sti-test': {
     src: 'https://cdn.shopify.com/s/files/1/0687/8484/9052/files/Visby-Women_s-STI-Device-in-hand.webp?width=800',
     alt: 'Visby Women\'s At-Home STI Test device held in a hand',

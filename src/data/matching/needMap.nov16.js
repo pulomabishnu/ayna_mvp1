@@ -2,6 +2,7 @@
 // tag every product for every symptom it can credibly help manage, and say why).
 // Each entry was checked against a page the researcher opened (`source`). Products whose own
 // page could not be opened get no new links (only removals of wrong ones).
+// Every STRONG and SECONDARY link was re-checked by a second reviewer (`second_check`).
 // level: STRONG (designed for it, with support), SECONDARY (credibly helps), ADJACENT (modest
 // comfort), REMOVE (an existing link that was wrong). Disease-level links (condition_support.*)
 // are kept only at STRONG or SECONDARY: ayna manages symptoms, it does not treat conditions. Read by productProfile.js (rule nov16_research).
@@ -10,17 +11,20 @@ export const NEED_MAP_NOV16 = {
   "vaginal.bv": {
    "level": "SECONDARY",
    "why": "Its urgent care lets a provider prescribe BV treatment online, and prescription medicine is the standard fix for BV.",
-   "source": "https://www.twentyeighthealth.com/birth-control"
+   "source": "https://www.twentyeighthealth.com/birth-control",
+   "second_check": "confirmed"
   },
   "urinary.burning": {
    "level": "SECONDARY",
    "why": "Burning when you pee is a classic UTI sign, and its urgent care can prescribe UTI treatment online.",
-   "source": "https://www.twentyeighthealth.com/birth-control"
+   "source": "https://www.twentyeighthealth.com/birth-control",
+   "second_check": "confirmed"
   },
   "vaginal.yeast": {
    "level": "SECONDARY",
    "why": "Its urgent care offers online prescriptions for yeast infections.",
-   "source": "https://www.twentyeighthealth.com/birth-control"
+   "source": "https://www.twentyeighthealth.com/birth-control",
+   "second_check": "confirmed"
   },
   "sexual.sti": {
    "level": "ADJACENT",
@@ -42,7 +46,8 @@ export const NEED_MAP_NOV16 = {
   "sexual.sti": {
    "level": "STRONG",
    "why": "Latex condoms are designed to lower the risk of STIs like HIV, gonorrhea and chlamydia as well as pregnancy, per CDC.",
-   "source": "https://www.cdc.gov/condom-use/index.html"
+   "source": "https://www.cdc.gov/condom-use/index.html",
+   "second_check": "confirmed"
   }
  },
  "p-obws-woman-cycle-tea-hormonal-balance-herbal-blend": {
@@ -59,9 +64,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-the-tea-spot-cramp-comfort-organic": {
   "pain.menstrual_cramp": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Brand makes it to ease period cramps, and fennel in the blend has limited trial support for period pain.",
-   "source": "https://www.theteaspot.com/products/cramp-comfort-organic-pms-tea"
+   "source": "https://www.theteaspot.com/products/cramp-comfort-organic-pms-tea",
+   "second_check": "Brand says 'crafted to ease cramps' but cites no studies; fennel is 7th of 8 ingredients in a mixed tea (hibiscus, licorice, cramp bark etc.), so the fennel-trial link to this blend is weak."
   },
   "bloating.cycle_related": {
    "level": "ADJACENT",
@@ -92,7 +98,8 @@ export const NEED_MAP_NOV16 = {
   "period.light": {
    "level": "STRONG",
    "why": "Intimina designs it for light to medium flow, worn up to 8 hours.",
-   "source": "https://www.intimina.com/lily-cup-compact"
+   "source": "https://www.intimina.com/lily-cup-compact",
+   "second_check": "confirmed"
   }
  },
  "d-function-health-function-health-membership": {
@@ -114,19 +121,22 @@ export const NEED_MAP_NOV16 = {
   "hormonal.general": {
    "level": "SECONDARY",
    "why": "It includes a panel of female hormone tests (estradiol, FSH, LH, AMH, testosterone, SHBG, prolactin) reviewed by clinicians.",
-   "source": "https://www.functionhealth.com/campaign/womens-health"
+   "source": "https://www.functionhealth.com/campaign/womens-health",
+   "second_check": "confirmed"
   }
  },
  "p-azo-uti-and-vaginal-ph-test-kit": {
   "vaginal.bv": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "A high pH can flag possible BV worth a doctor visit, but pH alone misses many cases and can't confirm BV.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28293099/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28293099/",
+   "second_check": "Source (n=1,216) found pH>5 had only 21.9% sensitivity, PPV 33.7% for BV; authors say pH alone has 'poor sensitivity and specificity', so it is only a weak flag."
   },
   "urinary.burning": {
    "level": "SECONDARY",
    "why": "The kit includes a UTI strip that checks for nitrite and white blood cells, signs of a bladder infection behind burning.",
-   "source": "https://azoproducts.com/products/uti-vaginal-ph-test-kit"
+   "source": "https://azoproducts.com/products/uti-vaginal-ph-test-kit",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -155,31 +165,36 @@ export const NEED_MAP_NOV16 = {
   "cycle.missed": {
    "level": "STRONG",
    "why": "A missed period is most often from pregnancy, and a home hCG test is the first step to check; FDA says test 1 to 2 weeks after the missed period for the most reliable result.",
-   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy"
+   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy",
+   "second_check": "confirmed"
   }
  },
  "p-diagnox-health-uti-test-strips": {
   "urinary.burning": {
    "level": "SECONDARY",
    "why": "The strip checks for signs of a UTI when urination burns, helping you decide to call a provider, but it does not relieve the burning itself.",
-   "source": "https://diagnoxhealth.com/products/uti-test"
+   "source": "https://diagnoxhealth.com/products/uti-test",
+   "second_check": "confirmed"
   }
  },
  "p-easy-home-50-ovulation-test-strips-and-20-pregnancy-test-strips-comb": {
   "fertility.ovulation_tracking": {
    "level": "STRONG",
    "why": "The 50 LH strips are made to find your LH surge so you know your most fertile days.",
-   "source": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test"
+   "source": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
+   "second_check": "confirmed"
   },
   "cycle.missed": {
    "level": "STRONG",
    "why": "The 20 hCG strips let you check for pregnancy after a missed period, the most common cause.",
-   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy"
+   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy",
+   "second_check": "confirmed"
   },
   "fertility.support": {
    "level": "SECONDARY",
    "why": "Finding the fertile window with LH tests is one of the evidence-backed basics when trying to conceive.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/25775926/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/25775926/",
+   "second_check": "confirmed"
   }
  },
  "p-easyhome-lh-strips-50": {
@@ -193,7 +208,8 @@ export const NEED_MAP_NOV16 = {
   "energy.fatigue": {
    "level": "SECONDARY",
    "why": "Fatigue is a classic sign of low iron, and this panel checks ferritin and blood counts that can show it; in a trial, iron helped tired women only when ferritin was low.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/12763985/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/12763985/",
+   "second_check": "confirmed"
   },
   "period.heavy": {
    "level": "ADJACENT",
@@ -219,7 +235,8 @@ export const NEED_MAP_NOV16 = {
   "care.telehealth": {
    "level": "SECONDARY",
    "why": "Evvy offers clinician review and optional prescription care online after results, though not in every state.",
-   "source": "https://www.evvy.com/products/evvy-vaginal-health-test"
+   "source": "https://www.evvy.com/products/evvy-vaginal-health-test",
+   "second_check": "confirmed"
   }
  },
  "p-letsgetchecked-female-hormone-test": {
@@ -231,7 +248,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "FSH, LH and prolactin are standard blood tests doctors use to look for causes of irregular or missed periods.",
-   "source": "https://medlineplus.gov/lab-tests/prolactin-levels/"
+   "source": "https://medlineplus.gov/lab-tests/prolactin-levels/",
+   "second_check": "confirmed"
   },
   "cycle.missed": {
    "level": "ADJACENT",
@@ -262,12 +280,14 @@ export const NEED_MAP_NOV16 = {
   "sexual.sti": {
    "level": "STRONG",
    "why": "The kit tests for chlamydia, gonorrhea and trichomoniasis, which CDC says are often silent and should be screened for.",
-   "source": "https://www.cdc.gov/std/treatment-guidelines/chlamydia.htm"
+   "source": "https://www.cdc.gov/std/treatment-guidelines/chlamydia.htm",
+   "second_check": "confirmed"
   },
   "care.telehealth": {
    "level": "SECONDARY",
    "why": "A positive result comes with a free phone consult with a doctor who can send treatment to your pharmacy.",
-   "source": "https://www.mylabbox.com/product/v-box-5-panel-at-home-vaginal-health-test-pack/"
+   "source": "https://www.mylabbox.com/product/v-box-5-panel-at-home-vaginal-health-test-pack/",
+   "second_check": "confirmed"
   }
  },
  "p-pregmate-ovulation-test-strips": {
@@ -281,7 +301,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.missed": {
    "level": "STRONG",
    "why": "Pregnancy is the most common reason for a missed period, and a home hCG test is the first step; FDA says results are most reliable 1-2 weeks after the missed period.",
-   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy"
+   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy",
+   "second_check": "confirmed"
   }
  },
  "p-premom-quantitative-lh-ovulation-test-strips": {
@@ -300,7 +321,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.missed": {
    "level": "SECONDARY",
    "why": "The kit includes 10 hCG pregnancy strips, the first step when a period is late.",
-   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy"
+   "source": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy",
+   "second_check": "confirmed"
   }
  },
  "p-proov-complete": {
@@ -314,7 +336,8 @@ export const NEED_MAP_NOV16 = {
   "fertility.ovulation_tracking": {
    "level": "STRONG",
    "why": "It confirms ovulation actually happened by checking for the progesterone marker PdG after ovulation.",
-   "source": "https://proovtest.com/products/proov-test-strips"
+   "source": "https://proovtest.com/products/proov-test-strips",
+   "second_check": "confirmed"
   },
   "hormonal.general": {
    "level": "REMOVE",
@@ -379,7 +402,8 @@ export const NEED_MAP_NOV16 = {
   "care.telehealth": {
    "level": "SECONDARY",
    "why": "A positive result includes a same-day telehealth visit with a provider who can prescribe treatment.",
-   "source": "https://visby.com/products/visby-womens-at-home-sti-test-kit"
+   "source": "https://visby.com/products/visby-womens-at-home-sti-test-kit",
+   "second_check": "confirmed"
   }
  },
  "p-vivoo-vaginal-ph-test": {
@@ -389,16 +413,18 @@ export const NEED_MAP_NOV16 = {
    "source": "https://www.cdc.gov/std/treatment-guidelines/chlamydia.htm"
   },
   "vaginal.bv": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "A raised pH can be a sign of BV and prompt a check, but it cannot confirm BV; a provider tests vaginal fluid to diagnose.",
-   "source": "https://www.cdc.gov/bacterial-vaginosis/about/index.html"
+   "source": "https://www.cdc.gov/bacterial-vaginosis/about/index.html",
+   "second_check": "Product page never mentions BV and says infection possible with normal pH; CDC says providers diagnose BV by exam/fluid test and does not mention pH, so link is weak."
   }
  },
  "p-winx-pregnancy-tests": {
   "cycle.missed": {
    "level": "STRONG",
    "why": "Pregnancy is the most common cause of a missed period, and a home hCG test is the first step.",
-   "source": "https://medlineplus.gov/ency/article/001219.htm"
+   "source": "https://medlineplus.gov/ency/article/001219.htm",
+   "second_check": "confirmed"
   }
  },
  "p-winx-vaginal-health-test-treat": {
@@ -410,7 +436,8 @@ export const NEED_MAP_NOV16 = {
   "care.telehealth": {
    "level": "SECONDARY",
    "why": "Winx connects you with an online provider the same day for possible prescription treatment.",
-   "source": "https://hellowinx.com/products/vaginal-ph-test-for-yeast-infections"
+   "source": "https://hellowinx.com/products/vaginal-ph-test-for-yeast-infections",
+   "second_check": "confirmed"
   }
  },
  "p-aveda-invati-ultra-advanced-revitalizing-scalp-serum": {
@@ -438,7 +465,8 @@ export const NEED_MAP_NOV16 = {
   "hair.loss": {
    "level": "STRONG",
    "why": "An FDA-cleared type of home laser device for pattern hair loss, and a sham-controlled trial of HairMax lasers found more hair density than a fake device after 26 weeks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/24474647/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/24474647/",
+   "second_check": "confirmed"
   }
  },
  "p-infiniwell-ptd-dbm": {
@@ -452,7 +480,8 @@ export const NEED_MAP_NOV16 = {
   "hair.loss": {
    "level": "STRONG",
    "why": "A home laser helmet made for early to moderate pattern hair thinning; sham-controlled trials of laser devices show modest gains in hair density over months.",
-   "source": "https://doi.org/10.1007/s10103-018-02699-9"
+   "source": "https://doi.org/10.1007/s10103-018-02699-9",
+   "second_check": "confirmed"
   }
  },
  "p-kerastase-chronologiste-longevity-potion-scalp-serum": {
@@ -473,7 +502,8 @@ export const NEED_MAP_NOV16 = {
   "hair.loss": {
    "level": "STRONG",
    "why": "Made for menopause-related thinning, and a placebo-controlled trial of this exact formula in 70 menopausal women found more hair and less shedding at 6 months.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33400421/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33400421/",
+   "second_check": "confirmed"
   }
  },
  "p-nutrafol-postpartum": {
@@ -513,9 +543,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-revian-red-hair-growth-system": {
   "hair.loss": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "A home light-therapy cap made for pattern hair loss in women and men; AAD says a few studies suggest home light devices can help female pattern hair loss with continued use.",
-   "source": "https://www.aad.org/public/diseases/hair-loss/types/female-pattern"
+   "source": "https://www.aad.org/public/diseases/hair-loss/types/female-pattern",
+   "second_check": "Revian is an LED cap (not laser) with AGA indications for women; AAD's support is for at-home laser devices ('A few studies show...'), and page shows no FDA clearance, so evidence is indirect."
   }
  },
  "p-slip-slip-pure-silk-pillowcase-white-queen-zippered-shown": {
@@ -586,7 +617,8 @@ export const NEED_MAP_NOV16 = {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "Sold as incontinence and postpartum underwear, so it can manage bladder leaks after birth; it absorbs leaks but does not treat them.",
-   "source": "https://target.com/p/depend-silhouette-incontinence-38-postpartum-underwear-for-women-maximum-absorbency-xl-pink-18ct/-/A-84743578"
+   "source": "https://target.com/p/depend-silhouette-incontinence-38-postpartum-underwear-for-women-maximum-absorbency-xl-pink-18ct/-/A-84743578",
+   "second_check": "confirmed"
   }
  },
  "p-elitone": {
@@ -608,14 +640,16 @@ export const NEED_MAP_NOV16 = {
  },
  "p-elitone-urge": {
   "urinary.urgency": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "An FDA-cleared at-home device made to calm sudden urges from overactive bladder, though evidence for external stimulation is still limited.",
-   "source": "https://elitone.com/product/elitone-urge/"
+   "source": "https://elitone.com/product/elitone-urge/",
+   "second_check": "Page claims FDA clearance for urge incontinence/OAB and '70% reduction in leaks' but gives no study design, size or citation; only brand data, not real support for STRONG."
   },
   "urinary.frequency": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The brand aims it at frequent bathroom trips from overactive bladder as well as urges.",
-   "source": "https://elitone.com/product/elitone-urge/"
+   "source": "https://elitone.com/product/elitone-urge/",
+   "second_check": "Page mentions 'frequent bathroom trips' but gives no frequency data; all evidence claims are about leaks."
   },
   "postpartum.recovery": {
    "level": "REMOVE",
@@ -627,7 +661,8 @@ export const NEED_MAP_NOV16 = {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Its indications include urge and mixed incontinence, but the best evidence for this kind of stimulation is in stress leaks.",
-   "source": "https://www.kfitkegeltoner.com/product-page/k-fit-kegel-toner-for-women"
+   "source": "https://www.kfitkegeltoner.com/product-page/k-fit-kegel-toner-for-women",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -658,7 +693,8 @@ export const NEED_MAP_NOV16 = {
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "A hormone-free external moisturizer for vulvar dryness; it does not reach inside the vagina, where an internal moisturizer is needed.",
-   "source": "https://alubri.com/products/intimate-serum"
+   "source": "https://alubri.com/products/intimate-serum",
+   "second_check": "confirmed"
   },
   "vaginal.irritation": {
    "level": "ADJACENT",
@@ -757,14 +793,16 @@ export const NEED_MAP_NOV16 = {
  },
  "p-joylux-juicy-like-a-peach": {
   "menopause.body_changes": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "It is made for menopausal vaginal dryness and its gel formula was tested in postmenopausal women.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33116956/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33116956/",
+   "second_check": "Product is marketed for menopausal dryness, but cited RCT (n=157) tested Vagivital hypromellose gel, and neither product page nor HPMC-5 page links Joylux's formula to that study."
   },
   "sexual.wellness": {
    "level": "SECONDARY",
    "why": "It is FDA-cleared as a personal lubricant, so it can also ease friction during sex.",
-   "source": "https://joylux.com/products/juicy-like-a-peach"
+   "source": "https://joylux.com/products/juicy-like-a-peach",
+   "second_check": "confirmed"
   },
   "postpartum.recovery": {
    "level": "ADJACENT",
@@ -776,14 +814,16 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "The brand says it is for perimenopausal and menopausal dryness, and hyaluronic acid has some evidence in postmenopausal women.",
-   "source": "https://doi.org/10.1016/j.jsxm.2020.10.016"
+   "source": "https://doi.org/10.1016/j.jsxm.2020.10.016",
+   "second_check": "confirmed"
   }
  },
  "p-joylux-revitalizher": {
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "It is an external vulvar serum ('do not use internally'), so it can soften dry outer skin but does not moisturize inside the vagina.",
-   "source": "https://joylux.com/products/revitalizher"
+   "source": "https://joylux.com/products/revitalizher",
+   "second_check": "confirmed"
   },
   "vaginal.irritation": {
    "level": "ADJACENT",
@@ -840,12 +880,14 @@ export const NEED_MAP_NOV16 = {
   "pain.sexual": {
    "level": "STRONG",
    "why": "Lubricant before sex is a first-line way to reduce pain from dryness.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   },
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Menopausal vaginal dryness makes sex uncomfortable, and a silicone lube is a first-line option.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   },
   "postpartum.recovery": {
    "level": "ADJACENT",
@@ -857,24 +899,28 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Menopausal vaginal dryness makes sex uncomfortable, and a water-based lube is a first-line option.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-kindra-v-relief-serum": {
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "It moisturizes dry vulvar skin and the vaginal opening, though it is not an internal vaginal moisturizer.",
-   "source": "https://ourkindra.com/products/v-relief-serum"
+   "source": "https://ourkindra.com/products/v-relief-serum",
+   "second_check": "confirmed"
   },
   "vaginal.irritation": {
    "level": "SECONDARY",
    "why": "Emollients soothe dry, irritated vulval skin, which is what this serum is made for.",
-   "source": "https://www.leedsth.nhs.uk/patients/resources/vulval-care-advice/"
+   "source": "https://www.leedsth.nhs.uk/patients/resources/vulval-care-advice/",
+   "second_check": "confirmed"
   },
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Menopause thins and dries vulvar tissue, and the brand lists menopause dryness as a main use.",
-   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness"
+   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness",
+   "second_check": "confirmed"
   }
  },
  "p-love-wellness-intimate-skin-support": {
@@ -902,7 +948,8 @@ export const NEED_MAP_NOV16 = {
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "It moisturizes the outer vulva only (not inside the vagina), so it eases external dryness and chafing.",
-   "source": "https://medicinemama.com/products/vmagic-feminine-lips-stick"
+   "source": "https://medicinemama.com/products/vmagic-feminine-lips-stick",
+   "second_check": "confirmed"
   },
   "vaginal.irritation": {
    "level": "ADJACENT",
@@ -914,7 +961,8 @@ export const NEED_MAP_NOV16 = {
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "It moisturizes the outer vulva only (not inside the vagina), so it eases external dryness and chafing.",
-   "source": "https://medicinemama.com/collections/all-products/products/vmagic-vulvar-balm-skincare-jar"
+   "source": "https://medicinemama.com/collections/all-products/products/vmagic-vulvar-balm-skincare-jar",
+   "second_check": "confirmed"
   }
  },
  "p-megelin-megelin-red-light-therapy-for-intimate-area-wellness": {
@@ -1105,7 +1153,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Vaginal dryness is common after menopause and the brand suggests using it at bedtime in (peri)menopause; moisturizers are a first-line option.",
-   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness"
+   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness",
+   "second_check": "confirmed"
   },
   "pain.sexual": {
    "level": "ADJACENT",
@@ -1205,19 +1254,22 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Lubricants are a first-line way to ease dryness during sex, which is common after menopause.",
-   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness"
+   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness",
+   "second_check": "confirmed"
   }
  },
  "p-vella-meltwater-vaginal-emollient": {
   "sexual.wellness": {
    "level": "SECONDARY",
    "why": "The brand says it gives instant lubrication and is safe with condoms and toys, and lubricants reduce friction during sex.",
-   "source": "https://vellabio.com/products/water-based-lube"
+   "source": "https://vellabio.com/products/water-based-lube",
+   "second_check": "confirmed"
   },
   "pain.sexual": {
    "level": "SECONDARY",
    "why": "Water-based lubricants are a first-line step for painful sex caused by dryness.",
-   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness"
+   "source": "https://my.clevelandclinic.org/health/diseases/21027-vaginal-dryness",
+   "second_check": "confirmed"
   }
  },
  "d-caria-caria-menopause-midlife": {
@@ -1253,12 +1305,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "Cooling the bed can ease discomfort from hot flashes at night, as NIA suggests, but it doesn't reduce how often they happen.",
-   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do"
+   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Cooler bedding helped hot sleepers with night sweats in a small pilot study.",
-   "source": "https://doi.org/10.3389/frsle.2025.1587801"
+   "source": "https://doi.org/10.3389/frsle.2025.1587801",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -1287,7 +1341,8 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "It wicks sweat and dries fast, which can make night sweats less disruptive; fabric evidence is limited.",
-   "source": "https://www.cool-jams.com/products/womens-cooling-moisture-wicking-v-neck-nightshirt"
+   "source": "https://www.cool-jams.com/products/womens-cooling-moisture-wicking-v-neck-nightshirt",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -1299,7 +1354,8 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "Wrist cooling can make a hot flash feel more bearable, but evidence is limited to small uncontrolled studies.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/38086919/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/38086919/",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -1337,9 +1393,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-perelel-perimenopause-support-pack": {
   "bone.health": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It supplies vitamin D, which helps you absorb calcium, but it has no calcium and is not a bone treatment.",
-   "source": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"
+   "source": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/",
+   "second_check": "Pack gives 4,000 IU vitamin D and no calcium; ODS says D plus calcium only 'slightly increases bone strength', so bone help from this pack alone is marginal."
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -1361,12 +1418,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "A cooler bed can ease the discomfort of hot flashes at night, as NIA suggests, but it doesn't make them less frequent.",
-   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do"
+   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Cooler bedding reduced night sweats and heat-related waking in a small pilot study.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/41425186/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/41425186/",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -1467,21 +1526,24 @@ export const NEED_MAP_NOV16 = {
   "mood.general_anxiety": {
    "level": "SECONDARY",
    "why": "It prompts slow breathing, which has small, consistent benefits for stress and anxiety, but the necklace itself hasn't been tested.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36624160/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36624160/",
+   "second_check": "confirmed"
   }
  },
  "p-lief-smart-patch": {
   "mood.general_anxiety": {
    "level": "SECONDARY",
    "why": "HRV biofeedback has trial support for lowering stress and anxiety; this patch applies that approach but hasn't been tested itself.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28478782/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28478782/",
+   "second_check": "confirmed"
   }
  },
  "p-luminette-3-light-therapy-glasses": {
   "mood.low": {
    "level": "SECONDARY",
    "why": "Morning bright light helps winter depression in trials, but this wearable is dimmer than the 10,000 lux boxes most studies used.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/31574513/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/31574513/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "REMOVE",
@@ -1541,7 +1603,8 @@ export const NEED_MAP_NOV16 = {
   "period.heavy": {
    "level": "STRONG",
    "why": "These are Size 3 extra heavy and Size 5 extra heavy overnight pads, built for heavy flow.",
-   "source": "https://www.always.com/en-us/shop-products/menstrual-pads/radiant-pads/size-3-extra-heavy-flow-with-wings-scented"
+   "source": "https://www.always.com/en-us/shop-products/menstrual-pads/radiant-pads/size-3-extra-heavy-flow-with-wings-scented",
+   "second_check": "confirmed"
   },
   "period.light": {
    "level": "REMOVE",
@@ -1565,7 +1628,8 @@ export const NEED_MAP_NOV16 = {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "Rael says these overnight pads suit postpartum use, and pads (not tampons) are what clinicians advise for bleeding in the first 6 weeks after birth.",
-   "source": "https://my.clevelandclinic.org/health/body/22485-lochia"
+   "source": "https://my.clevelandclinic.org/health/body/22485-lochia",
+   "second_check": "confirmed"
   }
  },
  "p-rif-care-20-count-organic-hemp-fiber-organic-cotton-thong-panty-line": {
@@ -1614,31 +1678,36 @@ export const NEED_MAP_NOV16 = {
   "fitness.strength": {
    "level": "STRONG",
    "why": "It is a free weight built for strength moves, and resistance training builds strength in women as well as men.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32218059/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32218059/",
+   "second_check": "confirmed"
   },
   "bone.health": {
    "level": "SECONDARY",
    "why": "NIH lists free-weight resistance training as a way to stress and strengthen bones, alongside weight-bearing exercise.",
-   "source": "https://www.niams.nih.gov/health-topics/exercise-your-bone-health"
+   "source": "https://www.niams.nih.gov/health-topics/exercise-your-bone-health",
+   "second_check": "confirmed"
   }
  },
  "p-compex-edge-3-0-muscle-stimulator-with-tens-kit": {
   "pain.menstrual_cramp": {
    "level": "SECONDARY",
    "why": "Its TENS program uses the same approach NHS lists for severe period pain, and trials show TENS can lower cramp pain.",
-   "source": "https://www.nhs.uk/conditions/period-pain/"
+   "source": "https://www.nhs.uk/conditions/period-pain/",
+   "second_check": "confirmed"
   },
   "fitness.strength": {
    "level": "SECONDARY",
    "why": "Its muscle programs stimulate contractions, which can add strength, though less than regular strength training.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/34106246/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/34106246/",
+   "second_check": "confirmed"
   }
  },
  "p-concept2-concept2-rowerg-rowing-machine": {
   "metabolic.weight": {
    "level": "SECONDARY",
    "why": "Regular aerobic activity like rowing helps keep weight steady, and together with healthy eating helps with weight loss.",
-   "source": "https://www.cdc.gov/physical-activity-basics/benefits/index.html"
+   "source": "https://www.cdc.gov/physical-activity-basics/benefits/index.html",
+   "second_check": "confirmed"
   },
   "pain.joint": {
    "level": "ADJACENT",
@@ -1731,7 +1800,8 @@ export const NEED_MAP_NOV16 = {
   "fitness.strength": {
    "level": "STRONG",
    "why": "It is built for full-body strength workouts at home, and CDC says adults should do muscle-strengthening work at least 2 days a week.",
-   "source": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html"
+   "source": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+   "second_check": "confirmed"
   },
   "bone.health": {
    "level": "ADJACENT",
@@ -1751,21 +1821,24 @@ export const NEED_MAP_NOV16 = {
  },
  "d-connect-pelvic-floor-fitness": {
   "postpartum.recovery": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "The program was built by a pelvic floor PT for postpartum rebuilding, and pelvic floor training reduces leaks in the months after birth.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/",
+   "second_check": "Built by a pelvic floor DPT with postpartum focus, but Cochrane (46 trials) finds postnatal PFMT for existing leaks uncertain (RR 0.55, 0.29-1.07, low quality); benefit shown mainly for antenatal PFMT."
   },
   "fitness.strength": {
    "level": "STRONG",
    "why": "Beyond pelvic floor basics it is a full strength, HIIT and mobility program, which meets CDC's muscle-strengthening advice.",
-   "source": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html"
+   "source": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+   "second_check": "confirmed"
   }
  },
  "p-elvie-trainer": {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Pelvic floor training can help urge leaks too, but the evidence is weaker and less consistent than for stress leaks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1773,9 +1846,10 @@ export const NEED_MAP_NOV16 = {
    "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment"
   },
   "postpartum.recovery": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Elvie suggests starting after birth once your clinician approves, and pelvic floor training reduces leaks 3-6 months postpartum.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/",
+   "second_check": "Cochrane 2020: mid-postnatal UI benefit (RR 0.71-0.73) is for PFMT started antenatally; PFMT started after delivery was uncertain (late postnatal RR 0.88, 0.71-1.09), so the 3-6 month claim does not apply to a postpartum trainer; product page not given."
   }
  },
  "p-intimate-rose": {
@@ -1792,7 +1866,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Cleveland Clinic lists dilators for painful penetration from menopause changes and vaginal narrowing.",
-   "source": "https://my.clevelandclinic.org/health/treatments/24971-vaginal-dilators"
+   "source": "https://my.clevelandclinic.org/health/treatments/24971-vaginal-dilators",
+   "second_check": "confirmed"
   }
  },
  "p-intimate-rose-pelvic-wand-with-vibration": {
@@ -1806,7 +1881,8 @@ export const NEED_MAP_NOV16 = {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Pelvic floor training can help urge leaks, but the evidence is weaker than for stress leaks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1816,14 +1892,16 @@ export const NEED_MAP_NOV16 = {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "Intimina says to start after your clinician's OK, usually at the 6-week check, and pelvic floor training reduces leaks 3-6 months after birth.",
-   "source": "https://www.intimina.com/FAQ"
+   "source": "https://www.intimina.com/FAQ",
+   "second_check": "confirmed"
   }
  },
  "p-kgoal-boost-sit-on-top-kegel-trainer-for-women": {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Pelvic floor training can help urge leaks, but the evidence is weaker than for stress leaks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1833,9 +1911,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-lim-method-bundle": {
   "urinary.incontinence": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The brand designs it to help manage stress leaks, and pelvic floor training helps stress incontinence, though this method itself is untested.",
-   "source": "https://www.limmethod.com/products/the-lim-bundle-2"
+   "source": "https://www.limmethod.com/products/the-lim-bundle-2",
+   "second_check": "Bundle is a slide board, mat, blocks and 7-day movement sessions for general 'pelvic floor wellness'; page never mentions stress leaks or cites studies, so the 'designed for stress leaks' premise is unsupported."
   },
   "pregnancy.safe_discovery": {
    "level": "ADJACENT",
@@ -1902,7 +1981,8 @@ export const NEED_MAP_NOV16 = {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Perifit lists mild-to-moderate urge leaks, but evidence for pelvic floor training is weaker for urge than stress leaks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1910,9 +1990,10 @@ export const NEED_MAP_NOV16 = {
    "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment"
   },
   "postpartum.recovery": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Pelvic floor training reduces leaks 3-6 months after birth; start only once your clinician clears you.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32378735/",
+   "second_check": "Cochrane: postnatal-started PFMT effect on UI uncertain (RR 0.88, 0.71-1.09); the 3-6 month benefit is for antenatal PFMT; Perifit page does not mention postpartum use."
   }
  },
  "p-uresta-bladder-support-starter-kit": {
@@ -1926,7 +2007,8 @@ export const NEED_MAP_NOV16 = {
   "urinary.urgency": {
    "level": "SECONDARY",
    "why": "Yarlap says it is cleared for urge and mixed incontinence, but most evidence for electrical stimulation is in stress leaks.",
-   "source": "https://yarlap.com/products/the-yarlap-kegel-exercise-kit-system"
+   "source": "https://yarlap.com/products/the-yarlap-kegel-exercise-kit-system",
+   "second_check": "confirmed"
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1936,9 +2018,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-intimina-kegel": {
   "urinary.urgency": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Pelvic floor strengthening can help urge leaks, but the evidence is weaker than for stress leaks.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36053030/",
+   "second_check": "Laselle are passive weighted Kegel balls with no biofeedback; Cochrane overview's urgency-UI benefit is for PFMT with biofeedback/e-stim or bladder training, and the page makes no bladder or urge claims."
   },
   "urinary.frequency": {
    "level": "ADJACENT",
@@ -1957,7 +2040,8 @@ export const NEED_MAP_NOV16 = {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "The listing says it is made for periods, postpartum bleeding and unexpected leaks.",
-   "source": "https://target.com/p/hanes-women-s-3pk-comfort-period-leakproof-moderate-briefs-black-gray/-/A-87541167"
+   "source": "https://target.com/p/hanes-women-s-3pk-comfort-period-leakproof-moderate-briefs-black-gray/-/A-87541167",
+   "second_check": "confirmed"
   }
  },
  "p-modibodi-period-sleep-short-super-black": {
@@ -1971,7 +2055,8 @@ export const NEED_MAP_NOV16 = {
   "period.heavy": {
    "level": "STRONG",
    "why": "This style is the brand's heavy-flow bikini, rated at up to 9 tampons' worth for about 8 hours.",
-   "source": "https://period.co/products/the-bikini"
+   "source": "https://period.co/products/the-bikini",
+   "second_check": "confirmed"
   }
  },
  "p-pixie-cup-bloatfit-period-underwear": {
@@ -1985,19 +2070,22 @@ export const NEED_MAP_NOV16 = {
   "period.heavy": {
    "level": "SECONDARY",
    "why": "Proof's Heavy and Super Heavy levels are sold as tampon or cup backup on heavy days.",
-   "source": "https://shopproof.com/collections/washable-period-underwear"
+   "source": "https://shopproof.com/collections/washable-period-underwear",
+   "second_check": "confirmed"
   }
  },
  "p-rif-care-leakproof-period-boxers-organic-cotton-and-hemp-fiber-pfa-f": {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "Rif Care sells these for postpartum bleeding, and Cleveland Clinic says period underwear can be used after birth.",
-   "source": "https://health.clevelandclinic.org/does-period-underwear-work"
+   "source": "https://health.clevelandclinic.org/does-period-underwear-work",
+   "second_check": "confirmed"
   },
   "period.heavy": {
    "level": "SECONDARY",
    "why": "The brand rates them for heavy period nights, at about three night pads' worth.",
-   "source": "https://rifcare.com/products/new-venice-leakproof-period-postpartum-bottom-organic-cotton-hemp"
+   "source": "https://rifcare.com/products/new-venice-leakproof-period-postpartum-bottom-organic-cotton-hemp",
+   "second_check": "confirmed"
   },
   "urinary.incontinence": {
    "level": "ADJACENT",
@@ -2118,7 +2206,8 @@ export const NEED_MAP_NOV16 = {
   "postpartum.lactation": {
    "level": "SECONDARY",
    "why": "Cold packs between feeds and brief warmth before feeds are standard self-care for engorgement and blocked ducts.",
-   "source": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/breast-pain/"
+   "source": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/breast-pain/",
+   "second_check": "confirmed"
   }
  },
  "p-frida-mom-high-waist-disposable-postpartum-underwear": {
@@ -2130,26 +2219,30 @@ export const NEED_MAP_NOV16 = {
  },
  "p-frida-mom-instant-ice-maxi-pads": {
   "postpartum.recovery": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "It is made for the first days after vaginal birth, and cold therapy is a standard, studied comfort measure for a sore perineum.",
-   "source": "https://doi.org/10.1002/14651858.cd006304.pub4"
+   "source": "https://doi.org/10.1002/14651858.cd006304.pub4",
+   "second_check": "Cochrane local cooling review (10 RCTs, 1,233 women): may reduce perineal pain at 4-6 h and 24-48 h (RR 0.73) but 'very low-certainty'; product is purpose-built, but evidence too weak for STRONG."
   },
   "pain.postpartum": {
    "level": "SECONDARY",
    "why": "Cold on the perineum may ease pain in the first 48 hours after birth, though the evidence is low certainty.",
-   "source": "https://www.nhs.uk/pregnancy/labour-and-birth/episiotomy-and-perineal-tears/"
+   "source": "https://www.nhs.uk/pregnancy/labour-and-birth/episiotomy-and-perineal-tears/",
+   "second_check": "confirmed"
   }
  },
  "p-frida-mom-postpartum-abdominal-support-binder": {
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "Binders give support and were shown to ease pain and help walking in the first days after a C-section.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/",
+   "second_check": "confirmed"
   },
   "pain.postpartum": {
    "level": "SECONDARY",
    "why": "Trials found lower pain scores 24-48 hours after cesarean with a binder.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/",
+   "second_check": "confirmed"
   }
  },
  "p-haakaa-pump": {
@@ -2163,7 +2256,8 @@ export const NEED_MAP_NOV16 = {
   "postpartum.lactation": {
    "level": "SECONDARY",
    "why": "Cold packs between feeds and brief warmth before feeds are standard self-care for engorgement and blocked ducts.",
-   "source": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/breast-pain/"
+   "source": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/breast-pain/",
+   "second_check": "confirmed"
   }
  },
  "p-lansinoh-hot-and-cold-postpartum-therapy-packs": {
@@ -2198,12 +2292,14 @@ export const NEED_MAP_NOV16 = {
   "pain.postpartum": {
    "level": "SECONDARY",
    "why": "Trials show abdominal binders ease pain in the first days after a C-section, though this wrap itself was not studied.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/",
+   "second_check": "confirmed"
   },
   "postpartum.recovery": {
    "level": "SECONDARY",
    "why": "The brand designs it for postpartum and post-C-section support, and binder trials show better early mobility and less pain.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33471362/",
+   "second_check": "confirmed"
   }
  },
  "p-perelel-mom-multi-support-pack": {
@@ -2213,9 +2309,10 @@ export const NEED_MAP_NOV16 = {
    "source": "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html"
   },
   "postpartum.recovery": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It helps cover nutrient needs after birth, but it is nutritional support, not a recovery treatment.",
-   "source": "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html"
+   "source": "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html",
+   "second_check": "CDC: lactating women's needs rise and 'breastfeeding mothers may benefit from taking a multivitamin' (answer 'Maybe'); this is nutrient coverage for postpartum/breastfeeding, not symptom relief for recovery."
   },
   "energy.fatigue": {
    "level": "ADJACENT",
@@ -2251,9 +2348,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-belly-bandit-2-in-1-hip-bandit-maternity-belly-band-and-postpartum-h": {
   "pregnancy.discomfort": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The brand designs it to lift the bump and ease back strain, and small trials show belts can reduce pregnancy pelvic pain.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/",
+   "second_check": "Cited RCT (46 women) tested pelvic girdle belts worn at the hips (pain down ~20 mm VAS); Belly Bandit is a belly-lift band with no pelvic-support claim and its own FAQ says it 'may' reduce back strain."
   },
   "pain.pelvic": {
    "level": "ADJACENT",
@@ -2265,7 +2363,8 @@ export const NEED_MAP_NOV16 = {
   "digestive.nausea": {
    "level": "SECONDARY",
    "why": "Wrist acupressure may ease morning sickness and motion sickness for some people, though evidence is limited.",
-   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/"
+   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/",
+   "second_check": "confirmed"
   },
   "pregnancy.discomfort": {
    "level": "ADJACENT",
@@ -2332,9 +2431,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-momcozy-bumpease-ergonest-maternity-belly-band": {
   "pregnancy.discomfort": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It is designed to ease pregnancy back and pelvic strain, and small trials support belts for pregnancy pelvic pain.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/",
+   "second_check": "Cited RCT tested pelvic girdle belts, not belly bands; BumpEase is a maternity belly band claiming pelvic relief by redistributing uterine weight, a different design without direct support."
   },
   "pain.pelvic": {
    "level": "ADJACENT",
@@ -2346,12 +2446,14 @@ export const NEED_MAP_NOV16 = {
   "fertility.ttc": {
    "level": "STRONG",
    "why": "It is an FDA-cleared kit made to help people conceive at home when intercourse is not possible or not chosen.",
-   "source": "https://api.fda.gov/device/510k.json?search=applicant:mosie"
+   "source": "https://api.fda.gov/device/510k.json?search=applicant:mosie",
+   "second_check": "confirmed"
   },
   "fertility.support": {
    "level": "SECONDARY",
    "why": "It is a practical tool for trying to conceive, best timed with ovulation tests; it does not treat infertility.",
-   "source": "https://mosiebaby.com/products/the-mosie-baby-kit"
+   "source": "https://mosiebaby.com/products/the-mosie-baby-kit",
+   "second_check": "confirmed"
   },
   "pregnancy.prenatal": {
    "level": "REMOVE",
@@ -2368,7 +2470,8 @@ export const NEED_MAP_NOV16 = {
   "digestive.nausea": {
    "level": "SECONDARY",
    "why": "The first-trimester pack adds ginger and vitamin B6, which may ease morning sickness.",
-   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/"
+   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/",
+   "second_check": "confirmed"
   },
   "pregnancy.discomfort": {
    "level": "ADJACENT",
@@ -2385,12 +2488,14 @@ export const NEED_MAP_NOV16 = {
   "pain.pelvic": {
    "level": "SECONDARY",
    "why": "Pelvic belts like this one are suggested by physios for pregnancy pelvic girdle pain, with small trials showing less pain.",
-   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/pelvic-pain/"
+   "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/pelvic-pain/",
+   "second_check": "confirmed"
   },
   "pregnancy.discomfort": {
    "level": "SECONDARY",
    "why": "It is designed for pregnancy pelvic and low-back strain, which belts can modestly ease.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28544276/",
+   "second_check": "confirmed"
   }
  },
  "p-snoogle-pillow": {
@@ -2423,7 +2528,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Water-based lubricants are a first-line option for dryness and painful sex after menopause.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-dame-arc": {
@@ -2444,12 +2550,14 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Water-based lubricants are a first-line option for dryness and painful sex after menopause.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   },
   "vaginal.dryness": {
    "level": "SECONDARY",
    "why": "It eases dryness during sex; for everyday dryness a vaginal moisturizer used every few days is the better fit.",
-   "source": "https://www.nhs.uk/symptoms/vaginal-dryness/"
+   "source": "https://www.nhs.uk/symptoms/vaginal-dryness/",
+   "second_check": "confirmed"
   }
  },
  "p-joylux-lets-spin": {
@@ -2494,7 +2602,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Mayo Clinic lists dilators, alone or with vaginal estrogen, for narrowing and discomfort from menopausal vaginal atrophy.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-mystery-vibe": {
@@ -2571,12 +2680,14 @@ export const NEED_MAP_NOV16 = {
   "pain.sexual": {
    "level": "STRONG",
    "why": "It limits penetration depth, and a small trial found it lowered deep pain during sex.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/39220343/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/39220343/",
+   "second_check": "confirmed"
   },
   "condition_support.endometriosis": {
    "level": "SECONDARY",
    "why": "A pilot trial in people with endometriosis found less deep pain during sex; it does not treat endometriosis itself.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/39220343/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/39220343/",
+   "second_check": "confirmed"
   },
   "sexual.libido": {
    "level": "REMOVE",
@@ -2595,28 +2706,32 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Water-based lubricants are a first-line option for dryness and painful sex after menopause.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-sliquid-silk-hybrid-lubricant": {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Water-based lubricants are a first-line option for dryness and painful sex after menopause.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-tabu-golden-hour-kit-probable-match-brand-faq-also-calls-it-tabu-kit": {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Mayo Clinic lists lubricants and dilators for dryness, narrowing and painful sex from menopausal vaginal atrophy.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-uberlube": {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "Silicone lubricants are a first-line option for dryness and painful sex after menopause.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294"
+   "source": "https://www.mayoclinic.org/diseases-conditions/vaginal-atrophy/diagnosis-treatment/drc-20352294",
+   "second_check": "confirmed"
   }
  },
  "p-womaness-gold-vibes-silicone-bullet-vibrator": {
@@ -2654,9 +2769,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-hero-mighty-cleanser": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   },
   "hormonal.general": {
    "level": "REMOVE",
@@ -2673,9 +2789,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-hero-pimple-correct": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid and azelaic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   },
   "hormonal.general": {
    "level": "REMOVE",
@@ -2741,86 +2858,98 @@ export const NEED_MAP_NOV16 = {
  },
  "p-la-roche-posay-effaclar-a-z-gel-azelaic-acid-acne-treatment": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid and azelaic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-la-roche-posay-effaclar-adapalene-gel-0-1-topical-retinoid-for-acne": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists adapalene among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-la-roche-posay-effaclar-bpo-multi-target-acne-treatment-with-5-5-ben": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists benzoyl peroxide among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-la-roche-posay-effaclar-clarifying-solution-acne-toner": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-la-roche-posay-effaclar-daily-acne-essentials-kit": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-murad-biome-balancing-clear-and-prevent-acne-treatment-serum": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-neutrogena-evenly-clear-acne-cleanser-9-1-oz": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-neutrogena-evenly-clear-retinoid-adapalene-gel-0-1-acne-treatment-0": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists adapalene among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-neutrogena-oil-free-acne-wash-with-salicylic-acid-2": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-neutrogena-on-the-spot-acne-treatment-0-75-oz-2-5-benzoyl-peroxide": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists benzoyl peroxide (starting at 2.5%) among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-neutrogena-rapid-clear-stubborn-acne-spot-gel-1-oz-10-benzoyl-peroxi": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists benzoyl peroxide among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-panoxyl-bpo-10-wash": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists benzoyl peroxide among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   },
   "hormonal.general": {
    "level": "REMOVE",
@@ -2830,9 +2959,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-paula-s-choice-clear-acne-body-spray-2-bha": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "Salicylic acid is an AAD-listed OTC acne active, but this spray is for back/body breakouts, not the facial/jawline acne this need targets."
   }
  },
  "p-popmask-bright-eyed-under-eye-patches": {
@@ -2868,23 +2998,26 @@ export const NEED_MAP_NOV16 = {
  },
  "p-pore-favor-probiotic-face-wash": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists salicylic acid among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-proactiv-solution-3-step-routine-cleanser-toner-repairing-treatment": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often driven by hormone shifts, and AAD lists benzoyl peroxide among the OTC options dermatologists recommend for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-stripes-dew-as-i-do-ectoine-vit-c-brightening-and-hydrating-cream": {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier and thinner in menopause and recommends regular moisturizer; this cream is made for menopausal dryness.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2896,7 +3029,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says menopausal skin gets drier and thinner and that moisturizer and, for some, a retinoid cream can help; this night cream has both.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2908,7 +3042,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD advises a mild cleanser instead of soap for drier menopausal skin, and this cleanser is made for that.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2920,7 +3055,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier and thinner in menopause and advises moisturizing after bathing; this body butter is made for that dryness.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2932,7 +3068,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier in menopause and advises moisturizing after bathing; this body oil is made for that and is used on damp skin after showering.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2944,7 +3081,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier in menopause and suggests moisturizers with hyaluronic acid; this serum is a hyaluronic acid and ectoine hydrator for that.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -2954,9 +3092,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-the-ordinary-the-acne-set": {
   "skin.hormonal": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Adult acne in women is often linked to hormone shifts, and AAD lists salicylic acid among OTC options for adult acne.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD page supports acne care but does not tie it to hormones; lowered one level."
   }
  },
  "p-topicals-faded-brightening-clearing-serum-unscen": {
@@ -3011,9 +3150,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-trinny-london-naked-ambition-azelaic-acid-exosomes-vitamin-c-serum": {
   "skin.acne": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "AAD lists azelaic acid as an OTC acne ingredient that also lightens post-acne marks, but this serum is sold for tone and redness and does not state its strength.",
-   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+   "source": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment",
+   "second_check": "AAD lists azelaic acid for acne, but the serum is marketed for 'Unevenness, dullness, redness', never acne, and gives no azelaic acid %."
   },
   "skin.hormonal": {
    "level": "ADJACENT",
@@ -3025,7 +3165,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD advises a mild cleanser instead of soap for drier menopausal skin, and this cleanser is made for that.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -3056,7 +3197,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier and thinner in menopause and advises regular moisturizer with ingredients like hyaluronic acid; this is a hyaluronic acid serum for the neck and chest.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -3080,7 +3222,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says menopausal skin gets drier and advises regular moisturizer, and suggests retinol for wrinkles; this night cream has hyaluronic acid and bakuchiol, which matched retinol in one small trial.",
-   "source": "https://doi.org/10.1111/bjd.16918"
+   "source": "https://doi.org/10.1111/bjd.16918",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -3092,7 +3235,8 @@ export const NEED_MAP_NOV16 = {
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "AAD says skin gets drier in menopause and advises moisturizing after bathing; this body cream is made for that dryness and crepiness.",
-   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause"
+   "source": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/skin-care-during-menopause",
+   "second_check": "confirmed"
   },
   "skin.hormonal": {
    "level": "REMOVE",
@@ -3121,7 +3265,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "Listening to music at bedtime improved self-rated sleep quality in a Cochrane review, and this headband makes that comfortable in bed; it is not an insomnia treatment.",
-   "source": "https://doi.org/10.1002/14651858.cd010459.pub3"
+   "source": "https://doi.org/10.1002/14651858.cd010459.pub3",
+   "second_check": "confirmed"
   }
  },
  "p-adaptive-sound-technologies-sound-sleep": {
@@ -3142,7 +3287,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "A randomized trial found weighted blankets reduced insomnia in adults with depression, anxiety, bipolar disorder or ADHD.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32536366/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32536366/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -3154,7 +3300,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "A randomized trial found weighted blankets reduced insomnia in adults with depression, anxiety, bipolar disorder or ADHD; knit versions are untested.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32536366/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32536366/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -3356,7 +3503,8 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Active cooling follows NIA's advice to keep the bed and bedroom cool for night sweats, though this bed itself has not been studied.",
-   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do"
+   "source": "https://www.nia.nih.gov/health/menopause/hot-flashes-what-can-i-do",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -3434,7 +3582,8 @@ export const NEED_MAP_NOV16 = {
   "condition_support.pcos": {
    "level": "SECONDARY",
    "why": "Its 2 g of myo-inositol is in the range studied in PCOS, where inositol improved ovulation and insulin markers; it does not treat PCOS.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/28544572/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/28544572/",
+   "second_check": "confirmed"
   },
   "cycle.irregular": {
    "level": "ADJACENT",
@@ -3444,7 +3593,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.pms": {
    "level": "SECONDARY",
    "why": "Chasteberry may ease PMS symptoms like breast tenderness, though NIH calls the studies low-to-moderate quality.",
-   "source": "https://www.nccih.nih.gov/health/chasteberry"
+   "source": "https://www.nccih.nih.gov/health/chasteberry",
+   "second_check": "confirmed"
   },
   "cycle.breast_tenderness": {
    "level": "ADJACENT",
@@ -3577,7 +3727,8 @@ export const NEED_MAP_NOV16 = {
   "mood.low": {
    "level": "SECONDARY",
    "why": "The 28 mg saffron extract (affron) lowered low-mood scores in a trial of women 50-70, though this drink itself was not tested.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/42389708/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/42389708/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -3656,7 +3807,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.pms": {
    "level": "SECONDARY",
    "why": "Contains 40 mg chasteberry, which has mixed but positive trial data for PMS symptoms; the drink itself is untested.",
-   "source": "https://doi.org/10.1016/j.eurpsy.2017.01.1863"
+   "source": "https://doi.org/10.1016/j.eurpsy.2017.01.1863",
+   "second_check": "confirmed"
   },
   "cycle.breast_tenderness": {
    "level": "ADJACENT",
@@ -3691,9 +3843,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-blume-superbelly-acai-pomegranate": {
   "digestive.gas": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Its probiotic strain (GBI-30 6086) eased after-meal gas-related abdominal pain in a small trial.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/",
+   "second_check": "RCT (n=61, gas-symptom adults): GBI-30 improved only GSRS abdominal pain (p=0.046) and total (p=0.048), and flatulence/gas subscores were not reported as improved; Blume has 1B CFU BC30 and makes no gas claim."
   },
   "bloating.digestive": {
    "level": "ADJACENT",
@@ -3733,24 +3886,28 @@ export const NEED_MAP_NOV16 = {
  },
  "p-blume-superbelly-acai-pomegranate-superbelly-gut-building-hydration": {
   "bloating.digestive": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The probiotic eased abdominal pain with only a borderline bloating benefit in one small trial, so this is support, not a main proven use.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/",
+   "second_check": "Same trial: distension only trended (p=0.061, not significant) with a strong placebo effect; Blume's bloating claim rests on a 32-person perception survey."
   },
   "bloating.unspecified": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Same strain-level evidence; the inulin may cause some bloating at first.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/",
+   "second_check": "No significant bloating benefit in the only trial (distension p=0.061); the brand evidence is a 32-person self-report survey; inulin dose is undisclosed."
   },
   "digestive.gas": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "GBI-30 was tested in adults with after-meal gas and improved GI symptom scores.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/",
+   "second_check": "GSRS total improved only marginally (p=0.048) in 61 adults, with no reported gas or flatus benefit; that is too thin for gas specifically."
   },
   "pain.abdominal": {
    "level": "SECONDARY",
    "why": "GBI-30 improved abdominal pain scores versus placebo in a small 4-week trial.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/19922649/",
+   "second_check": "confirmed"
   },
   "bloating.cycle_related": {
    "level": "REMOVE",
@@ -3762,22 +3919,26 @@ export const NEED_MAP_NOV16 = {
   "vaginal.yeast": {
    "level": "SECONDARY",
    "why": "A small trial of the same type of formula cut yeast-infection recurrences when taken after antifungal treatment.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/",
+   "second_check": "confirmed"
   },
   "vaginal.discharge": {
    "level": "SECONDARY",
    "why": "The brand says it is clinically tested to reduce discharge, and the trial saw less discharge at 3 months.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/",
+   "second_check": "confirmed"
   },
   "vaginal.irritation": {
    "level": "SECONDARY",
    "why": "Less itching was reported in the yeast-recurrence trial and in the brand's data.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/30565745/",
+   "second_check": "confirmed"
   },
   "vaginal.odor": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The brand's open-label study reported less odor in women without an infection; independent data are lacking.",
-   "source": "https://hellobonafide.com/products/clairvee"
+   "source": "https://hellobonafide.com/products/clairvee",
+   "second_check": "The only odor support is the brand's open-label study ('95% reduced odor', no n, 'data on file') in women without infection; there are no independent data."
   },
   "vaginal.bv": {
    "level": "ADJACENT",
@@ -3831,14 +3992,16 @@ export const NEED_MAP_NOV16 = {
  },
  "p-bonafide-ristela": {
   "sexual.wellness": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "Designed to support arousal and orgasm, with small sponsor-linked trials showing better sexual function scores.",
-   "source": "https://doi.org/10.1016/j.jsxm.2019.03.525"
+   "source": "https://doi.org/10.1016/j.jsxm.2019.03.525",
+   "second_check": "The source is a 2019 conference abstract by Bonafide-linked authors reviewing 3 RCTs (n=263, FSFI), and it reports no effect sizes or p-values; that is too thin and too sponsor-tied for STRONG. Ingredients confirmed: arginine 800 mg, citrulline 800 mg, Pycnogenol 80 mg, rose hip 200 mg."
   },
   "sexual.libido": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It targets arousal and blood flow rather than desire itself; trials measured overall sexual function.",
-   "source": "https://hellobonafide.com/products/ristela"
+   "source": "https://hellobonafide.com/products/ristela",
+   "second_check": "The brand page cites arousal/orgasm/satisfaction gains (Stanislavov 2014, Bottari 2012/2013) without desire-specific data; the mechanism is blood flow, not desire."
   },
   "vaginal.dryness": {
    "level": "ADJACENT",
@@ -4004,12 +4167,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "STRONG",
    "why": "Made for hot flashes; its extract lowered menopause symptom scores versus placebo in small trials.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Night sweats are part of the menopause symptom scale the extract improved.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -4026,12 +4191,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "STRONG",
    "why": "Made for hot flashes; its extract lowered menopause symptom scores versus placebo in small trials.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Night sweats are part of the menopause symptom scale the extract improved.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/38646867/",
+   "second_check": "confirmed"
   },
   "sleep.trouble": {
    "level": "ADJACENT",
@@ -4048,12 +4215,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "Soy isoflavones modestly reduce hot flashes in trials; black cohosh evidence is mixed.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Night sweats are vasomotor symptoms like hot flashes; same modest isoflavone evidence.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/",
+   "second_check": "confirmed"
   },
   "energy.fatigue": {
    "level": "ADJACENT",
@@ -4077,12 +4246,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "Soy isoflavones modestly reduce hot flashes; black cohosh evidence is mixed.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Same modest isoflavone evidence, taken at bedtime when night sweats hit.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/22433977/",
+   "second_check": "confirmed"
   }
  },
  "p-eu-natural-conception-for-her-fertility-aid-and-multi-w-coq10": {
@@ -4154,14 +4325,16 @@ export const NEED_MAP_NOV16 = {
  },
  "p-happy-v-the-menopause-complete-kit-menopause-relief-am-pm-d-mannose": {
   "sleep.trouble": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The night capsule has ashwagandha and 5-HTP for sleep, but the doses are low and the kit's main focus is menopause and urinary support.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/34559859/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/34559859/",
+   "second_check": "Ashwagandha meta-analysis (5 RCTs, n=400, SMD -0.59) found the larger effect at >=600 mg/day for >=8 weeks; the kit gives only 150 mg/day ashwagandha (75 AM + 75 PM) + 75 mg 5-HTP, and the kit's main focus is menopause/urinary."
   },
   "menopause.body_changes": {
    "level": "SECONDARY",
    "why": "The AM and PM capsules are sold for perimenopause and menopause symptoms, with genistein, ashwagandha and lignans.",
-   "source": "https://happyv.com/collections/all/products/menopause-relief-d-mannose-cranberry-bundle"
+   "source": "https://happyv.com/collections/all/products/menopause-relief-d-mannose-cranberry-bundle",
+   "second_check": "confirmed"
   },
   "vasomotor.hot_flashes": {
    "level": "ADJACENT",
@@ -4183,7 +4356,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "Magnesium and L-theanine may help you relax at night, with small, low-certainty sleep benefits for magnesium.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33865376/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33865376/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -4195,7 +4369,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.breast_tenderness": {
    "level": "SECONDARY",
    "why": "Chasteberry's best-studied PMS use is breast pain and tenderness, though higher-quality studies are needed.",
-   "source": "https://www.nccih.nih.gov/health/chasteberry"
+   "source": "https://www.nccih.nih.gov/health/chasteberry",
+   "second_check": "confirmed"
   },
   "mood.irritability": {
    "level": "ADJACENT",
@@ -4207,7 +4382,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "In women with PCOS, inositol made regular cycles more likely than placebo.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "hair.excess": {
    "level": "ADJACENT",
@@ -4266,7 +4442,8 @@ export const NEED_MAP_NOV16 = {
   "cognition.concentration": {
    "level": "SECONDARY",
    "why": "150 mg of caffeine reliably boosts alertness and attention for a few hours.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/27612937/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/27612937/",
+   "second_check": "confirmed"
   },
   "cognition.brain_fog": {
    "level": "ADJACENT",
@@ -4276,9 +4453,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-kindra-desire-moisture-supplement": {
   "sexual.libido": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It is made for desire, but evidence is limited to mixed maca trials and lab work on the damiana extract.",
-   "source": "https://doi.org/10.1016/j.phyplu.2022.100326"
+   "source": "https://doi.org/10.1016/j.phyplu.2022.100326",
+   "second_check": "The cited review covers only maca (57 studies, heterogeneous, unclear bias, no meta-analysis possible) with no libido numbers and nothing on damiana; Kindra has 300 mg damiana + 300 mg maca + 100 mg pine bark, and its '92%' figure has no design given."
   }
  },
  "p-ladywell-daily-hormone-balance-capsules": {
@@ -4297,12 +4475,14 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "STRONG",
    "why": "ERr 731 at this 4 mg dose has its own placebo-controlled trials showing fewer menopause symptoms including hot flashes, though experts still favor proven treatments.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/42416823/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/42416823/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "The brand sells it for night sweats, and the trials' symptom scores include sweating.",
-   "source": "https://www.lifeextension.com/vitamins-supplements/item02204/menopause-731"
+   "source": "https://www.lifeextension.com/vitamins-supplements/item02204/menopause-731",
+   "second_check": "confirmed"
   },
   "mood.irritability": {
    "level": "ADJACENT",
@@ -4379,14 +4559,16 @@ export const NEED_MAP_NOV16 = {
  },
  "p-micro-ingredients-myo-d-chiro-inositol-powder": {
   "condition_support.pcos": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "This 40:1 inositol mix at 2 g a day matches doses that improved cycles and insulin measures in PCOS trials.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "Inositol meta-analysis supports cycle regularity and insulin markers in PCOS (RR 1.79 regular cycles), and the powder is 2,000 mg myo + 50 mg DCI; but it is marketed for general 'women's health balance', not designed for PCOS, so STRONG is too high."
   },
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "In women with PCOS, inositol made regular cycles more likely than placebo.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "fertility.ttc": {
    "level": "ADJACENT",
@@ -4398,7 +4580,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "Its 2 g inositol blend is in the range that made cycles more regular in PCOS trials.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   }
  },
  "p-momotaro-urinary-tract-supplement": {
@@ -4424,7 +4607,8 @@ export const NEED_MAP_NOV16 = {
   "pregnancy.prenatal": {
    "level": "STRONG",
    "why": "400 mcg of folic acid daily before and during early pregnancy is the dose NIH recommends to help prevent neural tube defects.",
-   "source": "https://ods.od.nih.gov/factsheets/Folate-Consumer/"
+   "source": "https://ods.od.nih.gov/factsheets/Folate-Consumer/",
+   "second_check": "confirmed"
   }
  },
  "p-natures-bounty-d3-125mcg": {
@@ -4450,7 +4634,8 @@ export const NEED_MAP_NOV16 = {
   "condition_support.pcos": {
    "level": "SECONDARY",
    "why": "Its 2,000 mg myo-inositol is in the range studied in PCOS, where inositol helped cycle regularity and insulin, though the drink is not made for PCOS.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "cycle.irregular": {
    "level": "ADJACENT",
@@ -4467,7 +4652,8 @@ export const NEED_MAP_NOV16 = {
   "mood.general_anxiety": {
    "level": "SECONDARY",
    "why": "It has 600 mg ashwagandha, a dose that lowered stress and anxiety scores in trials, though the evidence is low certainty.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/",
+   "second_check": "confirmed"
   }
  },
  "p-o-positiv-flo-daily-calm-and-relaxation-capsule": {
@@ -4477,9 +4663,10 @@ export const NEED_MAP_NOV16 = {
    "source": "https://opositiv.com/products/flo-daily-calm-and-relaxation-capsules"
   },
   "mood.general_anxiety": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "It is marketed for stress and relaxation, and ashwagandha has low-certainty trial support for lower stress and anxiety, though this capsule's 125 mg is below the studied 300-600 mg.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/",
+   "second_check": "The meta-analysis shows stress benefit at 300-600 mg/d (low certainty); the capsule has 125 mg Sensoril ashwagandha + 200 mg L-theanine + an undisclosed blend (St John's wort, which has drug interactions), so the core dose is below what was studied."
   }
  },
  "p-o-positiv-flo-pms-gummy-vitamins-listed-as-flo-period-relief-gummy-v": {
@@ -4489,9 +4676,10 @@ export const NEED_MAP_NOV16 = {
    "source": "https://opositiv.com/products/flo-pms-gummy-vitamins"
   },
   "bloating.cycle_related": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Chasteberry and B6 have low-quality evidence for overall PMS symptoms, which include premenstrual bloating, but the gummy is not proven for bloating itself.",
-   "source": "https://doi.org/10.1016/j.eurpsy.2017.01.1863"
+   "source": "https://doi.org/10.1016/j.eurpsy.2017.01.1863",
+   "second_check": "The Vitex meta-analysis supports overall PMS symptoms only (g -1.21, high bias, likely overestimate) with no bloating-specific data; FLO hides the chasteberry dose in a 111 mg 3-herb blend (B6 20 mg)."
   },
   "bloating.digestive": {
    "level": "REMOVE",
@@ -4527,9 +4715,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-o-positiv-meno-vaginal-moisture-capsules-page-heading-vaginal-moistu": {
   "sexual.libido": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Fenugreek and maca have small trials suggesting some help with sexual function, but this blend hides its doses and has no study of its own.",
-   "source": "https://doi.org/10.1186/s40816-021-00296-y"
+   "source": "https://doi.org/10.1186/s40816-021-00296-y",
+   "second_check": "The fenugreek RCT (n=48, 500 mg/day) improved MRS 'sexual problems' only in a high-score subgroup, with no desire measure and no maca data; MENO packs 6 extracts (incl. pueraria mirifica) into an 875 mg blend with undisclosed doses."
   },
   "vaginal.dryness": {
    "level": "ADJACENT",
@@ -4567,14 +4756,16 @@ export const NEED_MAP_NOV16 = {
   "hair.loss": {
    "level": "SECONDARY",
    "why": "Its Serevelle saw palmetto extract improved hair count vs placebo in one small 6-month trial; minoxidil remains the best-proven option for female pattern hair loss.",
-   "source": "https://doi.org/10.1111/jocd.70717"
+   "source": "https://doi.org/10.1111/jocd.70717",
+   "second_check": "confirmed"
   }
  },
  "p-o-positiv-uro-myo-and-d-chiro-inositol-gummy-chews": {
   "condition_support.pcos": {
    "level": "SECONDARY",
    "why": "Inositol at about this dose helped cycle regularity and insulin markers in women with PCOS, though the brand does not market it for PCOS.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "cycle.irregular": {
    "level": "ADJACENT",
@@ -4618,26 +4809,30 @@ export const NEED_MAP_NOV16 = {
  },
  "p-o-positiv-uro-vaginal-moisture-and-mood-capsules": {
   "sexual.libido": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Its 600 mg ashwagandha matches the dose that improved sexual function scores in a small trial in women, though this blend has no study of its own.",
-   "source": "https://doi.org/10.1155/2015/284154"
+   "source": "https://doi.org/10.1155/2015/284154",
+   "second_check": "Pilot RCT (n=50): ashwagandha (KSM-66-type) 300 mg twice daily improved FSFI total, arousal, lubrication, orgasm and satisfaction, but desire was not among the significant domains; the capsule has 600 mg KSM-66."
   },
   "mood.general_anxiety": {
    "level": "SECONDARY",
    "why": "600 mg ashwagandha a day lowered stress and anxiety scores in trials, though the evidence is low certainty.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36017529/",
+   "second_check": "confirmed"
   }
  },
  "p-o-positiv-uro-vaginal-moisture-suppository": {
   "vaginal.dryness": {
    "level": "STRONG",
    "why": "It is a hormone-free vaginal insert made for dryness, and vaginal hyaluronic acid improved dryness-related measures in trials.",
-   "source": "https://doi.org/10.1002/ijgo.70887"
+   "source": "https://doi.org/10.1002/ijgo.70887",
+   "second_check": "confirmed"
   },
   "pain.sexual": {
    "level": "SECONDARY",
    "why": "The brand says to insert it before sex for comfort, and hyaluronic acid improved sexual function scores in postmenopausal women; note it can't be used with latex or polyisoprene condoms.",
-   "source": "https://opositiv.com/products/uro-vaginal-moisture-suppository"
+   "source": "https://opositiv.com/products/uro-vaginal-moisture-suppository",
+   "second_check": "confirmed"
   }
  },
  "p-o-positiv-uro-women-s-probiotic-capsule": {
@@ -4687,14 +4882,16 @@ export const NEED_MAP_NOV16 = {
   "pregnancy.prenatal": {
    "level": "SECONDARY",
    "why": "It is a preconception prenatal with folate, iron, iodine and DHA, but Perelel says to switch to a trimester pack once pregnant.",
-   "source": "https://perelelhealth.com/products/conception-support-pack"
+   "source": "https://perelelhealth.com/products/conception-support-pack",
+   "second_check": "confirmed"
   }
  },
  "p-perelel-daily-iron-ease": {
   "energy.fatigue": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "If tiredness comes from low iron, iron can help; in a placebo trial it eased fatigue mainly in women with low ferritin.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/12763985/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/12763985/",
+   "second_check": "RCT (n=144 non-anaemic women): 80 mg/day iron cut fatigue 29% vs 13% (P=0.004), only in those with ferritin <=50; Iron Ease gives 15 mg iron, about a fifth of the trial dose."
   },
   "period.heavy": {
    "level": "ADJACENT",
@@ -4728,7 +4925,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "Inositol helped cycles become more regular in women with PCOS, and the brand markets this for regular cycles.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "hair.excess": {
    "level": "ADJACENT",
@@ -4787,9 +4985,10 @@ export const NEED_MAP_NOV16 = {
  },
  "p-ph-d-feminine-health-boric-acid-suppositories": {
   "vaginal.odor": {
-   "level": "STRONG",
+   "level": "SECONDARY",
    "why": "The brand sells it to control vaginal odor overnight, but a new fishy odor can be BV, so get checked if it keeps coming back.",
-   "source": "https://www.phdfemininehealth.com/products/boric-acid-vaginal-suppositories"
+   "source": "https://www.phdfemininehealth.com/products/boric-acid-vaginal-suppositories",
+   "second_check": "600 mg boric acid sold for odor control, but the page cites no studies (only 'clinically studied'); with no real support it falls short of STRONG, and recurrent odor may be BV, which needs evaluation."
   }
  },
  "p-ph-d-feminine-health-creatine-menopause-relief": {
@@ -4818,7 +5017,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "Made for sleep, and its ingredients show small sleep benefits in trials, but at lower doses than studied and without a study of this blend.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/34559859/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/34559859/",
+   "second_check": "confirmed"
   },
   "mood.general_anxiety": {
    "level": "ADJACENT",
@@ -4878,7 +5078,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "Rael markets it for regular cycles, and inositol at a 40:1 ratio made cycles more regular in women with PCOS.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/36703143/",
+   "second_check": "confirmed"
   },
   "fertility.support": {
    "level": "ADJACENT",
@@ -4919,12 +5120,14 @@ export const NEED_MAP_NOV16 = {
   "digestive.nausea": {
    "level": "SECONDARY",
    "why": "B6 eased pregnancy nausea more than placebo in a trial of 25 mg tablets, and ACOG recommends it under a doctor's care.",
-   "source": "https://ods.od.nih.gov/factsheets/VitaminB6-Consumer/"
+   "source": "https://ods.od.nih.gov/factsheets/VitaminB6-Consumer/",
+   "second_check": "confirmed"
   },
   "cycle.pms": {
    "level": "SECONDARY",
    "why": "A review of 9 trials found B6 helped overall PMS symptoms, though the trials were low quality.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/10334745/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/10334745/",
+   "second_check": "confirmed"
   },
   "mood.cycle_related": {
    "level": "ADJACENT",
@@ -4970,7 +5173,8 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "Its main ingredient, EstroG-100, lowered menopause symptom scores in small placebo-controlled trials, though this exact formula is untested.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/21887807/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/21887807/",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "ADJACENT",
@@ -4987,7 +5191,8 @@ export const NEED_MAP_NOV16 = {
   "sleep.trouble": {
    "level": "SECONDARY",
    "why": "Made for sleep with melatonin, which modestly shortens time to fall asleep; the full blend is untested.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/23691095/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/23691095/",
+   "second_check": "confirmed"
   },
   "vasomotor.hot_flashes": {
    "level": "ADJACENT",
@@ -5064,21 +5269,24 @@ export const NEED_MAP_NOV16 = {
  },
  "p-urban-moonshine-original-digestive-bitters-original-bitters": {
   "bloating.digestive": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Made for occasional bloating and indigestion, but evidence for herbal bitters is weak and indirect.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/37323050/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/37323050/",
+   "second_check": "The source is a Cochrane review of non-Chinese herbs for functional dyspepsia (very low certainty) that never covers bitters or bloating; only ginger (also in the blend) shows a low-certainty dyspepsia effect."
   },
   "bloating.unspecified": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "The brand sells it for occasional bloating, but no trial has tested bitters for bloating itself.",
-   "source": "https://urbanmoonshine.com/products/original-bitters"
+   "source": "https://urbanmoonshine.com/products/original-bitters",
+   "second_check": "The brand markets it for occasional gas/bloating but cites no studies, only traditional use; there is no trial support for bloating."
   }
  },
  "p-wellbel-women-hair-skin-and-nails-supplement-bundle-listed-as-wellbe": {
   "hair.loss": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Made for thinning hair in women 45+; saw palmetto has limited supportive evidence, and the brand's results come from its own user survey.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/33313047/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33313047/",
+   "second_check": "Saw palmetto review (5 RCTs + 2 cohorts, oral 100-320 mg) found limited, low-quality evidence with sex not specified; Wellbel hides saw palmetto in a proprietary blend, and its results are a 192-user internal survey."
   },
   "menopause.body_changes": {
    "level": "ADJACENT",
@@ -5090,7 +5298,8 @@ export const NEED_MAP_NOV16 = {
   "urinary.recurrent_uti": {
    "level": "SECONDARY",
    "why": "Designed to help prevent repeat UTIs; cranberry has modest, inconsistent evidence, and a large trial found d-mannose alone did not cut recurrences.",
-   "source": "https://www.nccih.nih.gov/health/cranberry"
+   "source": "https://www.nccih.nih.gov/health/cranberry",
+   "second_check": "confirmed"
   }
  },
  "p-womaness-active-glow-hair-skin-joint-dietary-supplement": {
@@ -5121,7 +5330,8 @@ export const NEED_MAP_NOV16 = {
   "skin.acne": {
    "level": "SECONDARY",
    "why": "A meta-analysis found zinc supplements reduced inflamed acne bumps, though it is not a first-line acne treatment.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/32860489/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/32860489/",
+   "second_check": "confirmed"
   },
   "hormonal.general": {
    "level": "REMOVE",
@@ -5278,24 +5488,28 @@ export const NEED_MAP_NOV16 = {
   "vasomotor.hot_flashes": {
    "level": "SECONDARY",
    "why": "A menopause-trained clinician can prescribe hormone therapy, the most effective treatment for hot flashes.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671"
+   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671",
+   "second_check": "confirmed"
   },
   "vasomotor.night_sweats": {
    "level": "SECONDARY",
    "why": "Night sweats respond to the same hormone and non-hormone treatments a menopause clinician can prescribe.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671"
+   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671",
+   "second_check": "confirmed"
   },
   "vaginal.dryness": {
-   "level": "SECONDARY",
+   "level": "ADJACENT",
    "why": "Menopause clinicians can assess dryness and prescribe vaginal estrogen if needed.",
-   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671"
+   "source": "https://www.mayoclinic.org/diseases-conditions/perimenopause/diagnosis-treatment/drc-20354671",
+   "second_check": "Mayo supports vaginal estrogen for dryness, but Elektra's pages never mention vaginal dryness or vaginal estrogen (only general menopause care and 'sexual health' education)."
   }
  },
  "p-gennev-registered-dietitian-nutritionist-rdn-visits": {
   "metabolic.weight": {
    "level": "SECONDARY",
    "why": "Dietitians help with meal planning, activity and habits that support weight management in midlife.",
-   "source": "https://www.gennev.com/about/registered-dietitian-nutritionists/"
+   "source": "https://www.gennev.com/about/registered-dietitian-nutritionists/",
+   "second_check": "confirmed"
   },
   "vasomotor.hot_flashes": {
    "level": "ADJACENT",
@@ -5317,7 +5531,8 @@ export const NEED_MAP_NOV16 = {
   "metabolic.weight": {
    "level": "STRONG",
    "why": "The program pairs a dietitian with an obesity-medicine doctor who can prescribe Wegovy or Zepbound, which caused 15-21% weight loss in large trials.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/35658024/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/35658024/",
+   "second_check": "confirmed"
   }
  },
  "p-twentyeight-health-online-prenatal-care-visit-plus-prenatal-vitamins": {
@@ -5400,7 +5615,8 @@ export const NEED_MAP_NOV16 = {
   "cycle.irregular": {
    "level": "SECONDARY",
    "why": "OvuSense is built to track ovulation in irregular cycles, including PCOS, by confirming whether and when ovulation happened.",
-   "source": "https://www.ovusense.com/advanced-fertility-monitor/"
+   "source": "https://www.ovusense.com/advanced-fertility-monitor/",
+   "second_check": "confirmed"
   }
  }
 };
