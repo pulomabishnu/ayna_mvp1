@@ -330,7 +330,13 @@ const AGENCY_VOICE = /\b(nih|nccih|acog|cdc|fda|who|nhs|mayo clinic|research|stu
 const HEDGED_SIDE = /\bmay (improve|help|support|reduce|ease)\b[^.]*\bwhen (combined|paired|taken|used) with\b/;
 const FOUNDER_STORY = /\b(started|founded|founder|co-founded|after (her|their|his) own|her own|launched)\b/;
 let RULES_CACHE = null;
-const rulesInOrder = () => (RULES_CACHE ||= [...RELEVANCE_RULES.filter((r) => !r.fillOnly), ...RELEVANCE_RULES.filter((r) => r.fillOnly)]);
+// `late` rules run after the fillOnly ones, so a modest research link (nov16_research) can only
+// raise a need, never block a fillOnly rule (e.g. marketed_for) from setting a higher level.
+const rulesInOrder = () => (RULES_CACHE ||= [
+  ...RELEVANCE_RULES.filter((r) => !r.fillOnly && !r.late),
+  ...RELEVANCE_RULES.filter((r) => r.fillOnly),
+  ...RELEVANCE_RULES.filter((r) => r.late),
+]);
 const MARKETED_VERB = /\b(for|relieve[sd]?|relief|reduce[sd]?|ease[sd]?|eases|support[sd]?|help(s|ed)?|control|targets?|soothe[sd]?|balance[sd]?|fights?|calms?|eliminate[sd]?|banish|manage[sd]?|formulated|designed|made|marketed|aimed)\b/;
 const INTIMATE = (f) => ['intimate-care', 'supplement', 'diagnostics', 'test'].includes(f.cat) || f.fn('vaginal-health');
 const INGESTIBLE_OR_DEVICE = (f) => !PERIOD_CATEGORIES.has(f.cat) && !['skincare', 'skin', 'body-care', 'hair'].includes(f.cat);
@@ -733,7 +739,7 @@ export const RELEVANCE_RULES = [
   // Hot flashes, night sweats and menopause body changes count only with menopause context (as the
   // other menopause rules do); pregnancy-category products count for other needs only when she is pregnant.
   // REMOVE caps a wrong existing link to 0.
-  { id: 'nov16_research', why: 'ayna research: what this product can help manage.',
+  { id: 'nov16_research', late: true, why: 'ayna research: what this product can help manage.',
     when: (f) => Boolean(NEED_MAP_NOV16[f.id]),
     set: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
       .filter(([, e]) => e.level !== 'REMOVE')
