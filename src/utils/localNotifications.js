@@ -1,41 +1,74 @@
 import { LocalNotifications as Plugin } from '@capacitor/local-notifications';
+import { allowedType, soundFor, typeInfo } from './notifyCategories.js';
 
 /**
- * Nov 25 (founder: "do the notifs buzz / make a noise?"). On iOS the local-notifications plugin only sets a
- * sound when one is given, and with no sound a reminder arrives silently: no tone, no vibration. Every
- * reminder now asks for the system default, which also vibrates when the phone is on silent. (A sound name
- * the app doesn't bundle makes iOS play its default tone.) Push already sends sound: 'default' (api/_apns.js).
+ * Every reminder the app schedules on her phone goes through here (Nov 25, founder: "notifs for many different
+ * things", "in settings you can turn off different categories", sounds only for what's worth opening).
+ * - Each one has a type (notifyCategories.js): from extra.type, or worked out from where it opens.
+ * - A category she turned off isn't scheduled at all.
+ * - Its sound is ayna's sound for that type (ios/App/App/ayna-*.caf), or none: likes, follows, nudges and offers
+ *   arrive quietly in Notification Center ("passive"). Her own reminders are Time Sensitive.
+ * - iOS groups them by category.
+ * Her choices are cached on the phone (Settings writes them) so reminders can be filtered offline.
  */
-// Nov 25 (founder): ayna's own notification sound, bundled in the iPhone app (ios/App/App/ayna-notify.caf,
-// 3.3 s, from Ameera's upload). If iOS can't find it, it plays the default tone.
-export const NOTIFICATION_SOUND = 'ayna-notify.caf';
+export const PREFS_KEY = 'ayna_notify_prefs_v1';
+export function readNotifyPrefs() {
+  try { const v = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+export function writeNotifyPrefs(prefs) {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs || {})); } catch { /* private mode */ }
+}
 
-/**
- * Nov 25 (founder: "use all these" notification types). Lock Screen, Notification Center and banners come with
- * the alert permission. On top of that, each reminder gets:
- * - a thread, so iOS groups them by kind (reminders, daily rundown, Pro, updates);
- * - Time Sensitive for the reminders she set herself (medicines, products, plan), so they come through a Focus
- *   or a Scheduled Summary. Apple reserves Time Sensitive for things that matter right now, so nudges and Pro
- *   notices stay at the normal level.
- */
-const THREADS = { routine: 'ayna-reminders', today: 'ayna-updates', pro: 'ayna-pro' };
+/** The type of a local notification, from its extra. */
+export function localType(n) {
+  const extra = n?.extra || {};
+  if (extra.type) return extra.type;
+  if (extra.rundown) return 'rundown';
+  if (extra.route === 'routine') return 'reminder';
+  if (extra.route === 'pro') return 'pro';
+  return 'nudge';
+}
 
-export function withSound(options) {
+const LEVEL = { active: 'active', passive: 'passive', timeSensitive: 'timeSensitive' };
+
+export function withSound(options, prefs = readNotifyPrefs()) {
   if (!options || !Array.isArray(options.notifications)) return options;
   return {
     ...options,
-    notifications: options.notifications.map((n) => {
-      const route = n?.extra?.route;
-      const thread = n?.extra?.rundown ? 'ayna-rundown' : THREADS[route] || 'ayna';
-      return { sound: NOTIFICATION_SOUND, threadIdentifier: thread, ...(route === 'routine' ? { interruptionLevel: 'timeSensitive' } : {}), ...n };
+    notifications: options.notifications.filter((n) => allowedType(localType(n), prefs)).map((n) => {
+      const type = localType(n);
+      const info = typeInfo(type);
+      const sound = soundFor(type, prefs);
+      return {
+        ...(sound ? { sound } : {}),
+        threadIdentifier: `ayna-${info.category}`,
+        interruptionLevel: LEVEL[info.level] || 'active',
+        ...n,
+        extra: { ...(n.extra || {}), type },
+      };
     }),
   };
 }
 
-/** Same plugin, but schedule() always asks for a sound. Use this instead of importing the plugin directly. */
+/** After she turns a category off: cancel what's already waiting in it. */
+export async function cancelDisabled(prefs = readNotifyPrefs()) {
+  try {
+    const pending = await Plugin.getPending();
+    const off = (pending?.notifications || []).filter((n) => !allowedType(localType(n), prefs));
+    if (off.length) await Plugin.cancel({ notifications: off.map((n) => ({ id: n.id })) });
+    return off.length;
+  } catch { return 0; }
+}
+
+/** Same plugin, but schedule() applies her categories, sounds and levels. Use this instead of the plugin. */
 export const LocalNotifications = new Proxy(Plugin, {
   get(target, key) {
-    if (key === 'schedule') return (options) => target.schedule(withSound(options));
+    if (key === 'schedule') {
+      return (options) => {
+        const next = withSound(options);
+        return next?.notifications?.length === 0 ? Promise.resolve({ notifications: [] }) : target.schedule(next);
+      };
+    }
     const value = target[key];
     return typeof value === 'function' ? value.bind(target) : value;
   },

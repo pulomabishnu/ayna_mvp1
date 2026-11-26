@@ -18,6 +18,11 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A1F0C0DE2026111600000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026111600000001 /* PrivacyInfo.xcprivacy */; };
 		A1F0C0DE2026112500000002 /* ayna-notify.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000001 /* ayna-notify.caf */; };
+		A1F0C0DE2026112500000102 /* ayna-rundown.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000101 /* ayna-rundown.caf */; };
+		A1F0C0DE2026112500000112 /* ayna-discovery.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000111 /* ayna-discovery.caf */; };
+		A1F0C0DE2026112500000122 /* ayna-match.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000121 /* ayna-match.caf */; };
+		A1F0C0DE2026112500000132 /* ayna-community.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000131 /* ayna-community.caf */; };
+		A1F0C0DE2026112500000142 /* ayna-reminder.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2026112500000141 /* ayna-reminder.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +39,11 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A1F0C0DE2026111600000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1F0C0DE2026112500000001 /* ayna-notify.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-notify.caf"; sourceTree = "<group>"; };
+		A1F0C0DE2026112500000101 /* ayna-rundown.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-rundown.caf"; sourceTree = "<group>"; };
+		A1F0C0DE2026112500000111 /* ayna-discovery.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-discovery.caf"; sourceTree = "<group>"; };
+		A1F0C0DE2026112500000121 /* ayna-match.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-match.caf"; sourceTree = "<group>"; };
+		A1F0C0DE2026112500000131 /* ayna-community.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-community.caf"; sourceTree = "<group>"; };
+		A1F0C0DE2026112500000141 /* ayna-reminder.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ayna-reminder.caf"; sourceTree = "<group>"; };
 		A7E5C0012FF0000100A1B2C3 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -78,6 +88,11 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				A1F0C0DE2026111600000001 /* PrivacyInfo.xcprivacy */,
 				A1F0C0DE2026112500000001 /* ayna-notify.caf */,
+				A1F0C0DE2026112500000101 /* ayna-rundown.caf */,
+				A1F0C0DE2026112500000111 /* ayna-discovery.caf */,
+				A1F0C0DE2026112500000121 /* ayna-match.caf */,
+				A1F0C0DE2026112500000131 /* ayna-community.caf */,
+				A1F0C0DE2026112500000141 /* ayna-reminder.caf */,
 				A7E5C0012FF0000100A1B2C3 /* App.entitlements */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
@@ -160,6 +175,11 @@
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				A1F0C0DE2026111600000002 /* PrivacyInfo.xcprivacy in Resources */,
 				A1F0C0DE2026112500000002 /* ayna-notify.caf in Resources */,
+				A1F0C0DE2026112500000102 /* ayna-rundown.caf in Resources */,
+				A1F0C0DE2026112500000112 /* ayna-discovery.caf in Resources */,
+				A1F0C0DE2026112500000122 /* ayna-match.caf in Resources */,
+				A1F0C0DE2026112500000132 /* ayna-community.caf in Resources */,
+				A1F0C0DE2026112500000142 /* ayna-reminder.caf in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,

@@ -61,13 +61,15 @@ export const DEAD_TOKEN_REASONS = new Set(['BadDeviceToken', 'Unregistered', 'De
  * Resolves to [{ deviceToken, ok, status, reason }] — never throws for a
  * per-token failure.
  */
-export async function sendPush(deviceTokens, { title, body, data = {} }, { connect = http2.connect } = {}) {
+export async function sendPush(deviceTokens, { title, body, data = {}, aps = null }, { connect = http2.connect } = {}) {
   const tokens = [...new Set((deviceTokens || []).filter(Boolean))];
   if (!tokens.length) return [];
   if (!apnsConfigured()) return tokens.map((deviceToken) => ({ deviceToken, ok: false, status: 0, reason: 'apns_not_configured' }));
 
   // PCOS is now PMOS in everything people read, push alerts included.
-  const payload = JSON.stringify({ aps: { alert: { title: renamePcos(title), body: renamePcos(body) }, sound: 'ayna-notify.caf' }, ...data });
+  // Nov 25: each type brings its own sound and delivery level (src/utils/notifyCategories.js apsFor); a push with
+  // none gets ayna's signature sound.
+  const payload = JSON.stringify({ aps: { alert: { title: renamePcos(title), body: renamePcos(body) }, ...(aps || { sound: 'ayna-rundown.caf' }) }, ...data });
   const jwt = providerToken();
   const topic = process.env.APNS_BUNDLE_ID || DEFAULT_BUNDLE_ID;
   const client = connect(apnsHost());

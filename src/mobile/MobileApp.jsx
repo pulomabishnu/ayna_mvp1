@@ -771,6 +771,8 @@ export default function MobileApp() {
     setAskAynaOpen(false);
     if (route.screen === 'today') { setOverlay(null); setScreen('today'); return; }
     // Nov 16: community pushes open her Community updates (who followed, replied, sent a friend request).
+    if (route.screen === 'saved') { setOverlay(null); setScreen('saved'); return; }
+    if (route.screen === 'community-post') { setOverlay(null); setCommunitySeed({ postId: route.postId, token: Date.now() }); setScreen('community'); return; }
     if (route.screen === 'community') { setOverlay(null); setCommunitySeed(null); setScreen('community'); setTimeout(() => { try { window.dispatchEvent(new CustomEvent('ayna:open-community-notifications')); } catch { /* old browser */ } }, 350); return; }
     if (route.screen === 'product') {
       const item = getProductById(route.productId) || ALL_PRODUCTS.find((p) => String(p.id) === route.productId);

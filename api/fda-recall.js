@@ -1,4 +1,5 @@
 /* global process */
+import { apsFor } from '../src/utils/notifyCategories.js';
 import { createClient } from '@supabase/supabase-js';
 import twilio from 'twilio';
 import { apnsConfigured, pushToUser } from './_apns.js';
@@ -510,6 +511,7 @@ async function notifyUsersOfRecall(admin, { productId, productName, recallSignat
           title: RECALL_ALERT_TITLE,
           body: RECALL_ALERT_BODY,
           data: { type: 'recall', productId },
+          aps: apsFor('recall'),
         });
         delivered = push.sent > 0;
       } catch (e) {

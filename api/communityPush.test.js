@@ -23,3 +23,24 @@ describe('community phone notifications (Nov 16)', () => {
     expect(stats).toMatchObject({ found: 2, sent: 1, dropped: 1 });
   });
 });
+
+describe('Nov 25: community pushes follow her categories and open the exact thing', async () => {
+  const { communityPushFor: forRow } = await import('./_communityPush.js');
+  const { allowedType, apsFor } = await import('../src/utils/notifyCategories.js');
+  it('a reply opens that post, with the community sound', () => {
+    expect(forRow({ type: 'reply', post_id: 'p1' }, { username: 'sam' }).data).toMatchObject({ route: 'community', postId: 'p1' });
+    expect(apsFor('reply')).toMatchObject({ sound: 'ayna-community.caf', 'interruption-level': 'active' });
+  });
+  it('a recommended product opens that product', () => {
+    expect(forRow({ type: 'recommendation', product_id: 'p-x' }).data.productId).toBe('p-x');
+  });
+  it('likes and follows arrive quietly', () => {
+    expect(apsFor('helpful')).toEqual({ 'interruption-level': 'passive', 'thread-id': 'ayna-community' });
+  });
+  it('community off: nothing is sent; safety recalls still are', () => {
+    const prefs = { categories: { community: false } };
+    expect(allowedType('reply', prefs)).toBe(false);
+    expect(allowedType('recall', prefs)).toBe(true);
+    expect(allowedType('recall', { notificationsEnabled: false })).toBe(false);
+  });
+});

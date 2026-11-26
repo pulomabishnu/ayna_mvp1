@@ -13,6 +13,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { verifyUser } from './_usageLimit.js';
 import { verifyUserWithRls } from './_userScopedSupabase.js';
+// Her notification categories (src/utils/notifyCategories.js): { health: false, ... }. Missing means on.
+import { CATEGORY_IDS } from '../src/utils/notifyCategories.js';
 
 const DELIVERY_CHANNELS = new Set(['push', 'sms', 'email']);
 const BOOLEAN_FIELDS = [
@@ -29,7 +31,12 @@ const BOOLEAN_FIELDS = [
   // Opt-in, column default false; not in DEFAULT_PREFERENCES for the same reason.
   'ask_health_data_enabled',
   'quiet_hours_enabled',
+  // Nov 25 (supabase/migrations/20261125230000_notification_categories.sql): ayna's sounds on/off and discreet
+  // previews. Both default on.
+  'sounds_enabled',
+  'discreet_enabled',
 ];
+
 const TIME_HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const TEXT_SIZE_MIN = 0;
 const TEXT_SIZE_MAX = 3;
@@ -82,6 +89,10 @@ function toClientShape(row, phoneVerified) {
     quietHoursStart: row.quiet_hours_start,
     quietHoursEnd: row.quiet_hours_end,
     textSizeIndex: row.text_size_index,
+    // Nov 25: missing columns (migration not run yet) read as the defaults: every category on, sounds on, discreet on.
+    categories: Object.fromEntries(CATEGORY_IDS.map((id) => [id, row.categories?.[id] !== false])),
+    soundsEnabled: row.sounds_enabled !== false,
+    discreetEnabled: row.discreet_enabled !== false,
     phoneVerified,
   };
 }
@@ -191,6 +202,18 @@ export default async function handler(req, res) {
       }
       patch[field] = body[field];
     }
+  }
+  if (body?.categories !== undefined) {
+    const c = body.categories;
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return res.status(400).json({ error: 'invalid_categories' });
+    const clean = {};
+    for (const [k, v] of Object.entries(c)) {
+      if (!CATEGORY_IDS.includes(k) || typeof v !== 'boolean') return res.status(400).json({ error: 'invalid_categories' });
+      clean[k] = v;
+    }
+    // Merged with what she already chose, so turning one off never resets another.
+    const { data: cur } = await db.from('notification_preferences').select('categories').eq('user_id', user.id).maybeSingle();
+    patch.categories = { ...(cur?.categories && typeof cur.categories === 'object' ? cur.categories : {}), ...clean };
   }
   if (body?.text_size_index !== undefined) {
     const n = body.text_size_index;

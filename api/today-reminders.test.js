@@ -57,7 +57,7 @@ describe('today reminders', () => {
     const pushes = [];
     const stats = await sweep(admin, { now: EVENING, push: async (_a, uid, msg) => { pushes.push({ uid, msg }); return { sent: 1 }; } });
     expect(pushes).toHaveLength(1);
-    expect(pushes[0].msg).toBe(PUSH_MESSAGE);
+    expect(pushes[0].msg).toMatchObject({ ...PUSH_MESSAGE, aps: { sound: 'ayna-reminder.caf', 'interruption-level': 'time-sensitive' } });
     expect(stats.sent).toBe(1);
     expect(updates.find((u) => u.id === 'b')).toMatchObject({ status: 'skipped', skip_reason: 'daily_cap' });
   });

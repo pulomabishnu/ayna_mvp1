@@ -7,7 +7,11 @@ vi.mock('./_rateLimit.js', () => ({ getClientIp: () => '1.1.1.1', rateLimit: asy
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: (table) => ({
-      select: () => ({ eq: async () => ({ data: table === 'device_tokens' ? state.tokens : state.off, error: null }) }),
+      // Preferences are read whole (Nov 25: the Offers switch); people in state.off have notifications off.
+      select: () => {
+        const out = { data: table === 'device_tokens' ? state.tokens : state.off.map((o) => ({ notifications_enabled: false, ...o })), error: null };
+        return { eq: async () => out, then: (ok, bad) => Promise.resolve(out).then(ok, bad) };
+      },
       delete: () => ({ in: async (_c, ids) => { state.deleted.push(...ids); return { error: null }; } }),
     }),
   }),
@@ -53,5 +57,16 @@ describe('/api/push-broadcast', () => {
     vi.stubEnv('ADMIN_PUSH_SECRET', '');
     const r = await call('POST', { title: 'Hi', body: 'There', password: 'x', action: 'send' });
     expect(r.body).toContain('ADMIN_PUSH_SECRET');
+  });
+});
+
+describe('Nov 25: announcements respect the Offers switch', () => {
+  it('skips people who turned Offers & announcements off', async () => {
+    const { audienceTokens } = await import('./push-broadcast.js');
+    state.tokens = [{ device_token: 'a', user_id: 'u1' }, { device_token: 'b', user_id: 'u2' }];
+    state.off = [{ user_id: 'u2', notifications_enabled: true, categories: { offers: false } }];
+    const { createClient } = await import('@supabase/supabase-js');
+    const out = await audienceTokens(createClient());
+    expect(out.tokens).toEqual(['a']);
   });
 });

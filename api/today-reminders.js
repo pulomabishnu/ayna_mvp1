@@ -20,6 +20,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { verifyUser } from './_usageLimit.js';
 import { apnsConfigured, pushToUser } from './_apns.js';
+import { allowedType, apsFor } from '../src/utils/notifyCategories.js';
 import { communitySweep } from './_communityPush.js';
 
 export const KINDS = new Set(['tonight', 'follow_up', 'rundown', 'saved']);
@@ -31,6 +32,11 @@ export const RUNDOWN_PUSH_MESSAGE = Object.freeze({ title: 'ayna', body: 'Your d
 // nothing about what it is.
 export const SAVED_PUSH_MESSAGE = Object.freeze({ title: 'ayna', body: 'Something you saved is waiting', data: { route: 'saved' } });
 export const messageFor = (kind) => (kind === 'rundown' ? RUNDOWN_PUSH_MESSAGE : kind === 'saved' ? SAVED_PUSH_MESSAGE : PUSH_MESSAGE);
+// Nov 25: which notification type each reminder is (src/utils/notifyCategories.js). "Remind me tonight / later"
+// are reminders she asked for; the morning rundown is the rundown.
+export const TYPE_FOR_KIND = { rundown: 'rundown', saved: 'reminder', tonight: 'reminder', follow_up: 'reminder' };
+/** The push for one reminder, with her sound and delivery level. */
+export const pushFor = (kind, prefs = {}) => { const type = TYPE_FOR_KIND[kind] || 'reminder'; return { ...messageFor(kind), aps: apsFor(type, prefs) }; };
 const MAX_AHEAD_MS = 120 * 86400000;
 const MAX_SCHEDULED = 30;
 const PAGE = 300;
@@ -71,6 +77,7 @@ export function inQuietHours(hhmm, start, end) {
  */
 export function planDelivery(row, prefs = {}, sentDays = new Set(), now = Date.now()) {
   if (prefs.notificationsEnabled === false) return { action: 'skip', reason: 'notifications_off' };
+  if (!allowedType(TYPE_FOR_KIND[row.kind] || 'reminder', prefs)) return { action: 'skip', reason: 'category_off' };
   // Nov 16: push was never set up on the server, so old reminders piled up. A reminder more than 6 hours late is
   // dropped, never sent the day push turns on.
   if (Number.isFinite(Date.parse(row.send_at)) && now - Date.parse(row.send_at) > 6 * 3600000) return { action: 'skip', reason: 'stale' };
@@ -118,11 +125,13 @@ async function schedule(req, res) {
   return res.status(200).json({ ok: true, id: data?.id || null });
 }
 
-async function prefsFor(admin, userIds) {
-  const { data } = await admin.from('notification_preferences')
-    .select('user_id, notifications_enabled, quiet_hours_enabled, quiet_hours_start, quiet_hours_end').in('user_id', userIds);
+export async function prefsFor(admin, userIds) {
+  // select('*'): the Nov 25 columns (categories, sounds) may not exist yet; missing reads as the defaults.
+  const { data } = await admin.from('notification_preferences').select('*').in('user_id', userIds);
   return new Map((data || []).map((r) => [r.user_id, {
     notificationsEnabled: r.notifications_enabled !== false,
+    categories: r.categories || {},
+    soundsEnabled: r.sounds_enabled !== false,
     quietHoursEnabled: r.quiet_hours_enabled === true,
     quietHoursStart: r.quiet_hours_start || '22:00',
     quietHoursEnd: r.quiet_hours_end || '07:00',
@@ -157,7 +166,7 @@ export async function sweep(admin, { now = Date.now(), push = pushToUser } = {})
       continue;
     }
     let result = { sent: 0, devices: 0 };
-    try { result = await push(admin, row.user_id, messageFor(row.kind)); } catch { result = { sent: 0, devices: -1 }; }
+    try { result = await push(admin, row.user_id, pushFor(row.kind, prefs.get(row.user_id) || {})); } catch { result = { sent: 0, devices: -1 }; }
     if (result.sent > 0) {
       await admin.from('today_reminders').update({ status: 'sent', sent_at: new Date(now).toISOString() }).eq('id', row.id);
       sentDays.get(row.user_id)?.add(localParts(now, validTz(row.tz) ? row.tz : 'America/New_York').day);
