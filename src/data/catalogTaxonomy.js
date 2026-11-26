@@ -157,7 +157,7 @@ export const MACRO_GROUPS = [
     // 'sleep' is a real distinct category value in the live catalog (e.g. Eight Sleep Pod)
     // alongside 'mental-health', both belong under this chip.
     // "Stress urinary incontinence" is a bladder term, not stress, so pelvic floor and bladder products skip the keyword scan.
-    { id: 'sleep-stress', label: 'Sleep + Stress', categories: ['mental-health', 'sleep'], keywords: ['sleep', 'stress', 'relaxation'], excludeCategories: ['pelvic-floor', 'pelvic-floor-exerciser', 'pelvic-floor-trainer', 'incontinence'] },
+    { id: 'sleep-stress', label: 'Sleep + Stress', categories: ['mental-health', 'sleep'], keywords: ['sleep', 'stress', 'relaxation', 'anxiety'], excludeCategories: ['pelvic-floor', 'pelvic-floor-exerciser', 'pelvic-floor-trainer', 'incontinence'] },
     { id: 'pain-recovery', label: 'Pain + Recovery', categories: ['pain-relief', 'cramp-relief', 'recovery'], keywords: ['pain', 'cramp', 'heat therapy', 'recovery', 'muscle'] },
     // 'test' used to be a bare keyword and matched "clinically tested" (Honey Pot wash),
     // "gynecologist-tested" (Luna wash), and even "testosterone" (spearmint PCOS tea), none

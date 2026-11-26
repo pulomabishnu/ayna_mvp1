@@ -5622,6 +5622,1120 @@ export const NEED_MAP_NOV16 = {
    "source": "https://www.ovusense.com/advanced-fertility-monitor/",
    "second_check": "confirmed"
   }
+ },
+ "p-life-flo-magnesium-lotion-vanilla-scent-8-oz": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Marketed as a bedtime unwind lotion; no evidence the magnesium itself helps sleep.",
+   "source": "https://life-flo.com/products/magnesium-lotion"
+  }
+ },
+ "p-mack-s-pillow-soft-silicone-putty-ear-plugs": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS names earplugs as a way to keep a quiet room when you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-mack-s-slim-fit-soft-foam-ear-plugs": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS names earplugs as a way to keep a quiet room when you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-mack-s-dreamgirl-soft-foam-ear-plugs": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS names earplugs as a way to keep a quiet room when you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-hooga-amber-clip-on-book-light": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "Lets you read at night with very little blue light, which Harvard Health says suppresses melatonin most.",
+   "source": "https://www.health.harvard.edu/staying-healthy/blue-light-has-a-dark-side"
+  }
+ },
+ "p-mellow-sleep-mellow-adjustable-weighted-eye-mask": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS suggests an eye mask to keep your bedroom dark if you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-sleep-or-die-sleep-strips": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Melatonin may help some people fall asleep sooner, though NCCIH calls the insomnia evidence weak.",
+   "source": "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"
+  }
+ },
+ "p-sleep-or-die-saffron-strips": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "Small RCTs found saffron extract improved self-rated sleep quality.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33925432/"
+  }
+ },
+ "p-drowsy-sleep-co-eyelash-protecting-mask": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS suggests an eye mask to keep your bedroom dark if you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-drowsy-sleep-co-featherweight-silk-eye-mask": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "The NHS suggests an eye mask to keep your bedroom dark if you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-drowsy-sleep-co-sleep-s-o-s-pillow-spray": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Aromatherapy may modestly help sleep quality in small trials, though NCCIH calls it unproven.",
+   "source": "https://www.nccih.nih.gov/health/aromatherapy"
+  }
+ },
+ "p-yogi-bedtime-tea": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "A caffeine-free bedtime tea; NCCIH calls valerian evidence inconsistent.",
+   "source": "https://www.nccih.nih.gov/health/valerian"
+  }
+ },
+ "p-traditional-medicinals-nighty-night-extra-tea": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Valerian tea for occasional sleeplessness; NCCIH calls the evidence inconsistent.",
+   "source": "https://www.nccih.nih.gov/health/valerian"
+  }
+ },
+ "p-olly-sleep-blackberry-zen-gummies": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Melatonin may help some people fall asleep sooner, though NCCIH calls the insomnia evidence weak.",
+   "source": "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"
+  }
+ },
+ "p-vitafusion-melatonin-3-mg-sugar-free-gummy-140-gummies": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Melatonin can modestly shorten the time it takes to fall asleep.",
+   "source": "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"
+  }
+ },
+ "p-natural-vitality-calm-powder-orange-16-oz": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "A small, low-certainty meta-analysis found magnesium modestly shortened time to fall asleep.",
+   "source": "https://api.openalex.org/works?search=oral%20magnesium%20supplementation%20insomnia%20older%20adults%20systematic%20review%20meta-analysis"
+  },
+  "pain.cycle_headache": {
+   "level": "ADJACENT",
+   "why": "NIH ODS says magnesium is probably effective for migraine prevention, though doses used often exceed the supplement limit.",
+   "source": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+  }
+ },
+ "p-the-cycle-meno-comfort": {
+  "menopause.body_changes": {
+   "level": "ADJACENT",
+   "why": "Marketed for menopause only; no evidence it eases symptoms and herbal remedies are not recommended for hot flashes.",
+   "source": "https://menopause.org/wp-content/uploads/press-release/nonhormone-therapy-position-statement-release.pdf"
+  }
+ },
+ "p-endosoothe-soothing-tea": {
+  "pain.menstrual_cramp": {
+   "level": "ADJACENT",
+   "why": "Sold for period comfort, but no study shows this tea eases cramps.",
+   "source": "https://endosoothe.co.nz/products/soothing-tea?currency=USD"
+  }
+ },
+ "p-endosoothe-belly-tea": {
+  "bloating.cycle_related": {
+   "level": "ADJACENT",
+   "why": "Marketed for bloating, but no study shows ginger tea eases it.",
+   "source": "https://endosoothe.co.nz/products/belly-tea?currency=USD"
+  },
+  "digestive.nausea": {
+   "level": "ADJACENT",
+   "why": "Ginger may help pregnancy nausea per NCCIH, though at supplement doses, not this tea.",
+   "source": "https://www.nccih.nih.gov/health/ginger",
+   "context": "pregnancy"
+  }
+ },
+ "p-inner-code-cycle-syncing-tea-ritual-kit": {
+  "pain.menstrual_cramp": {
+   "level": "SECONDARY",
+   "why": "The period blend has ginger and fennel, which small trials link to milder cramps.",
+   "source": "https://api.openalex.org/works?search=ginger%20primary%20dysmenorrhea%20meta-analysis%20randomized"
+  },
+  "bloating.cycle_related": {
+   "level": "ADJACENT",
+   "why": "Brand claims less pre-period bloating, without a study of the tea.",
+   "source": "https://weareinnercode.com/products/cycle-synced-tea-ritual"
+  }
+ },
+ "p-salt-xo-women-s-probiotics-50-billion-cfu-cranberry-vaginal-and-urin": {
+  "urinary.recurrent_uti": {
+   "level": "ADJACENT",
+   "why": "Contains cranberry, which can lower repeat UTI risk, but the dose is not disclosed.",
+   "source": "https://www.nccih.nih.gov/health/cranberry"
+  },
+  "vaginal.discharge": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Oral probiotic without strain-specific vaginal evidence.",
+   "source": null
+  },
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Oral probiotic without strain-specific vaginal evidence.",
+   "source": null
+  }
+ },
+ "p-salt-xo-heal-within-boric-acid-suppositories": {
+  "vaginal.yeast": {
+   "level": "SECONDARY",
+   "why": "CDC uses 600 mg vaginal boric acid for recurrent non-albicans yeast infections.",
+   "source": "https://www.cdc.gov/std/treatment-guidelines/candidiasis.htm"
+  },
+  "vaginal.bv": {
+   "level": "ADJACENT",
+   "why": "CDC lists boric acid only within a combined regimen for repeated BV recurrences, based on limited data.",
+   "source": "https://www.cdc.gov/std/treatment-guidelines/bv.htm"
+  },
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "Odor often comes from BV, so relief depends on the cause being treated.",
+   "source": "https://www.cdc.gov/std/treatment-guidelines/bv.htm"
+  }
+ },
+ "p-salt-xo-sweet-release-slippery-elm-vaginal-moisture-support-capsules": {
+  "vaginal.dryness": {
+   "level": "ADJACENT",
+   "why": "Marketed for dryness, but no evidence shows oral slippery elm helps; moisturizers and lubricants are proven options.",
+   "source": "https://medlineplus.gov/druginfo/natural/978.html"
+  }
+ },
+ "p-salt-xo-og-yoni-gel": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  },
+  "vaginal.bv": {
+   "level": "REMOVE",
+   "why": "An external scented wash; its BV claim is not backed by studies, and health agencies advise against scented products.",
+   "source": null
+  },
+  "urinary.recurrent_uti": {
+   "level": "REMOVE",
+   "why": "An external wash does not prevent UTIs; the claim is not backed by studies.",
+   "source": null
+  }
+ },
+ "p-salt-xo-seedless-yoni-gel": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  },
+  "vaginal.bv": {
+   "level": "REMOVE",
+   "why": "An external scented wash; its BV claim is not backed by studies, and health agencies advise against scented products.",
+   "source": null
+  },
+  "urinary.recurrent_uti": {
+   "level": "REMOVE",
+   "why": "An external wash does not prevent UTIs; the claim is not backed by studies.",
+   "source": null
+  }
+ },
+ "p-salt-xo-sensitive-yoni-gel": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  },
+  "vaginal.bv": {
+   "level": "REMOVE",
+   "why": "An external scented wash; its BV claim is not backed by studies, and health agencies advise against scented products.",
+   "source": null
+  },
+  "urinary.recurrent_uti": {
+   "level": "REMOVE",
+   "why": "An external wash does not prevent UTIs; the claim is not backed by studies.",
+   "source": null
+  }
+ },
+ "p-salt-xo-plant-based-foaming-aloe-ph-balancing-wash": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  }
+ },
+ "p-salt-xo-ph-balancing-intimate-yoni-soap-bar": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  }
+ },
+ "p-salt-xo-all-over-wipes": {
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "External washing can help freshness, but strong odor needs a medical check, not a wash.",
+   "source": "https://www.womenshealth.gov/a-z-topics/douching"
+  }
+ },
+ "p-salt-xo-femme-rejuv-oil-for-bikini-line-and-vulva": {
+  "vaginal.irritation": {
+   "level": "ADJACENT",
+   "why": "May ease dryness of outer bikini-line skin, but scented oils can themselves irritate the vulva.",
+   "source": "https://www.health.harvard.edu/blog/vulvar-health-navigating-the-nether-regions-2019040116322"
+  }
+ },
+ "p-salt-xo-citrus-detox-bar": {
+  "skin.acne": {
+   "level": "ADJACENT",
+   "why": "A cleanser for breakout-prone skin, but it lacks the benzoyl peroxide AAD recommends.",
+   "source": "https://www.aad.org/public/diseases/acne/diy/back-acne"
+  }
+ },
+ "p-salt-xo-erotica-shower-gel": {
+  "sexual.libido": {
+   "level": "ADJACENT",
+   "why": "A scented wash may help some relax, but there is no evidence it raises desire.",
+   "source": "https://www.mayoclinic.org/diseases-conditions/low-sex-drive-in-women/diagnosis-treatment/drc-20374561"
+  },
+  "sexual.wellness": {
+   "level": "REMOVE",
+   "why": "A shower gel, not a sexual wellness product.",
+   "source": null
+  }
+ },
+ "p-salt-xo-sensual-desire-body-oil": {
+  "sexual.wellness": {
+   "level": "ADJACENT",
+   "why": "A massage oil for intimacy; it is not a lubricant and is not latex-safe.",
+   "source": "https://www.saltxo.com/products/salt-xo-sensual-desire"
+  },
+  "vaginal.dryness": {
+   "level": "REMOVE",
+   "why": "A scented body oil, not a lubricant; oils can weaken latex condoms.",
+   "source": null
+  },
+  "pain.sexual": {
+   "level": "REMOVE",
+   "why": "A scented body oil, not a lubricant.",
+   "source": null
+  },
+  "sexual.libido": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Marketed for desire; no evidence beyond mood and massage.",
+   "source": null
+  }
+ },
+ "p-lingo-by-abbott-lingo-2-week-plan": {
+  "condition_support.pcos": {
+   "level": "ADJACENT",
+   "why": "Can show glucose responses for people managing insulin resistance, but no study shows it improves PCOS.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/31127824/"
+  },
+  "metabolic.weight": {
+   "level": "ADJACENT",
+   "why": "Self-tracking aid for diet changes; no proven weight benefit.",
+   "source": "https://www.hellolingo.com/products"
+  }
+ },
+ "p-orgain-creatine-powder-fruit-punch": {
+  "fitness.strength": {
+   "level": "STRONG",
+   "why": "Creatine monohydrate increases strength with resistance training in women and men.",
+   "source": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"
+  },
+  "menopause.body_changes": {
+   "level": "ADJACENT",
+   "why": "With resistance training it may help muscle and bone after menopause (review evidence).",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/33800439/"
+  }
+ },
+ "p-alice-mushrooms-zen-x-functional-mushroom-chocolates": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Contains saffron, which has trial evidence for anxiety symptoms, but doses here are unknown.",
+   "source": "https://doi.org/10.1093/nutrit/nuz023"
+  },
+  "mood.low": {
+   "level": "ADJACENT",
+   "why": "Marketed for a calm, boosted mood; saffron has trial support for depressive symptoms, dose unknown.",
+   "source": "https://alicemushrooms.com/products/zen-x-functional-mushroom-chocolates"
+  }
+ },
+ "p-alice-mushrooms-nightcap-nightcap-x-open-mushroom-chocolates": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Made to help you fall asleep; L-theanine has modest trial support for sleep onset and quality.",
+   "source": "https://doi.org/10.1016/j.smrv.2025.102076"
+  }
+ },
+ "p-moon-juice-sleepy-magnesi-om": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Bedtime powder with low-dose melatonin and L-theanine, which have some evidence for falling asleep faster.",
+   "source": "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"
+  }
+ },
+ "p-moon-juice-neuro-magnesi-om": {
+  "cognition.brain_fog": {
+   "level": "SECONDARY",
+   "why": "Marketed for brain fog; Magtein has small trials for memory, but no link to hormone-related fog is shown.",
+   "source": "https://doi.org/10.3389/fnut.2025.1729164"
+  },
+  "cognition.concentration": {
+   "level": "ADJACENT",
+   "why": "Contains caffeine and Magtein for focus; evidence is limited.",
+   "source": "https://moonjuice.com/products/neuro-magnesi-om"
+  }
+ },
+ "p-moon-juice-superhair": {
+  "hair.loss": {
+   "level": "ADJACENT",
+   "why": "A hair supplement, but AAD says most supplements don't change hair growth; minoxidil is first-line.",
+   "source": "https://www.aad.org/public/diseases/hair-loss/types/female-pattern",
+   "second_check": "lowered Nov 30: SECONDARY is stretched: the card itself cites AAD that supplements don't change hair growth without deficiency; HUM Hair"
+  }
+ },
+ "p-arrae-tribiotic": {
+  "bloating.digestive": {
+   "level": "SECONDARY",
+   "why": "Multi-strain probiotic; ODS says some probiotics may ease IBS bloating, but effects are strain-specific.",
+   "source": "https://ods.od.nih.gov/factsheets/Probiotics-HealthProfessional/"
+  },
+  "digestive.gas": {
+   "level": "ADJACENT",
+   "why": "ODS notes flatulence declined with tested probiotics in IBS trials; not this product.",
+   "source": "https://ods.od.nih.gov/factsheets/Probiotics-HealthProfessional/"
+  }
+ },
+ "p-arrae-tone-creatine-gummies-variety-pack": {
+  "fitness.strength": {
+   "level": "SECONDARY",
+   "why": "5 g creatine per serving; ODS says creatine increases strength in women and men with training.",
+   "source": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/",
+   "second_check": "lowered Nov 30: STRONG conflicts with the card's own first citation (Kazeminasab 2025): gains seen in men were not observed in women (sm"
+  }
+ },
+ "p-hum-nutrition-private-party-vaginal-probiotic-uti-support": {
+  "urinary.recurrent_uti": {
+   "level": "SECONDARY",
+   "why": "Contains cranberry, which may lower repeat UTI risk in women (NCCIH), though the dose here is not stated.",
+   "source": "https://www.nccih.nih.gov/health/cranberry"
+  },
+  "vaginal.odor": {
+   "level": "ADJACENT",
+   "why": "Brand claims odor and pH support based on a small survey; see a doctor for a new fishy odor (possible BV).",
+   "source": "https://www.humnutrition.com/product/54/private-party-vaginal-probiotic"
+  }
+ },
+ "p-hum-nutrition-fan-club-menopause-perimenopause-relief": {
+  "vasomotor.hot_flashes": {
+   "level": "STRONG",
+   "why": "Menopause-only: ERr 731 and a small product RCT showed fewer hot flashes and menopause complaints.",
+   "source": "https://doi.org/10.3389/fphar.2026.1831343"
+  },
+  "vasomotor.night_sweats": {
+   "level": "SECONDARY",
+   "why": "Menopause-only: night sweats are vasomotor symptoms targeted by the same extract.",
+   "source": "https://www.humnutrition.com/product/75/fan-club"
+  },
+  "menopause.body_changes": {
+   "level": "SECONDARY",
+   "why": "Menopause-only: marketed for 11 peri/menopause symptoms.",
+   "source": "https://www.humnutrition.com/product/75/fan-club"
+  }
+ },
+ "p-hum-nutrition-dream-team-magnesium-with-l-theanine": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "Melatonin-free bedtime powder; L-theanine has modest evidence for falling asleep faster.",
+   "source": "https://doi.org/10.1016/j.smrv.2025.102076"
+  }
+ },
+ "p-hum-nutrition-beauty-zzzz-melatonin-for-restful-sleep": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "3 mg melatonin can help you fall asleep when sleep timing is off (NCCIH); weak for chronic insomnia.",
+   "source": "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know"
+  }
+ },
+ "p-hum-nutrition-mighty-night-overnight-skin-renewal": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Contains valerian, passionflower and hops, but evidence is inconsistent and AASM advises against valerian for chronic insomnia.",
+   "source": "https://www.nccih.nih.gov/health/valerian"
+  }
+ },
+ "p-hum-nutrition-big-chill-stress-focus-supplement": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Marketed for stress symptoms; NCCIH says rhodiola evidence is not reliable enough to judge.",
+   "source": "https://www.nccih.nih.gov/health/rhodiola"
+  }
+ },
+ "p-hum-nutrition-ashwagandha-calm-gummies": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Marketed for stress; NCCIH says ashwagandha's effect on anxiety is unclear.",
+   "source": "https://www.nccih.nih.gov/health/ashwagandha"
+  }
+ },
+ "p-hum-nutrition-gut-instinct": {
+  "bloating.digestive": {
+   "level": "ADJACENT",
+   "why": "General probiotic; ODS says some strains may ease IBS bloating, but this blend is untested.",
+   "source": "https://ods.od.nih.gov/factsheets/Probiotics-HealthProfessional/"
+  }
+ },
+ "p-hum-nutrition-skin-squad-pre-probiotic-for-clear-skin": {
+  "skin.acne": {
+   "level": "SECONDARY",
+   "why": "Probiotics modestly reduced acne lesions in a systematic review; best as an add-on to standard care.",
+   "source": "https://doi.org/10.1007/s13555-026-01659-4"
+  }
+ },
+ "p-hum-nutrition-daily-cleanse": {
+  "skin.acne": {
+   "level": "ADJACENT",
+   "why": "Marketed for breakouts, but evidence is a 29-person brand survey.",
+   "source": "https://www.humnutrition.com/product/2/daily-cleanse"
+  }
+ },
+ "p-hum-nutrition-hair-strong-gummies": {
+  "hair.loss": {
+   "level": "ADJACENT",
+   "why": "Sold for thinning hair, but its only trial is brand-sponsored and unpublished, and ODS calls biotin evidence for hair weak.",
+   "source": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/"
+  }
+ },
+ "p-hum-nutrition-b12-turbo": {
+  "energy.fatigue": {
+   "level": "SECONDARY",
+   "why": "Fatigue is a sign of B12 deficiency; ODS says B12 only helps energy when you are low in it.",
+   "source": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"
+  }
+ },
+ "p-azo-bladder-control-with-go-less": {
+  "urinary.urgency": {
+   "level": "ADJACENT",
+   "why": "Sold for occasional urgency; plant-extract evidence for overactive bladder is early, and NIDDK starts with bladder training and pelvic floor exercises.",
+   "source": "https://doi.org/10.1186/s13020-024-00884-3"
+  },
+  "urinary.frequency": {
+   "level": "ADJACENT",
+   "why": "Sold for occasional frequency; evidence for these plant extracts is limited.",
+   "source": "https://doi.org/10.1186/s13020-024-00884-3"
+  }
+ },
+ "p-intimate-rose-freeze-dried-aloe-vera-supplement-capsules-with-d-mann": {
+  "pain.pelvic": {
+   "level": "ADJACENT",
+   "why": "Sold for IC bladder pain; aloe is widely used by IC patients but lacks strong trials.",
+   "source": "https://doi.org/10.1097/ju.0000000000001965.08"
+  },
+  "cycle.pms": {
+   "level": "REMOVE",
+   "why": "No PMS evidence for aloe.",
+   "source": null
+  },
+  "mood.cycle_related": {
+   "level": "REMOVE",
+   "why": "No PMS evidence for aloe.",
+   "source": null
+  }
+ },
+ "p-elix-daily-harmony": {
+  "mood.low": {
+   "level": "ADJACENT",
+   "why": "The base formula Xiao Yao San helped depression only as an add-on to antidepressants in small, biased trials (MSKCC).",
+   "source": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/xiao-yao-san"
+  }
+ },
+ "p-elix-yin-time": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Its key herb jujube seed is the base of a formula that improved insomnia in mixed-quality trials; this product isn't studied.",
+   "source": "https://doi.org/10.26355/eurrev_202211_30388"
+  }
+ },
+ "p-arrae-calm": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "L-theanine eased stress and anxiety scores in a small 4-week RCT; passionflower evidence is limited (NCCIH).",
+   "source": "https://doi.org/10.3390/nu11102362"
+  }
+ },
+ "p-arrae-sleep": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Herbal sleep blend; NCCIH notes the AASM recommends against valerian for chronic insomnia, so CBT-I comes first.",
+   "source": "https://www.nccih.nih.gov/health/valerian"
+  }
+ },
+ "p-casper-glow-light": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Supports a dim, dark wind-down routine that the NHS recommends; not a treatment.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-lumie-bodyclock-glow-150-wake-up-light-sad-alarm-clock": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Supports a regular wake time and gentler waking; it does not treat insomnia itself.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-lumie-bodyclock-rise-100-sad-wake-up-light-alarm-clock": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Supports a regular wake time and gentler waking; it does not treat insomnia itself.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-loftie-lamp": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Supports a regular wake time and dim evening light; not a treatment for insomnia.",
+   "source": "https://www.nhs.uk/conditions/insomnia/"
+  }
+ },
+ "p-loftie-pm": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "L-theanine modestly improved sleep onset and quality in a 2025 meta-analysis.",
+   "source": "https://doi.org/10.1016/j.smrv.2025.102076"
+  }
+ },
+ "p-loftie-sleep-mask": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "The NHS suggests an eye mask to keep your bedroom dark if you struggle to sleep.",
+   "source": "https://www.nhs.uk/conditions/insomnia/",
+   "second_check": "lowered Nov 30: STRONG is stretched: an eye mask is NHS sleep-hygiene advice, not a treatment. The Cochrane citation covers ICU inpatien"
+  }
+ },
+ "p-modvel-compression-knee-sleeves-2-pack": {
+  "pain.joint": {
+   "level": "SECONDARY",
+   "why": "NHS says leg supports can reduce joint pressure; small studies show short-term pain relief from knee sleeves.",
+   "source": "https://www.nhs.uk/conditions/osteoarthritis/treatment/"
+  }
+ },
+ "p-homedics-paraspa-plus-paraffin-bath": {
+  "pain.joint": {
+   "level": "SECONDARY",
+   "why": "NHS says heat can ease osteoarthritis pain; a small RCT found paraffin plus exercise helped hand OA.",
+   "source": "https://doi.org/10.5606/tftrd.2018.1535"
+  }
+ },
+ "p-kineon-move-pro": {
+  "pain.joint": {
+   "level": "SECONDARY",
+   "why": "Low-level laser therapy reduced knee osteoarthritis pain in a meta-analysis of placebo-controlled trials.",
+   "source": "https://doi.org/10.1136/bmjopen-2019-031142"
+  }
+ },
+ "p-brainmd-same-mood-and-movement-400": {
+  "mood.low": {
+   "level": "ADJACENT",
+   "why": "SAMe is sold for mood, but Cochrane found low-certainty evidence and no clear benefit over placebo.",
+   "source": "https://doi.org/10.1002/14651858.CD011286.pub2"
+  },
+  "pain.joint": {
+   "level": "ADJACENT",
+   "why": "NCCIH reports SAMe matched NSAIDs in some osteoarthritis studies but not consistently placebo.",
+   "source": "https://www.nccih.nih.gov/health/sadenosyllmethionine-same-in-depth"
+  }
+ },
+ "p-life-extension-water-soluble-pumpkin-seed-extract": {
+  "urinary.frequency": {
+   "level": "ADJACENT",
+   "why": "Sold for frequent urination; pumpkin seed evidence is early and uncontrolled.",
+   "source": "https://doi.org/10.1186/s13020-024-00884-3"
+  },
+  "urinary.urgency": {
+   "level": "ADJACENT",
+   "why": "Sold for bladder control; NIDDK starts with bladder training and pelvic floor exercises.",
+   "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment"
+  },
+  "postpartum.lactation": {
+   "level": "REMOVE",
+   "why": "A pumpkin seed bladder supplement, not a lactation product.",
+   "source": null
+  }
+ },
+ "p-reveri-reveri": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Offers stress and anxiety sessions; its user data show short-term stress drops.",
+   "source": "https://doi.org/10.1038/s41746-025-02182-0"
+  },
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Has a sleep program; no sleep outcome data found.",
+   "source": "https://www.reveri.com/"
+  }
+ },
+ "p-rula-rula": {
+  "mood.general_anxiety": {
+   "level": "STRONG",
+   "why": "Clinician-led therapy and psychiatry for anxiety; online CBT has review-level support.",
+   "source": "https://doi.org/10.1002/14651858.CD011565.pub2"
+  },
+  "mood.low": {
+   "level": "STRONG",
+   "why": "Treats depression by video; telepsychiatry outcomes are comparable to in-person.",
+   "source": "https://doi.org/10.5498/wjp.v6.i2.269"
+  },
+  "care.telehealth": {
+   "level": "STRONG",
+   "why": "Online therapy and psychiatry, mostly covered by insurance.",
+   "source": "https://www.rula.com/"
+  },
+  "care.find_doctor": {
+   "level": "SECONDARY",
+   "why": "Matches you with a licensed therapist or prescriber.",
+   "source": "https://www.rula.com/"
+  }
+ },
+ "p-terry-naturally-anxiocalm": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "One RCT of this extract found less self-rated anxiety, with mixed overall results.",
+   "source": "https://doi.org/10.3390/ph18020264"
+  }
+ },
+ "p-gravity-original-weighted-blanket": {
+  "sleep.trouble": {
+   "level": "STRONG",
+   "why": "An RCT found weighted blankets improved insomnia severity.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  },
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "The same RCT found lower anxiety scores with the weighted blanket.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  }
+ },
+ "p-thorne-emotion-balance-support": {
+  "mood.low": {
+   "level": "ADJACENT",
+   "why": "Marketed for mood; 5-HTP evidence for depression is too weak to rely on.",
+   "source": "https://doi.org/10.1002/14651858.CD003198"
+  }
+ },
+ "p-brainmd-serotonin-mood-support": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron has moderate evidence for lowering self-rated depression scores.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Saffron lowered self-rated anxiety in pooled trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-lumie-halo-sad-and-energy-light-therapy-lamp": {
+  "mood.low": {
+   "level": "STRONG",
+   "why": "Bright 10,000-lux light is a mainstay treatment for winter-pattern seasonal depression (NIMH).",
+   "source": "https://www.nimh.nih.gov/health/publications/seasonal-affective-disorder"
+  },
+  "energy.fatigue": {
+   "level": "ADJACENT",
+   "why": "Brand markets it for energy; SAD includes low energy, but fatigue from other causes needs a different workup.",
+   "source": "https://www.lumie.com/en-us/products/halo-us"
+  },
+  "care.telehealth": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  },
+  "mood.general_anxiety": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  },
+  "mood.irritability": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  },
+  "mood.swings": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  },
+  "mood.pmdd": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  },
+  "mood.cycle_related": {
+   "level": "REMOVE",
+   "why": "A light-therapy lamp for winter low mood (SAD); not a therapy service or an anxiety/PMDD treatment.",
+   "source": null
+  }
+ },
+ "p-lifeseasons-anxie-t-gummies": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Contains ashwagandha, which had small positive stress/anxiety trials; dose here is unknown.",
+   "source": "https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/"
+  }
+ },
+ "p-new-harbinger-the-anxiety-and-worry-workbook-second-edition-the-cogn": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "A CBT self-help workbook; CBT is a main anxiety treatment and self-help books beat waitlist in trials.",
+   "source": "https://doi.org/10.1192/bjp.bp.108.060996",
+   "second_check": "lowered Nov 30: STRONG is stretched for an unstudied book. The cited RCT is a different social-anxiety self-help program against a waitl"
+  },
+  "care.telehealth": {
+   "level": "REMOVE",
+   "why": "An anxiety CBT workbook, not a therapy service or a PMS/PMDD treatment.",
+   "source": null
+  },
+  "mood.irritability": {
+   "level": "REMOVE",
+   "why": "An anxiety CBT workbook, not a therapy service or a PMS/PMDD treatment.",
+   "source": null
+  },
+  "mood.swings": {
+   "level": "REMOVE",
+   "why": "An anxiety CBT workbook, not a therapy service or a PMS/PMDD treatment.",
+   "source": null
+  },
+  "mood.pmdd": {
+   "level": "REMOVE",
+   "why": "An anxiety CBT workbook, not a therapy service or a PMS/PMDD treatment.",
+   "source": null
+  },
+  "mood.cycle_related": {
+   "level": "REMOVE",
+   "why": "An anxiety CBT workbook, not a therapy service or a PMS/PMDD treatment.",
+   "source": null
+  },
+  "mood.low": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Written for anxiety and worry; low mood only indirectly.",
+   "source": null
+  }
+ },
+ "p-ono-roller-aluminum-fidget-roller": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "A fidget tool marketed for anxious energy; no evidence beyond brand claims.",
+   "source": "https://getono.com/products/ono-roller-aluminum"
+  },
+  "cognition.concentration": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Fidget tool; focus claims are the brand's, with little evidence.",
+   "source": null
+  }
+ },
+ "p-bella-no-worries-a-guided-journal-to-help-you-calm-anxiety-relieve-s": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "A self-care journal with mindfulness prompts; no study of the journal.",
+   "source": "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety"
+  },
+  "mood.irritability": {
+   "level": "REMOVE",
+   "why": "An anxiety journal; not for PMS mood symptoms.",
+   "source": null
+  },
+  "mood.swings": {
+   "level": "REMOVE",
+   "why": "An anxiety journal; not for PMS mood symptoms.",
+   "source": null
+  },
+  "mood.cycle_related": {
+   "level": "REMOVE",
+   "why": "An anxiety journal; not for PMS mood symptoms.",
+   "source": null
+  }
+ },
+ "p-silver-fern-stress-complex-sleep-worry-and-more": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated anxiety scores in trial meta-analyses; dose here not shown in text.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in trial meta-analyses.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-nutririse-saffron-supplement-88-5mg": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in trial meta-analyses; dose here is higher than studied.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Saffron also lowered self-rated anxiety scores in trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-dorado-nutrition-saffron-flower-extract-supplement": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in trial meta-analyses.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Saffron also lowered self-rated anxiety scores in trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-swanson-full-spectrum-saffron-whole-ground-stigmas-15-mg": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in trial meta-analyses.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Saffron also lowered self-rated anxiety scores in trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-integrative-therapeutics-cortisol-manager": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Contains ashwagandha, which eased stress in small trials; dose hidden in a blend.",
+   "source": "https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/"
+  },
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Brand positions it for stress-related sleep; ashwagandha had a small sleep benefit in trials (NIH ODS).",
+   "source": "https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/"
+  }
+ },
+ "p-thorne-stress-balance-formerly-phytisone-60-capsules": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Ashwagandha eased stress in small trials; dose here is lower.",
+   "source": "https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/"
+  }
+ },
+ "p-life-extension-enhanced-stress-relief-30-vegetarian-capsules": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Lemon balm lowered anxiety scores in a meta-analysis of trials.",
+   "source": "https://doi.org/10.1002/ptr.7252"
+  }
+ },
+ "p-ritual-stress-relief": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Saffron at a similar dose lowered self-rated anxiety in trial meta-analyses.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-new-chapter-holy-basil-force": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Holy basil showed favorable stress effects in small, varied studies.",
+   "source": "https://doi.org/10.1155/2017/9217567"
+  }
+ },
+ "p-omni-biotic-stress-release-probiotic": {
+  "mood.low": {
+   "level": "ADJACENT",
+   "why": "A small trial of a related probiotic mix reduced negative thinking during sad mood.",
+   "source": "https://doi.org/10.1016/j.bbi.2015.04.003"
+  }
+ },
+ "p-quiet-mind-the-original-weighted-pillow": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Deep pressure from weighted blankets lowered anxiety in one trial; pillows themselves are unstudied.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  },
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "A weighted blanket trial improved insomnia; this pillow is a related but unstudied format.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  }
+ },
+ "p-quiet-mind-weighted-body-pillow": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Weighted blankets improved insomnia in one trial; this body pillow is a related but unstudied format.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Deep pressure from a weighted blanket lowered anxiety in one trial.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  },
+  "vasomotor.night_sweats": {
+   "level": "ADJACENT",
+   "capTo": "ADJACENT",
+   "why": "Cool cover only; not a cooling device.",
+   "source": null
+  }
+ },
+ "p-double-wood-supplements-magnesium-glycinate": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "Magnesium shortened time to fall asleep by about 17 minutes in a small meta-analysis (low certainty).",
+   "source": "https://doi.org/10.1186/s12906-021-03297-z"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "A review found some studies suggesting less anxiety, but quality was poor.",
+   "source": "https://doi.org/10.3390/nu9050429"
+  }
+ },
+ "p-arrae-full-spectrum-mag": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "Magnesium L-threonate improved wearable sleep scores in one small RCT.",
+   "source": "https://doi.org/10.1016/j.sleepx.2024.100121"
+  },
+  "cognition.brain_fog": {
+   "level": "ADJACENT",
+   "why": "A Magtein RCT found small improvements in cognition scores.",
+   "source": "https://doi.org/10.3389/fnut.2025.1729164"
+  }
+ },
+ "p-ynm-cooling-pe-nylon-blend-weighted-blanket": {
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "A weighted blanket RCT found improved insomnia severity.",
+   "source": "https://doi.org/10.5664/jcsm.8636",
+   "second_check": "lowered Nov 30: STRONG is too much. The evidence is one RCT in psychiatric outpatients (Ekholm 2020), and the cited AJOT 2020 systematic"
+  },
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "The same RCT found lower anxiety scores.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  }
+ },
+ "p-life-extension-theanine-xr-stress-relief": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "A 4-week RCT of L-theanine lowered stress and anxiety scores.",
+   "source": "https://doi.org/10.3390/nu11102362"
+  }
+ },
+ "p-august-regular-pads": {
+  "period.product_support": {
+   "level": "STRONG",
+   "why": "A regular-flow FDA-listed pad for managing period bleeding.",
+   "source": "https://www.fda.gov/media/189362/download"
+  }
+ },
+ "p-l-occitane-almond-supple-skin-oil": {
+  "postpartum.body_skin": {
+   "level": "ADJACENT",
+   "why": "Brand markets it for the look of stretch marks, but Cochrane found no topical proven to prevent them.",
+   "source": "https://doi.org/10.1002/14651858.cd000066.pub2"
+  }
+ },
+ "p-dame-products-dame-fin-finger-vibrator": {
+  "sexual.wellness": {
+   "level": "STRONG",
+   "why": "Mayo Clinic names clitoral vibrators as a way to help with difficulty reaching orgasm.",
+   "source": "https://www.mayoclinic.org/diseases-conditions/anorgasmia/diagnosis-treatment/drc-20369428"
+  }
+ },
+ "p-unbound-puff-suction-vibrator": {
+  "sexual.wellness": {
+   "level": "STRONG",
+   "why": "Mayo Clinic names clitoral vibrators as a way to help with difficulty reaching orgasm.",
+   "source": "https://www.mayoclinic.org/diseases-conditions/anorgasmia/diagnosis-treatment/drc-20369428"
+  }
+ },
+ "p-mysteryvibe-poco": {
+  "sexual.wellness": {
+   "level": "STRONG",
+   "why": "Mayo Clinic names clitoral vibrators as a way to help with difficulty reaching orgasm.",
+   "source": "https://www.mayoclinic.org/diseases-conditions/anorgasmia/diagnosis-treatment/drc-20369428"
+  },
+  "pain.sexual": {
+   "level": "ADJACENT",
+   "why": "Brand markets it for pain with sex, but no study of Poco exists and guidance points to lubricants and pelvic floor care first.",
+   "source": "https://my.clevelandclinic.org/health/diseases/12325-dyspareunia-painful-intercourse"
+  }
+ },
+ "p-ovii-metabolic-sync-stick-packs-tropical": {
+  "condition_support.pcos": {
+   "level": "SECONDARY",
+   "why": "Inositol improved cycles and hormone markers in PCOS trials; the brand itself does not say PCOS.",
+   "source": "https://doi.org/10.1186/s12958-023-01055-z",
+   "second_check": "lowered Nov 30: STRONG is stretched. The brand does not market it for PCOS, the 10-ingredient blend is unstudied, and the evidence is fo"
+  },
+  "cycle.irregular": {
+   "level": "SECONDARY",
+   "why": "Inositol raised cycle normalization vs placebo in a 26-trial meta-analysis of women with PCOS.",
+   "source": "https://doi.org/10.1186/s12958-023-01055-z"
+  }
+ },
+ "p-sleep-or-die-sleep-tape": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Sold for deeper sleep and less snoring; a 2026 meta-analysis found only 2 small mouth-taping studies, showing lower AHI in mild sleep apnea, with no validated sleep-quality benefit. Unsafe with a blocked nose.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/42662994/"
+  }
+ },
+ "p-drowsy-sleep-co-sleep-ritual-candle-220g": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Marketed as a relaxing bedtime ritual; no study tests scented candles for sleep.",
+   "source": "https://us.drowsysleepco.com/products/soy-wax-deep-sleep-candle-220"
+  }
+ },
+ "p-celestial-seasonings-sleepytime-classic-herbal-tea": {
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "Caffeine-free bedtime tea; NCCIH says there is very little information on chamomile for insomnia and the one study found no benefit. Avoid with ragweed/daisy allergy.",
+   "source": "https://www.nccih.nih.gov/health/chamomile"
+  }
+ },
+ "p-hum-nutrition-best-of-berberine": {
+  "condition_support.pcos": {
+   "level": "ADJACENT",
+   "why": "In PCOS trials (12 RCTs) berberine lowered androgens and waist size slightly but did not change BMI; small, mixed trials, not this product.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/31915452/"
+  },
+  "metabolic.weight": {
+   "level": "ADJACENT",
+   "why": "Sold for weight support, but the PCOS meta-analysis found no BMI change (4 RCTs); ODS says no weight-loss supplement has strong evidence.",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/31915452/"
+  }
  }
 };
 export default NEED_MAP_NOV16;

@@ -738,7 +738,7 @@ export const RELEVANCE_RULES = [
   // Nov 16 catalog research pass: per-product needs with a per-need reason (needMap.nov16.js).
   // Hot flashes, night sweats and menopause body changes count only with menopause context (as the
   // other menopause rules do); pregnancy-category products count for other needs only when she is pregnant.
-  // REMOVE caps a wrong existing link to 0.
+  // REMOVE caps a wrong existing link to 0; `capTo` caps an over-strong rule-based link (e.g. ADJACENT).
   { id: 'nov16_research', late: true, why: 'ayna research: what this product can help manage.',
     when: (f) => Boolean(NEED_MAP_NOV16[f.id]),
     set: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
@@ -751,7 +751,7 @@ export const RELEVANCE_RULES = [
       })),
     whyFor: (f, need) => NEED_MAP_NOV16[f.id]?.[need]?.why || null,
     cap: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
-      .filter(([, e]) => e.level === 'REMOVE').map(([need]) => [need, 0])) },
+      .filter(([, e]) => e.level === 'REMOVE' || e.capTo).map(([need, e]) => [need, e.level === 'REMOVE' ? 0 : LEVEL[e.capTo]])) },
   { id: 'postpartum_underwear_not_pain', why: 'Postpartum underwear holds pads; it does not relieve pain.',
     when: (f) => f.id === 'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear',
     set: {}, cap: { 'pain.postpartum': WEAK } },
