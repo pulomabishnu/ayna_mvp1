@@ -4,7 +4,8 @@
 // page could not be opened get no new links (only removals of wrong ones).
 // Every STRONG and SECONDARY link was re-checked by a second reviewer (`second_check`).
 // level: STRONG (designed for it, with support), SECONDARY (credibly helps), ADJACENT (modest
-// comfort), REMOVE (an existing link that was wrong). Disease-level links (condition_support.*)
+// comfort), REMOVE (an existing link that was wrong). `context` limits a link to users in that
+// stage (e.g. B6 for nausea only in pregnancy, where the evidence is). Disease-level links (condition_support.*)
 // are kept only at STRONG or SECONDARY: ayna manages symptoms, it does not treat conditions. Read by productProfile.js (rule nov16_research).
 export const NEED_MAP_NOV16 = {
  "d-twentyeight-health-birth-control-emergency-contr": {
@@ -2471,7 +2472,8 @@ export const NEED_MAP_NOV16 = {
    "level": "SECONDARY",
    "why": "The first-trimester pack adds ginger and vitamin B6, which may ease morning sickness.",
    "source": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/",
-   "second_check": "confirmed"
+   "second_check": "confirmed",
+   "context": "pregnancy"
   },
   "pregnancy.discomfort": {
    "level": "ADJACENT",
@@ -4730,7 +4732,8 @@ export const NEED_MAP_NOV16 = {
   "digestive.nausea": {
    "level": "ADJACENT",
    "why": "It has only 20 mg of ginger, a small fraction of what pregnancy nausea trials used, and ginger's evidence is limited.",
-   "source": "https://pubmed.ncbi.nlm.nih.gov/26348534/"
+   "source": "https://pubmed.ncbi.nlm.nih.gov/26348534/",
+   "context": "pregnancy"
   }
  },
  "p-o-positiv-uro-bladder-control-capsules": {
@@ -5121,7 +5124,8 @@ export const NEED_MAP_NOV16 = {
    "level": "SECONDARY",
    "why": "B6 eased pregnancy nausea more than placebo in a trial of 25 mg tablets, and ACOG recommends it under a doctor's care.",
    "source": "https://ods.od.nih.gov/factsheets/VitaminB6-Consumer/",
-   "second_check": "confirmed"
+   "second_check": "confirmed",
+   "context": "pregnancy"
   },
   "cycle.pms": {
    "level": "SECONDARY",

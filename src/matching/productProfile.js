@@ -745,6 +745,7 @@ export const RELEVANCE_RULES = [
       .filter(([, e]) => e.level !== 'REMOVE')
       .map(([need, e]) => {
         const level = LEVEL[e.level];
+        if (e.context) return [need, ctx(level, e.context)];
         if (/^(vasomotor|menopause)\./.test(need)) return [need, ctx(level, 'menopause_transition')];
         return [need, f.cat === 'pregnancy' && !/^(pregnancy|fertility|postpartum)\./.test(need) ? ctx(level, 'pregnancy') : level];
       })),
