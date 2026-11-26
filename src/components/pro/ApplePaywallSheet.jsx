@@ -66,7 +66,8 @@ export default function ApplePaywallSheet({ titleId, unlocking, signedOut, onSig
       </header>
       <div className="pro-sheet__body">
         <ul className="pro-app__feats" aria-label="What ayna Pro adds">
-          {PRO_STORY.map((f) => (
+          {/* Nov 26 (founder: "too much text going on"): the three that matter most. */}
+          {PRO_STORY.slice(0, 3).map((f) => (
             <li key={f.id}><span className="pro-app__icon" aria-hidden="true"><svg viewBox="0 0 24 24">{PRO_ICONS[f.icon]}</svg></span>{f.t}</li>
           ))}
         </ul>
@@ -94,13 +95,13 @@ export default function ApplePaywallSheet({ titleId, unlocking, signedOut, onSig
           : <button type="button" className="pro-sheet__cta" disabled={!chosen || Boolean(busy)} aria-busy={busy === 'buy' ? 'true' : undefined} onClick={buy}>{busy === 'buy' ? 'Opening the App Store…' : chosen ? `Subscribe · ${intro || price}` : 'Subscribe'}</button>}
 
         {chosen && (
-          <p className="pro-sheet__billing">
+          <p className="pro-sheet__billing pro-app__fine">
             ayna Pro {chosen.plan === 'year' ? 'Yearly' : 'Monthly'}: {intro ? `${intro}, then ${price}` : price}. Payment is charged to your Apple ID when you confirm.
             It renews automatically every {period} unless you turn off auto-renew at least 24 hours before the current period ends.
             Manage or cancel any time in Settings › your name › Subscriptions.
           </p>
         )}
-        <p className="pro-sheet__billing">
+        <p className="pro-sheet__billing pro-app__fine">
           <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms of Use</a> · <a href={APPLE_EULA_URL} target="_blank" rel="noopener noreferrer">Apple’s EULA</a> · <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
         </p>
         <div className="pro-app__row">
