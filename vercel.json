@@ -31,6 +31,10 @@
       "schedule": "0 14 * * 0"
     },
     {
+      "path": "/api/send-emails?mode=daily",
+      "schedule": "13 18 * * *"
+    },
+    {
       "path": "/api/sms-reminders",
       "schedule": "0 15 * * *"
     },

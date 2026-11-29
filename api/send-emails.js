@@ -6,7 +6,11 @@
  *                  and new ayna announcements for everyone with announcements on.
  *   ?mode=weekly   Sundays: one roundup of unread community updates for people on
  *                  "Weekly roundup" (the default).
+ *   ?mode=daily    once a day: "your trial ends in 3 days" and "your Pro year renews in 7 days" (website Pro).
  *   &dry=1         counts only, nothing sent or written.
+ *
+ * Nov 28: instant also sends the welcome email (30 minutes to 2 days after an account is confirmed). Welcome,
+ * trial and renewal emails are off until LIFECYCLE_EMAILS=1 (api/_lifecycleEmail.js).
  *
  * Same CRON_SECRET Bearer auth as /api/fda-recall's sweep. Each person's
  * choices come from public.email_preferences (defaults when they have no row:
@@ -17,6 +21,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { normalizeEmailPrefs } from '../src/utils/emailPrefs.js';
 import { communityEmail, announcementEmail, sendBatch } from './_email.js';
+import { lifecycleOn, sendOnce, welcomeEmail, trialEndingEmail, renewalSoonEmail } from './_lifecycleEmail.js';
+import { proStripe, PRO_FLOW_V2 } from './_pro.js';
 
 const MAX_EMAILS_PER_RUN = 500;
 const HOUR = 3600 * 1000;
@@ -54,11 +60,14 @@ async function prefsFor(admin, ids) {
   return (id) => map.get(id) || { prefs: normalizeEmailPrefs(null), off: false };
 }
 
-async function namesFor(admin, ids) {
+async function namesFor(admin, ids, people = new Map()) {
   const names = new Map();
   if (!ids.size) return names;
-  const { data } = await admin.from('community_profiles').select('user_id, display_name, username').in('user_id', [...ids]);
-  for (const p of data || []) names.set(p.user_id, p.display_name || (p.username ? `@${p.username}` : 'Someone'));
+  const { data } = await admin.from('community_profiles').select('user_id, display_name, username, avatar_url').in('user_id', [...ids]);
+  for (const p of data || []) {
+    names.set(p.user_id, p.display_name || (p.username ? `@${p.username}` : 'Someone'));
+    people.set(p.user_id, { username: p.username || null, avatar: p.avatar_url || null });
+  }
   return names;
 }
 
@@ -83,7 +92,7 @@ export async function runEmailJob(admin, { mode, dry, now = Date.now(), send = s
   const since = new Date(now - (mode === 'weekly' ? 7 * 24 * HOUR : 3 * HOUR)).toISOString();
   const until = new Date(now - 10 * 60 * 1000).toISOString();
   const { data: notes, error: nErr } = await admin.from('community_notifications')
-    .select('id, recipient_id, actor_id, type, created_at, read_at')
+    .select('*')
     .gte('created_at', since).lte('created_at', until).is('read_at', null)
     .order('created_at', { ascending: false }).limit(5000);
   if (nErr) throw nErr;
@@ -106,7 +115,8 @@ export async function runEmailJob(admin, { mode, dry, now = Date.now(), send = s
 
   const pref = await prefsFor(admin, new Set([...byUser.keys(), ...(anns.length ? emails.keys() : [])]));
   const actorIds = new Set((notes || []).map((n) => n.actor_id).filter(Boolean));
-  const names = await namesFor(admin, actorIds);
+  const people = new Map();
+  const names = await namesFor(admin, actorIds, people);
 
   for (const [userId, list] of byUser) {
     const to = emails.get(userId);
@@ -137,7 +147,7 @@ export async function runEmailJob(admin, { mode, dry, now = Date.now(), send = s
     if (!mine.length) continue;
     if (j.kind === 'community') {
       const fresh = j.list.filter((n) => owned.has(`${j.userId}|community|${n.id}`));
-      ready.push({ j, mine, email: communityEmail({ to: j.to, userId: j.userId, notes: fresh, names, weekly: mode === 'weekly' }) });
+      ready.push({ j, mine, email: communityEmail({ to: j.to, userId: j.userId, notes: fresh, names, people, weekly: mode === 'weekly' }) });
       summary.community += 1;
     } else {
       ready.push({ j, mine, email: announcementEmail({ to: j.to, userId: j.userId, ann: j.ann }) });
@@ -156,18 +166,71 @@ export async function runEmailJob(admin, { mode, dry, now = Date.now(), send = s
   return summary;
 }
 
+/** Welcome emails (instant runs) and Pro reminders (daily run). Each person gets each one once. */
+export async function runLifecycleJob(admin, { mode, dry, now = Date.now(), stripe = null, send = sendBatch } = {}) {
+  const out = { welcome: 0, trialEnding: 0, renewalSoon: 0 };
+  if (!lifecycleOn() || dry) return out;
+  if (mode === 'instant') {
+    for (let page = 1; page <= 20; page += 1) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) throw error;
+      const users = data?.users || [];
+      for (const u of users) {
+        const at = Date.parse(u.email_confirmed_at || '');
+        if (!u.email || !Number.isFinite(at) || now - at < 30 * 60000 || now - at > 2 * 864e5) continue;
+        const r = await sendOnce(admin, { userId: u.id, kind: 'welcome', ref: 'v1', group: 'reminders', build: (x) => welcomeEmail({ to: x.email, userId: x.id, firstName: x.user_metadata?.first_name }) }, send);
+        if (r === 'sent') out.welcome += 1;
+      }
+      if (users.length < 1000) break;
+    }
+    return out;
+  }
+  if (mode !== 'daily' || !stripe) return out;
+  const { data: subs, error } = await admin.from('pro_subscriptions').select('subscription_id, user_id, plan, status, cancel_at_period_end')
+    .in('status', ['trialing', 'active']).eq('cancel_at_period_end', false).limit(2000);
+  if (error) throw error;
+  for (const row of subs || []) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(row.subscription_id);
+      if (sub.cancel_at_period_end || !sub.metadata?.user_id) continue;
+      const amount = sub.items?.data?.[0]?.price?.unit_amount;
+      const plan = sub.metadata.plan;
+      // Website trial (not Early Access, which also shows as trialing until its paid term): 2 to 3 days left.
+      if (sub.status === 'trialing' && sub.metadata.flow === PRO_FLOW_V2 && sub.trial_end) {
+        const left = sub.trial_end * 1000 - now;
+        if (left > 2 * 864e5 && left <= 3 * 864e5) {
+          const r = await sendOnce(admin, { userId: sub.metadata.user_id, kind: 'pro_trial_ending', ref: sub.id, build: (u) => trialEndingEmail({ to: u.email, plan, amount, trialEnd: sub.trial_end * 1000 }) }, send);
+          if (r === 'sent') out.trialEnding += 1;
+        }
+      } else if (sub.status === 'active' && plan === 'year') {
+        const end = (sub.items?.data?.[0]?.current_period_end || 0) * 1000;
+        const left = end - now;
+        if (left > 6 * 864e5 && left <= 7 * 864e5) {
+          const r = await sendOnce(admin, { userId: sub.metadata.user_id, kind: 'pro_renewal_soon', ref: `${sub.id}:${end}`, build: (u) => renewalSoonEmail({ to: u.email, plan, amount, renewsAt: end }) }, send);
+          if (r === 'sent') out.renewalSoon += 1;
+        }
+      }
+    } catch (e) { console.error('[send-emails] pro reminder skipped:', e?.message); }
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret || (req.headers.authorization || '') !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: 'unauthorized' });
   }
-  const mode = req.query?.mode === 'weekly' ? 'weekly' : 'instant';
+  const mode = ['weekly', 'daily'].includes(req.query?.mode) ? req.query.mode : 'instant';
   const dry = req.query?.dry === '1' || process.env.EMAILS_PAUSED === '1';
   if (!dry && !process.env.RESEND_API_KEY) return res.status(503).json({ error: 'RESEND_API_KEY not configured' });
   const admin = getAdmin();
   if (!admin) return res.status(503).json({ error: 'not_configured' });
   try {
-    const summary = await runEmailJob(admin, { mode, dry });
+    const summary = mode === 'daily' ? { mode, dry } : await runEmailJob(admin, { mode, dry });
+    let stripe = null;
+    if (mode === 'daily') { try { stripe = proStripe(); } catch { stripe = null; } }
+    try { summary.lifecycle = await runLifecycleJob(admin, { mode, dry, stripe }); }
+    catch (e) { console.error('[send-emails] lifecycle failed:', e?.message); summary.lifecycle = { error: true }; }
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ ok: true, ...summary });
   } catch (e) {

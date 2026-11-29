@@ -1,6 +1,7 @@
 /* global Buffer, process */
 import { createHash } from 'node:crypto';
-import { PRO_FLOWS, proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription } from './_pro.js';
+import { trialStartedEmail, proPaidEmail, paymentFailedEmail, canceledEmail, sendOnce } from './_lifecycleEmail.js';
+import { PRO_FLOW_V2, PRO_FLOWS, proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription } from './_pro.js';
 
 export const config = { api: { bodyParser: false } };
 const id = value => typeof value === 'string' ? value : value?.id;
@@ -44,6 +45,38 @@ async function sendPosthog(payload) {
     });
   } catch {
     // Analytics must never block or fail payment fulfillment.
+  }
+}
+
+/**
+ * Account emails for website Pro (Nov 28): trial started, paid, payment failed, canceled. Each is sent at most once
+ * (email_sends) and never blocks fulfillment. Off until LIFECYCLE_EMAILS=1.
+ */
+async function billingEmail(stripe, admin, event) {
+  const object = event.data.object;
+  if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
+    const meta = invoiceSubscriptionMetadata(object);
+    if (meta.flow !== PRO_FLOW_V2 || !meta.user_id) return;
+    const subId = id(object.parent?.subscription_details?.subscription || object.subscription);
+    const sub = subId ? await stripe.subscriptions.retrieve(subId) : null;
+    if (!sub) return;
+    const price = sub.items?.data?.[0]?.price;
+    const amount = price?.unit_amount;
+    if (event.type === 'invoice.payment_failed') {
+      await sendOnce(admin, { userId: meta.user_id, kind: 'pro_payment_failed', ref: object.id, build: (u) => paymentFailedEmail({ to: u.email, plan: meta.plan, amount: object.amount_due || amount, payUrl: object.hosted_invoice_url }) });
+    } else if (object.amount_paid === 0 && object.billing_reason === 'subscription_create' && sub.trial_end) {
+      await sendOnce(admin, { userId: meta.user_id, kind: 'pro_trial_started', ref: sub.id, build: (u) => trialStartedEmail({ to: u.email, plan: meta.plan, amount, trialEnd: sub.trial_end * 1000 }) });
+    } else if (object.amount_paid > 0) {
+      const line = object.lines?.data?.[0];
+      const periodEnd = (line?.period?.end || sub.items?.data?.[0]?.current_period_end || 0) * 1000;
+      const firstCharge = object.billing_reason === 'subscription_create' || (sub.trial_end && Math.abs((line?.period?.start || 0) - sub.trial_end) < 86400);
+      await sendOnce(admin, { userId: meta.user_id, kind: 'pro_paid', ref: object.id, build: (u) => proPaidEmail({ to: u.email, plan: meta.plan, amount: object.amount_paid, periodEnd, receiptUrl: object.hosted_invoice_url, firstCharge }) });
+    }
+  } else if (event.type === 'customer.subscription.updated') {
+    const prev = event.data.previous_attributes || {};
+    if (!isPro(object.metadata?.flow) || !object.metadata?.user_id || !(object.cancel_at_period_end && prev.cancel_at_period_end === false)) return;
+    const endsAt = (object.trial_end && object.status === 'trialing' ? object.trial_end : (object.cancel_at || object.items?.data?.[0]?.current_period_end || 0)) * 1000;
+    await sendOnce(admin, { userId: object.metadata.user_id, kind: 'pro_canceled', ref: `${object.id}:${object.canceled_at || event.id}`, build: (u) => canceledEmail({ to: u.email, endsAt, inTrial: object.status === 'trialing' && object.metadata.flow === PRO_FLOW_V2 }) });
   }
 }
 
@@ -157,6 +190,7 @@ export default async function handler(req, res) {
       await revokeProPayment(admin, id(charge.payment_intent), 'dispute', at);
       await cancelRefundedSubscription(stripe, admin, id(charge.payment_intent));
     }
+    try { await billingEmail(stripe, admin, event); } catch (e) { console.error('[pro-webhook] email skipped:', e?.message); }
     return res.status(200).json({ received: true });
   } catch (e) {
     console.error('[pro-webhook] fulfillment failed:', e?.name);

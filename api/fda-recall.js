@@ -2,6 +2,7 @@
 import { createClient } from '@supabase/supabase-js';
 import twilio from 'twilio';
 import { apnsConfigured, pushToUser } from './_apns.js';
+import { sendOnce, recallEmail } from './_lifecycleEmail.js';
 
 // OpenFDA recall lookup, free, no API key required for basic use.
 // Add OPENFDA_API_KEY to Vercel env vars for higher rate limits (free at open.fda.gov).
@@ -477,6 +478,18 @@ async function notifyUsersOfRecall(admin, { productId, productName, recallSignat
           : `[fda-recall sweep] DRY RUN, would SKIP user ${user_id} (no push device or verified/opted-in number) for ${productName}`
       );
       if (canReach) notified++; else skipped++;
+      return;
+    }
+
+    // Nov 28: an email too, for anyone with Safety alerts on in Email settings (off until LIFECYCLE_EMAILS=1).
+    // It reaches people with no phone or push set up; sendOnce never emails the same recall twice.
+    const emailed = await sendOnce(admin, { userId: user_id, kind: 'recall', ref: `${productId}:${recallSignature}`, group: 'safety',
+      build: (u) => recallEmail({ to: u.email, userId: user_id, productId, productName, reason }) });
+    if (!canReach && emailed === 'sent') {
+      notified++;
+      await admin.from('recall_notifications').insert({
+        user_id, product_id: productId, product_name: productName, recall_signature: recallSignature, status: 'sent',
+      });
       return;
     }
 

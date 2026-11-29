@@ -38,7 +38,9 @@ describe('commercial + health data regulatory regressions',()=>{
   it('does not make obsolete claims that the paid Pro subscription does not exist',()=>{
     expect(terms).not.toContain('No current paid ayna subscription');
     expect(policy).not.toContain('does not offer an automatically renewing paid ayna subscription');
-    expect(terms).toContain('February 1, 2027');
+    // Nov 28: the website sells the app's plans; Early Access buyers' renewal dates stay in the Terms.
+    expect(terms).toContain('$89.99 per year');
+    expect(terms).toContain('free 14-day trial');
     expect(terms).toContain('March 1, 2027');
     expect(terms).toContain('February 1, 2028');
     expect(policy).toContain("['Stripe'");

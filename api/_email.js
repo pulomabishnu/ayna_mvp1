@@ -10,6 +10,7 @@
  */
 import { renamePcos } from '../src/utils/conditionRename.js';
 import crypto from 'node:crypto';
+import { renderEmail, items as itemRows, para } from './_emailDesign.js';
 
 export const SITE = 'https://www.aynahealth.co';
 export const FROM = () => process.env.NOTIFY_FROM_EMAIL || 'ayna <notifications@aynahealth.co>';
@@ -78,25 +79,13 @@ export const richToText = (text) => String(text || '').replace(/\*\*([^*\n]+?)\*
 
 /* ---------- layout ---------- */
 
-function layout({ preheader, title, bodyHtml, cta, userId, group, groupLabel }) {
-  const unsub = unsubUrl(userId, group);
-  const unsubAll = unsubUrl(userId, 'all');
-  const address = `<br>${esc(ADDRESS())}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"></head>
-<body style="margin:0;padding:0;background:#ffedac">
-<span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffedac"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 0 18px;font:700 26px/1 'Bricolage Grotesque','DM Sans',Arial,sans-serif;color:#3e2723;letter-spacing:-.02em">ayna</td></tr>
-<tr><td style="background:#ffffff;border:2px solid #3e2723;border-radius:22px;padding:30px 28px;box-shadow:6px 6px 0 #3e2723">
-<h1 style="margin:0 0 16px;font:400 30px/1.15 'DM Serif Display',Georgia,serif;color:#3e2723">${esc(title)}</h1>
-<div style="font:400 16px/1.55 'DM Sans',Arial,sans-serif;color:#3e2723">${bodyHtml}</div>
-${cta ? `<p style="margin:22px 0 0"><a href="${esc(cta.href)}" style="display:inline-block;padding:13px 24px;border-radius:999px;background:#3e2723;color:#ffedac;font:700 15px/1 'DM Sans',Arial,sans-serif;text-decoration:none">${esc(cta.label)}</a></p>` : ''}
-</td></tr>
-<tr><td style="padding:22px 6px 0;font:400 12px/1.6 'DM Sans',Arial,sans-serif;color:#3e2723">
-You're getting this because ${esc(groupLabel)} emails are on in your ayna settings.<br>
-<a href="${esc(unsub)}" style="color:#3e2723">Unsubscribe from these</a> · <a href="${esc(unsubAll)}" style="color:#3e2723">Unsubscribe from all</a> · <a href="${SITE}/you#wyou-email" style="color:#3e2723">Email settings</a>${address}
-</td></tr></table></td></tr></table></body></html>`;
+// Nov 28: every email shares one design (api/_emailDesign.js).
+function layout({ preheader, title, bodyHtml, cta, userId, group, groupLabel, sticker, blocks }) {
+  return renderEmail({
+    preheader, title, sticker, cta, signoff: false,
+    blocks: blocks || [`<div style="font:400 16px/1.55 'Figtree','Helvetica Neue',Arial,sans-serif;color:#3e2723">${bodyHtml}</div>`],
+    footer: { kind: 'group', unsub: unsubUrl(userId, group), unsubAll: unsubUrl(userId, 'all'), groupLabel },
+  });
 }
 
 function footerText(userId, group) {
@@ -128,18 +117,39 @@ export function describeNotification(n, names) {
   return verb ? `${who} ${verb}` : `${who}: ${String(n.type || 'update').replace(/_/g, ' ')}`;
 }
 
-/** Community roundup (weekly) or a single update (instant). */
-export function communityEmail({ to, userId, notes, names, weekly }) {
+const TINTS = ['#f7badd', '#ffedac', '#c9ecff'];
+const avatarUrl = (path) => {
+  if (!path) return null;
+  if (/^https:\/\//.test(path)) return path;
+  const base = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  return base ? `${base}/storage/v1/object/public/community-media/${String(path).split('/').map(encodeURIComponent).join('/')}` : null;
+};
+
+/**
+ * Community roundup (weekly) or a single update (instant). Nov 28 (founder: "make the community emails prettier so
+ * people can click on them and see the links and pics"): each update shows the person's photo and links to the
+ * exact post (/community/p/:id) or their profile. No post or comment text, so nothing personal sits in an inbox.
+ */
+export function communityEmail({ to, userId, notes, names, people = new Map(), weekly }) {
   const lines = notes.map((n) => describeNotification(n, names));
-  const shown = lines.slice(0, 12);
+  const shown = notes.slice(0, 12);
   const more = lines.length - shown.length;
   const title = weekly ? 'Your week on ayna' : lines.length === 1 ? 'New on ayna' : `${lines.length} new updates`;
   const subject = weekly ? `Your week in the ayna Community` : lines.length === 1 ? lines[0] : `${lines.length} new updates in the ayna Community`;
-  const list = `<ul style="margin:0;padding-left:20px">${shown.map((l) => `<li style="margin:6px 0">${esc(l)}</li>`).join('')}</ul>${more > 0 ? `<p style="margin:12px 0 0">and ${more} more.</p>` : ''}`;
+  const rows = shown.map((n, k) => {
+    const who = people.get(n.actor_id) || {};
+    const href = n.post_id ? `${SITE}/community/p/${encodeURIComponent(n.post_id)}` : who.username ? `${SITE}/community/u/${encodeURIComponent(who.username)}` : `${SITE}/community`;
+    return { avatar: avatarUrl(who.avatar), initial: names.get(n.actor_id) || 'S', tint: TINTS[k % TINTS.length], text: lines[k], href, linkLabel: n.post_id ? 'See post' : 'Open' };
+  });
+  const blocks = [
+    weekly ? para('Here is what happened while you were away.') : '',
+    itemRows(rows),
+    more > 0 ? para(`And ${more} more in the app.`, { muted: true }) : '',
+  ].filter(Boolean);
   return {
     to: [to], from: FROM(), reply_to: REPLY_TO(), subject,
-    html: layout({ preheader: lines[0] || 'New activity in the ayna Community', title, bodyHtml: list, cta: { label: 'Open Community', href: `${SITE}/community` }, userId, group: 'community', groupLabel: 'Community activity' }),
-    text: `${title}\n\n${shown.map((l) => `- ${l}`).join('\n')}${more > 0 ? `\nand ${more} more.` : ''}\n\nOpen Community: ${SITE}/community${footerText(userId, 'community')}`,
+    html: layout({ preheader: lines[0] || 'New activity in the ayna Community', title, sticker: 'Community', blocks, cta: { label: 'Open Community', href: `${SITE}/community` }, userId, group: 'community', groupLabel: 'Community activity' }),
+    text: `${title}\n\n${shown.map((n, k) => `- ${lines[k]}${n.post_id ? `: ${SITE}/community/p/${n.post_id}` : ''}`).join('\n')}${more > 0 ? `\nand ${more} more.` : ''}\n\nOpen Community: ${SITE}/community${footerText(userId, 'community')}`,
     headers: headers(userId, 'community'),
   };
 }
@@ -148,7 +158,7 @@ export function announcementEmail({ to, userId, ann }) {
   const title = String(ann.title || 'News from ayna').slice(0, 120);
   return {
     to: [to], from: FROM(), reply_to: REPLY_TO(), subject: title,
-    html: layout({ preheader: richToText(ann.body || '').slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || ''), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
+    html: layout({ sticker: 'From the ayna team', preheader: richToText(ann.body || '').slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || ''), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
     text: `${title}\n\n${richToText(ann.body || '')}\n\nRead it in Community: ${SITE}/community${footerText(userId, 'announcements')}`,
     headers: headers(userId, 'announcements'),
   };
