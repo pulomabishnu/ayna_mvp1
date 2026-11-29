@@ -2212,7 +2212,7 @@ function App() {
         category: product.category,
         type: product.type,
         source: origin?.source,
-        fromSearch: (origin?.source || '') === 'search_results',
+        fromSearch: (origin?.source || '') === 'search_results', ...productIdentity(product),
       });
     }
     if (user) {
