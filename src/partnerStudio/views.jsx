@@ -493,9 +493,9 @@ export function Share({ data, b, cat, setCat }) {
         <SyntheticBadge text="Simulation: synthetic shopping scenarios, not actual activity or sales" />
       </div>
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" value={ex.slotShare.pct == null ? 'N/A' : `${ex.slotShare.pct}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the simulated scenarios. Scenarios with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${ex.brands[0].share}%` } : null} /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? 'N/A' : `${ex.slotShare.pct}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the simulated scenarios. Scenarios with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${ex.brands[0].share}%` } : null} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible in simulation" value={eligRate == null ? 'N/A' : `${eligRate}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} scenarios`} info="Scenarios where at least one of your products met the configured matching requirements." /></div>
-        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when eligible" value={ex.eligibleToPlaced.pct == null ? 'N/A' : `${ex.eligibleToPlaced.pct}%`} den={`${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected / eligible scenarios. N/A when none of your products were eligible." /></div>
+        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when eligible" calc={{ num: ex.eligibleToPlaced.num, den: ex.eligibleToPlaced.den, unit: 'eligible scenarios', source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={ex.eligibleToPlaced.pct == null ? 'N/A' : `${ex.eligibleToPlaced.pct}%`} den={`${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected / eligible scenarios. N/A when none of your products were eligible." /></div>
         <div className="b-2"><Kpi tone="butter" icon="trophy" label="Simulated rank" value={me.slots ? `#${me.rank}` : 'None yet'} den={me.slots ? `of ${ex.brands.filter((x) => x.slots).length} brands with a selection` : '0 selections in this simulation'} /></div>
         <div className="b-2"><Kpi tone="plain" icon="hash" label="Simulated scenarios" value={String(ex.scenarios)} den={`${ex.slots} of ${ex.scenarios * (meta.k || 3)} possible spots filled`} info="Synthetic shopping scenarios run through ayna’s matching engine. Each has up to 3 spots; a scenario fills fewer when fewer products meet the configured rules." /></div>
         <Panel className="b-7 b-tall" id="sh-rank" title="Simulated selection share by brand" info={`Every brand in ayna’s ${c.label.toLowerCase()} catalog is in the simulation (${meta.brands} brands, ${meta.universe} products). Top 10 shown plus you.`}>
@@ -542,6 +542,7 @@ const LOSS = {
   format: { label: 'A different format was preferred', short: 'Format', fix: true },
   evidence: { label: 'Weaker research than the picks', short: 'Research', fix: true },
   below_cutoff: { label: 'Match score too low', short: 'Low match', fix: true },
+  shelf_rules: { label: 'Shelf variety rules (brand or kind limit)', short: 'Shelf rules', fix: false },
   insufficient_info: { label: 'Missing product information', short: 'Missing info', fix: true, color: C.amber },
   excluded: { label: 'Excluded by configured product rules', short: 'Product rules', fix: false, color: C.red },
   unclassified: { label: 'Other', short: 'Other', fix: false },
@@ -585,7 +586,8 @@ export function Losses({ data, b, cat, setCat }) {
     top ? `Top reason: ${top.short.toLowerCase()} (${top.n} of ${totalLost}).` : 'No losses recorded.',
     f.insufficient_info ? `${f.insufficient_info} scenarios on hold for missing product information. The quickest fix.` : null,
     f.excluded ? `${f.excluded} scenarios excluded by configured product rules. Not something to change.` : null,
-  ];
+    f.sources && f.eligible_lost ? `${f.sources.engine} of ${f.eligible_lost} reasons were logged by the matching engine itself; the rest come from comparing match scores with the selected products.` : null,
+  ].filter(Boolean).slice(0, 3);
   const actions = [
     ...(f.insufficient_info ? [{ text: LOSS_ACTION.insufficient_info, note: `Affects ${f.insufficient_info} simulated scenarios.` }] : []),
     ...reasons.filter((r) => r.fix && r.id !== 'insufficient_info').slice(0, 2).map((r) => ({ text: LOSS_ACTION[r.id], note: `${r.label}: ${r.n} simulated scenarios.` })),
@@ -598,9 +600,9 @@ export function Losses({ data, b, cat, setCat }) {
         <SyntheticBadge text="Simulation: synthetic shopping scenarios, not actual activity or sales" />
       </div>
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Selected when eligible" value={pctOf(f.placed, f.eligible) == null ? 'N/A' : `${pctOf(f.placed, f.eligible)}%`} den={`selected in ${f.placed} of ${f.eligible} eligible scenarios`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Selected when eligible" calc={{ num: f.placed, den: f.eligible, unit: 'eligible scenarios', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? 'N/A' : `${pctOf(f.placed, f.eligible)}%`} den={`selected in ${f.placed} of ${f.eligible} eligible scenarios`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible scenarios" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} evaluated`} /></div>
-        <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? `${top.n} of ${totalLost} unselected` : ''} info={top?.label} /></div>
+        <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? `${top.n} of ${totalLost} unselected` : ''} info={top?.label} calc={top ? { num: top.n, den: totalLost, unit: 'unselected or held scenarios', source: f.sources ? `${f.sources.engine} reasons logged by the engine, ${f.sources.score} from score comparison` : 'ayna matching engine' } : undefined} /></div>
         <div className="b-2"><Kpi tone="butter" icon="doc" label="Missing information" value={String(f.insufficient_info)} den="scenarios on hold" /></div>
         <div className="b-2"><Kpi tone="plain" icon="alert" label="Rule exclusions" value={String(f.excluded)} den="excluded by configured product rules" /></div>
         <Panel className="b-7" id="lo-rank" title="Why your products weren’t selected" info="One primary reason per unselected scenario, so the reasons add up to every scenario where you weren’t selected. Rule exclusions are shown for completeness and are not something to change.">
@@ -630,7 +632,7 @@ export function Losses({ data, b, cat, setCat }) {
           <div className="ps-table-wrap">
             <table className="ps-table">
               <thead><tr><th>Simulated scenario</th><th>Your product</th><th>Why it wasn’t selected</th><th>Selected instead</th></tr></thead>
-              <tbody>{f.examples.map((e) => <tr key={e.scenarioId + e.sku}><td>{e.label}</td><td>{skus.find((x) => x.sku === e.sku)?.name || e.sku}</td><td><strong>{LOSS[e.reason]?.label || e.reason}</strong><br /><span className="ps-small">{e.detail}</span></td><td className="ps-small">{e.placed.join(', ') || 'Nothing qualified'}</td></tr>)}</tbody>
+              <tbody>{f.examples.map((e) => <tr key={e.scenarioId + e.sku}><td>{e.label}</td><td>{skus.find((x) => x.sku === e.sku)?.name || e.sku}</td><td><strong>{LOSS[e.reason]?.label || e.reason}</strong><br /><span className="ps-small">{e.detail}</span><br /><span className="ps-small ps-muted">{e.source === 'engine' ? 'Logged by the matching engine' : 'From the match score comparison'}</span></td><td className="ps-small">{e.placed.join(', ') || 'Nothing qualified'}</td></tr>)}</tbody>
             </table>
           </div>
         </details>
@@ -638,6 +640,7 @@ export function Losses({ data, b, cat, setCat }) {
       </div>
       <Method updated={updatedOn(data)} scope={`engine ${data.run.adapterVersion}`} items={[
         'Each unselected scenario gets one primary reason, so reasons are mutually exclusive and sum to need-matched scenarios minus selected.',
+        'Where the matching engine records why it set a product aside (over budget, wrong format, below the match bar, brand or kind limit on the shelf), that record is the reason. Where it only records that other products scored higher, the reason comes from comparing the match scores with the selected products.',
         'Funnel stages follow the engine’s order: need match, configured product rules, required information, then ranking. All use the simulated scenarios as the denominator.',
         `Scenarios with configured product rules (pregnancy, breastfeeding, latex allergy or certain medicines) are checked separately (${Object.values(c.boundary || {}).reduce((a, n) => a + n, 0)} results), as are scenarios with skipped questions (${Object.values(c.unknown || {}).reduce((a, n) => a + n, 0)}).`,
         'ayna never suggests removing product rules to win selections. Price tests are hypothetical and kept apart from actual outcomes. These results describe how ayna’s matching engine reads product information; they are not a clinical assessment.',
