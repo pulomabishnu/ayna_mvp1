@@ -78,33 +78,36 @@ describe('scopeCatalog (brand accounts)', () => {
   });
 });
 
-describe('minimum-people rule (100) for brand accounts', () => {
+describe('minimum-people rule for brand accounts (off by default; mechanism kept for min 100)', () => {
   it('hides every activity number when the brand has fewer than 100 people behind it', () => {
-    const scoped = scopeCatalog(catalog, ['Acme'], { cohort: () => 40 });
+    const scoped = scopeCatalog(catalog, ['Acme'], { min: 100, cohort: () => 40 });
     expect(scoped.some((p) => p.eng || p.src)).toBe(false);
     expect(scoped.some((p) => p.aggregate)).toBe(false);
-    expect(privacyFor(['Acme'], { cohort: () => 40 }).activityHidden).toBe(true);
-    expect(scopeCategories([{ id: 'pad', products: [catalog[0]] }], ['Acme'], { cohort: () => 40 })[0].products[0].eng).toBeUndefined();
+    expect(privacyFor(['Acme'], { min: 100, cohort: () => 40 }).activityHidden).toBe(true);
+    expect(scopeCategories([{ id: 'pad', products: [catalog[0]] }], ['Acme'], { min: 100, cohort: () => 40 })[0].products[0].eng).toBeUndefined();
   });
   it('shows a product number only when that number has 100 people behind it', () => {
     const big = [{ id: 'a1', name: 'Acme Pad', brand: 'Acme', category: 'pad', eng: { seen: 250, opened: 120, detail: 30, buy: 0 }, src: { search: 20, browse: 100, other: 0 } }];
-    const scoped = scopeCatalog(big, ['Acme'], { cohort: () => 500 });
+    const scoped = scopeCatalog(big, ['Acme'], { min: 100, cohort: () => 500 });
     expect(scoped[0].eng).toEqual({ seen: 250, opened: 120 });
     expect(scoped[0].src).toBeUndefined();
-    const p = privacyFor(['Acme'], { cohort: (g, m) => (m === 'buy' ? 20 : 500) });
+    const p = privacyFor(['Acme'], { min: 100, cohort: (g, m) => (m === 'buy' ? 20 : 500) });
     expect(p.activityHidden).toBe(false);
     expect(p.metrics).toEqual({ seen: true, opened: true, detail: true, buy: false });
   });
   it('drops combined competitor rows for categories under 100 people', () => {
-    const scoped = scopeCatalog(catalog, ['Acme'], { cohort: (g) => (g === 'cat:pad' ? 150 : g.startsWith('brand:') ? 150 : 10) });
+    const scoped = scopeCatalog(catalog, ['Acme'], { min: 100, cohort: (g) => (g === 'cat:pad' ? 150 : g.startsWith('brand:') ? 150 : 10) });
     const rows = scoped.filter((p) => p.aggregate);
     expect(rows.map((r) => r.category)).toEqual(['pad']);
     expect(rows[0].src).toBeUndefined();
   });
-  it('uses the real cohort table and fails closed for brands not in it', () => {
-    expect(privacyFor(['BUNI']).activityHidden).toBe(true);
-    expect(privacyFor(['Some Unknown Brand']).activityHidden).toBe(true);
-    expect(privacyFor(['BUNI']).platform.any).toBe(true);
+  it('with the rule on, fails closed for brands not in the cohort table', () => {
+    expect(privacyFor(['BUNI'], { min: 100 }).activityHidden).toBe(true);
+    expect(privacyFor(['Some Unknown Brand'], { min: 100 }).activityHidden).toBe(true);
+  });
+  it('is off by default (Nov 29): brands see their own activity', () => {
+    expect(privacyFor(['BUNI'])).toMatchObject({ min: 0, activityHidden: false });
+    expect(scopeCatalog(catalog, ['Acme']).find((p) => p.id === 'a1').eng.opened).toBe(12);
   });
 });
 
