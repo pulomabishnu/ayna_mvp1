@@ -16,6 +16,11 @@ import { Readiness } from './readinessView.jsx';
 import { Brief } from './briefView.jsx';
 import { Billing } from './billingView.jsx';
 import { Inbox } from './inboxView.jsx';
+import { InfoGaps } from './infoGapView.jsx';
+import { Retail } from './retailView.jsx';
+import { Advantage } from './advantageView.jsx';
+import { Needs } from './needsView.jsx';
+import { Recalls } from './recallsView.jsx';
 import { Evidence, Claims, Share, Losses, Competitors, Feed, Reports, OutOfScope } from './views.jsx';
 import { inScope } from './format.js';
 import { accessTokenFromBrowser, readLocal, writeLocal } from './auth.js';
@@ -23,21 +28,23 @@ import { initPartnerAnalytics, track } from './analytics.js';
 import { rollupCsv } from './csv.js';
 import { QUESTIONS, answer, matchQuestion } from './assistant.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
+import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
+import { EditInfo } from './editView.jsx';
 
 // Basic plan ($39/mo): six sections. Pages that belong together sit under one
 // menu item with tabs; the action plan and updates open from the Overview.
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'overview', views: ['overview'] },
-  { id: 'products', label: 'Products', icon: 'box', views: ['products', 'discovery', 'readiness'], tabs: [['products', 'Product performance'], ['discovery', 'How shoppers find you'], ['readiness', 'Product readiness']] },
-  { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['market', 'competitors'], tabs: [['market', 'Market opportunities'], ['competitors', 'Product comparison']] },
-  { id: 'share', label: 'Recommendations', icon: 'share', views: ['share', 'losses'], tabs: [['share', 'Simulated selection share'], ['losses', 'Why products aren’t selected']] },
+  { id: 'products', label: 'Products', icon: 'box', views: ['products', 'discovery', 'readiness', 'infogaps', 'edit'], tabs: [['products', 'Product performance'], ['discovery', 'How shoppers find you'], ['readiness', 'Product readiness'], ['infogaps', 'Product information gaps'], ['edit', 'Edit product information']] },
+  { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['market', 'competitors', 'advantage', 'retail', 'recalls'], tabs: [['market', 'Market opportunities'], ['competitors', 'Product comparison'], ['advantage', 'Strengths vs similar products'], ['retail', 'Where competitors sell'], ['recalls', 'Product safety updates']] },
+  { id: 'share', label: 'Recommendations', icon: 'share', views: ['share', 'losses', 'needs'], tabs: [['share', 'Recommendation performance'], ['losses', 'Why products aren’t recommended'], ['needs', 'Selections by shopper need']] },
   { id: 'brief', label: 'Reports', icon: 'reports', views: ['brief', 'reports'], tabs: [['brief', 'Monthly brief'], ['reports', 'Data and methods']] },
   { id: 'billing', label: 'Sales & billing', icon: 'tag', views: ['billing'] },
 ];
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
 // Pages built from the whole catalog work for every brand; the rest need the recommendation benchmark.
-const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'market', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
-const TITLE_OF = { overview: 'Overview', products: 'Products', market: 'Competitive insights', competitors: 'Competitive insights', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Products', readiness: 'Products', billing: 'Sales & billing', inbox: 'Brand responses', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
+const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
+const TITLE_OF = { overview: 'Overview', products: 'Products', market: 'Competitive insights', competitors: 'Competitive insights', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Products', readiness: 'Products', billing: 'Sales & billing', inbox: 'Brand responses', infogaps: 'Products', edit: 'Products', advantage: 'Competitive insights', retail: 'Competitive insights', recalls: 'Competitive insights', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
   overview: 'See how shoppers discover and engage with your products on ayna.',
   products: 'See which products shoppers view and click through to a retailer.',
@@ -55,6 +62,12 @@ const SUBTITLE = {
   readiness: 'Which product facts are complete, and what to add so your products can be matched and recommended.',
   billing: 'Your plan, how commission on sales would work, and what ayna can measure today.',
   inbox: 'Responses brands sent from their action plan.',
+  infogaps: 'Every listing field for your products, next to how often similar products fill it.',
+  edit: 'Update your product facts and the categories shoppers find them in. The ayna team checks each change before it goes live.',
+  advantage: 'One of your products next to the most similar products on ayna, column by column.',
+  retail: 'Where your products are sold, next to similar products from other brands.',
+  recalls: 'Your products checked against FDA recall records, live.',
+  needs: 'For each shopper need, which brands ayna’s matching engine selects most in the simulation.',
 };
 
 const DENIED = {
@@ -174,13 +187,18 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [ackMap, setAckMap] = useState({});
   const [asking, setAsking] = useState(false);
   const [reload, setReload] = useState(0);
+  // Team only: preview exactly what a brand account would be served (the server applies the same rules).
+  const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
 
   useEffect(() => { initPartnerAnalytics(); track('partner_studio_opened'); }, []);
 
   useEffect(() => {
     let cancelled = false;
     const token = accessTokenFromBrowser();
-    const q = brand ? `?brand=${encodeURIComponent(brand)}` : '';
+    const params = new URLSearchParams();
+    if (brand) params.set('brand', brand);
+    if (asBrand) params.set('as', 'brand');
+    const q = params.toString() ? `?${params}` : '';
     fetcher(`/api/partner-studio${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
       .then(async (res) => {
         if (!res.ok) {
@@ -196,7 +214,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
       })
       .catch(() => { if (!cancelled) setStatus('error'); });
     return () => { cancelled = true; };
-  }, [brand, fetcher, reload]);
+  }, [brand, asBrand, fetcher, reload]);
 
   const b = data?.brand;
   const bname = b?.name || '';
@@ -208,8 +226,9 @@ export default function PartnerStudio({ fetcher = fetch }) {
     const url = new URL(window.location.href);
     if (brand) url.searchParams.set('brand', brand);
     url.searchParams.set('view', view);
+    if (asBrand) url.searchParams.set('as', 'brand'); else url.searchParams.delete('as');
     window.history.replaceState(null, '', url);
-  }, [brand, view]);
+  }, [brand, view, asBrand]);
 
   const go = useCallback((v) => { setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
   const setAction = useCallback((id, s) => {
@@ -239,7 +258,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const scoped = inScope(b);
   const name = b.displayName || b.name;
   const team = data.access !== 'brand';
-  const nav = team && data.features?.submissions ? [...NAV, TEAM_NAV] : NAV;
+  const previewing = team && data.privacy?.view === 'brand';
+  const nav = team && !previewing && data.features?.submissions ? [...NAV, TEAM_NAV] : NAV;
   const section = nav.find((n) => n.views.includes(view));
 
   let body;
@@ -250,6 +270,12 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'readiness') body = <Readiness b={b} go={go} />;
   else if (view === 'brief') body = <Brief data={data} b={b} actionState={actionState} />;
   else if (view === 'billing') body = <Billing data={data} b={b} />;
+  else if (view === 'infogaps') body = <InfoGaps data={data} b={b} go={go} />;
+  else if (view === 'edit') body = <EditInfo data={data} b={b} />;
+  else if (view === 'advantage') body = <Advantage data={data} b={b} go={go} />;
+  else if (view === 'retail') body = <Retail data={data} b={b} />;
+  else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
+  else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="ps-bento"><Inbox fetcher={fetcher} brand={b.name} /></div>;
   else if (view === 'market') body = <Market data={data} b={b} go={go} />;
   else if (view === 'actions') body = <Actions b={b} actionState={actionState} setAction={setAction} go={go} features={data.features} fetcher={fetcher} />;
@@ -284,6 +310,11 @@ export default function PartnerStudio({ fetcher = fetch }) {
       <main className="ps-main" id="main">
         <div className="ps-toolbar">
           <div className="ps-top-actions">
+            {team ? (
+              <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' ps-btn--ink' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>
+                {previewing ? 'Back to team view' : 'Preview brand view'}
+              </button>
+            ) : null}
             <SyntheticBadge text={`Updated ${new Date(data.run.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`} />
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask a question</button>
           </div>
@@ -295,6 +326,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
             <p className="ps-muted">{SUBTITLE[view]}</p>
           </div>
         </header>
+        {previewing ? <p className="ps-callout ps-preview-note" role="status">Brand preview: this is exactly what {name} would see. Other brands’ per-product numbers are combined into one row per category{minPeople(data) > 0 ? `, and activity numbers appear only with at least ${minPeople(data)} different people behind them` : ''}.</p> : null}
+        {!previewing && team && brandWouldBeHidden(data) ? <p className="ps-small ps-muted ps-preview-note">Team view. {name} would see activity numbers as private: fewer than {minPeople(data)} different people are behind them.</p> : null}
         {section?.tabs ? (
           <div className="ps-subtabs" role="tablist" aria-label={section.label}>
             {section.tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} className="ps-subtab" onClick={() => go(id)}>{label}</button>)}
