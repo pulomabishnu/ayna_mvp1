@@ -8,6 +8,9 @@ import { C } from './chartColors.js';
 import { money } from './format.js';
 import { engagementOf, ENG_RANGE } from './engine/engagement.js';
 import { productsOf as crProductsOf } from './engine/claimsResearch.js';
+import { activityHidden } from './engine/privacy.js';
+import { CohortNotice } from './privacyView.jsx';
+import { DEF } from './engine/definitions.js';
 
 const rate = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : null);
 const pct = (v) => (v == null ? 'N/A' : `${v}%`);
@@ -47,37 +50,55 @@ function placeLabels(mine, X, Y, box) {
   return out;
 }
 
+// Team sync, Nov 29: the chart needed clearer axes and plain corner labels, and a 0-100% scale squashed small
+// brands' dots into the floor. The scale now fits the data, the average lines are labelled, and each corner
+// says in words what it means.
+const CORNER = {
+  hidden: ['Hidden performers', 'few opens, many clicks'],
+  win: ['High-intent winners', 'many opens, many clicks'],
+  low: ['Low visibility', 'few opens, few clicks'],
+  look: ['Needs a look', 'many opens, few clicks'],
+};
+const niceMax = (v) => { const steps = [10, 20, 25, 40, 50, 60, 75, 100]; return steps.find((s) => s >= v) || 100; };
+
 function Quadrant({ points, xMid, yMid, onPick }) {
-  const W = 640; const H = 380; const pad = { l: 48, r: 16, t: 34, b: 58 };
+  const W = 640; const H = 410; const pad = { l: 52, r: 16, t: 46, b: 80 };
   const xMax = Math.max(4, ...points.map((p) => p.opened)) * 1.1;
-  const yMax = 100;
+  const yMax = niceMax(Math.max(yMid, ...points.map((p) => p.ctr || 0)) * 1.15);
   const X = (v) => pad.l + (v / xMax) * (W - pad.l - pad.r);
-  const Y = (v) => H - pad.b - (v / yMax) * (H - pad.t - pad.b);
+  const Y = (v) => H - pad.b - (Math.min(v, yMax) / yMax) * (H - pad.t - pad.b);
   const others = points.filter((p) => !p.you);
   const mine = points.filter((p) => p.you);
   const labels = placeLabels(mine, X, Y, { l: pad.l + 2, r: W - pad.r, t: pad.t - 2, b: H - pad.b - 2 });
-  const corner = { fontSize: 11, fontWeight: 600, fill: 'rgba(62,39,35,.8)' };
+  const corner = { fontSize: 11, fontWeight: 700, fill: '#3e2723' };
+  const sub = { fontSize: 10, fill: 'rgba(62,39,35,.72)' };
+  const ticks = [0, yMax / 2, yMax];
+  const xTicks = [0, Math.round(xMax / 2), Math.floor(xMax)];
+  const cornerText = (k, x, y, anchor) => <g key={k}><text x={x} y={y} textAnchor={anchor} {...corner}>{CORNER[k][0]}</text><text x={x} y={y + 12} textAnchor={anchor} {...sub}>{CORNER[k][1]}</text></g>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="ps-quad" role="img" aria-label="Products by product card opens and click-through rate">
       <rect x={X(xMid)} y={pad.t} width={W - pad.r - X(xMid)} height={Y(yMid) - pad.t} fill="rgba(247,186,221,.18)" />
-      <line x1={X(xMid)} x2={X(xMid)} y1={pad.t} y2={H - pad.b} stroke="rgba(62,39,35,.25)" strokeDasharray="4 4" />
-      <line x1={pad.l} x2={W - pad.r} y1={Y(yMid)} y2={Y(yMid)} stroke="rgba(62,39,35,.25)" strokeDasharray="4 4" />
+      <line x1={X(xMid)} x2={X(xMid)} y1={pad.t} y2={H - pad.b} stroke="rgba(62,39,35,.3)" strokeDasharray="4 4" />
+      <line x1={pad.l} x2={W - pad.r} y1={Y(yMid)} y2={Y(yMid)} stroke="rgba(62,39,35,.3)" strokeDasharray="4 4" />
+      <text x={X(xMid) + 4} y={pad.t + 12} fontSize="10" fill="rgba(62,39,35,.75)">avg {xMid} opens</text>
+      <text x={W - pad.r - 2} y={Y(yMid) - 5} textAnchor="end" fontSize="10" fill="rgba(62,39,35,.75)">avg {yMid}% click-through</text>
       <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="rgba(62,39,35,.35)" />
       <line x1={pad.l} x2={pad.l} y1={pad.t} y2={H - pad.b} stroke="rgba(62,39,35,.35)" />
-      {[0, 50, 100].map((t) => <text key={t} x={pad.l - 8} y={Y(t) + 4} textAnchor="end" fontSize="11" fill="rgba(62,39,35,.75)">{t}%</text>)}
-      <text x={(W + pad.l) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.85)">Product card opens (people)</text>
-      <text x={14} y={(pad.t + H - pad.b) / 2} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.85)" transform={`rotate(-90 14 ${(pad.t + H - pad.b) / 2})`}>Click-through rate</text>
-      <text x={pad.l} y={pad.t - 14} {...corner}>Hidden performers</text>
-      <text x={W - pad.r} y={pad.t - 14} textAnchor="end" {...corner}>High-intent winners</text>
-      <text x={pad.l} y={H - pad.b + 20} {...corner}>Low visibility</text>
-      <text x={W - pad.r} y={H - pad.b + 20} textAnchor="end" {...corner}>Needs a look</text>
+      {ticks.map((t) => <text key={t} x={pad.l - 8} y={Y(t) + 4} textAnchor="end" fontSize="11" fill="rgba(62,39,35,.75)">{Math.round(t)}%</text>)}
+      {xTicks.map((t) => <text key={t} x={X(t)} y={H - pad.b + 22} textAnchor="middle" fontSize="11" fill="rgba(62,39,35,.75)">{t}</text>)}
+      <text x={(W + pad.l) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.9)">Product card opens: people who opened the product (more to the right)</text>
+      <text x={14} y={(pad.t + H - pad.b) / 2} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.9)" transform={`rotate(-90 14 ${(pad.t + H - pad.b) / 2})`}>Click-through rate: clicks to retailer / opens</text>
+      {cornerText('hidden', pad.l, pad.t - 24, 'start')}
+      {cornerText('win', W - pad.r, pad.t - 24, 'end')}
+      {cornerText('low', pad.l, H - pad.b + 42, 'start')}
+      {cornerText('look', W - pad.r, H - pad.b + 42, 'end')}
       {others.map((p) => <circle key={p.id} cx={X(p.opened)} cy={Y(p.ctr || 0)} r={p.partner ? 6 : 5} fill={p.partner ? C.pink : C.rival} stroke={p.partner ? C.you : 'none'} strokeWidth="1.5" opacity={p.partner ? 0.95 : 0.55}><title>{`${p.name} (${p.brand}${p.partner ? ', brand partner' : ''}): ${p.opened} product card opens, ${pct(p.ctr)} click-through rate`}</title></circle>)}
       {mine.map((p) => {
         const l = labels.get(p.id);
         return (
           <g key={p.id} className="ps-quad-me" onClick={() => onPick(p)} role="button" tabIndex={0} aria-label={`${p.label}: ${p.opened} product card opens, ${pct(p.ctr)} click-through rate`} onKeyDown={(e) => { if (e.key === 'Enter') onPick(p); }}>
             <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="9" fill={C.you} stroke="#f7badd" strokeWidth="3"><title>{`${p.name}: ${p.opened} product card opens, ${pct(p.ctr)} click-through rate. Tap for details.`}</title></circle>
-            {l ? <text x={l.x} y={l.y} textAnchor={l.anchor} fontSize="12" fontWeight="700" fill="#3e2723" paintOrder="stroke" stroke="#fffdf8" strokeWidth="3">{p.label}</text> : null}
+            {l ? <text x={l.x} y={l.y} textAnchor={l.anchor} fontSize="12" fontWeight="700" fill="#3e2723" paintOrder="stroke" stroke="#fff8dc" strokeWidth="3">{p.label}</text> : null}
           </g>
         );
       })}
@@ -89,6 +110,7 @@ export function Products({ data, b, go }) {
   const [pick, setPick] = useState(null);
   const [scope, setScope] = useState('all');
   const [partnersOnly, setPartnersOnly] = useState(false);
+  if (activityHidden(data)) return <div className="ps-bento"><CohortNotice data={data} name={b.displayName || b.brand || b.name} go={go} /></div>;
   const seenIds = new Set();
   const all = [];
   for (const c of data.categories) for (const p of c.products || []) {
@@ -153,14 +175,17 @@ export function Products({ data, b, go }) {
         <span className="ps-small ps-muted">Real people in the ayna app, {ENG_RANGE}. ayna team and bots excluded. Purchases happen on the brand or retailer site, so this counts clicks out, not sales.</span>
       </div>
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Clicks to retailer" value={String(tot.buy)} den={tot.opened >= 30 ? `${pct(clickShare)} of all clicks to retailer` : 'early activity, too few opens to compare'} info="Different people who pressed a buy or retailer button on one of your products, counted once per product. A click is not a purchase." meter={clickShare || 0} /></div>
-        <div className="b-2"><Kpi tone="pink" icon="target" label="Product card opens" value={String(tot.opened)} den="people opened a product" info="Different people who opened the details of one of your products, counted once per product." /></div>
-        <div className="b-2"><Kpi tone="deep" icon="doc" label="Full product page views" value={String(tot.detail)} den="website product page only" info="Different people who opened the full product page on the website. Card opens show details in a panel, so most people never need the full page." /></div>
-        <div className="b-2"><Kpi tone="butter" icon="swap" label="Click-through rate" value={pct(myCtr)} den={catCtr != null && tot.opened >= 30 ? `vs ${catCtr}% for others` : 'too few opens to compare yet'} info="Clicks to retailer divided by product card opens." /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Clicks to retailer" value={String(tot.buy)} den={tot.opened >= 30 ? `${pct(clickShare)} of all clicks to retailer` : 'early activity, too few opens to compare'} info={DEF.buy} meter={clickShare || 0} /></div>
+        <div className="b-2"><Kpi tone="pink" icon="target" label="Product card opens" value={String(tot.opened)} den="people opened a product" info={DEF.opened} /></div>
+        <div className="b-2"><Kpi tone="deep" icon="doc" label="Full product page views" value={String(tot.detail)} den="website product page only" info={DEF.detail} /></div>
+        <div className="b-2"><Kpi tone="butter" icon="swap" label="Click-through rate" value={pct(myCtr)} den={catCtr != null && tot.opened >= 30 ? `vs ${catCtr}% for others` : 'too few opens to compare yet'} info={DEF.ctr} /></div>
         <div className="b-2"><Kpi tone="plain" icon="hash" label="Products live" value={String(mine.length)} den={`${mine.filter((p) => p.opened).length} opened at least once`} /></div>
-        <Panel className="b-8" id="pp-quad" title="Which products turn views into clicks" info="Each dot is a product with app activity. Right = more product card opens. Up = higher click-through rate. Dashed lines are the averages: opens per product, and the overall click-through rate. Tap one of your dots for its report.">
+        <Panel className="b-8" id="pp-quad" title="Which products turn views into clicks" info={`Each dot is one product with app activity. Right = more people opened it. Up = a bigger share of those people clicked to a retailer. The dashed lines are the averages of the products compared, so the four corners compare each product with the rest. ${DEF.ctr}`}>
           <Quadrant points={points.filter((p) => p.opened || p.you)} xMid={xMid} yMid={yMid} onPick={setPick} />
           <p className="ps-small ps-muted"><span className="ps-key-dot is-you" /> Your products <span className="ps-key-dot is-partner" /> Brand partners <span className="ps-key-dot" /> Other brands</p>
+          <dl className="ps-quad-key">
+            {['win', 'look', 'hidden', 'low'].map((k) => <div key={k}><dt><span className={`ps-qpill is-${k}`}>{QUAD[k].label}</span></dt><dd>{QUAD[k].tip} {QUAD[k].move}</dd></div>)}
+          </dl>
         </Panel>
         <div className="b-4 ps-stack-col ps-col12">
           <Insights items={findings} />
