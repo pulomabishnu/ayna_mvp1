@@ -7,11 +7,15 @@ import { Panel, SortTable, Method, RankedBars, ViewSwitch } from './charts.jsx';
 import { C } from './chartColors.js';
 import { ENG_RANGE } from './engine/engagement.js';
 import { marketRollup, rate, pct } from './engine/market.js';
+import { activityHidden } from './engine/privacy.js';
+import { CohortNotice } from './privacyView.jsx';
+import { DEF, vsAverage, VS_LABEL } from './engine/definitions.js';
 
 export function Market({ data, b, go }) {
   const [pick, setPick] = useState(null);
   const [partnersOnly, setPartnersOnly] = useState(false);
   const [mode, setMode] = useState('chart');
+  if (activityHidden(data)) return <div className="ps-bento"><CohortNotice data={data} name={b.displayName || b.brand || b.name} go={go} /></div>;
   const catalog = (data.catalog || []).filter((p) => !partnersOnly || p.partner || p.brand === b.brand);
   const rows = marketRollup(catalog, b.brand);
   const active = rows.filter((r) => r.opened > 0);
@@ -19,6 +23,13 @@ export function Market({ data, b, go }) {
   const mineCats = rows.filter((r) => r.mine > 0);
   const myViews = mineCats.reduce((a, r) => a + r.myOpened, 0);
   const top = active[0];
+  // Team sync, Nov 29: show the competitor average next to your share so a brand knows if 4% is good.
+  // Average competing brand's share in a category = (100% - your share) / (brands - 1). Overall: weighted by category opens.
+  const compAvgOf = (r) => (r.brandCount > 1 && r.opened ? Math.round(((100 - (r.myShare || 0)) / (r.brandCount - 1)) * 10) / 10 : null);
+  const myShareAll = rate(myViews, mineCats.reduce((a, r) => a + r.opened, 0));
+  const wCats = mineCats.filter((r) => compAvgOf(r) != null);
+  const compAvg = wCats.length ? Math.round((wCats.reduce((a, r) => a + compAvgOf(r) * r.opened, 0) / wCats.reduce((a, r) => a + r.opened, 0)) * 10) / 10 : null;
+  const vs = vsAverage(myShareAll, compAvg);
   // A gap is an active category (above the median activity per product) where the brand has no product.
   const perProd = active.map((r) => r.perProduct).sort((x, y) => x - y);
   const medPer = perProd.length ? perProd[Math.floor(perProd.length / 2)] : 0;
@@ -44,7 +55,7 @@ export function Market({ data, b, go }) {
         <span className="ps-small ps-muted">Real people in the ayna app, {ENG_RANGE}, added up by category. ayna team and bots excluded. No individual shopper data.</span>
       </div>
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="layers" label="Your share of card opens" value={pct(rate(myViews, mineCats.reduce((a, r) => a + r.opened, 0)))} den={`in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in`} info="Product card opens of your products divided by all product card opens in the categories where you have at least one product." meter={rate(myViews, mineCats.reduce((a, r) => a + r.opened, 0)) || 0} /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="layers" label="Your share of card opens" value={pct(myShareAll)} den={compAvg != null && vs ? `${VS_LABEL[vs]}: the average competing brand has ${compAvg}% in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in` : `in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in`} info={`${DEF.share} Average competing brand = the share each other brand in the same categories would have on average: (100% minus your share) divided by the number of other brands, weighted by how many card opens each category gets.`} meter={myShareAll || 0} /></div>
         <div className="b-2"><Kpi tone="pink" icon="grid" label="Categories" value={String(rows.length)} den={`${active.length} with activity`} /></div>
         <div className="b-2"><Kpi tone="deep" icon="trophy" label="Most opened" value={top ? top.label : 'N/A'} den={top ? `${rate(top.opened, totalViews)}% of all card opens` : ''} /></div>
         <div className="b-2"><Kpi tone="butter" icon="target" label="Open categories" value={String(gaps.length)} den="busy, and you have no product" info="Categories with above-median product card opens per product where you have nothing listed." /></div>
@@ -65,6 +76,8 @@ export function Market({ data, b, go }) {
             { key: 'ctr', label: 'Click-through rate', num: true, render: (r) => pct(r.ctr) },
             { key: 'mine', label: 'Your products', num: true },
             { key: 'myShare', label: 'Your share of card opens', num: true, render: (r) => (r.mine ? pct(r.myShare) : '') },
+            { key: 'compAvg', label: 'Average competitor share', num: true, sortValue: (r) => compAvgOf(r) ?? -1, render: (r) => (r.mine && compAvgOf(r) != null ? pct(compAvgOf(r)) : '') },
+            { key: 'vs', label: 'You vs average', sortValue: (r) => (r.mine ? (r.myShare || 0) - (compAvgOf(r) || 0) : -999), render: (r) => { const v = r.mine ? vsAverage(r.myShare || 0, compAvgOf(r)) : null; return v ? <span className={`ps-vs is-${v}`}>{VS_LABEL[v]}</span> : ''; } },
           ]} />
           )}
         </Panel>
@@ -75,7 +88,7 @@ export function Market({ data, b, go }) {
       </div>
       {sel ? (
         <Drawer title={sel.label} onClose={() => setPick(null)}>
-          <p className="ps-why-verdict">{sel.mine ? `You have ${sel.mine} ${sel.mine === 1 ? 'product' : 'products'} here and ${pct(sel.myShare)} of its product card opens.` : 'You have no products in this category.'}</p>
+          <p className="ps-why-verdict">{sel.mine ? `You have ${sel.mine} ${sel.mine === 1 ? 'product' : 'products'} here and ${pct(sel.myShare)} of its product card opens${compAvgOf(sel) != null ? `; the average competing brand has ${compAvgOf(sel)}% (${VS_LABEL[vsAverage(sel.myShare || 0, compAvgOf(sel))].toLowerCase()})` : ''}.` : 'You have no products in this category.'}</p>
           <div className="ps-why-kpis">
             <div><span className="ps-num">{sel.opened}</span><small>product card opens</small></div>
             <div><span className="ps-num">{sel.perProduct}</span><small>opens per product</small></div>
@@ -100,6 +113,7 @@ export function Market({ data, b, go }) {
       <Method updated={ENG_RANGE} scope={`${rows.length} categories, ${catalog.length} products`} items={[
         `Source: ayna app activity in PostHog, ${ENG_RANGE}, added up by product category. ayna team accounts and bots are excluded. No individual shopper data is shown.`,
         'Product card opens count different people per product. Category totals add products together, so one person who opens two products in a category counts twice.',
+        'Average competitor share: (100% minus your share) divided by the number of other brands in that category. Above average means more than 10% higher than that; below average means more than 10% lower.',
         'Open categories: above-median product card opens per product, at least two products listed, and none from your brand.',
         'This shows where shoppers look on ayna today. It is not a forecast and does not cover activity outside ayna. Trends over time will appear once we keep monthly history.',
         'Product launch tracking is not live yet.',
