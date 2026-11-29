@@ -43,8 +43,8 @@ export function RankedBars({ rows, unit = '%', max, bench, benchLabel = 'Median'
   return (
     <div className="ps-bars" role="table" aria-label="Ranked comparison">
       {rows.map((r, i) => (
-        <div key={`${r.label}-${i}`} className={`ps-bars-row${r.you ? ' is-you' : ''}`} role="row">
-          <span className="ps-bars-label" role="cell"><b>{r.label}</b>{r.tag}{r.sub ? <small>{r.sub}</small> : null}</span>
+        <div key={`${typeof r.label === 'string' ? r.label : i}-${i}`} className={`ps-bars-row${r.you ? ' is-you' : ''}`} role="row" title={r.calc || undefined}>
+          <span className="ps-bars-label" role="cell">{r.onOpen ? <button type="button" className="ps-bars-open" onClick={r.onOpen}><b>{r.label}</b></button> : <b>{r.label}</b>}{r.tag}{r.sub ? <small>{r.sub}</small> : null}</span>
           <span className="ps-bars-track" role="cell">
             <span className="ps-bars-fill" style={{ width: `${((r.value || 0) / hi) * 100}%`, background: r.you ? C.you : (r.color || C.rival) }} />
             {bench != null ? <span className="ps-bars-bench" style={{ left: `${(bench / hi) * 100}%` }} title={`${benchLabel}: ${fmtNum(bench, unit)}`} /> : null}
