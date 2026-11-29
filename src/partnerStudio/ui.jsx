@@ -10,21 +10,31 @@ export function DraftBadge({ text = 'Draft, pending human review' }) {
 }
 
 /** Small (i) button. Hover or focus shows the explanation, so cards stay short. */
-export function InfoTip({ text, label = 'What this means' }) {
-  if (!text) return null;
+export function InfoTip({ text, label = 'What this means', calc }) {
+  if (!text && !calc) return null;
+  const rows = calc ? [
+    calc.num != null && calc.den != null ? ['Calculation', `${calc.num} of ${calc.den}${calc.unit ? ` ${calc.unit}` : ''}`] : null,
+    calc.period ? ['Period', calc.period] : null,
+    calc.source ? ['Source', calc.source] : null,
+    calc.version ? ['Version', calc.version] : null,
+  ].filter(Boolean) : [];
+  const spoken = [text, ...rows.map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('. ');
   return (
     <span className="ps-tip">
-      <button type="button" className="ps-tip-btn" aria-label={`${label}: ${text}`}>i</button>
-      <span className="ps-tip-pop" role="tooltip">{text}</span>
+      <button type="button" className="ps-tip-btn" aria-label={`${label}: ${spoken}`}>i</button>
+      <span className="ps-tip-pop" role="tooltip">
+        {text}
+        {rows.length ? <span className="ps-tip-calc">{rows.map(([k, v]) => <span key={k}><b>{k}</b>{v}</span>)}</span> : null}
+      </span>
     </span>
   );
 }
 
 /** KPI tile. `cmp` is the one comparison every number needs (peer median, rank). */
-export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon, info }) {
+export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon, info, calc }) {
   return (
     <div className={`ps-kpi ps-kpi--${tone}`}>
-      <div className="ps-kpi-label">{icon ? <span className="ps-kpi-icon"><Icon name={icon} /></span> : null}<span className="ps-kpi-text">{label}</span>{badge}<InfoTip text={info} /></div>
+      <div className="ps-kpi-label">{icon ? <span className="ps-kpi-icon"><Icon name={icon} /></span> : null}<span className="ps-kpi-text">{label}</span>{badge}<InfoTip text={info} calc={calc} /></div>
       <span className="ps-num">{value}</span>
       {meter != null ? <span className="ps-kpi-meter" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, meter))}%` }} /></span> : null}
       {cmp ? <span className={`ps-cmp ps-cmp--${cmp.dir || 'flat'}`}>{cmp.dir === 'up' ? '▲ ' : cmp.dir === 'down' ? '▼ ' : ''}{cmp.text}</span> : null}
@@ -75,7 +85,7 @@ export function Heatmap({ grid }) {
 export function ReasonStack({ reasons }) {
   const total = reasons.reduce((a, r) => a + r.n, 0);
   if (!total) return null;
-  const tone = (id) => (id === 'diversity_tie' || id === 'unclassified' ? 'ps-hatch' : id === 'budget' ? 'is-pink' : id === 'relevance' ? 'is-ink' : 'is-blue');
+  const tone = (id) => (id === 'diversity_tie' || id === 'shelf_rules' || id === 'unclassified' ? 'ps-hatch' : id === 'budget' ? 'is-pink' : id === 'relevance' ? 'is-ink' : 'is-blue');
   return (
     <div className="ps-rstack" role="img" aria-label={reasons.map((r) => `${r.label} ${r.n}`).join(', ')}>
       {reasons.map((r) => <span key={r.id} className={tone(r.id)} style={{ flex: `${r.n} 1 0` }} title={`${r.label}: ${r.n}`}>{r.n / total >= 0.12 ? <em>{Math.round((r.n / total) * 100)}%</em> : ''}</span>)}
