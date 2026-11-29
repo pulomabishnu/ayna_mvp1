@@ -75,6 +75,8 @@ describe('partner-studio route', () => {
     expect(res.body.run.runId).toBe('run-fixture');
     expect(res.body.brand.categories[0].slotShare).not.toBeUndefined();
     expect(res.headers['cache-control']).toMatch(/no-store/);
+    expect(res.body.traffic.people).toBeGreaterThan(0);
+    expect(Object.keys(res.body.traffic)).not.toContain('brands');
   });
 
   it('rejects a brand that is not a tenant, including prototype keys', async () => {
@@ -104,7 +106,7 @@ describe('partner-studio route', () => {
     await handler({ method: 'POST', query: {}, headers: {} }, res);
     expect(res.statusCode).toBe(405);
   });
-  it('applies the 100-people rule in the brand preview and keeps the team view whole', async () => {
+  it('brand preview shows own activity (minimum-people rule off) and never another brand’s per-product numbers', async () => {
     holder.snap = { ...fixtureSnapshot(), catalog: [
       { id: 'x1', name: 'Demo Pad', brand: 'Demo Brand', category: 'pad', eng: { seen: 5, opened: 9, detail: 1, buy: 2 } },
       { id: 'x2', name: 'Other Pad', brand: 'Other Labs', category: 'pad', eng: { seen: 3, opened: 4, detail: 0, buy: 1 } },
@@ -112,11 +114,11 @@ describe('partner-studio route', () => {
     const team = await call({ brand: 'Demo Brand' });
     expect(team.statusCode).toBe(200);
     expect(team.body.catalog.find((p) => p.id === 'x2').eng.opened).toBe(4);
-    expect(team.body.privacy).toMatchObject({ view: 'team', min: 100, activityHidden: true });
+    expect(team.body.privacy).toMatchObject({ view: 'team', min: 0, activityHidden: false });
     const preview = await call({ brand: 'Demo Brand', as: 'brand' });
     expect(preview.body.privacy.view).toBe('brand');
-    expect(preview.body.catalog.some((p) => p.eng)).toBe(false);
-    expect(JSON.stringify(preview.body.categories)).not.toMatch(/"eng"/);
+    expect(preview.body.catalog.find((p) => p.id === 'x1').eng.opened).toBe(9);
+    expect(preview.body.catalog.find((p) => p.id === 'x2')?.eng).toBeUndefined();
   });
   it('recall check keeps failed lookups distinct from no recalls', async () => {
     holder.snap = { ...fixtureSnapshot(), catalog: [

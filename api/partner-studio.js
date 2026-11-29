@@ -16,9 +16,9 @@
  *   PARTNER_STUDIO_BRAND_ACCESS=1 (see _partnerStudio/access.js). Until then
  *   no brand account can call this.
  * - brand must be a partner brand or a brand in the catalog.
- * - Brand view: an activity number is shown only with at least 100 different
- *   people behind it (_partnerStudio/cohorts.js). The team can preview the
- *   brand view with ?as=brand.
+ * - Brand view: other brands' per-product numbers fold into combined rows. The
+ *   minimum-people rule (_partnerStudio/cohorts.js) is off since Nov 29, 2026.
+ *   The team can preview the brand view with ?as=brand.
  *
  * Local design QA only: with no VERCEL_ENV (never set off Vercel) and
  * PARTNER_STUDIO_LOCAL_DEMO=1, the admin check is skipped. Vercel always sets
@@ -29,6 +29,7 @@ import { verifyUser } from './_usageLimit.js';
 import { ADMIN_DOMAIN } from './_admin.js';
 import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
+import { TRAFFIC } from './_partnerStudio/traffic.js';
 
 function headers(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -138,6 +139,8 @@ export default async function handler(req, res) {
       return brandView ? scopeCatalog(full, scopeTo) : full;
     })(),
     discoveryRange: { from: DISC_FROM, to: DISC_TO },
+    // Platform-wide ayna traffic (no brand split, no people), shown on the Overview.
+    traffic: TRAFFIC,
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
