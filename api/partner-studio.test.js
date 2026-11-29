@@ -104,4 +104,32 @@ describe('partner-studio route', () => {
     await handler({ method: 'POST', query: {}, headers: {} }, res);
     expect(res.statusCode).toBe(405);
   });
+  it('applies the 100-people rule in the brand preview and keeps the team view whole', async () => {
+    holder.snap = { ...fixtureSnapshot(), catalog: [
+      { id: 'x1', name: 'Demo Pad', brand: 'Demo Brand', category: 'pad', eng: { seen: 5, opened: 9, detail: 1, buy: 2 } },
+      { id: 'x2', name: 'Other Pad', brand: 'Other Labs', category: 'pad', eng: { seen: 3, opened: 4, detail: 0, buy: 1 } },
+    ] };
+    const team = await call({ brand: 'Demo Brand' });
+    expect(team.statusCode).toBe(200);
+    expect(team.body.catalog.find((p) => p.id === 'x2').eng.opened).toBe(4);
+    expect(team.body.privacy).toMatchObject({ view: 'team', min: 100, activityHidden: true });
+    const preview = await call({ brand: 'Demo Brand', as: 'brand' });
+    expect(preview.body.privacy.view).toBe('brand');
+    expect(preview.body.catalog.some((p) => p.eng)).toBe(false);
+    expect(JSON.stringify(preview.body.categories)).not.toMatch(/"eng"/);
+  });
+  it('recall check keeps failed lookups distinct from no recalls', async () => {
+    holder.snap = { ...fixtureSnapshot(), catalog: [
+      { id: 'x1', name: 'Demo Pad', brand: 'Demo Brand', category: 'pad' },
+      { id: 'x2', name: 'Demo Cup', brand: 'Demo Brand', category: 'cup' },
+      { id: 'x3', name: 'Other Pad', brand: 'Other Labs', category: 'pad' },
+    ] };
+    const { recallsFor } = await import('./partner-studio.js');
+    const body = await recallsFor('Demo Brand', { check: async ({ name }) => (name === 'Demo Pad'
+      ? { status: 'ok', recalls: [{ date: '2026-01-02', reason: 'Mislabeled', classification: 'Class II', recallNumber: 'Z-1', status: 'Ongoing', description: 'Demo Pad' }], historicalRecalls: [] }
+      : { status: 'failed', recalls: [], historicalRecalls: [], failedDatasets: [{ dataset: 'deviceRecall' }] }) });
+    expect(body.products.map((p) => p.id)).toEqual(['x1', 'x2']);
+    expect(body.products[0].active[0].recallNumber).toBe('Z-1');
+    expect(body.products[1].status).toBe('failed');
+  });
 });

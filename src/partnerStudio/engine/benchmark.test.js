@@ -102,3 +102,33 @@ describe('loss reasons', () => {
     expect(lossReason({ pct: 70, components: {}, price: 10, scenario: { budget: 'any' }, weakest: null }).reason).toBe('unclassified');
   });
 });
+
+describe('engine decision trace (reason codes)', () => {
+  it('recording the trace never changes a pick, an order or a percent', async () => {
+    const { buildEcosystemV2 } = await import('../../matching/v2.js');
+    const { buildUserProfile } = await import('../../matching/userProfile.js');
+    const { quizFor } = await import('./benchmark.js');
+    for (const s of slice) {
+      const up = buildUserProfile(quizFor(s.intake).fullHealthIntake, { catalog: universe });
+      const plain = buildEcosystemV2(up, universe);
+      const trace = new Map();
+      const traced = buildEcosystemV2(up, universe, { trace });
+      const shape = (eco) => JSON.stringify((eco.shelves || []).map((sh) => [sh.needId, (sh.picks || []).map((p) => [p.productId, p.score])]));
+      expect(shape(traced)).toBe(shape(plain));
+    }
+  });
+  it('uses the engine record when it names a reason, and the score comparison otherwise', async () => {
+    const { decideLoss } = await import('./benchmark.js');
+    expect(decideLoss('over_budget', { reason: 'evidence' })).toMatchObject({ reason: 'budget', source: 'engine' });
+    expect(decideLoss('brand_cap', { reason: 'diversity_tie' })).toMatchObject({ reason: 'shelf_rules', source: 'engine' });
+    expect(decideLoss('outscored', { reason: 'evidence' })).toMatchObject({ reason: 'evidence', source: 'engine+score' });
+    expect(decideLoss(undefined, { reason: 'relevance' })).toMatchObject({ reason: 'relevance', source: 'score' });
+  });
+  it('gives every unselected eligible product a reason and keeps placements identical to the plain run', () => {
+    const rs = runScenarios(slice, universe);
+    const lost = rs.flatMap((r) => r.candidates.filter((c) => c.stage === 'eligible_lost'));
+    expect(lost.length).toBeGreaterThan(0);
+    expect(lost.every((c) => c.reason && c.source)).toBe(true);
+    expect(lost.some((c) => c.source === 'engine' || c.source === 'engine+score')).toBe(true);
+  });
+});
