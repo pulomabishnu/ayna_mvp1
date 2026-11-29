@@ -1,6 +1,7 @@
 /* Product readiness: which listing facts ayna has on file for each product and
    what the matching engine was missing. Every check says how to fix it. */
 import React, { useState } from 'react';
+import { DEF } from './engine/definitions.js';
 import { Kpi, Empty, Drawer } from './ui.jsx';
 import { Insights, NextSteps } from './tiles.jsx';
 import { Panel, Method } from './charts.jsx';
@@ -36,10 +37,10 @@ export function Readiness({ b, go }) {
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="doc" label="Average readiness" value={r.score == null ? 'N/A' : `${r.score}%`} den={`checks passed across ${checked.length} fully checked ${checked.length === 1 ? 'product' : 'products'}`} meter={r.score || 0} info="Share of the readiness checks each product passes, averaged across products ayna could run at least three checks on. Checks that don't apply aren't counted." /></div>
-        <div className="b-3"><Kpi tone="pink" icon="box" label="Fully ready" value={String(full)} den={`of ${checked.length} checked`} /></div>
+        <div className="b-3"><Kpi tone="pink" icon="box" label="Fully ready" calc={{ num: full, den: checked.length, unit: 'products with 3 or more checks', source: 'ayna product records and the matching simulation' }} value={String(full)} den={`of ${checked.length} checked`} /></div>
         <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="facts to send" /></div>
         <div className="b-3"><Kpi tone="plain" icon="target" label="Most common gap" value={top ? top.short : 'None'} den={top ? `${top.products.length} ${top.products.length === 1 ? 'product' : 'products'}` : 'all checks pass'} /></div>
-        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info="Each row is a product, each column a check. Tap a product to see how to fix its gaps.">
+        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Tap a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Edit product information</button>}>
           <div className="ps-table-wrap">
             <table className="ps-table ps-rd-table">
               <thead><tr><th>Product</th>{CHECKS.map((c) => <th key={c.key} title={c.label}>{c.short}</th>)}<th className="ps-r">Ready</th></tr></thead>
@@ -54,6 +55,9 @@ export function Readiness({ b, go }) {
               </tbody>
             </table>
           </div>
+          <dl className="ps-quad-key ps-rd-key">
+            {CHECKS.map((c) => <div key={c.key}><dt><b>{c.short}</b></dt><dd>{c.label}.</dd></div>)}
+          </dl>
         </Panel>
         <div className="b-4 ps-stack-col ps-col12">
           <Insights items={findings} />
@@ -72,7 +76,7 @@ export function Readiness({ b, go }) {
           </ul>
           {!sel.inScope && sel.scopeNote ? <p className="ps-small ps-muted">{sel.scopeNote}</p> : null}
           <div className="ps-ab-row">
-            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('actions'); }}>Send a fact to ayna</button>
+            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Edit product information</button>
           </div>
         </Drawer>
       ) : null}

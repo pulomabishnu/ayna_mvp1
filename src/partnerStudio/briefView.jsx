@@ -5,10 +5,12 @@ import { Empty } from './ui.jsx';
 import { ENG_RANGE } from './engine/engagement.js';
 import { pct } from './engine/market.js';
 import { buildBrief, briefText, briefCsv, short } from './engine/brief.js';
+import { minPeople } from './engine/privacy.js';
 
 export function Brief({ data, b, actionState }) {
   const [copied, setCopied] = useState(false);
   const x = buildBrief(data, b, actionState);
+  const privateNote = `Private until at least ${minPeople(data)} different people are behind these numbers. The rule is the same for every brand.`;
   if (!x.s.products.length) return <Empty title={`${x.name} has no products listed on ayna yet`}>The brief fills in once products are listed.</Empty>;
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const download = () => {
@@ -33,6 +35,13 @@ export function Brief({ data, b, actionState }) {
         <header className="ps-brief-head">
           <div><span className="ps-small">ayna Partner Studio</span><h2>{x.name} brief</h2><span className="ps-small ps-muted">Activity {ENG_RANGE} · prepared {today}</span></div>
         </header>
+        {x.hidden ? (
+          <section className="ps-brief-sec">
+            <h3>Real activity in the ayna app</h3>
+            <p>{privateNote}</p>
+          </section>
+        ) : (
+          <>
         <section className="ps-brief-sec">
           <h3>Real activity in the ayna app</h3>
           <div className="ps-brief-nums">
@@ -47,6 +56,8 @@ export function Brief({ data, b, actionState }) {
           <h3>How shoppers found you</h3>
           <p>On the website, {x.d.me.search} {x.d.me.search === 1 ? 'person' : 'people'} found your products through search, {x.d.me.browse} by browsing and {x.d.me.other} elsewhere. {x.d.peers.searchShare != null && x.d.me.total >= 10 ? `Other brands in your categories get ${pct(x.d.peers.searchShare)} of opens from search.` : ''}</p>
         </section>
+          </>
+        )}
         <section className="ps-brief-sec">
           <h3>Product readiness</h3>
           <p>{x.r.score != null ? `Average readiness ${x.r.score}%.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${g.label.toLowerCase()} (${g.products.length})`).join(', ')}.` : 'No open gaps.'}</p>

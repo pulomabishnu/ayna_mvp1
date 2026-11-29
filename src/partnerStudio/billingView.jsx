@@ -6,6 +6,7 @@ import { Kpi } from './ui.jsx';
 import { Panel, Method } from './charts.jsx';
 import { ENG_RANGE } from './engine/engagement.js';
 import { brandSnapshot } from './engine/market.js';
+import { activityHidden, minPeople } from './engine/privacy.js';
 
 const STEPS = [
   { t: 'Affiliate or tracked links on every product', d: 'Each product links out through a tracked link (an affiliate network, Shopify collabs or a brand code) so a sale can be credited to ayna.', state: 'Partly in place' },
@@ -23,7 +24,7 @@ export function Billing({ data, b }) {
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="tag" label="Plan" value="Basic" den="$39 a month or $390 a year, proposed" info="The plan the founders agreed to test first. Not live: there is no checkout for brands yet." /></div>
-        <div className="b-4"><Kpi tone="pink" icon="share" label="Clicks to retailer" value={String(s.tot.buy)} den={`${ENG_RANGE}, the signal before a sale`} info="Different people who pressed a buy or retailer button on one of your products. A click is not a purchase and is never billed." /></div>
+        <div className="b-4"><Kpi tone="pink" icon="share" label="Clicks to retailer" value={activityHidden(data) ? 'Private' : String(s.tot.buy)} den={activityHidden(data) ? `shown once ${minPeople(data)} people are behind it` : `${ENG_RANGE}, the signal before a sale`} info="Different people who pressed a buy or retailer button on one of your products. A click is not a purchase and is never billed." /></div>
         <div className="b-4"><Kpi tone="butter" icon="doc" label="Verified sales" value="Not connected" den="needs order confirmations from a network or the brand" /></div>
         <Panel className="b-6" id="bl-terms" title="How commission would work" info="Proposed terms from the founder discussion. Not in effect until both sides sign.">
           <ul className="ps-why-list">

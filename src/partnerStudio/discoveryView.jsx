@@ -6,6 +6,8 @@ import { Insights, NextSteps } from './tiles.jsx';
 import { Panel, SortTable, Method, Stacked100, ViewSwitch } from './charts.jsx';
 import { C } from './chartColors.js';
 import { discoveryFor } from './engine/discovery.js';
+import { activityHidden } from './engine/privacy.js';
+import { CohortNotice } from './privacyView.jsx';
 
 const MIN = 10;
 const pct = (v) => (v == null ? 'N/A' : `${v}%`);
@@ -22,6 +24,7 @@ export function Discovery({ data, b, go }) {
   const brand = b.brand || b.name;
   const name = b.displayName || brand;
   const d = discoveryFor(data.catalog, brand);
+  if (activityHidden(data)) return <div className="ps-bento"><CohortNotice data={data} name={name} go={go} /></div>;
   const range = data.discoveryRange ? `${fmtDay(data.discoveryRange.from)} to ${fmtDay(data.discoveryRange.to)}` : 'the last 90 days';
   if (!d.products.length) return <Empty title={`${name} has no products listed on ayna yet`}>Once products are listed, this page shows how shoppers find them.</Empty>;
   const early = d.me.total < MIN;
@@ -46,7 +49,7 @@ export function Discovery({ data, b, go }) {
         <span className="ps-small ps-muted">Where people were on the ayna website when they opened your product card, {range}. Different people per product. ayna team and bots excluded. App opens don’t record a source yet, so they aren’t included here.</span>
       </div>
       <div className="ps-bento">
-        <div className="b-3"><Kpi tone="ink" icon="target" label="Found through search" value={String(d.me.search)} den={early ? 'early activity' : `${pct(d.me.searchShare)} of your opens`} info="Different people who opened your product card from search results on the ayna website." /></div>
+        <div className="b-3"><Kpi tone="ink" icon="target" label="Found through search" calc={{ num: d.me.search, den: d.me.total, unit: 'website card opens with a known source', period: range, source: 'ayna website (PostHog)' }} value={String(d.me.search)} den={early ? 'early activity' : `${pct(d.me.searchShare)} of your opens`} info="Different people who opened your product card from search results on the ayna website." /></div>
         <div className="b-3"><Kpi tone="pink" icon="grid" label="Found by browsing" value={String(d.me.browse)} den="Explore and category pages" info="Different people who opened your product card while browsing Explore or a category page." /></div>
         <div className="b-3"><Kpi tone="butter" icon="layers" label="Found elsewhere" value={String(d.me.other)} den="for example a recommendation list" /></div>
         <div className="b-3"><Kpi tone="plain" icon="swap" label="Search share in your categories" value={pct(d.peers.searchShare)} den={`other brands, ${d.peers.total} opens`} info="Share of website card opens that came from search, for every other brand selling in your categories." /></div>
