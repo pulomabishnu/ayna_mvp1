@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { useProPurchaseMode } from '../pro/appStorefront.js';
-import TrialStart from '../pro/TrialStart.jsx';
 import ApplePaywallSheet from './pro/ApplePaywallSheet.jsx';
 import { usesAppleIap } from '../pro/appleIap.js';
 import posthog from 'posthog-js';
@@ -12,7 +11,8 @@ import { requestPro } from '../utils/proApi.js';
 import { announceProChanged, rememberProReturn, saveProResume } from '../pro/paywall.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { PRO_TAGLINE } from '../pro/features.js';
-import { EARLY_ACCESS_LINE, PAID_TERM_STARTS, PLANS } from '../pro/plans.js';
+import { PLANS, TRIAL_DAYS, planCopy } from '../pro/plans.js';
+import { useTrialAvailable } from '../pro/useTrialAvailable.js';
 import ProStory, { PRO_ICONS, PRO_STORY } from './pro/ProStory.jsx';
 import '../styles/pro-v4.css';
 
@@ -82,6 +82,11 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
   const [billingOpen, setBillingOpen] = useState(false);
   const attempts = useRef({});
   const chosen = PLANS.find((p) => p.id === plan) || PLANS[0];
+  // Nov 28 (founder: "keep pricing exact same as app"): same prices and 14-day free trial as the app. Signed out,
+  // she hasn't used it yet as far as we know; signed in, the server says (one trial per account).
+  const trialState = useTrialAvailable(!signedOut && !usesAppleIap());
+  const trialOpen = signedOut || !trialState.checked || trialState.available;
+  const copy = planCopy(chosen.id, trialOpen);
   const unlocking = featureName && featureName !== 'ayna Pro' ? featureName : '';
   // The iPhone app does not sell Pro (founder, Oct 27 16:43): same benefits and prices,
   // and the button opens /pro on the website (main.jsx opens external links in the in-app browser).
@@ -169,7 +174,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
             <h2 id={titleId} className="pro-sheet__title">ayna <em>Pro</em></h2>
             <p className="pro-sheet__lede">{unlocking ? <>{unlocking} is part of ayna Pro, which you can't buy in the app in your country yet.</> : <>ayna Pro can't be bought in the app in your country yet.</>} Your matches, routine, log and Daily Rundown stay free.</p>
           </header>
-          <div className="pro-sheet__body">{!signedOut && <TrialStart source={feature || 'paywall'} onStarted={() => window.setTimeout(close, 1400)} />}<button type="button" className="pro-sheet__cta" onClick={close}>Got it</button></div>
+          <div className="pro-sheet__body"><button type="button" className="pro-sheet__cta" onClick={close}>Got it</button></div>
         </section>
       </div>,
       host,
@@ -184,7 +189,6 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
           <span className="pro-plan__top"><span className="pro-plan__dot" aria-hidden="true" /><span className="pro-plan__label">{p.label}</span></span>
           <span className="pro-plan__amount">
             <strong className="pro-plan__price">{p.price}</strong>
-            <del className="pro-plan__was"><span className="pro-sr">Regular price </span>{p.regular}</del>
           </span>
           <span className="pro-plan__sub">{p.sub}</span>
         </button>
@@ -210,24 +214,21 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
                 <li key={f.id}><span className="pro-app__icon" aria-hidden="true"><svg viewBox="0 0 24 24">{PRO_ICONS[f.icon]}</svg></span>{f.t}</li>
               ))}
             </ul>
-            {signedOut
-              ? <div className="ay-trial"><button type="button" className="ay-trial__btn" onClick={signIn}>Try ayna Pro free for 14 days</button><p className="ay-trial__fine">Sign in to start. No card needed. Nothing renews.</p></div>
-              : <TrialStart source={feature || 'paywall'} onStarted={() => window.setTimeout(close, 1400)} />}
             {plansGroup}
             {error && <p className="pro-sheet__error" role="alert">{error}</p>}
             {signedOut
-              ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to get ayna Pro</button>
-              : <button type="button" className="pro-sheet__cta" disabled={Boolean(busy)} aria-busy={busy ? 'true' : undefined} onClick={checkout}>{busy ? 'Opening secure checkout…' : `Get ayna Pro · ${chosen.price}`}</button>}
+              ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to start your free trial</button>
+              : <button type="button" className="pro-sheet__cta" disabled={Boolean(busy)} aria-busy={busy ? 'true' : undefined} onClick={checkout}>{busy ? 'Opening secure checkout…' : copy.cta}</button>}
+            <p className="pro-sheet__webnote">{copy.fine}</p>
             <div className="pro-app__row">
               <button type="button" className="pro-app__link" aria-expanded={billingOpen} aria-controls={billingId} onClick={() => setBillingOpen((v) => !v)}>How billing works</button>
               <button type="button" className="pro-app__link" onClick={close}>Not now</button>
             </div>
             <div id={billingId} className="pro-sheet__billing" hidden={!billingOpen}>
-              <p>Pay securely with Stripe. Pro unlocks here as soon as you're done. Cancel anytime.</p>
-              <p>{EARLY_ACCESS_LINE}</p>
-              <p><b>Monthly.</b> {PLANS[1].terms}</p>
-              <p><b>Yearly.</b> {PLANS[0].terms}</p>
-              <p>Access already paid for stays active through the end of that purchased period.</p>
+              <p>Pay securely with Stripe. Pro unlocks here as soon as you're done.</p>
+              <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p>
+              <p><b>Yearly.</b> $89.99 a year. <b>Monthly.</b> $8.99 a month. Both renew automatically until you cancel.</p>
+              <p>Cancel anytime on your ayna Pro page. You keep Pro through the end of the period you already paid for.</p>
             </div>
           </div>
         </section>
@@ -252,7 +253,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
           <button type="button" className="pro-sheet__close" onClick={close} aria-label="Close">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
-          <span className="pro-sheet__sticker">Early Access · up to 50% off</span>
+          {trialOpen && <span className="pro-sheet__sticker">{TRIAL_DAYS} days free</span>}
           <h2 id={titleId} className="pro-sheet__title">Get ayna <em>Pro</em></h2>
           <p className="pro-sheet__lede">{unlocking && <>Unlock <b>{unlocking}</b>. </>}{PRO_TAGLINE}</p>
         </header>
@@ -265,17 +266,13 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <div id={billingId} className="pro-sheet__billing" hidden={!billingOpen}>
-            <p>{EARLY_ACCESS_LINE}</p>
-            <p>Early Access pricing is applied now. Save up to 50% on your first paid term.</p>
-            <p><b>Monthly.</b> {PLANS[1].terms}</p>
-            <p><b>Yearly.</b> {PLANS[0].terms}</p>
-            <p>Cancel automatic renewal anytime. Access already paid for stays active through the end of that purchased period.</p>
+            <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p>
+            <p><b>Yearly.</b> $89.99 a year. <b>Monthly.</b> $8.99 a month. Both renew automatically until you cancel.</p>
+            <p>Cancel anytime on your ayna Pro page. You keep Pro through the end of the period you already paid for.</p>
           </div>
           </div>
 
           <div className="pro-sheet__col is-buy">
-          {/* Nov 16 (founder): the free week first, then the paid plans. */}
-          {!signedOut && <TrialStart source={feature || 'paywall'} onStarted={() => window.setTimeout(close, 1400)} />}
           <div className="pro-sheet__plans" role="radiogroup" aria-label="Choose a plan">
             {PLANS.map((p) => (
               <button
@@ -291,8 +288,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
                 <span className="pro-plan__top"><span className="pro-plan__dot" aria-hidden="true" /><span className="pro-plan__label">{p.label}</span></span>
                 <span className="pro-plan__amount">
                   <strong className="pro-plan__price">{p.price}</strong>
-                  <del className="pro-plan__was"><span className="pro-sr">Regular price </span>{p.regular}</del>
-                </span>
+                      </span>
                 <span className="pro-plan__sub">{p.sub}</span>
               </button>
             ))}
@@ -302,26 +298,29 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
 
           {native ? <>
             {signedOut
-              ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to get ayna Pro</button>
-              : <button type="button" className="pro-sheet__cta" disabled={Boolean(busy)} aria-busy={busy ? 'true' : undefined} onClick={checkout}>{busy ? 'Opening secure checkout…' : `Get ayna Pro · ${chosen.price}`}</button>}
-            <p className="pro-sheet__webnote">Pay securely with Stripe. Pro unlocks here as soon as you're done.</p>
+              ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to start your free trial</button>
+              : <button type="button" className="pro-sheet__cta" disabled={Boolean(busy)} aria-busy={busy ? 'true' : undefined} onClick={checkout}>{busy ? 'Opening secure checkout…' : copy.cta}</button>}
+            <p className="pro-sheet__webnote">{copy.fine}</p>
           </> : <>
           {signedOut
-            ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to get ayna Pro</button>
+            ? <button type="button" className="pro-sheet__cta" onClick={signIn}>Sign in to start your free trial</button>
             : <button type="button" className="pro-sheet__cta" disabled={Boolean(busy)} aria-busy={busy ? 'true' : undefined} onClick={checkout}>
-              {busy ? 'Opening secure checkout…' : `Get ayna Pro · ${chosen.price}`}
+              {busy ? 'Opening secure checkout…' : copy.cta}
             </button>}
+          <p className="pro-sheet__webnote">{copy.fine}</p>
           <p className="pro-sheet__trust">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6ZM9 12l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Secure checkout with Stripe. Cancel anytime.
           </p>
           </>}
 
-          <ol className="pro-sheet__when" aria-label="How Early Access works">
-            <li><b>Today</b><span>Pay {chosen.price}. Pro unlocks right away.</span></li>
-            <li><b>{PAID_TERM_STARTS}</b><span>Your purchased {chosen.per} begins. Early Access through January is included.</span></li>
-            <li><b>After that</b><span>{chosen.renew}</span></li>
-          </ol>
+          {trialOpen ? (
+            <ol className="pro-sheet__when" aria-label="How the free trial works">
+              <li><b>Today</b><span>Pro unlocks. $0 today.</span></li>
+              <li><b>Day {TRIAL_DAYS}</b><span>Your trial ends and {chosen.price}/{chosen.per} starts. Cancel before then and you pay nothing.</span></li>
+              <li><b>After that</b><span>{chosen.renew}</span></li>
+            </ol>
+          ) : null}
 
           </div>
           <button type="button" className="pro-sheet__notnow" onClick={close}>Not now</button>

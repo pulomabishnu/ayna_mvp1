@@ -1,10 +1,10 @@
 /* global Buffer, process */
 import { createHash } from 'node:crypto';
-import { proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription } from './_pro.js';
+import { PRO_FLOWS, proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription } from './_pro.js';
 
 export const config = { api: { bodyParser: false } };
 const id = value => typeof value === 'string' ? value : value?.id;
-const PRO_FLOW = 'ayna_pro_early_access_v1';
+const isPro = (flow) => PRO_FLOWS.includes(flow);
 
 function anonymousCheckoutId(value) {
   return `pro_checkout_${createHash('sha256').update(String(value || '')).digest('hex').slice(0, 24)}`;
@@ -59,7 +59,7 @@ async function captureProPayment(event, session, at, eventId) {
   // accidentally-empty override must never disable Stripe-confirmed events.
   const key = process.env.POSTHOG_PROJECT_KEY || process.env.VITE_PUBLIC_POSTHOG_KEY;
   const host = process.env.POSTHOG_HOST || 'https://us.i.posthog.com';
-  if (!key || session?.metadata?.flow !== PRO_FLOW) return;
+  if (!key || !isPro(session?.metadata?.flow)) return;
 
   try {
     await fetch(`${host.replace(/\/$/, '')}/capture/`, {
@@ -113,9 +113,11 @@ export default async function handler(req, res) {
     if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) {
       await fulfillProSession(stripe, admin, object.id, at);
       if (object.payment_status === 'paid') await captureProPayment('pro_payment_succeeded', object, at, event.id);
+      // Website free trial (card on file, $0 today), Nov 28.
+      else if (object.payment_status === 'no_payment_required' && object.status === 'complete') await captureProPayment('pro_trial_started', object, at, event.id);
     } else if (event.type === 'checkout.session.async_payment_failed') {
       const session = await stripe.checkout.sessions.retrieve(object.id);
-      if (session.metadata?.flow === PRO_FLOW && session.payment_status !== 'paid' && session.subscription) {
+      if (isPro(session.metadata?.flow) && session.payment_status !== 'paid' && session.subscription) {
         const sub = await stripe.subscriptions.retrieve(id(session.subscription));
         if (sub.status !== 'canceled') await stripe.subscriptions.cancel(sub.id);
         await syncProSubscription(stripe, admin, sub.id);
@@ -125,7 +127,7 @@ export default async function handler(req, res) {
       await fulfillProInvoice(stripe, admin, object.id, at);
       const meta = invoiceSubscriptionMetadata(object);
       // subscription_cycle = a real renewal charge (not the first checkout invoice).
-      if (meta.flow === PRO_FLOW && object.billing_reason === 'subscription_cycle') {
+      if (isPro(meta.flow) && object.billing_reason === 'subscription_cycle') {
         await sendPosthog(proBillingEventPayload('subscription_renewed', {
           seed: id(object.subscription) || object.id, plan: meta.plan, amount: object.amount_paid,
           currency: object.currency, eventId: event.id, at,
@@ -133,7 +135,7 @@ export default async function handler(req, res) {
       }
     } else if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
       await syncProSubscription(stripe, admin, object.id);
-      if (object.metadata?.flow === PRO_FLOW) {
+      if (isPro(object.metadata?.flow)) {
         const prev = event.data.previous_attributes || {};
         let name = null;
         if (event.type === 'customer.subscription.deleted') name = 'subscription_expired';

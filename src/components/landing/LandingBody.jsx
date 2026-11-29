@@ -10,7 +10,7 @@ import { brandOf } from '../../mobile/data/brandFallback.js';
 import ProductCard from '../ProductCard';
 import Photo from '../ui/Photo.jsx';
 import SlideToStart from '../ui/SlideToStart.jsx';
-import { PLANS, PAID_TERM_STARTS } from '../../pro/plans.js';
+import { PLANS, TRIAL_DAYS } from '../../pro/plans.js';
 import { LEAD_READS, pickCommunityPost } from './landingData.js';
 import './landing-blocks.css';
 import './landing-motion.css';
@@ -338,11 +338,11 @@ const PRO_ADDS = [
   { icon: 'book', t: 'Every Read in the Library' },
   { icon: 'ask', t: '50 Ask ayna chats a month' },
 ];
-const offerEnded = () => Date.now() >= Date.parse('2027-01-01T00:00:00');
 export function ProAndEnd({ pro = false, offerOpen = null, cta }) {
   const year = PLANS.find((x) => x.id === 'year');
   const month = PLANS.find((x) => x.id === 'month');
-  const closed = offerOpen === false && offerEnded();
+  // Nov 28: same plans and free trial as the app. Hidden only if the server says it can't sell Pro right now.
+  const closed = offerOpen === false;
   // The sheet opens right here with the plan she tapped (signed out, it asks her to sign in first).
   const getPro = (plan, step) => { countJourneyStep(step); if (!openProPaywall({ feature: '', featureName: '', plan })) window.location.assign('/pro'); };
   return (
@@ -350,7 +350,7 @@ export function ProAndEnd({ pro = false, offerOpen = null, cta }) {
       <div className="lb-wrap">
         <div className="lb-pro">
           <div className="lb-pro__words">
-            <span className="lb-tag is-pink">{pro ? 'ayna Pro' : 'ayna Pro · Early Access'}</span>
+            <span className="lb-tag is-pink">{pro ? 'ayna Pro' : `ayna Pro · ${TRIAL_DAYS} days free`}</span>
             <h2 id="wl-pro-h" className="lb-h2">{pro ? 'You’re on ayna Pro.' : 'More of ayna, when you want it.'}</h2>
             <p className="lb-p">{pro ? 'Your dashboard, every Read and up to 50 Ask ayna chats a month.' : 'Matches, safety notes and evidence stay free. Pro adds:'}</p>
             <ul className="lb-adds">{PRO_ADDS.map((a) => <li key={a.t}><Icon k={a.icon} />{a.t}</li>)}</ul>
@@ -359,12 +359,11 @@ export function ProAndEnd({ pro = false, offerOpen = null, cta }) {
               <a className="lb-more" href={pro ? '/health-data' : '/pro'} onClick={pro ? undefined : () => countJourneyStep('cta_see_pro')}>{pro ? 'Connect health data' : 'See what Pro includes'}<Arrow /></a>
             </span>
           </div>
-          {!pro && closed && <p className="lb-p">The Early Access offer has ended. See ayna Pro for current pricing.</p>}
-          {!pro && !closed && (
+                    {!pro && !closed && (
             <div className="lb-prices">
-              <button type="button" className="lb-price is-pink" onClick={() => getPro('year', 'cta_pro_yearly')} aria-label={`Yearly, ${year.price} the first year, then ${year.regular}. Get ayna Pro`}><span className="lb-price__top"><small>Yearly</small><em>{year.badge}</em></span><b>{year.price}</b><span>first year, then {year.regular}</span></button>
-              <button type="button" className="lb-price is-light" onClick={() => getPro('month', 'cta_pro_monthly')} aria-label={`Monthly, ${month.price} the first month, then ${month.regular}. Get ayna Pro`}><span className="lb-price__top"><small>Monthly</small></span><b>{month.price}</b><span>first month, then {month.regular}</span></button>
-              <p className="lb-terms">Pro unlocks right away. Your paid term starts {PAID_TERM_STARTS}. Cancel anytime.</p>
+              <button type="button" className="lb-price is-pink" onClick={() => getPro('year', 'cta_pro_yearly')} aria-label={`Yearly, ${year.price} a year after a ${TRIAL_DAYS}-day free trial. Get ayna Pro`}><span className="lb-price__top"><small>Yearly</small><em>{year.badge}</em></span><b>{year.price}</b><span>per year ({year.sub})</span></button>
+              <button type="button" className="lb-price is-light" onClick={() => getPro('month', 'cta_pro_monthly')} aria-label={`Monthly, ${month.price} a month after a ${TRIAL_DAYS}-day free trial. Get ayna Pro`}><span className="lb-price__top"><small>Monthly</small></span><b>{month.price}</b><span>per month</span></button>
+              <p className="lb-terms">New members get {TRIAL_DAYS} days free, then the plan renews automatically. Cancel before the trial ends and you pay nothing.</p>
             </div>
           )}
         </div>

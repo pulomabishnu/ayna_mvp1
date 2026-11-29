@@ -20,7 +20,9 @@
   let busy = false;
   let selectedPlan = 'year';
   let canBuy = true;
-  const planPrice = { month: '$4.99', year: '$45' };
+  // Nov 28 (founder): the same prices and 14-day free trial as the app.
+  const planPrice = { month: '$8.99', year: '$89.99' };
+  let trialOpen = true;
   const planPer = { month: 'month', year: 'year' };
 
   // Where she was when she chose Get ayna Pro (saved by the app before checkout). Same-site paths only.
@@ -81,7 +83,10 @@
     statusBox.replaceChildren(el('p', message));
   }
 
-  function ctaText() { return canBuy ? `Get ayna Pro · ${planPrice[selectedPlan]}` : 'Sign in to get ayna Pro'; }
+  function ctaText() {
+    if (!canBuy) return 'Sign in to start your free trial';
+    return trialOpen ? 'Start 14-day free trial' : `Subscribe · ${planPrice[selectedPlan]}/${planPer[selectedPlan]}`;
+  }
 
   function setBusy(value) {
     busy = value;
@@ -97,7 +102,6 @@
   function errorMessage(code) {
     const messages = {
       sign_in_required: 'Sign in to ayna first, then come back to this page.',
-      early_access_closed: 'The Early Access offer is currently closed.',
       already_pro: 'This account already has ayna Pro.',
       invalid_plan: 'That plan is unavailable.',
       try_again_later: 'Too many checkout attempts. Please try again shortly.',
@@ -135,7 +139,7 @@
     const a = el('a', 'Sign in to ayna', 'pro-signin');
     a.href = '/you';
     a.addEventListener('click', saveResume);
-    statusBox.replaceChildren(el('p', 'Sign in to ayna first, then come back here to choose your Early Access plan.'), a);
+    statusBox.replaceChildren(el('p', 'Sign in to ayna first, then come back here to start your 14-day free trial.'), a);
     setBusy(false);
     syncEnd();
   }
@@ -172,8 +176,10 @@
 
     const p = el('p');
     if (data.active) {
-      if (data.hasPurchase) {
-        p.textContent = `Your ayna Pro access is active. Your ${data.plan === 'year' ? 'yearly' : data.plan === 'month' ? 'monthly' : 'paid'} membership period starts ${humanDate(data.termStartsAt) || 'at launch'}${data.termEndsAt ? ` and runs through ${humanDate(data.termEndsAt)}` : ''}.`;
+      if (data.hasPurchase && data.trialing) {
+        p.textContent = `Your ayna Pro free trial is active through ${humanDate(data.termEndsAt)}.${data.autoRenew ? ` Then ${planPrice[data.plan] || ''}/${planPer[data.plan] || 'period'} starts. Cancel before then and you won't be charged.` : ' Automatic renewal is off, so you won\u2019t be charged.'}`;
+      } else if (data.hasPurchase) {
+        p.textContent = `Your ayna Pro ${data.plan === 'year' ? 'yearly' : data.plan === 'month' ? 'monthly' : ''} plan is active${data.termEndsAt ? ` through ${humanDate(data.termEndsAt)}` : ''}.`;
       } else if (data.temporaryUntil) {
         p.textContent = `Temporary Pro access is active until ${new Date(data.temporaryUntil).toLocaleString()}.`;
       } else {
@@ -184,17 +190,17 @@
     } else if (checkoutResult === 'canceled') {
       p.textContent = 'Checkout was canceled. Nothing was charged. Your plan is still here when you are ready.';
     } else if (!data.offerOpen) {
-      p.textContent = 'The Early Access offer is currently closed.';
+      p.textContent = 'ayna Pro is temporarily unavailable on the website. Please try again soon.';
     }
     if (p.textContent) statusBox.appendChild(p);
 
     if (data.autoRenew) {
-      const cancel = el('button', 'Cancel automatic renewal', 'pro-cancel');
+      const cancel = el('button', data.trialing ? 'Cancel free trial' : 'Cancel subscription', 'pro-cancel');
       cancel.type = 'button';
       cancel.addEventListener('click', async () => {
         if (busy) return;
         setBusy(true);
-        setStatus('Turning off automatic renewal…');
+        setStatus('Canceling…');
         try {
           await requestPro({ action: 'cancel_renewal' });
           await loadStatus();
@@ -205,8 +211,8 @@
         }
       });
       statusBox.appendChild(cancel);
-    } else if (data.hasPurchase) {
-      statusBox.appendChild(el('p', 'Automatic renewal is off. Your paid access stays active through the end of the period you already purchased.'));
+    } else if (data.hasPurchase && !data.trialing) {
+      statusBox.appendChild(el('p', 'Automatic renewal is off. You keep ayna Pro through the end of the period you already paid for.'));
     }
     if (data.active && back) {
       const go = el('a', back.label, 'pro-return');
@@ -214,12 +220,14 @@
       statusBox.appendChild(go);
     }
 
-    plansBox.hidden = !(data.offerOpen && !data.hasPurchase && !data.active);
+    // A running no-card trial (temporaryUntil) can still subscribe; a purchase or a live subscription can't.
+    trialOpen = data.trialAvailable !== false;
+    plansBox.hidden = !(data.offerOpen && !data.hasPurchase && !data.autoRenew && (!data.active || data.temporaryUntil || data.isAdmin));
     const plans = new Map((data.plans || []).map(plan => [plan.id, plan]));
     const month = plans.get('month');
     const year = plans.get('year');
-    if (month) planPrice.month = money(month.amount).replace(/\.00$/, '');
-    if (year) planPrice.year = money(year.amount).replace(/\.00$/, '');
+    if (month) planPrice.month = money(month.amount);
+    if (year) planPrice.year = money(year.amount);
     for (const [id, price] of Object.entries(planPrice)) {
       const node = plansBox.querySelector(`[data-price="${id}"]`);
       if (node) node.textContent = price;
@@ -275,8 +283,9 @@
     }
     if (!busy) { continueButton.textContent = ctaText(); endButton.textContent = ctaText(); }
     if (renewLine) renewLine.textContent = renewLine.dataset[plan] || '';
-    if (whenToday) whenToday.textContent = `Pay ${planPrice[plan]}. Pro unlocks right away.`;
-    if (whenStart) whenStart.textContent = `Your purchased ${planPer[plan]} begins. Early Access through January is included.`;
+    if (whenToday) whenToday.textContent = trialOpen ? 'Pro unlocks. $0 today.' : `Pay ${planPrice[plan]}. Pro unlocks right away.`;
+    if (whenStart) whenStart.textContent = trialOpen ? `Your trial ends and ${planPrice[plan]}/${planPer[plan]} starts. Cancel before then and you pay nothing.` : `Your next ${planPer[plan]} renews at ${planPrice[plan]} unless you cancel.`;
+    document.querySelectorAll('[data-trial-only]').forEach((node) => { node.hidden = !trialOpen; });
   }
 
   // The repeat CTA at the end shows only while the plans do.

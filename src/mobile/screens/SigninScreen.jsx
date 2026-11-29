@@ -3,7 +3,6 @@ import { authErrorText } from '../../utils/authErrorText.js';
 import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
 import LegalFooter from '../components/LegalFooter.jsx';
 import { setTrialOptIn, takeTrialOptIn, peekTrialOptIn } from '../../pro/trialOptIn.js';
-import { onIosApp } from '../../utils/platformCopy.js';
 import { stashPendingSignupMeta } from '../../utils/pendingConsent.js';
 import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, LEGAL_LINKS, acknowledgementLead, consentMetadata, markAskHeardAbout } from '../../utils/signupConsent.js';
 import { cleanFirstName } from '../data/intakeModel.js';
@@ -472,9 +471,8 @@ export default function SigninScreen({
               <input type="checkbox" checked={trialOptIn} onChange={(e) => setTrialOptInState(e.target.checked)} />
               {/* Nov 27 (founder: "ayna Pro should still be on the sign up page"): in the iPhone app the trial is Apple's,
                   so ticking this opens the Pro screen (price, trial, terms) once the account exists. Nothing is bought here. */}
-              {onIosApp()
-                ? <span><b>Show me ayna Pro.</b> See the plans and the 14-day free trial after you sign up.</span>
-                : <span><b>Start my free 14-day ayna Pro trial.</b> No card needed. Nothing renews.</span>}
+              {/* Nov 28: the website's trial is the app's too (card in checkout), so the same words everywhere. */}
+              <span><b>Show me ayna Pro.</b> See the plans and the 14-day free trial after you sign up.</span>
             </label>
           )}
 

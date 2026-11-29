@@ -4,7 +4,7 @@ import { verifyUser, getServiceClient, claimEcosystemBuild } from './_usageLimit
 import { rateLimit } from './_rateLimit.js';
 import { proFeatureRules } from './_proFeatures.js';
 import { verifyAppTransactions } from './_proApple.js';
-import { PRO_FLOW, PRO_PLANS, proConfig, proStatus, proStripe, validateProPrices, renewalDate, syncProSubscription, isExpectedPaidTermStart, PRO_PAID_TERM_START_AT } from './_pro.js';
+import { PRO_FLOW_V2, PRO_PRICES, PRO_TRIAL_DAYS, proConfig, proStatus, proStripe, syncProSubscription } from './_pro.js';
 
 function isAdminUser(user) {
   const email = String(user?.email || '').trim().toLowerCase();
@@ -16,7 +16,20 @@ function isAdminUser(user) {
   return allowed.includes(email);
 }
 
-const TRIAL_DAYS = 14; // Nov 16 (founder): 14 days, not 7.
+const TRIAL_DAYS = PRO_TRIAL_DAYS; // Nov 16 (founder): 14 days, not 7. Nov 28: card on file, like the app.
+
+// One free trial per ayna account, ever: not if she used the old no-card trial or the app's trial (pro_trials),
+// or ever had a website subscription or purchase.
+async function trialEligible(admin, userId) {
+  const checks = await Promise.all([
+    admin.from('pro_trials').select('user_id').eq('user_id', userId).maybeSingle(),
+    admin.from('pro_subscriptions').select('subscription_id').eq('user_id', userId).limit(1),
+    admin.from('pro_purchases').select('session_id').eq('user_id', userId).limit(1),
+  ]);
+  if (checks.some((c) => c.error)) return false;
+  return !checks[0].data && !(checks[1].data || []).length && !(checks[2].data || []).length;
+}
+const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -50,7 +63,8 @@ export default async function handler(req, res) {
     const isAdmin = isAdminUser(user);
     // Founder, Nov 11: team admins (ADMIN_EMAILS) always have every Pro feature.
     const active = legacyPremium || status.active || isAdmin;
-    const offerOpen = config.enabled && isExpectedPaidTermStart(status.launchAt) && Date.parse(status.launchAt) > Date.now();
+    // Kept for older pages: "can she buy Pro on the website right now?"
+    const offerOpen = config.enabled === true;
 
     if (req.method === 'GET') {
       // Which Read this week's free allowance went to (null if unused), so a
@@ -86,11 +100,18 @@ export default async function handler(req, res) {
       // Has she used her free week? (Read only.) A missing table means "not offered yet".
       let trialAvailable = false;
       if (!active) {
-        try { const { data, error: tErr } = await admin.from('pro_trials').select('user_id').eq('user_id', user.id).maybeSingle(); trialAvailable = !tErr && !data; } catch { trialAvailable = false; }
+        try { trialAvailable = await trialEligible(admin, user.id); } catch { trialAvailable = false; }
       }
+      // In the website free trial right now (Nov 28)? The Pro page says when it ends and that canceling before then costs nothing.
+      let trialing = false;
+      try {
+        const { data: t } = await admin.from('pro_subscriptions').select('subscription_id').eq('user_id', user.id).eq('status', 'trialing').limit(1);
+        trialing = Boolean((t || []).length);
+      } catch { trialing = false; }
       return res.status(200).json({
         ...status,
         active,
+        trialing,
         gates,
         trialAvailable,
         trialDays: TRIAL_DAYS,
@@ -100,13 +121,7 @@ export default async function handler(req, res) {
         accessExpiresAt: legacyPremium ? null : (Math.max(Date.parse(status.termEndsAt) || 0, Date.parse(status.temporaryUntil) || 0, Date.parse(status.appleExpiresAt) || 0) || null),
         offerOpen,
         isAdmin,
-        paidTermStartsAt: PRO_PAID_TERM_START_AT,
-        plans: Object.entries(PRO_PLANS).map(([id, plan]) => ({
-          id,
-          amount: plan.amount,
-          regularAmount: plan.regularAmount,
-          label: plan.label,
-        })),
+        plans: Object.entries(PRO_PRICES).map(([id, plan]) => ({ id, amount: plan.amount, interval: plan.interval })),
       });
     }
 
@@ -167,19 +182,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: results.some((r) => ['saved', 'kept', 'trial_used'].includes(r.result)), results, active: legacyPremium || next.active || isAdmin });
     }
 
-    // Nov 16 (founder): a free week of Pro, no card, that she opts into. One per account, ever.
-    if (body.action === 'start_trial') {
-      if (active) return res.status(200).json({ started: false, reason: 'already_pro' });
-      const { data: used, error: usedError } = await admin.from('pro_trials').select('user_id').eq('user_id', user.id).maybeSingle();
-      if (usedError) throw new Error('Trial lookup failed');
-      if (used) return res.status(200).json({ started: false, reason: 'used' });
-      const { error: markError } = await admin.from('pro_trials').insert({ user_id: user.id });
-      if (markError) return res.status(200).json({ started: false, reason: 'used' });
-      const expiresAt = new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString();
-      const { error: grantError } = await admin.from('pro_focus_grants').upsert({ user_id: user.id, expires_at: expiresAt }, { onConflict: 'user_id' });
-      if (grantError) throw new Error('Trial grant failed');
-      return res.status(200).json({ started: true, expiresAt });
-    }
+    // Nov 16 to Nov 28: a no-card free week. Nov 28 (founder): the website's trial is now the app's, with a card
+    // on file, started in checkout. Trials already running end on their own date.
+    if (body.action === 'start_trial') return res.status(200).json({ started: false, reason: 'checkout' });
 
     if (body.action === 'focus_grant' || body.action === 'focus_revoke') {
       if (!isAdmin) return res.status(403).json({ error: 'forbidden' });
@@ -221,55 +226,50 @@ export default async function handler(req, res) {
       return res.status(200).json({ canceled: true });
     }
 
-    // Never accept real money if the backend's billing term differs from the
-    // February 1 paid-term promise next to the purchase button.
-    if (!isExpectedPaidTermStart(status.launchAt)) return res.status(503).json({ error: 'pro_temporarily_unavailable' });
-    if (!offerOpen) return res.status(409).json({ error: 'early_access_closed' });
+    if (!config.enabled) return res.status(503).json({ error: 'pro_temporarily_unavailable' });
+    // A running no-card trial or a staff grant doesn't block subscribing; a purchase (website or app) does.
     if (status.hasPurchase || legacyPremium) return res.status(409).json({ error: 'already_pro' });
 
     const limit = await rateLimit(`pro:checkout:${user.id}`, { max: 5, windowSec: 600 });
     if (!limit.ok) return res.status(429).json({ error: 'try_again_later' });
-    if (!Object.hasOwn(PRO_PLANS, body.plan)) return res.status(400).json({ error: 'invalid_plan' });
+    if (!Object.hasOwn(PRO_PRICES, body.plan)) return res.status(400).json({ error: 'invalid_plan' });
     if (!/^[0-9a-f-]{36}$/i.test(body.requestId || '')) return res.status(400).json({ error: 'invalid_request_id' });
+    // A live website subscription she canceled but that hasn't ended yet still counts as Pro (active above).
+    const { data: liveSubs, error: subsError } = await admin.from('pro_subscriptions').select('subscription_id')
+      .eq('user_id', user.id).in('status', ['trialing', 'active', 'past_due']).limit(1);
+    if (subsError) throw new Error('Subscription lookup failed');
+    if ((liveSubs || []).length) return res.status(409).json({ error: 'already_pro' });
 
     const stripe = proStripe();
-    const offer = PRO_PLANS[body.plan];
-    const { renewal, coupon } = await validateProPrices(stripe, body.plan);
-    const renewAt = renewalDate(status.launchAt, body.plan);
-    if (renewAt < Date.now() / 1000 + 172800 || renewAt > Date.now() / 1000 + 730 * 86400) throw new Error('Unsupported launch date');
+    const price = PRO_PRICES[body.plan];
+    const trial = await trialEligible(admin, user.id);
+    const per = body.plan === 'year' ? 'year' : 'month';
+    const trialEnds = new Date(Date.now() + TRIAL_DAYS * 864e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
-      line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            product: config.product,
-            unit_amount: offer.standardAmount,
-          },
-          quantity: 1,
-        },
-        { price: renewal, quantity: 1 },
-      ],
-      discounts: [{ coupon }],
+      line_items: [{
+        price_data: { currency: 'usd', product: config.product, unit_amount: price.amount, recurring: { interval: price.interval } },
+        quantity: 1,
+      }],
+      payment_method_collection: 'always',
       client_reference_id: user.id,
-      metadata: { flow: PRO_FLOW, user_id: user.id, plan: body.plan, launch_at: status.launchAt, renew_at: String(renewAt) },
+      metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, trial: trial ? '1' : '0' },
       subscription_data: {
-        trial_end: renewAt,
-        billing_mode: { type: 'flexible' },
-        metadata: { flow: PRO_FLOW, user_id: user.id, plan: body.plan },
+        ...(trial ? { trial_period_days: TRIAL_DAYS, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {}),
+        metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan },
       },
       integration_identifier: `ayna_pro_${createHash('sha256').update(body.requestId).digest().subarray(0, 8).reduce((s, b) => s + String.fromCharCode(97 + b % 26), '')}`,
       success_url: `${config.origin}/pro?checkout=success`,
       cancel_url: `${config.origin}/pro?checkout=canceled`,
       custom_text: {
         submit: {
-          message: body.plan === 'month'
-            ? 'Charged $4.99 today. Pro unlocks now. Paid month starts February 1, 2027. First renewal March 1, 2027 at $8.99/month unless canceled before renewal.'
-            : 'Charged $45 today. Pro unlocks now. Paid year starts February 1, 2027. First renewal February 1, 2028 at $90/year unless canceled before renewal.',
+          message: trial
+            ? `${TRIAL_DAYS} days free, then ${money(price.amount)}/${per}. You won't be charged today. Renews automatically unless you cancel before ${trialEnds}. Cancel anytime in your ayna account.`
+            : `Charged ${money(price.amount)} today, then every ${per} until you cancel. Cancel anytime in your ayna account.`,
         },
       },
-    }, { idempotencyKey: `pro:${user.id}:${body.plan}:${body.requestId}` });
+    }, { idempotencyKey: `pro2:${user.id}:${body.plan}:${body.requestId}` });
 
     return res.status(200).json({ url: session.url });
   } catch (e) {

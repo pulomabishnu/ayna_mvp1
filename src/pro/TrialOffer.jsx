@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { takeTrialOptIn } from './trialOptIn.js';
-import { requestPro } from '../utils/proApi.js';
-import { PRO_CHANGED_EVENT, openProPaywall } from './paywall.js';
-import { toast } from '../utils/toast.js';
-import posthog from 'posthog-js';
+import { openProPaywall } from './paywall.js';
 import TrialStart from './TrialStart.jsx';
-import { usesAppleIap } from './appleIap.js';
 import { useTrialAvailable, resetTrialStatus } from './useTrialAvailable.js';
 import './trial.css';
 
@@ -19,11 +15,12 @@ export default function TrialOffer() {
   // Mounted right after she signs in: anything cached was asked while signed out.
   const [choice] = useState(() => { resetTrialStatus(); return takeTrialOptIn(); });
   const [open, setOpen] = useState(() => !seen() && choice == null);
-  const { checked, available, days } = useTrialAvailable(open || choice === 'yes');
+  const { checked, available, days } = useTrialAvailable(open);
   const started = useRef(false);
-  // iPhone app (Nov 27): ticked on sign-up opens the Apple Pro screen once, a moment after the account exists.
+  // Ticked on sign-up opens the Pro screen once, a moment after the account exists (iPhone app: Apple's trial, Nov 27;
+  // website: the same trial with a card in Stripe checkout, Nov 28). Never starts anything by itself.
   useEffect(() => {
-    if (choice !== 'yes' || !usesAppleIap() || started.current) return undefined;
+    if (choice !== 'yes' || started.current) return undefined;
     started.current = true;
     markSeen();
     // Never on top of the new-account steps (photo + username, "where did you hear", the analytics choice, tips):
@@ -38,18 +35,7 @@ export default function TrialOffer() {
     }, 800);
     return () => window.clearInterval(t);
   }, [choice]);
-  useEffect(() => {
-    if (choice != null) markSeen();
-    // iPhone app: the trial goes through Apple's $0 purchase, which needs her tap (the button below), never an auto-start.
-    if (choice !== 'yes' || usesAppleIap() || !checked || !available || started.current) return;
-    started.current = true;
-    requestPro({ action: 'start_trial' }).then((r) => {
-      if (!r?.started) return;
-      try { posthog.capture('pro_trial_started', { source: 'signup_optin' }); } catch { /* analytics never blocks */ }
-      try { window.dispatchEvent(new Event(PRO_CHANGED_EVENT)); } catch { /* old browser */ }
-      toast(`Your free ayna Pro trial has started. It ends on its own in ${days} days.`);
-    }).catch(() => toast('Couldn’t start your free trial. You can start it from Profile.'));
-  }, [choice, checked, available, days]);
+  useEffect(() => { if (choice != null) markSeen(); }, [choice]);
   if (!open || !checked || !available) return null;
   const close = () => { markSeen(); setOpen(false); };
   return (

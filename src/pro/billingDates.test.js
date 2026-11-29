@@ -1,41 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PRO_PAID_TERM_START_AT, isExpectedPaidTermStart, renewalDate } from '../../api/_pro.js';
-import { PLANS, PAID_TERM_STARTS, EARLY_ACCESS_LINE } from './plans.js';
+import { PRO_PRICES, PRO_TRIAL_DAYS, renewalDate, PRO_PAID_TERM_START_AT } from '../../api/_pro.js';
+import { PLANS, TRIAL_DAYS, YEARLY_SAVING, planCopy } from './plans.js';
 
-const api = readFileSync(new URL('../../api/pro.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../../public/pro.html', import.meta.url), 'utf8');
 const plain = readFileSync(new URL('../../public/pro-pay.js', import.meta.url), 'utf8');
 
-describe('early access: January full launch, February prepaid term', () => {
-  it('requires exactly the advertised February 1 2027 midnight New York paid term', () => {
-    expect(PRO_PAID_TERM_START_AT).toBe('2027-02-01T05:00:00.000Z');
-    expect(isExpectedPaidTermStart('2027-02-01T00:00:00-05:00')).toBe(true);
-    for (const value of ['2027-01-01T05:00:00+00:00', '2026-12-31', '2027-02-02', null, undefined, '']) {
-      expect(isExpectedPaidTermStart(value)).toBe(false);
+// Nov 28 (founder: "keep pricing exact same as app"): $89.99/year, $8.99/month, 14 days free, on every surface.
+describe('website pricing matches the app', () => {
+  it('server, website and /pro page agree on prices and the trial', () => {
+    expect(PRO_PRICES.year.amount).toBe(8999);
+    expect(PRO_PRICES.month.amount).toBe(899);
+    expect(PRO_TRIAL_DAYS).toBe(14);
+    expect(TRIAL_DAYS).toBe(14);
+    expect(PLANS.map((p) => [p.id, p.price])).toEqual([['year', '$89.99'], ['month', '$8.99']]);
+    expect(YEARLY_SAVING).toBe(16);
+    expect(html).toContain('$89.99');
+    expect(html).toContain('$8.99');
+    expect(html).toContain('Start 14-day free trial');
+    expect(plain).toContain("{ month: '$8.99', year: '$89.99' }");
+  });
+  it('no Early Access discount or February 2027 term is left on the website', () => {
+    for (const text of [html, plain, JSON.stringify(PLANS)]) {
+      expect(text).not.toMatch(/\$45\b|\$4\.99|\$90\b|50% off|Early Access|February 1, 2027|Feb 1, 2027/);
     }
-    expect(PAID_TERM_STARTS).toBe('Feb 1, 2027');
   });
-  it('initial monthly paid term ends March 1 2027; annual ends Feb 1 2028', () => {
-    expect(new Date(renewalDate(PRO_PAID_TERM_START_AT, 'month')*1000).toISOString()).toBe('2027-03-01T05:00:00.000Z');
-    expect(new Date(renewalDate(PRO_PAID_TERM_START_AT, 'year')*1000).toISOString()).toBe('2028-02-01T05:00:00.000Z');
+  it('button and fine print: trial when unused, the price when used', () => {
+    expect(planCopy('year', true)).toEqual({ cta: 'Start 14-day free trial', fine: '14 days free, then $89.99/year. Renews automatically unless you cancel before the trial ends. Cancel anytime on your ayna Pro page.' });
+    expect(planCopy('month', false).cta).toBe('Subscribe · $8.99/month');
   });
-  it('the API blocks checkout when the database term is inconsistent', () => {
-    expect(api).toContain("if (!isExpectedPaidTermStart(status.launchAt)) return res.status(503)");
-    expect(api).toContain('trial_end: renewAt');
-    expect(api).toContain('paidTermStartsAt: PRO_PAID_TERM_START_AT');
-  });
-  it('both UI layers say launch in January but paid term starts February', () => {
-    expect(EARLY_ACCESS_LINE).toContain('fully launches in January 2027');
-    expect(EARLY_ACCESS_LINE).toContain('February 1, 2027');
-    expect(EARLY_ACCESS_LINE).toContain('January 31');
-    expect(html).toContain('fully launches in January 2027');
-    expect(html).toContain('February 1, 2027');
-    expect(html).toContain('March 1, 2027');
-    expect(html).toContain('February 1, 2028');
-    expect(plain).toContain('Early Access through January is included');
-    expect(PLANS.find(p=>p.id==='month').terms).toContain('March 1, 2027');
-    expect(PLANS.find(p=>p.id==='year').terms).toContain('February 1, 2028');
-    expect(html).not.toContain('December 31, 2026');
+  it('Early Access buyers keep their renewal dates (legacy subscriptions)', () => {
+    expect(new Date(renewalDate(PRO_PAID_TERM_START_AT, 'year') * 1000).toISOString()).toBe('2028-02-01T05:00:00.000Z');
   });
 });

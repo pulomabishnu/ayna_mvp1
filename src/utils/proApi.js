@@ -75,7 +75,6 @@ export async function requestPro({ plan, requestId, action, userId, minutes, rea
   if (!response.ok) {
     const messages = {
       sign_in_required: 'Sign in to your ayna account first.',
-      early_access_closed: 'The Early Access offer is currently closed.',
       already_pro: 'You already have ayna Pro.',
       try_again_later: 'Please wait a few minutes before trying again.',
       pro_temporarily_unavailable: 'ayna Pro is temporarily unavailable. Please try again.',

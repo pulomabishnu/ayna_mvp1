@@ -1,7 +1,8 @@
 import './trial.css';
 import { useState } from 'react';
 import { useTrialAvailable } from './useTrialAvailable.js';
-import { requestPro } from '../utils/proApi.js';
+import { webCheckoutUrl } from './webCheckout.js';
+import { PLANS } from './plans.js';
 import { PRO_CHANGED_EVENT } from './paywall.js';
 import posthog from 'posthog-js';
 import { freeTrialDays, perPeriod, startAppleFreeTrial, useAppleProducts, usesAppleIap } from './appleIap.js';
@@ -10,7 +11,8 @@ import { scheduleAppleTrialReminder } from './trialNotices.js';
 const captureProEvent = (event, props = {}) => { try { posthog.capture(event, props); } catch { /* analytics never blocks */ } };
 
 /**
- * Website: ayna's own no-card trial, one per account (api/pro.js `trialAvailable`); nothing renews.
+ * Website (Nov 28, founder: "keep pricing exact same as app"): the same 14-day trial as the app, card on file, started
+ * in Stripe checkout on the yearly plan. One per account (api/pro.js `trialAvailable`).
  * iPhone app (Nov 27, founder: "a normal free trial, card on file, automatic, really easy to cancel"): Apple's
  * free trial on ayna Pro Yearly. Shows only while Apple says she can still get it. It renews automatically
  * unless she cancels in Settings › Subscriptions; we remind her 2 days before it ends.
@@ -35,10 +37,9 @@ export default function TrialStart({ source = 'paywall', onStarted, className = 
         started = true;
         scheduleAppleTrialReminder(days, perPeriod(year));
       } else {
-        const r = await requestPro({ action: 'start_trial' });
-        if (r?.reason === 'cancelled' || r?.reason === 'pending') { setBusy(false); return; }
-        started = Boolean(r?.started);
-        if (!started) setMsg(r?.reason === 'already_pro' ? 'You already have ayna Pro.' : 'You have already used your free trial.');
+        // Checkout takes over the page; Pro unlocks when she comes back (the /pro page confirms it).
+        window.location.assign(await webCheckoutUrl('year', { source }));
+        return;
       }
       if (started) {
         captureProEvent('pro_trial_started', { source, store: apple ? 'apple' : 'web' });
@@ -47,16 +48,16 @@ export default function TrialStart({ source = 'paywall', onStarted, className = 
         onStarted?.();
       }
     } catch (e) {
-      setMsg(e?.code === 'sign_in_required' ? 'Sign in first to start your free trial.' : e?.message || 'Couldn’t start your free trial. Try again.');
+      setMsg(e?.code === 'sign_in_required' ? 'Sign in first to start your free trial.' : e?.code === 'already_pro' ? 'You already have ayna Pro.' : e?.message || 'Couldn’t start your free trial. Try again.');
     }
     setBusy(false);
   };
   return (
     <div className={`ay-trial ${className}`.trim()}>
       {/* 3.1.2(c): in the app the billed amount is the button; the free trial is the smaller line under it. */}
-      <button type="button" className="ay-trial__btn" onClick={start} disabled={busy}>{busy ? 'Starting…' : apple ? `Subscribe · ${perPeriod(year)}` : label || `Try ayna Pro free for ${days} days`}</button>
+      <button type="button" className="ay-trial__btn" onClick={start} disabled={busy}>{busy ? (apple ? 'Starting…' : 'Opening secure checkout…') : apple ? `Subscribe · ${perPeriod(year)}` : label || `Start ${days}-day free trial`}</button>
       <p className="ay-trial__fine">
-        {apple ? `Starts with ${days} days free. Renews automatically; cancel before the trial ends and you pay nothing (Settings › Subscriptions).` : 'No card needed. Nothing renews.'}
+        {apple ? `Starts with ${days} days free. Renews automatically; cancel before the trial ends and you pay nothing (Settings › Subscriptions).` : `${days} days free, then ${PLANS[0].price}/year. Renews automatically unless you cancel before the trial ends. Cancel anytime on your ayna Pro page.`}
       </p>
       {msg && <p className="ay-trial__msg" role="status">{msg}</p>}
     </div>
