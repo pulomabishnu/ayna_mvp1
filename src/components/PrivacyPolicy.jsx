@@ -16,7 +16,7 @@ const PROCESSORS = [
 
 export default function PrivacyPolicy({ onBack, backLabel }) {
   return (
-    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated November 25, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           This policy explains how ayna handles personal information when you use www.aynahealth.co and related ayna services. ayna is a wellness, educational and product-discovery service, not a healthcare provider or emergency service. ayna accounts and account-only health features are for adults age 18 and older.
         </p>
@@ -34,7 +34,7 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
             In the iPhone app, ayna Pro and its free 14-day trial are purchased through Apple. Apple processes the payment; ayna stores the product, purchase and expiry dates, renewal status and Apple transaction ID needed to give your account Pro access, and never receives your payment details.
           </p>
           <p>
-            On the website, ayna Pro offers an Early Access paid subscription with automatic renewal. If you choose it, Stripe Checkout processes your payment-card details and ayna stores the subscription status, amount, plan, payment reference and access period needed to administer your purchase. ayna does not store your full payment-card number. Your purchased subscription term begins February 1, 2027; see the current offer terms on /pro and the Terms of Use.
+            On the website, ayna Pro is a paid subscription with a free trial and automatic renewal. If you choose it, Stripe Checkout processes your payment-card details and ayna stores the subscription status, amount, plan, payment reference and access period needed to administer your subscription. ayna does not store your full payment-card number. See the current offer on /pro and the Terms of Use.
           </p>
         </section>
 

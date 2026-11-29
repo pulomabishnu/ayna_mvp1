@@ -9,7 +9,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <EdPage title="Terms of use" crumb="Terms" updated="Last updated November 27, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Terms of use" crumb="Terms" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           These Terms govern your use of www.aynahealth.co and related ayna services (the “Services”). The Services are currently operated by Ayna Health, Inc., doing business as ayna (“ayna,” “we,” “us,” or “our”). By using the Services, you agree to these Terms and our Privacy Policy.
         </p>
@@ -74,18 +74,18 @@ export default function TermsOfUse({ onBack, backLabel }) {
         </section>
 
         <section>
-          <h2>8. ayna Pro, Early Access and automatic renewal</h2>
+          <h2>8. ayna Pro, free trial and automatic renewal</h2>
           <p>
             <strong>In the ayna iPhone app,</strong> ayna Pro is sold only through Apple in-app purchase. ayna Pro Monthly and ayna Pro Yearly are auto-renewable subscriptions at the price shown in the app before you confirm, in your App Store currency; new subscribers may be offered a free trial. Payment is charged to your Apple ID when you confirm. The subscription renews automatically at the regular price for the same period unless you turn off auto-renew at least 24 hours before the current period ends. You can manage or cancel it any time in your iPhone's Settings › your name › Subscriptions. Apple handles billing and refunds for purchases made in the app. Apple's Licensed Application End User License Agreement also applies to the iPhone app.
           </p>
           <p>
-            In the iPhone app, new subscribers to ayna Pro Monthly or ayna Pro Yearly may get a free 14-day trial through Apple. When the trial ends, your Apple ID is charged the subscription price and the subscription renews automatically, unless you cancel at least 24 hours before the trial ends in Settings › your name › Subscriptions. If you cancel before then, you are not charged. Apple allows one free trial per Apple ID. The website's free trial is separate: it needs no payment and does not renew.
+            In the iPhone app, new subscribers to ayna Pro Monthly or ayna Pro Yearly may get a free 14-day trial through Apple. When the trial ends, your Apple ID is charged the subscription price and the subscription renews automatically, unless you cancel at least 24 hours before the trial ends in Settings › your name › Subscriptions. If you cancel before then, you are not charged. Apple allows one free trial per Apple ID.
           </p>
           <p>
-            <strong>On the website,</strong> ayna Pro is an optional subscription purchased through Stripe Checkout, and the Early Access terms below apply. Early Access costs $4.99 for the first month or $45 for the first year, charged when you subscribe. Pro access unlocks immediately and is included through January 31, 2027, including ayna's full January launch. Your purchased month or year starts February 1, 2027, without using up that term during Early Access.
+            <strong>On the website,</strong> ayna Pro is an optional auto-renewable subscription purchased through Stripe Checkout: ayna Pro Yearly at $89.99 per year or ayna Pro Monthly at $8.99 per month, plus any applicable taxes shown at checkout. New subscribers get a free 14-day trial. You add a payment card at checkout, but you are not charged during the trial. When the trial ends, your card is charged the subscription price and the subscription renews automatically for the same period at the same price until you cancel. If you cancel before the trial ends, you are not charged. One free trial per ayna account, including a trial used in the iPhone app.
           </p>
           <p>
-            Unless you cancel automatic renewal, the monthly subscription first renews March 1, 2027 at $8.99 per month and the yearly subscription first renews February 1, 2028 at $90 per year. The subsequent term renews at that regular rate and frequency. Cancellation of automatic renewal is available at <a href="/pro">ayna Pro account and billing</a>; when canceled, paid access continues through the end of the purchased period. Cancel before the applicable renewal date to avoid that charge. Any applicable taxes or payment details appear during checkout.
+            You can cancel any time at <a href="/pro">ayna Pro account and billing</a>. If you cancel after the trial, you keep Pro through the end of the period you already paid for, and you are not charged again. If you bought ayna Pro Early Access on the website before November 28, 2026, your purchase keeps the terms shown when you bought it: the monthly plan first renews March 1, 2027 at $8.99 per month, and the yearly plan first renews February 1, 2028 at $90 per year.
           </p>
           <p>
             Stripe processes payment-card details; ayna uses subscription and payment-status records to grant access. The current offer and cancellation instructions are available at <a href="/pro">/pro</a> before purchase and in your account after purchase.
