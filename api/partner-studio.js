@@ -16,6 +16,9 @@
  *   PARTNER_STUDIO_BRAND_ACCESS=1 (see _partnerStudio/access.js). Until then
  *   no brand account can call this.
  * - brand must be a partner brand or a brand in the catalog.
+ * - Brand view: an activity number is shown only with at least 100 different
+ *   people behind it (_partnerStudio/cohorts.js). The team can preview the
+ *   brand view with ?as=brand.
  *
  * Local design QA only: with no VERCEL_ENV (never set off Vercel) and
  * PARTNER_STUDIO_LOCAL_DEMO=1, the admin check is skipped. Vercel always sets
@@ -24,7 +27,7 @@
 import snapshot from './_partnerStudio/snapshot.js';
 import { verifyUser } from './_usageLimit.js';
 import { ADMIN_DOMAIN } from './_admin.js';
-import { accessFor, brandAccessOn, canOpen, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
+import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 
 function headers(res) {
@@ -52,6 +55,32 @@ export function brandList(snap = snapshot) {
 /** A catalog-only brand: no benchmark rollup, just the shape the screens expect. */
 export function catalogBrand(name) {
   return { brand: name, skus: [], categories: [], competitors: [], simulations: [], feed: [], actions: [], catalogOnly: true };
+}
+
+const recallCache = new Map(); // brand -> { at, body }; public data, 6 hours
+const RECALL_TTL = 6 * 60 * 60 * 1000;
+
+/** openFDA recall check for up to 15 of a brand's products, 5 at a time. Never says "no recalls" for a failed check. */
+export async function recallsFor(brand, { check, now = Date.now() } = {}) {
+  const hit = recallCache.get(brand);
+  if (!check && hit && now - hit.at < RECALL_TTL) return hit.body;
+  const checker = check || (await import('./fda-recall.js')).checkRecallsForProduct;
+  const items = (snapshot.catalog || []).filter((p) => p.brand === brand).slice(0, 15);
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(5, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next; next += 1;
+      const p = items[i];
+      let r;
+      try { r = await checker({ name: p.name, brand, category: p.category }); } catch { r = { status: 'failed', recalls: [], historicalRecalls: [] }; }
+      const pick = (x) => ({ date: x.date, reason: x.reason, classification: x.classification, recallNumber: x.recallNumber, status: x.status, description: x.description });
+      out[i] = { id: p.id, name: p.name, category: p.category, status: r.status, active: (r.recalls || []).map(pick), historical: (r.historicalRecalls || []).map(pick), failedDatasets: (r.failedDatasets || []).map((f) => f.dataset) };
+    }
+  }));
+  const body = { brand, checkedAt: new Date(now).toISOString(), source: 'openFDA', products: out, total: (snapshot.catalog || []).filter((p) => p.brand === brand).length };
+  if (!check && out.every((x) => x.status !== 'failed' && x.status !== 'partial')) recallCache.set(brand, { at: now, body });
+  return body;
 }
 
 export default async function handler(req, res) {
@@ -90,10 +119,15 @@ export default async function handler(req, res) {
   const wanted = typeof query?.brand === 'string' ? query.brand : '';
   if (wanted && !brands.some((b) => b.name === wanted)) return res.status(404).json({ error: 'unknown_brand' });
   const name = wanted || brands.filter((b) => b.partner).sort((a, b) => b.inScope - a.inScope)[0]?.name;
+  // Recalls & safety: a live, public openFDA check of this brand's own products.
+  if (query?.recalls === '1') return res.status(200).json(await recallsFor(name));
+  // Brand accounts always get the brand view. The ayna team can preview it with ?as=brand.
+  const brandView = !access.team || query?.as === 'brand';
+  const scopeTo = access.team ? [name] : access.brands;
 
   return res.status(200).json({
     run: snapshot.run,
-    categories: access.team ? snapshot.categories : scopeCategories(snapshot.categories, access.brands),
+    categories: brandView ? scopeCategories(snapshot.categories, scopeTo) : snapshot.categories,
     // Earlier comparable runs (slot counts only) for trends; empty until run history is stored.
     history: snapshot.history || [],
     // Every catalog product with public facts and aggregate app activity, for whole-catalog comparisons.
@@ -101,10 +135,12 @@ export default async function handler(req, res) {
     // Brand accounts never see another brand's per-product numbers: those fold into one combined row per category.
     catalog: (() => {
       const full = (snapshot.catalog || []).map((p) => (DISCOVERY.has(p.id) ? { ...p, src: DISCOVERY.get(p.id) } : p));
-      return access.team ? full : scopeCatalog(full, access.brands);
+      return brandView ? scopeCatalog(full, scopeTo) : full;
     })(),
     discoveryRange: { from: DISC_FROM, to: DISC_TO },
     access: access.team ? 'team' : 'brand',
+    // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
+    privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
     features: { submissions: submissionsOn() },
     outOfScope: snapshot.outOfScope,
     brands,
