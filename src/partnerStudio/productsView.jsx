@@ -20,14 +20,43 @@ const QUAD = {
   low: { label: 'Low visibility', tip: 'Few product card opens and few clicks.', move: 'Fill in missing product facts and the need it is for, so it qualifies for more matches.' },
 };
 
+// Nov 28 (founder screenshot): names printed on top of each other at 0%, and the corner labels sat on the dots.
+// Corner labels now sit outside the plot (above it and under the axis), and a name is drawn only where it has
+// room; a dot without room still has its hover title and its row in "Your products" below.
+const LABEL_W = (s) => s.length * 6.9 + 4;
+function placeLabels(mine, X, Y, box) {
+  const taken = [];
+  const hit = (a) => taken.some((t) => a.x < t.x + t.w && a.x + a.w > t.x && a.y < t.y + t.h && a.y + a.h > t.y);
+  const out = new Map();
+  // Busiest products first, so the ones that matter most get their names.
+  for (const p of [...mine].sort((a, b) => b.opened - a.opened || (b.ctr || 0) - (a.ctr || 0))) {
+    taken.push({ x: X(p.opened) - 10, y: Y(p.ctr || 0) - 10, w: 20, h: 20 });
+  }
+  for (const p of [...mine].sort((a, b) => b.opened - a.opened || (b.ctr || 0) - (a.ctr || 0))) {
+    const cx = X(p.opened); const cy = Y(p.ctr || 0); const w = LABEL_W(p.label); const h = 15;
+    const tries = [];
+    for (const dy of [-14, 24, -30, 40]) {
+      tries.push({ x: cx + 13, y: cy + dy - 12, anchor: 'start' });
+      tries.push({ x: cx - 13 - w, y: cy + dy - 12, anchor: 'end' });
+    }
+    const spot = tries.map((t) => ({ ...t, w, h })).find((t) => t.x >= box.l && t.x + t.w <= box.r && t.y >= box.t && t.y + t.h <= box.b && !hit(t));
+    if (!spot) continue;
+    taken.push(spot);
+    out.set(p.id, { x: spot.anchor === 'start' ? spot.x : spot.x + w, y: spot.y + 12, anchor: spot.anchor });
+  }
+  return out;
+}
+
 function Quadrant({ points, xMid, yMid, onPick }) {
-  const W = 640; const H = 360; const pad = { l: 48, r: 16, t: 16, b: 40 };
+  const W = 640; const H = 380; const pad = { l: 48, r: 16, t: 34, b: 58 };
   const xMax = Math.max(4, ...points.map((p) => p.opened)) * 1.1;
   const yMax = 100;
   const X = (v) => pad.l + (v / xMax) * (W - pad.l - pad.r);
   const Y = (v) => H - pad.b - (v / yMax) * (H - pad.t - pad.b);
   const others = points.filter((p) => !p.you);
   const mine = points.filter((p) => p.you);
+  const labels = placeLabels(mine, X, Y, { l: pad.l + 2, r: W - pad.r, t: pad.t - 2, b: H - pad.b - 2 });
+  const corner = { fontSize: 11, fontWeight: 600, fill: 'rgba(62,39,35,.8)' };
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="ps-quad" role="img" aria-label="Products by product card opens and click-through rate">
       <rect x={X(xMid)} y={pad.t} width={W - pad.r - X(xMid)} height={Y(yMid) - pad.t} fill="rgba(247,186,221,.18)" />
@@ -37,18 +66,21 @@ function Quadrant({ points, xMid, yMid, onPick }) {
       <line x1={pad.l} x2={pad.l} y1={pad.t} y2={H - pad.b} stroke="rgba(62,39,35,.35)" />
       {[0, 50, 100].map((t) => <text key={t} x={pad.l - 8} y={Y(t) + 4} textAnchor="end" fontSize="11" fill="rgba(62,39,35,.75)">{t}%</text>)}
       <text x={(W + pad.l) / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.85)">Product card opens (people)</text>
-      <text x={14} y={(H - pad.b) / 2} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.85)" transform={`rotate(-90 14 ${(H - pad.b) / 2})`}>Click-through rate</text>
-      <text x={W - pad.r - 6} y={pad.t + 14} textAnchor="end" fontSize="11" fontWeight="600" fill="rgba(62,39,35,.8)">High-intent winners</text>
-      <text x={W - pad.r - 6} y={H - pad.b - 8} textAnchor="end" fontSize="11" fontWeight="600" fill="rgba(62,39,35,.8)">Needs a look</text>
-      <text x={pad.l + 6} y={pad.t + 14} fontSize="11" fontWeight="600" fill="rgba(62,39,35,.8)">Hidden performers</text>
-      <text x={pad.l + 6} y={H - pad.b - 8} fontSize="11" fontWeight="600" fill="rgba(62,39,35,.8)">Low visibility</text>
+      <text x={14} y={(pad.t + H - pad.b) / 2} textAnchor="middle" fontSize="12" fill="rgba(62,39,35,.85)" transform={`rotate(-90 14 ${(pad.t + H - pad.b) / 2})`}>Click-through rate</text>
+      <text x={pad.l} y={pad.t - 14} {...corner}>Hidden performers</text>
+      <text x={W - pad.r} y={pad.t - 14} textAnchor="end" {...corner}>High-intent winners</text>
+      <text x={pad.l} y={H - pad.b + 20} {...corner}>Low visibility</text>
+      <text x={W - pad.r} y={H - pad.b + 20} textAnchor="end" {...corner}>Needs a look</text>
       {others.map((p) => <circle key={p.id} cx={X(p.opened)} cy={Y(p.ctr || 0)} r={p.partner ? 6 : 5} fill={p.partner ? C.pink : C.rival} stroke={p.partner ? C.you : 'none'} strokeWidth="1.5" opacity={p.partner ? 0.95 : 0.55}><title>{`${p.name} (${p.brand}${p.partner ? ', brand partner' : ''}): ${p.opened} product card opens, ${pct(p.ctr)} click-through rate`}</title></circle>)}
-      {mine.map((p, k) => (
-        <g key={p.id} className="ps-quad-me" onClick={() => onPick(p)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') onPick(p); }}>
-          <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="9" fill={C.you} stroke="#f7badd" strokeWidth="3"><title>{`${p.name}: ${p.opened} product card opens, ${pct(p.ctr)} click-through rate. Tap for details.`}</title></circle>
-          <text x={X(p.opened) > W * 0.62 ? X(p.opened) - 13 : X(p.opened) + 13} y={Y(p.ctr || 0) + (k % 2 ? 22 : -12)} textAnchor={X(p.opened) > W * 0.62 ? 'end' : 'start'} fontSize="12" fontWeight="700" fill="#3e2723">{p.label}</text>
-        </g>
-      ))}
+      {mine.map((p) => {
+        const l = labels.get(p.id);
+        return (
+          <g key={p.id} className="ps-quad-me" onClick={() => onPick(p)} role="button" tabIndex={0} aria-label={`${p.label}: ${p.opened} product card opens, ${pct(p.ctr)} click-through rate`} onKeyDown={(e) => { if (e.key === 'Enter') onPick(p); }}>
+            <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="9" fill={C.you} stroke="#f7badd" strokeWidth="3"><title>{`${p.name}: ${p.opened} product card opens, ${pct(p.ctr)} click-through rate. Tap for details.`}</title></circle>
+            {l ? <text x={l.x} y={l.y} textAnchor={l.anchor} fontSize="12" fontWeight="700" fill="#3e2723" paintOrder="stroke" stroke="#fffdf8" strokeWidth="3">{p.label}</text> : null}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -94,11 +126,14 @@ export function Products({ data, b, go }) {
   const points = pool.map((p) => ({ ...p, label: short(p.name, b.brand) }));
   const rows = mine.map((p) => ({ ...p, label: short(p.name, b.brand), quad: quadOf(p) })).sort((x, y) => y.opened - x.opened);
   const look = rows.filter((p) => p.quad === 'look');
-  const best = rows.filter((p) => p.opened).sort((x, y) => (y.ctr || 0) - (x.ctr || 0))[0];
+  // A "best" click-through rate only means something once a product has a click (Nov 28: it praised a 0% product).
+  const best = rows.filter((p) => p.opened && p.buy > 0).sort((x, y) => (y.ctr || 0) - (x.ctr || 0))[0];
   const findings = [
     tot.opened ? `${tot.opened} people opened your product cards and ${tot.buy} clicked to a retailer.` : 'No product card opens yet. Numbers appear here once shoppers open your listings.',
     tot.opened >= 30 && myCtr != null && catCtr != null ? `Your click-through rate is ${myCtr}% vs ${catCtr}% for other products${scope === 'all' ? ' on ayna' : ' in your categories'}${partnersOnly ? ' from brand partners' : ''}.` : null,
-    look.length ? `${look[0].label} gets many card opens but few clicks to retailer.` : best ? `${best.label} has your best click-through rate (${pct(best.ctr)}).` : null,
+    look.length ? `${look[0].label} gets many card opens but few clicks to retailer.`
+      : best ? `${best.label} has your best click-through rate (${pct(best.ctr)}).`
+        : tot.opened ? 'None of your products has a click to a retailer yet, so there is no best performer to copy.' : null,
   ];
   const actions = [
     ...(look.length ? [{ text: `Review ${look[0].label}’s price, photos and opening lines`, note: QUAD.look.move }] : []),
