@@ -21,8 +21,11 @@ export function Inbox({ fetcher = fetch, brand }) {
   }, [all, brand, fetcher]);
   useEffect(() => { load(); }, [load]);
   const setStatus = async (id, status) => {
-    const res = await fetcher('/api/partner-submissions', { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ id, status }) });
-    if (res.ok) setRows((cur) => cur.map((r) => (r.id === id ? { ...r, status } : r)));
+    try {
+      const res = await fetcher('/api/partner-submissions', { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ id, status }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setRows((cur) => cur.map((r) => (r.id === id ? { ...r, status } : r)));
+    } catch { setError('Couldn’t update that response. Try again.'); }
   };
   return (
     <Panel className="b-12" id="ib" title="Brand responses" info="Notes, links and files brands sent from their action plan. Files open through links that expire after an hour." right={<label className="ps-check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> All brands</label>}>
