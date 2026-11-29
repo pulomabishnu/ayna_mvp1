@@ -94,6 +94,8 @@ export function lossFunnel(results, brand) {
   const counts = { in_scope: 0, eligible: 0, placed: 0, eligible_lost: 0, insufficient_info: 0, excluded: 0, out_of_scope: 0 };
   const reasons = {};
   const examples = [];
+  // How many reasons the engine logged itself vs read from score comparisons.
+  const sources = { engine: 0, score: 0 };
   for (const r of results) {
     const out = brandOutcome(r, brand);
     if (out === 'out_of_scope') { counts.out_of_scope += 1; continue; }
@@ -105,13 +107,14 @@ export function lossFunnel(results, brand) {
       const best = r.candidates.filter((c) => c.brand === brand && c.stage === 'eligible_lost').sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))[0];
       const reason = best?.reason || 'unclassified';
       reasons[reason] = (reasons[reason] || 0) + 1;
+      if (best?.source === 'engine') sources.engine += 1; else sources.score += 1;
       const sameReason = examples.filter((e) => e.reason === reason).length;
-      if (examples.length < 8 && sameReason < 2) examples.push({ scenarioId: r.scenarioId, label: r.label, sku: best?.sku, reason, detail: best?.detail || null, placed: r.placements.map((p) => p.name || p.sku) });
+      if (examples.length < 8 && sameReason < 2) examples.push({ scenarioId: r.scenarioId, label: r.label, sku: best?.sku, reason, detail: best?.detail || null, source: best?.source || 'score', placed: r.placements.map((p) => p.name || p.sku) });
       continue;
     }
     counts[out] += 1;
   }
-  return { counts, reasons, examples, check: Object.values(reasons).reduce((a, b) => a + b, 0) === counts.eligible_lost };
+  return { counts, reasons, examples, sources, check: Object.values(reasons).reduce((a, b) => a + b, 0) === counts.eligible_lost };
 }
 
 /** Per-SKU placement counts, stage mix and loss reasons. */

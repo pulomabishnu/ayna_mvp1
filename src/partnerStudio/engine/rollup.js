@@ -17,6 +17,7 @@ export const REASON_LABEL = {
   relevance: 'Listing doesn’t clearly name the need',
   diversity_tie: 'Tied, another brand was selected',
   below_cutoff: 'Match score too low',
+  shelf_rules: 'Shelf variety rules (brand or kind limit)',
   unclassified: 'Other',
 };
 
@@ -27,6 +28,7 @@ export const REASON_ACTION = {
   relevance: 'Make sure the listing says plainly which need it is made for.',
   diversity_tie: 'Nothing to fix: a near-equal product took the slot under the shelf variety rules.',
   below_cutoff: 'Check the need mapping and published facts for this product.',
+  shelf_rules: 'Nothing to fix: ayna mixes brands and kinds of product in each top 3.',
   unclassified: 'ayna will review this trace.',
 };
 
@@ -139,7 +141,7 @@ export function brandRollup({ brand, categories, evidence, simulations = [], sku
         outcomes: baseline.map((r) => OUTCOME[brandOutcome(r, brand)]).join(''),
         grid: needBudgetGrid(baseline, brand, category.needs),
         skus: skuBreakdown(baseline, brand),
-        funnel: { ...funnel.counts, reasons: Object.entries(funnel.reasons).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, label: REASON_LABEL[id] || id, n, share: funnel.counts.eligible_lost ? Math.round((n / funnel.counts.eligible_lost) * 1000) / 10 : null, action: REASON_ACTION[id] })), sumsToLost: funnel.check, examples: funnel.examples },
+        funnel: { ...funnel.counts, reasons: Object.entries(funnel.reasons).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, label: REASON_LABEL[id] || id, n, share: funnel.counts.eligible_lost ? Math.round((n / funnel.counts.eligible_lost) * 1000) / 10 : null, action: REASON_ACTION[id] })), sumsToLost: funnel.check, examples: funnel.examples, sources: funnel.sources },
         boundary: stageCounts(boundary, brand),
         unknown: stageCounts(unknown, brand),
       };
@@ -211,7 +213,7 @@ export function buildActions({ cats, evidenceOut, simulations, feed }) {
     if (c.boundary.insufficient_info > 0) {
       out.push({ id: `info-boundary-${c.id}`, tier: 'safety', title: `Add ingredient or materials details for rule-checked ${cat} scenarios`, issue: `${pl(c.boundary.insufficient_info, 'simulated scenario')} include a configured product rule (for example pregnancy, breastfeeding, latex allergy or certain medicines). The engine can’t check your product against the rule without this information.${names(skus.filter((x) => x.insufficient_info))}`, trace: pl(c.boundary.insufficient_info, 'simulated scenario'), affected: c.boundary.insufficient_info, action: 'Send the official ingredient, materials or interaction information. ayna never relaxes the rule itself.', effort: 'S', confidence: 'Matching-data observation, not evidence of lost sales' });
     }
-    const top = c.funnel.reasons.find((r) => r.id !== 'diversity_tie' && r.id !== 'unclassified');
+    const top = c.funnel.reasons.find((r) => r.id !== 'diversity_tie' && r.id !== 'shelf_rules' && r.id !== 'unclassified');
     if (top) out.push({ id: `loss-${c.id}-${top.id}`, tier: top.id === 'evidence' ? 'evidence' : 'differentiation', title: `${top.label}: not selected in ${pl(top.n, `${cat} scenario`)}`, issue: `Your products were eligible in ${c.eligible.num} of ${c.scenarios} simulated scenarios and not selected in ${c.funnel.eligible_lost}. This was the most common reason you can act on.${names(skus.filter((x) => x.reasons?.[top.id]))}`, trace: `${top.n} of ${c.funnel.eligible_lost} unselected scenarios`, affected: top.n, action: top.action, effort: top.id === 'budget' || top.id === 'format' ? 'L' : 'M', confidence: top.id === 'budget' ? 'Observed: your price vs the scenario budget. Not evidence of lost sales' : 'Read from the match scores. Not evidence of lost sales' });
   }
   const m = evidenceOut.metrics;
