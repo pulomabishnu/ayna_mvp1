@@ -1,0 +1,98 @@
+/* Edit product information: brands send changes to their product facts and category
+   tags. The ayna team checks each change before it goes live (see engine/productEdit.js). */
+import React, { useState } from 'react';
+import { Empty } from './ui.jsx';
+import { Panel } from './charts.jsx';
+import { EDIT_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
+import { accessTokenFromBrowser } from './auth.js';
+
+const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
+
+export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
+  const brand = b.brand || b.name;
+  const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
+  const [id, setId] = useState(mine[0]?.id || '');
+  const [values, setValues] = useState({});
+  const [cats, setCats] = useState(null);
+  const [state, setState] = useState('');
+  if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
+  const p = mine.find((x) => x.id === id) || mine[0];
+  const facts = p.facts || {};
+  const current = [p.category].filter(Boolean);
+  const chosen = cats ?? current;
+  const options = categoryOptions(data.catalog);
+  const msg = editMessage(p, values, { categories: chosen, current });
+  const canSend = Boolean(data.features?.submissions);
+  const pick = (next) => { setId(next); setValues({}); setCats(null); setState(''); };
+  const set = (k, v) => { setValues((o) => ({ ...o, [k]: v })); setState(''); };
+  const send = async () => {
+    if (!msg) return;
+    setState('sending');
+    try {
+      const token = accessTokenFromBrowser();
+      const res = await fetcher('/api/partner-submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ brand, ...msg }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setState('sent');
+    } catch { setState('error'); }
+  };
+  const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
+  return (
+    <div className="ps-bento">
+      <Panel className="b-4" id="ed-pick" title="Your products" info="Choose a product to update. Missing fields are the ones shoppers and similar listings most often have.">
+        <ul className="ps-ed-list">
+          {mine.map((x) => {
+            const f = x.facts || {};
+            const filled = EDIT_FIELDS.filter((e) => e.has(f)).length;
+            return (
+              <li key={x.id}>
+                <button type="button" className={`ps-ed-item${x.id === p.id ? ' is-on' : ''}`} aria-pressed={x.id === p.id} onClick={() => pick(x.id)}>
+                  <span>{short(x.name, brand)}</span>
+                  <small>{filled} of {EDIT_FIELDS.length} fields on file</small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+      <Panel className="b-8" id="ed-form" title={`Edit product information: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
+        <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          {EDIT_FIELDS.map((f) => {
+            const on = f.has(facts);
+            const cur = f.current ? f.current(facts) : null;
+            return (
+              <label key={f.key} className="ps-ed-field">
+                <span className="ps-ed-lab">{f.label} <span className={`ps-ed-status ${on ? 'is-on' : 'is-off'}`}>{on ? (cur ? `On file: ${cur}` : 'On file') : 'Missing'}</span></span>
+                {f.rows > 1
+                  ? <textarea rows={f.rows} value={values[f.key] || ''} placeholder={on ? `New ${f.label.toLowerCase()}, only if it changed` : f.hint} onChange={(e) => set(f.key, e.target.value)} />
+                  : <input type="text" value={values[f.key] || ''} placeholder={on ? `New ${f.label.toLowerCase()}, only if it changed` : f.hint} onChange={(e) => set(f.key, e.target.value)} />}
+              </label>
+            );
+          })}
+          <fieldset className="ps-ed-cats">
+            <legend className="ps-ed-lab">Categories <span className="ps-small ps-muted">Tick every category shoppers should find this product in.</span></legend>
+            <div className="ps-ed-chips">
+              {options.map((o) => (
+                <label key={o.id} className={`ps-ed-chip${chosen.includes(o.id) ? ' is-on' : ''}`}>
+                  <input type="checkbox" checked={chosen.includes(o.id)} onChange={(e) => { setCats(e.target.checked ? [...chosen, o.id] : chosen.filter((c) => c !== o.id)); setState(''); }} />
+                  {o.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="ps-ed-field">
+            <span className="ps-ed-lab">Note for the ayna team</span>
+            <textarea rows={2} value={values.note || ''} placeholder="Optional. For example, where we can confirm the change." onChange={(e) => set('note', e.target.value)} />
+          </label>
+          <div className="ps-ab-row">
+            {canSend
+              ? <button type="submit" className="ps-btn ps-btn--ink" disabled={!msg || state === 'sending'}>{state === 'sending' ? 'Sending...' : 'Send changes for review'}</button>
+              : (mail ? <a className="ps-btn ps-btn--ink" href={mail}>Email changes to ayna</a> : <button type="button" className="ps-btn ps-btn--ink" disabled>Send changes for review</button>)}
+            <span className="ps-small ps-muted" role="status">
+              {state === 'sent' ? 'Sent. The ayna team will check it and update your listing.' : state === 'error' ? 'We couldn’t send this. Please try again, or email team@aynahealth.co.' : msg ? 'Changes stay as they are on ayna until the team has checked them.' : 'No changes yet.'}
+            </span>
+          </div>
+        </form>
+      </Panel>
+    </div>
+  );
+}
