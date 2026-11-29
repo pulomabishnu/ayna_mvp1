@@ -145,6 +145,24 @@ for (const name of partnerNames) {
   console.log(`  ${name}: ${skus.filter((x) => x.inScope).length}/${skus.length} SKUs in scope, slot share ${t.slotShare.pct ?? 'N/A'}%, inclusion ${t.inclusion.pct ?? 'N/A'}%, ${brands[name].actions.length} actions`);
 }
 
+/** Public listing facts per catalog product (no user data): which fields are filled, price and stores. */
+function listingFacts(p) {
+  const has = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === 'object' && v ? Object.keys(v).length > 0 : Boolean(String(v ?? '').trim()));
+  const priceNum = Number(String(p.price ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/)?.[0]);
+  return {
+    price: Number.isFinite(priceNum) ? priceNum : null,
+    stores: (Array.isArray(p.whereToBuy) ? p.whereToBuy : []).map((w) => String(w).trim().slice(0, 40)).filter(Boolean).slice(0, 12),
+    ingredients: has(p.ingredients) || has(p.materials),
+    howToUse: has(p.howToUse),
+    warnings: has(p.warnings),
+    image: has(p.image),
+    summary: has(p.summary),
+    whoItsFor: has(p.whoItsFor),
+    buyLink: has(p.url) || has(p.affiliateUrl) || has(p.whereToBuyLinks),
+    type: p.type || null,
+  };
+}
+
 const snapshot = {
   run: {
     runId: `run-${new Date().toISOString().slice(0, 10)}-${sha(runs.map((r) => r.catalogVersion).join(':') + SCENARIO_SET_VERSION).slice(0, 8)}`,
@@ -175,6 +193,8 @@ const snapshot = {
   // Whole catalog, for app-activity comparisons across every product (public facts plus aggregate counts).
   catalog: products.filter((p) => p.price || ENGAGEMENT.has(p.id) || isPartnerBrandItem(p)).map((p) => ({
     id: p.id, name: p.name, brand: brandOf(p), category: p.category || 'other', partner: Boolean(isPartnerBrandItem(p)),
+    // Public listing facts for the information-gap and retail pages: yes/no flags, the price and where it is sold.
+    facts: listingFacts(p),
     ...(ENGAGEMENT.has(p.id) ? { eng: ENGAGEMENT.get(p.id) } : {}),
   })),
   brands,
