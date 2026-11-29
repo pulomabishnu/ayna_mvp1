@@ -8,7 +8,7 @@ export const CHECKS = [
   { key: 'price', short: 'Price', label: 'Price on file', fix: 'Send the current price and pack size.' },
   { key: 'materials', short: 'Ingredients', label: 'Ingredients or materials listed', fix: 'Send the full ingredient or materials list from the label.' },
   { key: 'instructions', short: 'Instructions', label: 'Use instructions', fix: 'Send the use instructions from the label or your site.' },
-  { key: 'fresh', short: 'Up to date', label: 'Facts not past their review date', fix: 'Confirm the facts are still current so ayna can mark them verified.' },
+  { key: 'fresh', short: 'Up to date', label: 'ayna checked the facts against your product page within the review window', fix: 'Confirm the facts are still current so ayna can mark them verified.' },
   { key: 'engine', short: 'Engine had facts', label: 'Matching engine had every fact it needed', fix: 'Send the attribute the engine was missing (usually ingredients or materials).' },
   { key: 'need', short: 'Matched to a need', label: 'Listed for a shopper need in the simulation', fix: 'Tell ayna which need the product is made for so it can be matched.' },
 ];

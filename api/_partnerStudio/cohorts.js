@@ -3,16 +3,17 @@
  * group (PostHog, ENG_FROM to ENG_TO, same filters as engagement.js: ayna team
  * accounts on the event or the person, and detected bots, excluded).
  *
- * Team rule (founders, Nov 2026): a brand account is shown an activity number
- * only when at least COHORT_MIN different people are behind it. Groups not
- * listed here count as under the minimum, so the rule fails closed.
+ * Minimum-people rule: a brand account is shown an activity number only when
+ * at least COHORT_MIN different people are behind it. Ameera turned the rule
+ * off on Nov 29, 2026 for brand testing (COHORT_MIN = 0). Set it back to 100
+ * to turn it on again; groups not listed here then count as under the minimum.
  *
  * Columns: group|seen|opened|detail|buy|any (different people per action, and
  * different people with any product action). Server-only. No people, dates or
  * health data are kept. Refresh with the cohort query in the Partner Studio
  * project doc whenever engagement.js is refreshed.
  */
-export const COHORT_MIN = 100;
+export const COHORT_MIN = 0;
 
 const RAW = `all|46|171|122|61|304
 brand:AZO|1|2|0|0|3
