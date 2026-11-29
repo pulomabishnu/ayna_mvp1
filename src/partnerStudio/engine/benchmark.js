@@ -19,7 +19,7 @@ import { NEED_ID_BY_OPTION } from '../../matching/ontology.js';
 import { EMPTY } from '../../mobile/data/intakeModel.js';
 import { getProductMatchDetailsForProduct } from '../../data/products.js';
 
-export const ENGINE_ADAPTER_VERSION = 'adapter-2026-11-25.1';
+export const ENGINE_ADAPTER_VERSION = 'adapter-2026-11-28.1';
 export const K = 3;
 
 const BUDGET_MAX = { 'under-25': 25, '25-75': 75, any: null };
@@ -66,6 +66,45 @@ export function lossReason({ pct, components, price, scenario, weakest }) {
 }
 
 /**
+ * What the matching engine itself recorded about a product that never reached
+ * the shelf (buildEcosystemV2's decision trace), mapped onto the reasons the
+ * pages use. Codes the engine records but that don't say why (outscored, shelf
+ * full) map to null, and the reason comes from lossReason's comparison instead.
+ */
+export const ENGINE_REASON = {
+  over_budget: 'budget',
+  one_pricey: 'budget',
+  format: 'format',
+  below_shelf_bar: 'below_cutoff',
+  below_fit_floor: 'below_cutoff',
+  partial_superseded: 'below_cutoff',
+  brand_cap: 'shelf_rules',
+  same_type: 'shelf_rules',
+  universal_cap: 'shelf_rules',
+  outscored: null,
+  shelf_full: null,
+};
+
+/** Combine the engine's own record with the score comparison. Engine first. */
+export function decideLoss(engineCode, inferred) {
+  const mapped = engineCode ? ENGINE_REASON[engineCode] : null;
+  if (mapped) return { reason: mapped, source: 'engine', engineCode };
+  return { ...inferred, source: engineCode ? 'engine+score' : 'score', engineCode: engineCode || null };
+}
+
+const ENGINE_DETAIL = {
+  budget: 'Above this scenario’s budget; the engine removed it before choosing.',
+  format: 'Not in the format this scenario asked for; the engine removed it before choosing.',
+  below_cutoff: 'Below the engine’s match bar for this need.',
+};
+
+const SHELF_RULE_DETAIL = {
+  brand_cap: 'The shelf already had the most products allowed from one brand.',
+  same_type: 'The shelf already had this kind of product; ayna mixes kinds in each top 3.',
+  universal_cap: 'The shelf already had its general-care product.',
+};
+
+/**
  * Run one scenario.
  * @returns {{ scenarioId, label, weight, k, placements, candidates }}
  */
@@ -73,7 +112,8 @@ export function runScenario(scenario, universe, { k = K, brandOf = (p) => p.bran
   const needId = NEED_ID_BY_OPTION[scenario.need];
   const quiz = quizFor(scenario.intake);
   const up = buildUserProfile(quiz.fullHealthIntake, { catalog: universe });
-  const eco = buildEcosystemV2(up, universe);
+  const trace = new Map();
+  const eco = buildEcosystemV2(up, universe, { trace });
   const shelf = (eco.shelves || []).find((s) => s.needId === needId);
   const picks = (shelf?.picks || []).slice(0, k);
   const byId = new Map(universe.map((p) => [p.id, p]));
@@ -97,8 +137,10 @@ export function runScenario(scenario, universe, { k = K, brandOf = (p) => p.bran
     } else if (decision.status === 'excluded') {
       candidates.push({ ...base, stage: 'excluded', pct, detail: (d?.excludedBecause || [])[0] || decision.reason || 'excluded' });
     } else {
-      const r = lossReason({ pct, components: d?.components?.engine, price: priceOf(p), scenario, weakest });
-      candidates.push({ ...base, stage: 'eligible_lost', pct, reason: r.reason, detail: r.detail });
+      const inferred = lossReason({ pct, components: d?.components?.engine, price: priceOf(p), scenario, weakest });
+      const r = decideLoss(trace.get(p.id)?.code, inferred);
+      const detail = r.source === 'engine' ? (SHELF_RULE_DETAIL[r.engineCode] || (r.reason === inferred.reason ? inferred.detail : ENGINE_DETAIL[r.reason])) : inferred.detail;
+      candidates.push({ ...base, stage: 'eligible_lost', pct, reason: r.reason, detail, source: r.source, engineCode: r.engineCode });
     }
   }
   return { scenarioId: scenario.id, set: scenario.set, label: scenario.label, need: scenario.need, budget: scenario.budget, format: scenario.format ?? null, stage: scenario.stage ?? null, sensitivity: scenario.sensitivity ?? null, weight: scenario.weight ?? 1, k, placements, candidates };
