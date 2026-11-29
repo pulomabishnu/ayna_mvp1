@@ -608,6 +608,11 @@ export function buildEcosystemV2(up, products, options = {}) {
   const skipForHistory = (pp, needId) => NOT_RECOMMENDED_AGAIN.has(historyState(up, pp.product_id, needId));
 
   const priceRule = defaultPriceRule(up);
+  // Optional decision trace (brand benchmark tooling): why a relevant product
+  // never reached a shelf. Recording only: nothing below reads it, so passing
+  // a trace never changes a pick, an order or a percent (v2.test.js checks).
+  const trace = options.trace instanceof Map ? options.trace : null;
+  const note = (pp, code, needId) => { if (trace && pp?.product_id && !trace.has(pp.product_id)) trace.set(pp.product_id, { code, needId: needId ?? null }); };
   const candidates = []; // { pp, results: Map(needId -> { r, v2 }) }
   const discoveryPool = []; // { pp, needId, x }: secondary fits under the shelf bar
   const seen = new Set();
@@ -619,16 +624,16 @@ export function buildEcosystemV2(up, products, options = {}) {
     profileById.set(pp.product_id, pp);
     // Catalog eligibility (eligibility.js): accessories and listings that
     // failed validation are not recommendations.
-    if (!isRecommendable(p, pp)) continue;
+    if (!isRecommendable(p, pp)) { if (needs.some((n) => pp.health_need_relevance?.[n.id])) note(pp, 'not_recommendable'); continue; }
     const relevant = needs.filter((n) => pp.health_need_relevance?.[n.id]);
     if (!relevant.length) continue;
     const safety = evaluateSafety(pp, up);
-    if (!safety.eligible) continue;
+    if (!safety.eligible) { note(pp, 'safety'); continue; }
     const results = new Map();
     for (const n of relevant) {
-      if (skipForHistory(pp, n.id)) continue;
+      if (skipForHistory(pp, n.id)) { note(pp, 'history', n.id); continue; }
       const r = scoreProductForNeed(pp, up, n.id, { safety });
-      if (!r.safety.eligible || r.filtered || r.restricted || !r.explainable) continue;
+      if (!r.safety.eligible || r.filtered || r.restricted || !r.explainable) { note(pp, 'not_scored', n.id); continue; }
       // v1's ingested-product floors stay as a safety net (e.g. "PMS" in a name alone never qualifies).
       const q = qualificationForEcosystem(r, pp, 50);
       if (q.effectiveScore < q.floor) {
@@ -637,11 +642,12 @@ export function buildEcosystemV2(up, products, options = {}) {
           const scored = withV2Score(pp, r, needIds, userKey, signals, up);
           if (scored.v2.fit >= V2.partialFloor) discoveryPool.push({ pp, needId: n.id, x: { r: scored, v2: scored.v2, partial: true } });
         }
+        note(pp, 'below_shelf_bar', n.id);
         continue;
       }
       const scored = withV2Score(pp, r, needIds, userKey, signals, up);
       const { v2 } = scored;
-      if (v2.fit < V2.partialFloor) continue;
+      if (v2.fit < V2.partialFloor) { note(pp, 'below_fit_floor', n.id); continue; }
       results.set(n.id, { r: scored, v2, partial: v2.fit < V2.ecosystemFloor });
     }
     if (results.size) candidates.push({ pp, results });
@@ -652,7 +658,7 @@ export function buildEcosystemV2(up, products, options = {}) {
   const fullNeeds = new Set();
   for (const c of candidates) for (const [needId, x] of c.results) if (!x.partial) fullNeeds.add(needId);
   for (const c of candidates) for (const [needId, x] of [...c.results]) if (x.partial && fullNeeds.has(needId)) c.results.delete(needId);
-  for (let i = candidates.length - 1; i >= 0; i -= 1) if (!candidates[i].results.size) candidates.splice(i, 1);
+  for (let i = candidates.length - 1; i >= 0; i -= 1) if (!candidates[i].results.size) { note(candidates[i].pp, 'partial_superseded'); candidates.splice(i, 1); }
   // Formats she picked (founder, Nov 4: "gummies only" must mean gummies): for each need where at
   // least one fitting product comes in a format she picked, products in other formats leave that
   // shelf. Apps, services and tests are not a format choice and stay. Where nothing comes in her
@@ -676,18 +682,21 @@ export function buildEcosystemV2(up, products, options = {}) {
       for (const c of others) if (c !== keep) c.results.delete(n.id);
       if (keep) keep.discovery = true;
     }
-    for (let i = candidates.length - 1; i >= 0; i -= 1) if (!candidates[i].results.size) candidates.splice(i, 1);
+    for (let i = candidates.length - 1; i >= 0; i -= 1) if (!candidates[i].results.size) { note(candidates[i].pp, 'format'); candidates.splice(i, 1); }
   }
   // No budget answer: nothing physical over the splurge ceiling (founder, Nov 4). Removed after the
   // partial-fit rule so a dropped splurge never lets a below-the-bar product in.
-  if (priceRule) for (let i = candidates.length - 1; i >= 0; i -= 1) if (priceRule.overMax(candidates[i].pp)) candidates.splice(i, 1);
+  if (priceRule) for (let i = candidates.length - 1; i >= 0; i -= 1) if (priceRule.overMax(candidates[i].pp)) { note(candidates[i].pp, 'over_budget'); candidates.splice(i, 1); }
   // Nov 14 (50-profile check: "Under $25" got an $89.99 heat pod as a cramp pick; only a skipped budget
   // had a cap). A budget she chose: nothing physical over twice her top price, and one pick per shelf
   // over her top price at most (below), the same shape as the skipped-budget rule.
   const chosenBudget = up.shopping?.budget && !up.shopping.priceNotImportant && !(up.contradictions || []).some((c) => (c.affects || []).includes('price')) && Number.isFinite(up.shopping.budget.max) ? up.shopping.budget : null;
   const isPhysical = (pp) => !(pp?.formats || []).includes('app_service');
   const overChosen = (pp, k = 1) => chosenBudget && isPhysical(pp) && Number.isFinite(pp?.price?.amount) && pp.price.amount > chosenBudget.max * k;
-  if (chosenBudget) for (let i = candidates.length - 1; i >= 0; i -= 1) if (overChosen(candidates[i].pp, 2)) candidates.splice(i, 1);
+  if (chosenBudget) for (let i = candidates.length - 1; i >= 0; i -= 1) if (overChosen(candidates[i].pp, 2)) { note(candidates[i].pp, 'over_budget'); candidates.splice(i, 1); }
+  // Selection pass: the last reason each remaining candidate was passed over (trace only).
+  const skipped = trace ? new Map() : null;
+  const skip = (c, code) => { if (skipped) skipped.set(c.pp.product_id, code); };
 
   const cover = new Map(needs.map((n) => [n.id, 0]));
   const chosen = [];
@@ -716,19 +725,20 @@ export function buildEcosystemV2(up, products, options = {}) {
       if (chosen.some((x) => x.pp.product_id === c.pp.product_id)) continue;
       const brand = c.pp.brand?.key;
       const trusted = brand && up.shopping?.trustedBrands?.some((t) => t.key === brand);
-      if (brand && !trusted && (brandCount.get(brand) || 0) >= V2.maxPerBrand) continue;
+      if (brand && !trusted && (brandCount.get(brand) || 0) >= V2.maxPerBrand) { skip(c, 'brand_cap'); continue; }
       const isUniversal = UNIVERSAL_CATEGORIES.has(String(c.pp.category || '').toLowerCase())
         && Object.keys(c.pp.health_need_relevance || {}).length >= V2.universalNeedCount;
-      if (isUniversal && universal >= V2.maxUniversal) continue;
+      if (isUniversal && universal >= V2.maxUniversal) { skip(c, 'universal_cap'); continue; }
       // Home need: where it fits best.
       let home = null;
       for (const [needId, x] of c.results) if (!home || x.v2.fit > home.v2.fit) home = { needId, ...x };
-      if ((typesByNeed.get(home.needId) || new Set()).has(typeKey(c.pp, home.needId))) continue;
+      if ((typesByNeed.get(home.needId) || new Set()).has(typeKey(c.pp, home.needId))) { skip(c, 'same_type'); continue; }
       const homeCount = chosen.filter((x) => x.home.needId === home.needId).length;
-      if (homeCount >= needCap(home.needId)) continue;
+      if (homeCount >= needCap(home.needId)) { skip(c, 'shelf_full'); continue; }
       // No budget answer: one item over $25 per shelf, the rest $25 or less (founder, Nov 4).
-      if (priceRule?.pricey(c.pp) && chosen.some((x) => x.home.needId === home.needId && priceRule.pricey(x.pp))) continue;
-      if (overChosen(c.pp) && chosen.some((x) => x.home.needId === home.needId && overChosen(x.pp))) continue;
+      if (priceRule?.pricey(c.pp) && chosen.some((x) => x.home.needId === home.needId && priceRule.pricey(x.pp))) { skip(c, 'one_pricey'); continue; }
+      if (overChosen(c.pp) && chosen.some((x) => x.home.needId === home.needId && overChosen(x.pp))) { skip(c, 'one_pricey'); continue; }
+      skip(c, 'outscored');
       let gain = 0;
       for (const [needId, x] of c.results) {
         const before = cover.get(needId) || 0;
@@ -857,6 +867,10 @@ export function buildEcosystemV2(up, products, options = {}) {
     if (pick.isUniversal) universal += 1;
   }
 
+  if (trace) {
+    const picked = new Set(chosen.map((x) => x.pp.product_id));
+    for (const c of candidates) if (!picked.has(c.pp.product_id)) note(c.pp, skipped.get(c.pp.product_id) || 'outscored');
+  }
   const shelves = scaffold.shelves.map((shelf) => {
     let homed = chosen.filter((x) => x.home.needId === shelf.needId);
     // Nov 16: picks are chosen for variety, but shown strongest first, so a higher % never sits below a lower one.
