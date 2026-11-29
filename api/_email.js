@@ -158,7 +158,7 @@ export function announcementEmail({ to, userId, ann }) {
   const title = String(ann.title || 'News from ayna').slice(0, 120);
   return {
     to: [to], from: FROM(), reply_to: REPLY_TO(), subject: title,
-    html: layout({ sticker: 'From the ayna team', preheader: richToText(ann.body || '').slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || ''), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
+    html: layout({ sticker: 'From the ayna team', preheader: richToText(ann.body || '').replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, '').replace(/\s+/g, ' ').trim().slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || ''), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
     text: `${title}\n\n${richToText(ann.body || '')}\n\nRead it in Community: ${SITE}/community${footerText(userId, 'announcements')}`,
     headers: headers(userId, 'announcements'),
   };
