@@ -3,7 +3,7 @@
 import { missingFact, brandCanFix } from './definitions.js';
 const OUT_OF_PLAN = ['review', 'flags'];
 const GROUPS = {
-  'clin-': (n, names) => ({ tier: 'documentation', title: `ayna is reviewing ${n} products`, issue: `No action needed. Products: ${names}.`, action: 'Optional: send product documentation to speed it up.', effort: 'S', trace: 'Product passport review record', confidence: 'Open review' }),
+  'clin-': (n, names) => ({ tier: 'info', title: `ayna is reviewing ${n} products`, issue: `No action needed. Products: ${names}.`, action: 'Optional: send product documentation to speed it up.', effort: 'none', trace: 'Product passport review record', confidence: 'Open review' }),
   'stale-': (n, names) => ({ tier: 'documentation', title: `Facts on ${n} products are past their review date`, issue: `Products: ${names}.`, action: 'Confirm current prices and facts so ayna matches you on what you sell today.', effort: 'S', trace: 'Product passport freshness', confidence: 'Seen directly' }),
   'fix-': (n, names) => ({ tier: 'safety', title: `Confirm the facts ayna flagged on ${n} products`, issue: `Products: ${names}.`, action: 'Send the official source for each corrected fact.', effort: 'S', trace: 'Product passport check', confidence: 'Draft, AI-assisted check' }),
 };
@@ -42,5 +42,7 @@ export function groupActions(input, cats) {
     out.push({ id: `group-${pre.slice(0, -1)}`, affected: null, ...GROUPS[pre](same.length, same.map(nameOf).join(', ')) });
   }
   // ayna's own open reviews go last: they need nothing from the brand.
-  return [...out.filter((a) => !/^(group-)?clin/.test(a.id)), ...out.filter((a) => /^(group-)?clin/.test(a.id))];
+  const isReview = (a) => /^(group-)?clin/.test(a.id);
+  const review = out.filter(isReview).map((a) => (a.id.startsWith('group-') ? a : { ...a, tier: 'info', effort: 'none', title: `ayna is reviewing ${nameOf(a)}`, issue: 'No action needed.', action: 'Optional: send product documentation to speed it up.' }));
+  return [...out.filter((a) => !isReview(a)), ...review];
 }
