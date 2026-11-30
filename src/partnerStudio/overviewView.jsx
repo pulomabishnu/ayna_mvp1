@@ -59,7 +59,7 @@ export function Overview({ data, b, go, actionState = {} }) {
             <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
             <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
             <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} /></div>
-            <div className="b-kpi"><Kpi label={NAME.seen} value={String(x.tot.seen)} den={withPrev(vsText(x.tot.seen, x.avg.seen), 'seen')} cmp={vsCmp(x.tot.seen, x.avg.seen)} info={`${DEF.seen} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? `Oct 28 to 31 only · ${vsText(x.tot.seen, x.avg.seen)}` : vsText(x.tot.seen, x.avg.seen)} cmp={['8', '9'].includes(data.period?.id) ? null : vsCmp(x.tot.seen, x.avg.seen)} info={`${DEF.seen} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
             </div>
             {small ? <p className="ps-note b-12">Small numbers: fewer than {SMALL} product views in this period, so one person can move a rate a lot. Read comparisons as direction, not proof.</p> : null}
             <Panel className="b-8" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
@@ -85,6 +85,18 @@ export function Overview({ data, b, go, actionState = {} }) {
                   ); })}</tbody>
                 </table>
               ) : <p className="ps-small">No categories match the filters.</p>}
+              {cats.length <= 2 && cats[0]?.leaders?.[0]?.opened ? (
+                <div className="ps-mini-rank">
+                  <h3>Most viewed in {cats[0].label.toLowerCase()}</h3>
+                  <ol>{cats[0].leaders.filter((l) => l.opened).slice(0, 5).map((l) => (
+                    <li key={l.brand} className={l.brand === brand ? 'is-you' : ''}>
+                      <span>{l.brand}{l.brand === brand ? ' (you)' : ''}</span>
+                      <i style={{ width: `${Math.max(4, (l.opened / cats[0].leaders[0].opened) * 100)}%` }} aria-hidden="true" />
+                      <b>{l.opened}</b>
+                    </li>
+                  ))}</ol>
+                </div>
+              ) : null}
               <button type="button" className="ps-link ps-more" onClick={() => go('market')}>Market opportunities report</button>
             </Panel>
           </>
