@@ -43,3 +43,12 @@ describe('comparison set', () => {
     expect(x.brands.find((r) => r.brand === 'Partner Co').partner).toBe(true);
   });
 });
+
+describe('previousMonth', () => {
+  it('sums the month before the selected one and is null for the 3-month view', async () => {
+    const { previousMonth } = await import('./filters.js');
+    const products = [{ months: { 9: { seen: 2, opened: 3, buy: 1 }, 10: { seen: 5, opened: 4, buy: 2 } } }, { months: { 9: { seen: 1, opened: 1, buy: 0 } } }];
+    expect(previousMonth({ period: { id: '10' } }, products)).toEqual({ label: 'Sep', seen: 3, opened: 4, buy: 1 });
+    expect(previousMonth({ period: { id: 'all' } }, products)).toBeNull();
+  });
+});
