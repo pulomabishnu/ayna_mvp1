@@ -162,7 +162,7 @@ function ActionRow({ a, lane, setAction, go, brand, saved, onSaved, server, fetc
 
 /** Top actions for the Overview: same rows, no response form. */
 export function ActionPreview({ b, actionState = {}, go, limit = 3 }) {
-  const open = groupActions(b.actions || []).filter((a) => (actionState[a.id] || 'open') !== 'done');
+  const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done');
   if (!open.length) return <p className="ps-small">Nothing to review right now.</p>;
   return (
     <ul className="ps-rows">
@@ -179,7 +179,7 @@ export function Actions({ b, actionState, setAction, go, features, fetcher }) {
     loadSubmissions(b.brand).then((s) => { if (live) setSaved(s); });
     return () => { live = false; };
   }, [b.brand]);
-  const list = groupActions(b.actions || []);
+  const list = groupActions(b.actions || [], b.categories);
   const laneOf = (a) => actionState[a.id] || 'open';
   const open = list.filter((a) => laneOf(a) !== 'done');
   const stake = open.reduce((n, a) => n + (a.affected || 0), 0);
