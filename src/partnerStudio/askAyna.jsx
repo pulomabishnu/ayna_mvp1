@@ -8,6 +8,7 @@ import { useAnalyze, suggestionsFor, textOf } from './askContext.js';
 import { accessTokenFromBrowser } from './auth.js';
 import { track } from './analytics.js';
 import { QUESTIONS, answer, matchQuestion } from './assistant.js';
+import { quickAnswer } from './engine/quickAnswers.js';
 
 /** Bold (**x**) and bullet (- x) lines into React elements. Never injects HTML. */
 function Rich({ text }) {
@@ -65,13 +66,13 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
       setMsgs((m) => [...m, { role: 'assistant', text: a }]);
     } catch (e) {
       const offline = e.status === 503 || e.status === 404 || e.status === 405;
-      const fallback = mode === 'ask' ? builtIn(question, data, b) : null;
+      const fallback = mode === 'ask' ? (quickAnswer(question, data, b) || builtIn(question, data, b)) : null;
       setMsgs((m) => [...m, {
         role: 'assistant',
-        note: true,
+        note: e.status === 429 || !fallback,
         text: e.status === 429 ? 'You’ve asked a lot this hour. Try again in a little while.'
-          : fallback ? `${fallback}\n\n${offline ? 'ayna AI isn’t switched on for this preview yet, so this answer uses the dashboard numbers only.' : 'ayna AI couldn’t answer just now, so this answer uses the dashboard numbers only.'}`
-            : offline ? 'ayna AI isn’t switched on for this preview yet, so it can’t answer free questions or analyze sections here. The ayna team turns it on by adding the AI key to this deploy.' : 'ayna AI couldn’t answer just now. Try again in a moment.',
+          : fallback ? fallback
+            : offline ? 'AI isn’t on for this preview yet. Pick a suggested question, or ask the ayna team to add the AI key.' : 'ayna AI couldn’t answer just now. Try again in a moment.',
       }]);
     }
     setBusy(false);
