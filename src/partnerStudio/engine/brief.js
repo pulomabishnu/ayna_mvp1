@@ -17,7 +17,7 @@ export function buildBrief(data, b, actionState = {}) {
   const d = discoveryFor(data.catalog, brand);
   const r = readinessFor(b);
   const recs = recommendationsFor(data.categories, brand);
-  const actions = groupActions(b.actions || []).filter((a) => (actionState[a.id] || 'open') !== 'done').slice(0, 3);
+  const actions = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
   const bestCat = [...s.categories].sort((x, y) => (y.myShare || 0) - (x.myShare || 0))[0] || null;
   return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data), range: rangeOf(data) };
