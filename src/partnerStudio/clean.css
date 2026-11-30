@@ -239,3 +239,5 @@
 .ps-section-h { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
 .ps textarea.is-focus { outline: 2px solid var(--ps-pink); outline-offset: 1px; }
 @media (max-width: 900px) { .ps-ov-top { grid-template-columns: 1fr; } }
+.ps-confirm-all { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff4cc; border: 1px solid var(--ps-line); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-size: 13.5px; }
+.ps-confirm-all > span:first-child { flex: 1 1 320px; }
