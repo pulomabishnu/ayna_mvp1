@@ -6793,6 +6793,119 @@ export const NEED_MAP_NOV16 = {
    "why": "Weighted deep pressure lowered anxiety in a blanket trial; plush toys are unstudied.",
    "source": "https://doi.org/10.5664/jcsm.8636"
   }
+ },
+ "p-seed-ds-01-daily-synbiotic": {
+  "bloating.digestive": {
+   "level": "STRONG",
+   "why": "A 6-week RCT of this product in 350 adults found less bloating and abdominal discomfort.",
+   "source": "https://doi.org/10.3390/nu18020255"
+  },
+  "digestive.gas": {
+   "level": "SECONDARY",
+   "why": "The same DS-01 trial reported improvements in gas and discomfort.",
+   "source": "https://doi.org/10.3390/nu18020255"
+  },
+  "digestive.constipation": {
+   "level": "ADJACENT",
+   "why": "The DS-01 trial reported better bowel habits; not a constipation-specific study.",
+   "source": "https://doi.org/10.3390/nu18020255"
+  }
+ },
+ "p-origin-bladder-and-bowel-control": {
+  "urinary.incontinence": {
+   "level": "STRONG",
+   "why": "Pelvic floor muscle training is first-line for leaks and cures or improves incontinence in trials.",
+   "source": "https://doi.org/10.1002/nau.22700"
+  },
+  "urinary.urgency": {
+   "level": "SECONDARY",
+   "why": "NIDDK lists bladder training, pelvic floor exercises and urge suppression for urgency incontinence.",
+   "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment"
+  },
+  "urinary.frequency": {
+   "level": "SECONDARY",
+   "why": "Bladder training to lengthen time between bathroom trips is a first step (NIDDK).",
+   "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment"
+  }
+ },
+ "p-rootd-panic-attacks-and-anxiety": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Self-help app with CBT-style tools; app trials show small benefits for anxiety symptoms.",
+   "source": "https://doi.org/10.1002/wps.20673"
+  }
+ },
+ "p-now-foods-uc-ii-type-ii-collagen": {
+  "pain.joint": {
+   "level": "SECONDARY",
+   "why": "Small trials suggest UC-II may ease knee osteoarthritis symptoms; evidence is limited.",
+   "source": "https://doi.org/10.7150/ijms.6.312"
+  }
+ },
+ "p-brightside-brightside": {
+  "mood.low": {
+   "level": "STRONG",
+   "why": "Provides clinician-led treatment for depression by video, which reviews find comparable to in-person care.",
+   "source": "https://doi.org/10.5498/wjp.v6.i2.269"
+  },
+  "mood.general_anxiety": {
+   "level": "STRONG",
+   "why": "Offers therapy and psychiatry for anxiety; therapist-supported online CBT works about as well as face-to-face CBT.",
+   "source": "https://doi.org/10.1002/14651858.CD011565.pub2"
+  },
+  "care.telehealth": {
+   "level": "STRONG",
+   "why": "Online mental health care by video and messaging.",
+   "source": "https://www.brightside.com/"
+  }
+ },
+ "p-talkspace-talkspace": {
+  "mood.general_anxiety": {
+   "level": "STRONG",
+   "why": "Therapist-led care; online CBT works about as well as face-to-face CBT for anxiety.",
+   "source": "https://doi.org/10.1002/14651858.CD011565.pub2"
+  },
+  "mood.low": {
+   "level": "STRONG",
+   "why": "Therapy and psychiatry for depression by video, with outcomes comparable to in-person care in reviews.",
+   "source": "https://doi.org/10.5498/wjp.v6.i2.269"
+  },
+  "care.telehealth": {
+   "level": "STRONG",
+   "why": "Online therapy and psychiatry by messaging and video.",
+   "source": "https://www.talkspace.com/"
+  }
+ },
+ "p-insight-timer-insight-timer": {
+  "mood.general_anxiety": {
+   "level": "SECONDARY",
+   "why": "Guided meditations for anxiety; mindfulness has mixed but encouraging evidence.",
+   "source": "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety"
+  },
+  "sleep.trouble": {
+   "level": "SECONDARY",
+   "why": "Sleep meditations; mindfulness improved sleep quality in an 18-study analysis.",
+   "source": "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety"
+  }
+ },
+ "p-now-foods-now-saffron-50-mg-veg-capsules": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Saffron lowered self-rated depression scores in meta-analyses; dose here is above trial doses.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  },
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Saffron also lowered self-rated anxiety in trials.",
+   "source": "https://doi.org/10.1080/1028415x.2025.2602153"
+  }
+ },
+ "p-nordic-naturals-mood-support-omega-blend": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "EPA-rich omega-3s showed a small benefit for depressive symptoms in a meta-analysis.",
+   "source": "https://doi.org/10.1038/s41398-019-0515-5"
+  }
  }
 };
 export default NEED_MAP_NOV16;
