@@ -36,19 +36,19 @@ export function Overview({ data, b, go, actionState = {} }) {
   const cats = marketRollup(data.catalog, brand).filter((c) => c.mine > 0);
   const compAvgOf = (c) => (c.brandCount > 1 && c.opened ? Math.round(((100 - (c.myShare || 0)) / (c.brandCount - 1)) * 10) / 10 : null);
   const recs = recommendationsFor(data.categories, brand);
-  const open = groupActions(b.actions || []).filter((a) => (actionState[a.id] || 'open') !== 'done');
+  const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done');
   const unseen = x.mine.filter((p) => !p.opened);
   const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
   const steps = [
-    ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No product views yet in this period. Complete the product facts and say plainly which need each one is for.' }] : []),
-    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${x.avg.ctr}% for other brands. Check price, photos and the first lines of the description.` }] : []),
-    { text: 'Update your product information', note: 'Edit product information lets you correct facts and categories. The ayna team checks each change.', go: 'edit' },
-    { text: 'Compare your listings with similar products', note: 'Product comparison shows price and product facts side by side.', go: 'competitors' },
+    ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No views yet. Name the need each product is for.' }] : []),
+    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${x.avg.ctr}% average. Check price, photos and description.` }] : []),
+    { text: 'Update your product information', note: 'ayna reviews each change.', go: 'edit' },
+    { text: 'Compare your listings with similar products', note: 'Price and facts side by side.', go: 'competitors' },
   ];
   const sel = openId ? x.mine.find((p) => p.id === openId) : null;
   return (
     <>
-      <p className="ps-context">Showing: <b>{filterSummary(data)}</b>. Real people in the ayna app and website, ayna team and bots excluded. Clicks to retailer are not purchases.</p>
+      <p className="ps-context"><b>{filterSummary(data)}</b> · ayna app and website · team and bots excluded</p>
       <div className="ps-bento">
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
@@ -92,7 +92,7 @@ export function Overview({ data, b, go, actionState = {} }) {
           {open.length ? <ActionPreview b={b} actionState={actionState} go={go} /> : <NextSteps title="" actions={steps} onGo={go} />}
         </Panel>
         <Panel className="b-5" id="ov-recs" title="Recommendation simulation" info="How often ayna’s matching engine puts your products in a shopper’s top 3, in synthetic shopping scenarios. Not real activity, sales or demand, and not affected by the filters above." right={recs.length ? <button type="button" className="ps-link" onClick={() => go('share')}>Open report</button> : null}>
-          <span className="ps-sim-label">Simulation, not real activity</span>
+          <span className="ps-sim-label">Simulated, not real shoppers</span>
           {recs.length ? (
             <table className="ps-mini">
               <thead><tr><th>Category</th><th className="num">Top-3 spots</th><th className="num">Share</th></tr></thead>
