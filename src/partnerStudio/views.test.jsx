@@ -75,7 +75,9 @@ describe('Partner Studio screens', () => {
       expect(hiddenOv).toMatch(/Activity numbers are private for now/);
       expect(hiddenOv).not.toMatch(/Product card opens/);
       const billing = renderToStaticMarkup(screens[13]);
-      expect(billing).toMatch(/not in effect/);
+      expect(billing).toMatch(/Not active yet/);
+      expect(billing).not.toMatch(/founders/);
+      expect(renderToStaticMarkup(<Billing data={data} b={b} team />)).toMatch(/not in effect/);
       expect(billing).toMatch(/Not connected/);
       expect(rollupCsv(data).split('\n')[0]).toMatch(/^brand,run_id/);
     });
