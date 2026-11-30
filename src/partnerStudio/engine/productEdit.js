@@ -5,7 +5,7 @@
 import { nice } from './market.js';
 
 export const EDIT_FIELDS = [
-  { key: 'price', label: 'Price', has: (f) => f.price != null, current: (f) => (f.price != null ? `$${f.price}` : null), hint: 'Current price and pack size, for example $18.99 for 30 ml.', rows: 1 },
+  { key: 'price', label: 'Price', has: (f) => f.price != null, current: (f) => (f.price != null ? `$${Number(f.price).toFixed(2)}` : null), hint: 'Current price and pack size, for example $18.99 for 30 ml.', rows: 1 },
   { key: 'summary', label: 'Description', has: (f) => f.summary, hint: 'A short, plain description of the product.', rows: 3 },
   { key: 'whoItsFor', label: 'Who it’s for', has: (f) => f.whoItsFor, hint: 'Who the product is made for, in plain words.', rows: 2 },
   { key: 'ingredients', label: 'Ingredients or materials', has: (f) => f.ingredients, hint: 'The full list exactly as it appears on the label.', rows: 3 },
