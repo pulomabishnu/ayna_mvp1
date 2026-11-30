@@ -15,6 +15,7 @@ import { CohortNotice } from './privacyView.jsx';
 import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definitions.js';
 import { rangeOf, filterSummary, previousMonth } from './engine/filters.js';
 import { readinessFor } from './engine/readiness.js';
+import { alertsFor } from './engine/history.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const METRIC = { opened: NAME.opened, buy: NAME.buy, ctr: NAME.ctr };
@@ -81,6 +82,20 @@ function ProductHealth({ r, rows, go }) {
   );
 }
 
+/** What changed since the last data update: competitor prices, new or removed similar products, your share. */
+function Changes({ items, runs }) {
+  const [all, setAll] = useState(false);
+  const icon = { price: '$', new: '+', gone: '\u2212', share: '%' };
+  return (
+    <section className="ps-card ps-changes" aria-label="Since the last update">
+      <div className="ps-changes-head"><span className="ps-next-k">Since the last update</span>{items.length > 4 ? <button type="button" className="ps-link" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${items.length}`}</button> : null}</div>
+      {items.length ? (
+        <ul>{items.slice(0, all ? 50 : 4).map((a) => <li key={a.text}><i className={`is-${a.kind}`} aria-hidden="true">{icon[a.kind]}</i>{a.text}</li>)}</ul>
+      ) : <p className="ps-small">{runs < 2 ? 'Changes appear here after the next data update: competitor price changes, new similar products, and moves in your selection share.' : 'Nothing changed in your categories since the last update.'}</p>}
+    </section>
+  );
+}
+
 export function Overview({ data, b, go, actionState = {}, features, fetcher = (...x) => fetch(...x), catalogAll, filterBar = null }) {
   const [metric, setMetric] = useState('opened');
   const [mode, setMode] = useState('chart');
@@ -125,6 +140,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
         <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products' } : null)} count={open.length} go={go} />
         <ProductHealth r={health} rows={subs} go={go} />
       </div>
+      <Changes items={alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] })} runs={(data.history || []).length} />
       <div className="ps-sec-head">
         <h2 className="ps-section-h">Shopper activity</h2>
         <p className="ps-small ps-muted">{filterSummary(data)} · ayna app and website · ayna team and bots excluded</p>
