@@ -10,7 +10,7 @@ const GROUPS = {
 const nameOf = (a) => a.title.replace(/^.* on /, '').replace(/ are .*$/, '');
 
 /* Name the missing fact on "on hold" actions (the snapshot text says "product information"). */
-function nameMissing(a, cats) {
+function nameMissing(a, cats, brand) {
   const m = /^info-(boundary-)?(.+)$/.exec(a.id);
   const c = m && (cats || []).find((x) => x.id === m[2]);
   if (!c) return a;
@@ -19,17 +19,23 @@ function nameMissing(a, cats) {
   const codes = Object.keys(by).sort((x, y) => by[y] - by[x]);
   if (!codes.length) return a;
   const text = codes.map((k) => missingFact(k).toLowerCase()).join(' and ');
-  const held = (c.skus || []).filter((s) => s.missing && Object.keys(s.missing).length).map((s) => s.name);
+  const heldSkus = (c.skus || []).filter((s) => s.missing && Object.keys(s.missing).length);
+  const strip = (n) => (brand && String(n).toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? String(n).slice(String(brand).length + 1) : n);
+  const held = heldSkus.map((s) => s.name);
   const ayna = codes.every((k) => !brandCanFix(k));
+  const where = heldSkus.length === 1 ? ` for ${strip(heldSkus[0].name)}` : heldSkus.length > 1 ? ` for ${heldSkus.length} products` : '';
   return {
     ...a,
-    title: ayna ? 'ayna review pending' : `Add ${text}`,
-    issue: `Required to match shoppers with allergies, pregnancy or medicines.${held.length ? ` Products: ${held.join(', ')}.` : ''}`,
+    // The SKU and field to open in Edit product information, so the action is one click from the fix.
+    sku: heldSkus[0]?.sku || null,
+    field: codes[0],
+    title: ayna ? 'ayna review pending' : `Add ${text}${where}`,
+    issue: `Needed to match shoppers with allergies, pregnancy or medicines.${held.length > 1 ? ` Products: ${held.map(strip).join(', ')}.` : ''} Open the product to add it, with the label or another source.`,
     action: ayna ? 'No action needed.' : `Add it in Edit product information.`,
   };
 }
-export function groupActions(input, cats) {
-  const list = (input || []).map((a) => nameMissing(a, cats));
+export function groupActions(input, cats, brand) {
+  const list = (input || []).map((a) => nameMissing(a, cats, brand));
   const out = [];
   const seen = {};
   for (const a of list) {
