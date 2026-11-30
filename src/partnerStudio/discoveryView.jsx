@@ -41,7 +41,7 @@ export function Discovery({ data, b, go }) {
     ...(browseOnly.length ? [{ text: `Help search find ${browseOnly.length === 1 ? short(browseOnly[0].name, name) : `${browseOnly.length} products`}`, note: 'Shoppers found these only by browsing. Make sure each listing names the need, format and key ingredient in plain words shoppers search for.' }] : []),
     ...(searchGap != null && searchGap < -10 ? [{ text: 'Close the search gap with your category', note: `Other brands in your categories get ${pct(d.peers.searchShare)} of views from search. Plain-language names and descriptions are the usual difference.` }] : []),
     ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} discovered`, note: 'No website product views yet. Complete the listing so it appears in more categories and searches.' }] : []),
-    { text: 'See clicks to retailer per product', note: 'On Activity.', go: 'products' },
+    { text: 'See clicks to retailer per product', note: 'On By product.', go: 'products' },
   ];
   return (
     <>
