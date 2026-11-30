@@ -18,6 +18,7 @@ import { rangeOf, filterSummary, previousMonth } from './engine/filters.js';
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const METRIC = { opened: NAME.opened, buy: NAME.buy, ctr: NAME.ctr };
 const vsText = (mine, avg, unit = '') => (avg == null ? 'No other brand to compare with' : `Average competitor: ${avg}${unit}`);
+const FEW = { text: 'Too few views to compare', dir: 'flat' };
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 
 export function Overview({ data, b, go, actionState = {} }) {
@@ -28,6 +29,8 @@ export function Overview({ data, b, go, actionState = {} }) {
   const name = b.displayName || brand;
   const range = rangeOf(data);
   const x = compareSet(data.catalog, brand);
+  // Under 30 product views an above/below-average badge would read as a result; say so instead.
+  const few = x.tot.opened > 0 && x.tot.opened < SMALL;
   const prev = previousMonth(data, x.mine);
   const withPrev = (text, k) => (prev ? <>{text}<br />{prev.label}: {prev[k]}</> : text);
   const hidden = activityHidden(data);
@@ -55,9 +58,9 @@ export function Overview({ data, b, go, actionState = {} }) {
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
             <div className="b-12 ps-kpirow">
-            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? FEW : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
             <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} /></div>
             <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? `Oct 28 to 31 only · ${vsText(x.tot.seen, x.avg.seen)}` : vsText(x.tot.seen, x.avg.seen)} cmp={['8', '9'].includes(data.period?.id) ? null : vsCmp(x.tot.seen, x.avg.seen)} info={`${DEF.seen} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
             </div>
