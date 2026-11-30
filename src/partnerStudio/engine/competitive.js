@@ -22,6 +22,13 @@ export const FIELDS = [
   { key: 'stores', label: 'Where to buy', has: (f) => (f.stores || []).length > 0, fix: 'List the stores that carry it.' },
 ];
 
+/** Listing fields filled (0-100) per catalog product id: the one completeness number every page shows. */
+export function fieldsFilled(catalog) {
+  const out = {};
+  for (const p of catalog || []) if (p.facts) out[p.id] = Math.round((FIELDS.filter((f) => f.has(p.facts)).length / FIELDS.length) * 100);
+  return out;
+}
+
 /** Your products field by field, next to how often other brands in your categories fill each field. */
 export function infoGaps(catalog, brand) {
   const all = (catalog || []).filter((p) => p.facts && !p.aggregate);
@@ -89,21 +96,21 @@ export function selectionsByProduct(categories) {
 
 export const ADV_COLS = [
   { key: 'price', label: 'Price', better: 'low', fmt: (v) => (v == null ? 'N/A' : `$${Number(v).toFixed(2)}`) },
-  { key: 'completeness', label: 'Facts complete', better: 'high', fmt: (v) => (v == null ? 'N/A' : `${v}%`) },
+  { key: 'completeness', label: 'Listing fields filled', better: 'high', fmt: (v) => (v == null ? 'N/A' : `${v}%`) },
   { key: 'materials', label: 'Ingredients', better: 'yes', fmt: (v) => (v ? 'Listed' : 'Missing') },
   { key: 'instructions', label: 'How to use', better: 'yes', fmt: (v) => (v ? 'Listed' : 'Missing') },
-  { key: 'fresh', label: 'Up to date', better: 'yes', fmt: (v) => (v ? 'Current' : 'Past review') },
+  { key: 'fresh', label: 'Facts confirmed', better: 'yes', fmt: (v) => (v ? 'Recently' : 'Overdue') },
   { key: 'selections', label: 'Simulated selections', better: 'high', fmt: (v) => String(v ?? 0) },
 ];
 
 /** You and the most similar products, side by side, with the best value in each column marked. */
-export function advantageRows(card, categories) {
+export function advantageRows(card, categories, filled = {}) {
   if (!card) return null;
   const { m } = selectionsByProduct(categories);
   const row = (x, you) => ({
     id: x.sku, name: x.name, brand: x.brand, you,
     price: x.price ?? null,
-    completeness: x.completeness ?? null,
+    completeness: filled[x.sku] ?? x.completeness ?? null,
     materials: x.materials === 'complete',
     instructions: x.instructions === 'present',
     fresh: x.freshness === 'current',
