@@ -28,7 +28,7 @@ export const DEF = {
   share: 'Share of product views = product views on your products ÷ product views on every product in the same categories × 100.',
   avgBrand: 'Average competitor = the total for every other brand in the comparison divided by the number of those brands that had at least one product view.',
   rank: 'Rank among brands by product views, out of every brand in the comparison with at least one product view. Ties share a rank.',
-  fresh: 'Confirmed recently: ayna checked this product’s facts (price, ingredients, warnings) against your own product page within its review window. "Overdue" means the re-check is due, not that anything is wrong. You can speed it up by confirming your facts in Update product information.',
+  fresh: 'Confirmed recently: ayna checked this product’s facts (price, ingredients, warnings) against your own product page within its review window. "Overdue" means the re-check is due, not that anything is wrong. You can speed it up by confirming your facts on the Products page.',
   traffic: 'ayna site traffic: different people who visited the ayna website or opened the ayna app in the period, ayna team and bots excluded. Platform-wide, not specific to your brand.',
 };
 
