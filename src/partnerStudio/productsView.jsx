@@ -163,8 +163,9 @@ export function Products({ data, b, go }) {
         </Panel>
         <Panel className="b-4" id="pp-read" title="How to read it" info="Each of your products falls in one of four groups, compared with the averages of the products shown.">
           <dl className="ps-groups">
-            {['win', 'look', 'hidden', 'low'].map((k) => <div key={k}><dt>{QUAD[k].label}<span>{rows.filter((r) => r.quad === k).length} of yours</span></dt><dd>{QUAD[k].tip}</dd></div>)}
+            {['win', 'look', 'hidden', 'low'].map((k) => <div key={k}><dt>{QUAD[k].label}<span>{x.tot.opened < SMALL ? '' : `${rows.filter((r) => r.quad === k).length} of yours`}</span></dt><dd>{QUAD[k].tip}</dd></div>)}
           </dl>
+          {x.tot.opened < SMALL ? <p className="ps-small ps-muted">Your products have {x.tot.opened} product views in this period, too few to place them in a group yet.</p> : null}
         </Panel>
         <Panel className="b-12" id="pp-tbl" title="Your products" info="Each of your products against the other products in its own category. Click a product for details.">
           <SortTable rows={rows} initial={{ key: 'opened', dir: 'desc' }} columns={[
@@ -175,7 +176,7 @@ export function Products({ data, b, go }) {
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
             { key: 'catCtr', label: 'Category click-through rate', num: true, render: (p) => pct(p.catCtr) },
-            { key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> },
+            { key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => (x.tot.opened < SMALL ? <span className="ps-small ps-muted">Too few views</span> : <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span>) },
           ]} />
         </Panel>
         <Panel className="b-5" id="pp-fun" title="Product views to retailer clicks" info="Different people at each step, for your products in this view.">
