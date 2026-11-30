@@ -15,7 +15,6 @@ import { CohortNotice } from './privacyView.jsx';
 import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definitions.js';
 import { rangeOf, filterSummary } from './engine/filters.js';
 
-const FEW = { text: 'Too few views to compare', dir: 'flat' };
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 const pct = (v) => (v == null ? 'N/A' : `${v}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
@@ -128,7 +127,7 @@ export function Products({ data, b, go }) {
     ...(look.length ? [{ text: `Review ${look[0].label}’s price, photos and opening lines`, note: QUAD.look.move }] : []),
     ...rows.filter((p) => p.quad === 'low').slice(0, 1).map((p) => ({ text: `Help shoppers find ${p.label}`, note: QUAD.low.move })),
     ...rows.filter((p) => p.quad === 'hidden').slice(0, 1).map((p) => ({ text: `Get ${p.label} in front of more shoppers`, note: QUAD.hidden.move })),
-    { text: 'Update product information', note: 'ayna reviews each change.', go: 'edit' },
+    { text: 'Update your products', note: 'ayna checks each change.', go: 'edit' },
   ];
   const all = x.products.filter((p) => p.opened || p.you).map((p) => ({ ...p, label: p.name }))
     .filter((p) => !q || `${p.name} ${p.brand}`.toLowerCase().includes(q.toLowerCase()));
@@ -138,18 +137,14 @@ export function Products({ data, b, go }) {
       <p className="ps-context"><b>{filterSummary(data)}</b> · {x.products.length} products from {x.brandCount} brands · team and bots excluded</p>
       <div className="ps-bento">
         <div className="b-12 ps-kpirow">
-        <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={few ? FEW : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={few ? null : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? 'Oct 28 to 31 only' : x.avg.seen == null ? '' : `Average competitor: ${x.avg.seen}`} info={DEF.seen} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
-        {small ? <p className="ps-note b-12">Small numbers: fewer than {SMALL} product views, so one person can move a rate a lot. Read these as direction, not proof.</p> : null}
-        {x.tot.opened < SMALL ? (
-          <Panel className="b-12" id="pp-quad" title="Product views and click-through rate" analyze={false}>
-            <p className="ps-small">Your products have {x.tot.opened} product {x.tot.opened === 1 ? 'view' : 'views'} in this period. The comparison chart appears once they have {SMALL} or more, so one shopper can’t swing it. The table below has every number.</p>
-          </Panel>
-        ) : (<>
+        {small ? <p className="ps-note b-12">Fewer than {SMALL} product views in this period, so comparisons with other brands and the product chart are hidden. One shopper could swing them. Every number is in the table below.</p> : null}
+        {x.tot.opened < SMALL ? null : (<>
         <Panel className="b-8" id="pp-quad" title="Product views and click-through rate" info={`Each dot is one product. Further right = more ${NAME.opened.toLowerCase()} (log scale, so small numbers stay readable). Higher = a bigger share of viewers clicked to a retailer. Dashed lines are the averages of the products shown. ${DEF.ctr}`} right={<>
           <ViewSwitch label="Show" views={[['all', 'All products'], ['cats', 'Your categories'], ['partners', 'ayna partners']]} value={show} onChange={(v) => { setShow(v); setHighlight(''); }} />
           <select className="ps-select ps-select--sm" aria-label="Highlight a brand" value={highlight} onChange={(e) => setHighlight(e.target.value)}>
@@ -182,7 +177,7 @@ export function Products({ data, b, go }) {
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
             { key: 'catCtr', label: 'Category click-through rate', num: true, render: (p) => pct(p.catCtr) },
-            { key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => (x.tot.opened < SMALL ? <span className="ps-small ps-muted">Too few views</span> : <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span>) },
+            ...(x.tot.opened < SMALL ? [] : [{ key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> }]),
           ]} />
         </Panel>
         <Panel className="b-5" id="pp-fun" title="Product views to retailer clicks" info="Different people at each step, for your products in this view.">
@@ -229,7 +224,7 @@ export function Products({ data, b, go }) {
             </ul>
           </section>
           <div className="ps-ab-row">
-            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update product information</button>
+            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update this product</button>
             <button type="button" className="ps-btn ps-btn--sm" onClick={() => { setPick(null); go?.('competitors'); }}>Compare with similar products</button>
           </div>
           <p className="ps-small ps-muted">{range}. Different people per product; ayna team and bots excluded.</p>
