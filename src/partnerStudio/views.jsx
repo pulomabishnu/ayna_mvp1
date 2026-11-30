@@ -609,7 +609,7 @@ export function Losses({ data, b, cat, setCat, go }) {
   const pn = (s) => shortName(s.name, b.displayName || b.brand);
   const productSteps = [
     ...(!f.insufficient_info ? skus.filter((s) => s.insufficient_info).map((s) => ({ text: `Add ${Object.keys(s.missing || {}).map((k) => missingFact(k).toLowerCase()).join(' and ') || 'the missing fact'} for ${pn(s)}`, note: `Held back in ${s.insufficient_info} scenarios.`, go: 'edit' })) : []),
-    ...skus.filter((s) => s.excluded && !s.selected && !s.eligible_lost).map((s) => ({ text: `${pn(s)} was excluded by ayna’s product rules`, note: `In all ${s.excluded} scenarios it was considered for. Check its category and who it’s for are right.`, go: 'edit' })),
+    ...skus.filter((s) => s.excluded && !s.selected && !s.eligible_lost).map((s) => { const why = Object.entries(s.excludedWhy || {}).sort((x, y) => y[1] - x[1])[0]?.[0]; return { text: `${pn(s)} is never matched`, note: why ? `ayna’s rules exclude it: ${why.replace(/^it /, 'it ')}. Nothing to fix unless that is wrong.` : `Excluded by ayna’s product rules in all ${s.excluded} scenarios. Check its category and who it’s for are right.`, go: 'edit' }; }),
     ...skus.filter((s) => !s.selected && s.eligible_lost).map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { text: `${pn(s)} was never selected`, note: r ? `Main reason: ${(LOSS[r[0]]?.label || r[0]).toLowerCase()} (${r[1]} of ${s.eligible_lost}).` : `Eligible in ${s.eligible_lost} scenarios.` }; }),
   ];
   const actions = [
@@ -654,7 +654,7 @@ export function Losses({ data, b, cat, setCat, go }) {
           ...(skus.some((s) => s.excluded) ? [{ key: 'excluded', label: 'Rule exclusions', num: true }] : []),
           { key: 'top', label: 'Top reason', render: (r) => r.top || '–' },
         ]} />
-        {skus.length > 1 ? <p className="ps-small ps-muted">Per product: scenarios where that product was considered.</p> : null}
+        {skus.length > 1 ? <p className="ps-small ps-muted">Each row counts every scenario that product was considered for, so its top reason can differ from the brand total above. The brand total only counts scenarios where none of your products made the top 3.</p> : null}
         <details className="ps-method" open={allEx} onToggle={(e) => setAllEx(e.currentTarget.open)}>
           <summary>Matching-engine results for selected synthetic scenarios ({f.examples.length})</summary>
           <div className="ps-table-wrap">
@@ -665,7 +665,7 @@ export function Losses({ data, b, cat, setCat, go }) {
           </div>
         </details>
       </Panel>
-        <Panel className="b-12" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['pareto', 'Pareto'], ['product', 'By product'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
+        <Panel className="b-12" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
           {view === 'funnel' ? <FunnelBars steps={steps} /> : null}
           {view === 'pareto' ? <Pareto rows={reasons.map((r) => ({ label: r.label, short: r.short, n: r.n, color: r.color }))} /> : null}
           {view === 'product' ? (skus.length ? <Matrix corner="Product" rows={skus.map((s) => ({ key: s.sku, label: shortName(s.name, b.displayName || b.brand) }))} cols={rcols} cell={(r, col) => { const s = skus.find((x) => x.sku === r.key); const v = skuVal(s, col.key); return v == null ? { text: '–', color: C.missing, title: 'Per-product reasons arrive with the next benchmark run' } : { text: String(v), color: v ? `rgba(62,39,35,${(0.08 + 0.6 * (v / maxCell)).toFixed(2)})` : undefined, dark: v / maxCell > 0.6 }; }} /> : <p className="ps-small">No products in this category.</p>) : null}
@@ -716,7 +716,7 @@ export function Competitors({ b, data }) {
     <>
       <section className="ps-card" aria-labelledby="co-h">
         <CardHead id="co-h" icon="competitors" title="Side-by-side with competitors" info="Products of the same type, closest in price first. Tap to pick up to three. Public information only." right={<ProductPicker items={comps} value={i} onChange={(k) => { setI(k); setPicked(null); }} />} />
-        <p className="ps-small ps-muted">Pick up to 3 products to compare. Dark = shown below.</p>
+        <p className="ps-small ps-muted">{chosen.length >= 3 ? 'Showing 3, the most at once. Tap a dark one to remove it, then pick another.' : 'Pick up to 3 products to compare. Dark ones are shown below.'}</p>
         <div className="ps-pills" role="group" aria-label="Competitors to compare">
           {row.peers.map((p) => (
             <button key={p.sku} type="button" className="ps-pill" aria-pressed={chosen.includes(p.sku)} disabled={!chosen.includes(p.sku) && chosen.length >= 3} onClick={() => toggle(p.sku)}>
