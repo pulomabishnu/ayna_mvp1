@@ -51,7 +51,7 @@ describe('Partner Studio screens', () => {
         <Reports key="r" data={data} b={b} onExport={noop} />,
         <Products key="pp" data={data} b={b} go={noop} />,
         <Discovery key="dv" data={data} b={b} go={noop} />,
-        <Readiness key="rd" b={b} go={noop} />,
+        <Readiness key="rd" data={data} b={b} go={noop} />,
         <Brief key="br" data={data} b={b} actionState={{}} />,
         <Billing key="bl" data={data} b={b} />,
         <Actions key="as" b={b} actionState={{}} setAction={noop} features={{ submissions: true }} />,
