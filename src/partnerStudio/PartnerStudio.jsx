@@ -26,12 +26,13 @@ import { inScope } from './format.js';
 import { accessTokenFromBrowser, readLocal, writeLocal } from './auth.js';
 import { initPartnerAnalytics, track } from './analytics.js';
 import { rollupCsv } from './csv.js';
-import { QUESTIONS, answer, matchQuestion } from './assistant.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
 import { EditInfo } from './editView.jsx';
 import { FilterBar } from './filterBar.jsx';
-import { applyFilters, DEFAULT_FILTERS, filtersFor } from './engine/filters.js';
+import { applyFilters, DEFAULT_FILTERS, filtersFor, filterSummary } from './engine/filters.js';
+import { AskAyna } from './askAyna.jsx';
+import { AnalyzeContext, textOf } from './askContext.js';
 
 // Basic plan ($39/mo): six sections. Pages that belong together sit under one
 // menu item with tabs; the action plan and updates open from the Overview.
@@ -148,32 +149,6 @@ function Gate({ status, denied, onSignedIn }) {
   );
 }
 
-function AskPanel({ data, b, go, onClose }) {
-  const [current, setCurrent] = useState(null);
-  const [text, setText] = useState('');
-  const ask = (id) => { setCurrent(id); track('partner_studio_question_asked', { question: id }); };
-  const res = current ? answer(current, data, b) : null;
-  return (
-    <Drawer title="Ask about your results" onClose={onClose}>
-      <p className="ps-small ps-muted">Pick a question or type your own. Answers use only the numbers on this dashboard.</p>
-      <div className="ps-prompts">
-        {QUESTIONS.map((q) => <button key={q.id} type="button" className="ps-prompt" aria-pressed={current === q.id} onClick={() => ask(q.id)}>{q.q}</button>)}
-      </div>
-      <form className="ps-ask-form" onSubmit={(e) => { e.preventDefault(); const m = matchQuestion(text); ask(m ? m.id : 'none'); }}>
-        <input type="text" value={text} placeholder="e.g. why am I not recommended?" aria-label="Your question" onChange={(e) => setText(e.target.value)} />
-        <button type="submit" className="ps-btn ps-btn--ink ps-btn--sm">Ask</button>
-      </form>
-      {res ? (
-        <div className="ps-answer" role="status">
-          <h3>{res.title}</h3>
-          <ul>{res.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-          {res.go ? <button type="button" className="ps-btn ps-btn--sm" onClick={() => { go(res.go); onClose(); }}>Show me the details</button> : null}
-        </div>
-      ) : null}
-    </Drawer>
-  );
-}
-
 export default function PartnerStudio({ fetcher = fetch }) {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState(null);
@@ -188,6 +163,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [actionMap, setActionMap] = useState({});
   const [ackMap, setAckMap] = useState({});
   const [asking, setAsking] = useState(false);
+  const [aiRequest, setAiRequest] = useState(null);
+  const analyze = useCallback((req) => { setAiRequest(req); setAsking(true); track('partner_studio_ask_opened', { kind: 'analyze' }); }, []);
   const [filters, setFilters] = useState(() => { const q = new URLSearchParams(window.location.search); return { ...DEFAULT_FILTERS, period: q.get('period') || 'all', category: q.get('cat') || '', compare: q.get('compare') || 'all' }; });
   const [reload, setReload] = useState(0);
   // Team only: preview exactly what a brand account would be served (the server applies the same rules).
@@ -295,12 +272,13 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'evidence') body = <Evidence data={data} b={b} openSource={openSource} />;
   else if (view === 'claims') body = <Claims data={data} b={b} />;
   else if (view === 'share') body = <Share data={data} b={b} cat={catEff} setCat={setCat} />;
-  else if (view === 'losses') body = <Losses data={data} b={b} cat={catEff} setCat={setCat} />;
-  else if (view === 'competitors') body = <Competitors b={b} />;
+  else if (view === 'losses') body = <Losses data={data} b={b} cat={catEff} setCat={setCat} go={go} />;
+  else if (view === 'competitors') body = <Competitors b={b} data={data} />;
   else if (view === 'feed') body = <Feed b={b} ack={ack} setAck={setAck} />;
   else body = <Reports data={data} b={b} onExport={onExport} />;
 
   return (
+    <AnalyzeContext.Provider value={analyze}>
     <div className="ps">
       <aside className="ps-side" aria-label="Partner Studio">
         <div className="ps-logo"><b>ayna</b><span>Partner Studio</span></div>
@@ -329,7 +307,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
               </button>
             ) : null}
             <SyntheticBadge text={`Updated ${new Date(data.run.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`} />
-            <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask a question</button>
+            <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Analyze this page</button>
+            <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
         </div>
         <header className="ps-top">
@@ -349,7 +328,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
         <FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />
         {body}
       </main>
-      {asking ? <AskPanel data={data} b={b} go={go} onClose={() => setAsking(false)} /> : null}
+      <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]} filtersText={filtersFor(view).length ? filterSummary(fdata) : ''} fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
+      {!asking ? <button type="button" className="ps-ai-fab" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button> : null}
       {source ? (
         <Drawer title={source.name} onClose={closeSource}>
           <div className="ps-item"><strong>ayna review record</strong><span className="ps-small">{source.qa.label}{source.qa.at ? ` · ${source.qa.at}` : ''}</span><span className="ps-small">{source.qa.by || 'Not reviewed yet'}</span></div>
@@ -363,5 +343,6 @@ export default function PartnerStudio({ fetcher = fetch }) {
         </Drawer>
       ) : null}
     </div>
+    </AnalyzeContext.Provider>
   );
 }
