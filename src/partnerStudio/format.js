@@ -12,7 +12,7 @@ export function ratePct(r) {
 }
 export function money(v) {
   if (v == null) return 'Unknown';
-  return `$${v >= 100 ? Math.round(v) : Number(v).toFixed(2).replace(/\.00$/, '')}`;
+  return `$${v >= 100 ? Math.round(v) : Number(v).toFixed(2)}`;
 }
 export function inScope(b) { return (b?.skus || []).some((s) => s.inScope); }
 
