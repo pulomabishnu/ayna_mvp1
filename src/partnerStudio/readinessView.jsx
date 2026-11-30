@@ -34,7 +34,7 @@ export function Readiness({ b, go }) {
   return (
     <>
       <div className="ps-filters">
-        <span className="ps-small ps-muted">What ayna has on file for each product and what is still needed for matching. Fixing a gap is usually one document.</span>
+        <span className="ps-small ps-muted">Click Missing to see what to add.</span>
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="doc" label="Average readiness" value={r.score == null ? 'N/A' : `${r.score}%`} den={`checks passed across ${checked.length} fully checked ${checked.length === 1 ? 'product' : 'products'}`} meter={r.score || 0} info="Share of the readiness checks each product passes, averaged across products ayna could run at least three checks on. Checks that don't apply aren't counted." /></div>
@@ -56,9 +56,6 @@ export function Readiness({ b, go }) {
               </tbody>
             </table>
           </div>
-          <dl className="ps-quad-key ps-rd-key">
-            {CHECKS.map((c) => <div key={c.key}><dt><b>{c.short}</b></dt><dd>{c.label}.</dd></div>)}
-          </dl>
         </Panel>
         <div className="b-4 ps-stack-col ps-col12">
           <Insights items={findings} />
@@ -73,7 +70,7 @@ export function Readiness({ b, go }) {
               <h3 className="ps-why-h">What’s missing and how to fix it</h3>
               <ol className="ps-why-moves">
                 {CHECKS.filter((c) => sel.checks[c.key] === false).map((c, k) => (
-                  <li key={c.key}><span className="ps-steps-n">{k + 1}</span><span><b>{c.key === 'engine' && sel.missingFields.length ? sel.missingFields.map(missingFact).join(' and ') : GAP_NAME[c.key]}</b><small>{c.key === 'engine' && sel.missingFields.length ? `Shoppers who give safety answers (allergies, pregnancy, medicines) are only matched to this product once it’s on file. Send ${sel.missingFields.map((f) => missingFact(f).toLowerCase()).join(' and ')}.` : c.fix}</small></span></li>
+                  <li key={c.key}><span className="ps-steps-n">{k + 1}</span><span><b>{c.key === 'engine' && sel.missingFields.length ? sel.missingFields.map(missingFact).join(' and ') : GAP_NAME[c.key]}</b><small>{c.key === 'engine' && sel.missingFields.length ? 'Needed to match shoppers with allergies, pregnancy or medicines.' : c.fix}</small></span></li>
                 ))}
               </ol>
             </section>
