@@ -40,10 +40,20 @@ export function Overview({ data, b, go, actionState = {} }) {
   const small = x.tot.opened < SMALL;
   const cats = marketRollup(data.catalog, brand).filter((c) => c.mine > 0);
   const compAvgOf = (c) => (c.brandCount > 1 && c.opened ? Math.round(((100 - (c.myShare || 0)) / (c.brandCount - 1)) * 10) / 10 : null);
+  const catMine = cats.reduce((n, c) => n + c.myOpened, 0);
+  const catAll = cats.reduce((n, c) => n + c.opened, 0);
+  const catShare = catAll ? Math.round((catMine / catAll) * 1000) / 10 : null;
+  const wc = cats.filter((c) => compAvgOf(c) != null);
+  const catAvg = wc.length ? Math.round((wc.reduce((n, c) => n + compAvgOf(c) * c.opened, 0) / wc.reduce((n, c) => n + c.opened, 0)) * 10) / 10 : null;
+  // Month bars in the 3-month view (Nov runs to Nov 27, so it is drawn as partial).
+  const series = (k) => (data.period?.id && data.period.id !== 'all' ? null : [['9', 'Sep'], ['10', 'Oct'], ['11', 'Nov*']].map(([m, label]) => ({ label, v: x.mine.reduce((n, p) => n + (p.months?.[m]?.[k] || 0), 0), partial: m === '11' })));
+  const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
+  const ctrGap = x.ctr != null && x.avg.ctr != null && !few ? (x.ctr > x.avg.ctr + 2 ? 'above' : x.ctr < x.avg.ctr - 2 ? 'below' : 'about') : null;
+  const headline = !x.tot.opened ? 'No product views yet in this period. Start by naming the need each product is for.'
+    : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? 'Too few views to compare with other brands yet.' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${x.avg.ctr}%)${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
   const recs = recommendationsFor(data.categories, brand);
   const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
-  const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
   const steps = [
     ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No views yet. Name the need each product is for.' }] : []),
     ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${x.avg.ctr}% average. Check price, photos and description.` }] : []),
@@ -54,15 +64,16 @@ export function Overview({ data, b, go, actionState = {} }) {
   return (
     <>
       <p className="ps-context"><b>{filterSummary(data)}</b> · ayna app and website · team and bots excluded</p>
+      {!hidden ? <p className="ps-headline">{headline}</p> : null}
       <div className="ps-bento">
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
             <div className="b-12 ps-kpirow">
-            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} spark={series('opened')} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} spark={series('buy')} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
             <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? FEW : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
             <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} /></div>
-            <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? `Oct 28 to 31 only · ${vsText(x.tot.seen, x.avg.seen)}` : vsText(x.tot.seen, x.avg.seen)} cmp={['8', '9'].includes(data.period?.id) ? null : vsCmp(x.tot.seen, x.avg.seen)} info={`${DEF.seen} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+            <div className="b-kpi"><Kpi label="Share in your categories" value={pct(catShare)} den={catAvg == null ? 'No other brand to compare with' : `Average competitor: ${catAvg}%`} cmp={few ? FEW : vsCmp(catShare, catAvg)} info={`${DEF.share} Average competitor = (100% minus your share) ÷ number of other brands in your categories.`} calc={{ num: catMine, den: catAll, unit: 'product views in your categories', period: range }} /></div>
             </div>
             {small ? <p className="ps-note b-12">Small numbers: fewer than {SMALL} product views in this period, so one person can move a rate a lot. Read comparisons as direction, not proof.</p> : null}
             <Panel className="b-8" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
@@ -138,7 +149,7 @@ export function Overview({ data, b, go, actionState = {} }) {
       <Method updated={range} scope={`${x.brandCount} brands, ${x.products.length} products`} items={[
         `Source: ayna app and website activity in PostHog, ${range}. Each number counts different people, once per product. ayna team accounts and bots are excluded. No individual shopper data.`,
         `${DEF.avgBrand} Above or below average means more than 10% higher or lower than that.`,
-        'Every brand and product in the catalog is compared by name, partner or not. Brand partners are tagged; partnering never changes rankings.',
+        'Every brand and product in the catalog is compared by name, partner or not. ayna partners are tagged; partnering never changes rankings.',
         `${NAME.seen} are recorded on the Explore page only, since Oct 28. ${NAME.detail} are website-only. Saves and sales are not tracked yet.`,
         'A month filter counts people within that month, so a person active in two months counts in both.',
         'ayna site traffic is platform-wide and not split by brand. The recommendation simulation uses synthetic shopping scenarios and is never mixed into activity numbers.',
