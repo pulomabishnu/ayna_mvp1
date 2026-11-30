@@ -165,3 +165,4 @@
 .ps-ed-todo ul { margin: 6px 0 0; padding-left: 18px; }
 .ps-ed-confirm { display: flex; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 600; padding: 8px 0; }
 .ps-ed-safety { border: 1px solid var(--ps-line); border-radius: 12px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ps .ps-bento .ps-kpi .ps-num.is-text, .ps .ps-bento .b-2 .ps-kpi .ps-num.is-text { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; }
