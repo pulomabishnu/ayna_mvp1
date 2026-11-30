@@ -2,7 +2,7 @@
    every section. Real activity and the simulation stay in separate blocks. */
 import React, { useState } from 'react';
 import { Empty } from './ui.jsx';
-import { ENG_RANGE } from './engine/engagement.js';
+import { rangeOf } from './engine/filters.js';
 import { pct } from './engine/market.js';
 import { buildBrief, briefText, briefCsv, short } from './engine/brief.js';
 import { minPeople } from './engine/privacy.js';
@@ -33,7 +33,7 @@ export function Brief({ data, b, actionState }) {
       </div>
       <article className="ps-brief" aria-label={`${x.name} brief`}>
         <header className="ps-brief-head">
-          <div><span className="ps-small">ayna Partner Studio</span><h2>{x.name} brief</h2><span className="ps-small ps-muted">Activity {ENG_RANGE} · prepared {today}</span></div>
+          <div><span className="ps-small">ayna Partner Studio</span><h2>{x.name} brief</h2><span className="ps-small ps-muted">Activity {rangeOf(data)} · prepared {today}</span></div>
         </header>
         {x.hidden ? (
           <section className="ps-brief-sec">
@@ -45,16 +45,16 @@ export function Brief({ data, b, actionState }) {
         <section className="ps-brief-sec">
           <h3>Real activity in the ayna app</h3>
           <div className="ps-brief-nums">
-            <div><b>{x.s.tot.opened}</b><span>product card opens</span></div>
+            <div><b>{x.s.tot.opened}</b><span>product views</span></div>
             <div><b>{x.s.tot.buy}</b><span>clicks to retailer</span></div>
-            <div><b>{x.s.tot.detail}</b><span>full product page views (website)</span></div>
-            <div><b>{x.s.tot.seen}</b><span>card appearances (Explore only)</span></div>
+            <div><b>{x.s.tot.detail}</b><span>website page views</span></div>
+            <div><b>{x.s.tot.seen}</b><span>product appearances (Explore only)</span></div>
           </div>
-          <p>{x.top ? `${short(x.top.name, x.name)} was opened most (${x.top.opened}).` : 'No product opens yet.'} {x.bestCat && x.bestCat.myOpened ? `You have ${pct(x.bestCat.myShare)} of card opens in ${x.bestCat.label.toLowerCase()}.` : ''} Clicks to retailer are not purchases.</p>
+          <p>{x.top ? `${short(x.top.name, x.name)} was viewed most (${x.top.opened}).` : 'No product views yet.'} {x.bestCat && x.bestCat.myOpened ? `You have ${pct(x.bestCat.myShare)} of product views in ${x.bestCat.label.toLowerCase()}.` : ''} Clicks to retailer are not purchases.</p>
         </section>
         <section className="ps-brief-sec">
           <h3>How shoppers found you</h3>
-          <p>On the website, {x.d.me.search} {x.d.me.search === 1 ? 'person' : 'people'} found your products through search, {x.d.me.browse} by browsing and {x.d.me.other} elsewhere. {x.d.peers.searchShare != null && x.d.me.total >= 10 ? `Other brands in your categories get ${pct(x.d.peers.searchShare)} of opens from search.` : ''}</p>
+          <p>On the website, {x.d.me.search} {x.d.me.search === 1 ? 'person' : 'people'} found your products through search, {x.d.me.browse} by browsing and {x.d.me.other} elsewhere. {x.d.peers.searchShare != null && x.d.me.total >= 10 ? `Other brands in your categories get ${pct(x.d.peers.searchShare)} of views from search.` : ''}</p>
         </section>
           </>
         )}

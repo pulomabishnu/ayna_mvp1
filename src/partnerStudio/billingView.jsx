@@ -4,7 +4,7 @@
 import React from 'react';
 import { Kpi } from './ui.jsx';
 import { Panel, Method } from './charts.jsx';
-import { ENG_RANGE } from './engine/engagement.js';
+import { rangeOf } from './engine/filters.js';
 import { brandSnapshot } from './engine/market.js';
 import { activityHidden, minPeople } from './engine/privacy.js';
 
@@ -24,7 +24,7 @@ export function Billing({ data, b }) {
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="tag" label="Plan" value="Basic" den="$39 a month or $390 a year, proposed" info="The plan the founders agreed to test first. Not live: there is no checkout for brands yet." /></div>
-        <div className="b-4"><Kpi tone="pink" icon="share" label="Clicks to retailer" value={activityHidden(data) ? 'Private' : String(s.tot.buy)} den={activityHidden(data) ? `shown once ${minPeople(data)} people are behind it` : `${ENG_RANGE}, the signal before a sale`} info="Different people who pressed a buy or retailer button on one of your products. A click is not a purchase and is never billed." /></div>
+        <div className="b-4"><Kpi tone="pink" icon="share" label="Clicks to retailer" value={activityHidden(data) ? 'Private' : String(s.tot.buy)} den={activityHidden(data) ? `shown once ${minPeople(data)} people are behind it` : `${rangeOf(data)}, the signal before a sale`} info="Different people who pressed a buy or retailer button on one of your products. A click is not a purchase and is never billed." /></div>
         <div className="b-4"><Kpi tone="butter" icon="doc" label="Verified sales" value="Not connected" den="needs order confirmations from a network or the brand" /></div>
         <Panel className="b-6" id="bl-terms" title="How commission would work" info="Proposed terms from the founder discussion. Not in effect until both sides sign.">
           <ul className="ps-why-list">
@@ -43,7 +43,7 @@ export function Billing({ data, b }) {
           <p className="ps-small">No statements yet. When sales reporting is connected, {name}’s monthly statements and invoices appear here with verified orders, refunds and commission.</p>
         </Panel>
       </div>
-      <Method updated={ENG_RANGE} scope="proposed terms" items={[
+      <Method updated={rangeOf(data)} scope="proposed terms" items={[
         'Clicks to retailer come from the ayna app and website. They show interest, not purchases, and are never billed.',
         'Verified sales need confirmation from an affiliate network or the brand. Until then ayna shows no sales figures.',
         'Pricing ($39 a month, $390 a year) and the 10% commission are the founders’ proposal for the pilot, not live terms.',

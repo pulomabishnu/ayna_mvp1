@@ -30,6 +30,8 @@ import { QUESTIONS, answer, matchQuestion } from './assistant.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
 import { EditInfo } from './editView.jsx';
+import { FilterBar } from './filterBar.jsx';
+import { applyFilters, DEFAULT_FILTERS, filtersFor } from './engine/filters.js';
 
 // Basic plan ($39/mo): six sections. Pages that belong together sit under one
 // menu item with tabs; the action plan and updates open from the Overview.
@@ -186,6 +188,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [actionMap, setActionMap] = useState({});
   const [ackMap, setAckMap] = useState({});
   const [asking, setAsking] = useState(false);
+  const [filters, setFilters] = useState(() => { const q = new URLSearchParams(window.location.search); return { ...DEFAULT_FILTERS, period: q.get('period') || 'all', category: q.get('cat') || '', compare: q.get('compare') || 'all' }; });
   const [reload, setReload] = useState(0);
   // Team only: preview exactly what a brand account would be served (the server applies the same rules).
   const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
@@ -227,8 +230,11 @@ export default function PartnerStudio({ fetcher = fetch }) {
     if (brand) url.searchParams.set('brand', brand);
     url.searchParams.set('view', view);
     if (asBrand) url.searchParams.set('as', 'brand'); else url.searchParams.delete('as');
+    for (const [k, q, d] of [['period', 'period', 'all'], ['category', 'cat', ''], ['compare', 'compare', 'all']]) {
+      if (filters[k] && filters[k] !== d) url.searchParams.set(q, filters[k]); else url.searchParams.delete(q);
+    }
     window.history.replaceState(null, '', url);
-  }, [brand, view, asBrand]);
+  }, [brand, view, asBrand, filters]);
 
   const go = useCallback((v) => { setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
   const setAction = useCallback((id, s) => {
@@ -254,6 +260,13 @@ export default function PartnerStudio({ fetcher = fetch }) {
     track('partner_studio_export_downloaded', { kind: 'csv' });
   }, [data, b]);
 
+  // A page applies only the filters it shows; the rest stay at their defaults (whole window, every category).
+  const fdata = useMemo(() => {
+    const on = filtersFor(view);
+    const f = Object.fromEntries(Object.keys(DEFAULT_FILTERS).map((k) => [k, on.includes(k) ? filters[k] : DEFAULT_FILTERS[k]]));
+    return applyFilters(data, bname, f);
+  }, [data, bname, filters, view]);
+
   if (status !== 'ok' || !data) return <Gate status={status} denied={denied} onSignedIn={() => { setStatus(null); setDenied(null); setReload((n) => n + 1); }} />;
   const scoped = inScope(b);
   const name = b.displayName || b.name;
@@ -264,20 +277,20 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   let body;
   if (!scoped && !OPEN_TO_ALL.includes(view)) body = <OutOfScope b={b} outOfScope={data.outOfScope} />;
-  else if (view === 'overview') body = <Overview data={data} b={b} go={go} actionState={actionState} />;
-  else if (view === 'products') body = <Products data={data} b={b} go={go} />;
-  else if (view === 'discovery') body = <Discovery data={data} b={b} go={go} />;
+  else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} />;
+  else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
+  else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
   else if (view === 'readiness') body = <Readiness b={b} go={go} />;
-  else if (view === 'brief') body = <Brief data={data} b={b} actionState={actionState} />;
-  else if (view === 'billing') body = <Billing data={data} b={b} />;
-  else if (view === 'infogaps') body = <InfoGaps data={data} b={b} go={go} />;
+  else if (view === 'brief') body = <Brief data={fdata} b={b} actionState={actionState} />;
+  else if (view === 'billing') body = <Billing data={fdata} b={b} />;
+  else if (view === 'infogaps') body = <InfoGaps data={fdata} b={b} go={go} />;
   else if (view === 'edit') body = <EditInfo data={data} b={b} />;
-  else if (view === 'advantage') body = <Advantage data={data} b={b} go={go} />;
-  else if (view === 'retail') body = <Retail data={data} b={b} />;
+  else if (view === 'advantage') body = <Advantage data={fdata} b={b} go={go} />;
+  else if (view === 'retail') body = <Retail data={fdata} b={b} />;
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
   else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="ps-bento"><Inbox fetcher={fetcher} brand={b.name} /></div>;
-  else if (view === 'market') body = <Market data={data} b={b} go={go} />;
+  else if (view === 'market') body = <Market data={fdata} b={b} go={go} />;
   else if (view === 'actions') body = <Actions b={b} actionState={actionState} setAction={setAction} go={go} features={data.features} fetcher={fetcher} />;
   else if (view === 'evidence') body = <Evidence data={data} b={b} openSource={openSource} />;
   else if (view === 'claims') body = <Claims data={data} b={b} />;
@@ -293,7 +306,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         <div className="ps-logo"><b>ayna</b><span>Partner Studio</span></div>
         <div className="ps-brandpick">
           <label htmlFor="ps-brand">Brand</label>
-          <select id="ps-brand" value={b.name} onChange={(e) => { setBrand(e.target.value); track('partner_studio_brand_switched', { brand: e.target.value }); }}>
+          <select id="ps-brand" value={b.name} onChange={(e) => { setBrand(e.target.value); setFilters((f) => ({ ...f, product: '' })); track('partner_studio_brand_switched', { brand: e.target.value }); }}>
             <optgroup label="Brand partners">{data.brands.filter((x) => x.partner !== false).map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>
             <optgroup label="All brands on ayna">{data.brands.filter((x) => x.partner === false).map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>
           </select>
@@ -326,13 +339,14 @@ export default function PartnerStudio({ fetcher = fetch }) {
             <p className="ps-muted">{SUBTITLE[view]}</p>
           </div>
         </header>
-        {previewing ? <p className="ps-callout ps-preview-note" role="status">Brand preview: this is exactly what {name} would see. Other brands’ per-product numbers are combined into one row per category{minPeople(data) > 0 ? `, and activity numbers appear only with at least ${minPeople(data)} different people behind them` : ''}.</p> : null}
+        {previewing ? <p className="ps-callout ps-preview-note" role="status">Brand preview: this is exactly what {name} would see. Every brand and product is shown by name, with ayna partners tagged{minPeople(data) > 0 ? `, and activity numbers appear only with at least ${minPeople(data)} different people behind them` : ''}.</p> : null}
         {!previewing && team && brandWouldBeHidden(data) ? <p className="ps-small ps-muted ps-preview-note">Team view. {name} would see activity numbers as private: fewer than {minPeople(data)} different people are behind them.</p> : null}
         {section?.tabs ? (
           <div className="ps-subtabs" role="tablist" aria-label={section.label}>
             {section.tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} className="ps-subtab" onClick={() => go(id)}>{label}</button>)}
           </div>
         ) : null}
+        <FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />
         {body}
       </main>
       {asking ? <AskPanel data={data} b={b} go={go} onClose={() => setAsking(false)} /> : null}
