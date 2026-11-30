@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Empty } from './ui.jsx';
 import { Panel } from './charts.jsx';
-import { EDIT_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
+import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
 import { accessTokenFromBrowser } from './auth.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
@@ -22,6 +22,11 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
   const chosen = cats ?? current;
   const options = categoryOptions(data.catalog);
   const msg = editMessage(p, values, { categories: chosen, current });
+  // Safety facts the matching engine held this product for, from the simulation (scenario counts).
+  const held = {};
+  for (const c of b.categories || []) for (const sk of c.skus || []) if (sk.sku === p.id) for (const [k, n] of Object.entries(sk.missing || {})) held[k] = (held[k] || 0) + n;
+  const card = (b.competitors || []).find((x) => x.sku === p.id);
+  const overdue = card && card.freshness && card.freshness !== 'current';
   const canSend = Boolean(data.features?.submissions);
   const pick = (next) => { setId(next); setValues({}); setCats(null); setState(''); };
   const set = (k, v) => { setValues((o) => ({ ...o, [k]: v })); setState(''); };
@@ -56,6 +61,16 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
       </Panel>
       <Panel className="b-8" id="ed-form" title={`Edit product information: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
         <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          {overdue || Object.keys(held).length ? (
+            <div className="ps-ed-todo" role="note">
+              <b>What ayna needs for this product</b>
+              <ul>
+                {Object.entries(held).map(([k, n]) => <li key={k}>{SAFETY_FIELDS.find((f) => f.key === k)?.label || k}: holds it back in {n} simulated shopping scenarios. Fill it in below.</li>)}
+                {overdue ? <li>The facts are due for a re-check. If nothing changed, tick the box below.</li> : null}
+              </ul>
+            </div>
+          ) : null}
+          <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed: the facts on ayna match our product page today</label>
           {EDIT_FIELDS.map((f) => {
             const on = f.has(facts);
             const cur = f.current ? f.current(facts) : null;
@@ -68,6 +83,15 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
               </label>
             );
           })}
+          <fieldset className="ps-ed-safety">
+            <legend className="ps-ed-lab">Safety facts for matching <span className="ps-small ps-muted">Shoppers who give safety answers (allergies, pregnancy, breastfeeding, medicines) are matched only to products with these on file.</span></legend>
+            {SAFETY_FIELDS.map((f) => (
+              <label key={f.key} className="ps-ed-field">
+                <span className="ps-ed-lab">{f.label} {held[f.key] ? <span className="ps-ed-status is-off">Needed for matching</span> : null}</span>
+                <textarea rows={2} value={values[f.key] || ''} placeholder={f.hint} onChange={(e) => set(f.key, e.target.value)} />
+              </label>
+            ))}
+          </fieldset>
           <fieldset className="ps-ed-cats">
             <legend className="ps-ed-lab">Categories <span className="ps-small ps-muted">Tick every category shoppers should find this product in.</span></legend>
             <div className="ps-ed-chips">
