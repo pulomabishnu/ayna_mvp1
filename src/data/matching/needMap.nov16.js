@@ -6736,6 +6736,63 @@ export const NEED_MAP_NOV16 = {
    "why": "Sold for weight support, but the PCOS meta-analysis found no BMI change (4 RCTs); ODS says no weight-loss supplement has strong evidence.",
    "source": "https://pubmed.ncbi.nlm.nih.gov/31915452/"
   }
+ },
+ "p-moon-juice-superyou": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Marketed for stress; NCCIH says ashwagandha evidence for anxiety is unclear.",
+   "source": "https://www.nccih.nih.gov/health/ashwagandha"
+  },
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "NCCIH says some ashwagandha preparations may help insomnia, but this is a morning stress formula.",
+   "source": "https://www.nccih.nih.gov/health/ashwagandha"
+  }
+ },
+ "p-vitanica-bladder-ease": {
+  "pain.pelvic": {
+   "level": "ADJACENT",
+   "why": "Marketed for bladder tissue support often sought for bladder pain; evidence is a small open-label quercetin study only.",
+   "source": "https://www.niddk.nih.gov/health-information/urologic-diseases/interstitial-cystitis-painful-bladder-syndrome/treatment"
+  }
+ },
+ "p-moonbird-moonbird": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "A slow-breathing aid; HRV biofeedback has modest evidence and the device studies are small.",
+   "source": "https://doi.org/10.1038/s41598-021-86149-7"
+  },
+  "sleep.trouble": {
+   "level": "ADJACENT",
+   "why": "A small pilot found better self-rated sleep after a month of use.",
+   "source": "https://doi.org/10.3389/fdgth.2022.908159"
+  }
+ },
+ "p-northern-light-technologies-boxelite-desk-lamp": {
+  "mood.low": {
+   "level": "SECONDARY",
+   "why": "Bright 10,000-lux light is a mainstay treatment for winter-pattern seasonal depression (NIMH).",
+   "source": "https://www.nimh.nih.gov/health/publications/seasonal-affective-disorder"
+  },
+  "energy.fatigue": {
+   "level": "ADJACENT",
+   "why": "Brand markets it for energy; SAD includes low energy, but fatigue from other causes needs a different workup.",
+   "source": "https://northernlighttechnologies.com/shop/boxelite-desk-lamp/"
+  }
+ },
+ "p-futurebiotics-ashwagandha-extra-strength": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Ashwagandha extract eased stress and anxiety in small trials; dose here unknown.",
+   "source": "https://ods.od.nih.gov/factsheets/Ashwagandha-HealthProfessional/"
+  }
+ },
+ "p-pulse-of-potential-remie-the-red-panda-weighted-hug-buddy": {
+  "mood.general_anxiety": {
+   "level": "ADJACENT",
+   "why": "Weighted deep pressure lowered anxiety in a blanket trial; plush toys are unstudied.",
+   "source": "https://doi.org/10.5664/jcsm.8636"
+  }
  }
 };
 export default NEED_MAP_NOV16;
