@@ -31,7 +31,7 @@ export function Advantage({ data, b, go }) {
     ...(a.behind.includes('Ingredients') || a.behind.includes('How to use') || a.behind.includes('Listing fields filled') ? [{ text: 'Send the missing product facts', note: 'Complete listings match more often.', go: 'edit' }] : []),
     ...(a.behind.includes('Facts confirmed') ? [{ text: 'Confirm your facts are current', note: 'Clears the overdue re-check.', go: 'edit' }] : []),
     ...(a.behind.includes('Price') ? [{ text: 'Check the price test', note: 'Your price is above the middle.', go: 'losses' }] : []),
-    { text: 'See every product side by side', note: 'On Compare similar products.', go: 'competitors' },
+    { text: 'See every product side by side', note: 'On Compare products.', go: 'competitors' },
   ].slice(0, 3);
   return (
     <>
