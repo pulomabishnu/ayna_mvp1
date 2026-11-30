@@ -145,3 +145,20 @@
 .ps-ed-item-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .ps-ed-item .ps-ed-tag { flex: none; font-size: 11px; padding: 1px 8px; }
 .ps-ed-item.is-on .ps-ed-tag { border-color: transparent; }
+/* Shopper view: the product page as shoppers read it on ayna. */
+.ps-pv { display: flex; flex-direction: column; gap: 10px; }
+.ps-pv-note { margin: 0; font-size: 12.5px; color: rgba(62, 39, 35, .72); }
+.ps-pv-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; padding: 20px; border-radius: 18px; background: #ffedac; }
+.ps-pv-img { background: #fff8dc; border-radius: 14px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 0 0 1.5px rgba(62, 39, 35, .15); }
+.ps-pv-img img { width: 100%; height: 100%; object-fit: contain; }
+.ps-pv-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: 14px; line-height: 1.5; color: #3e2723; }
+.ps-pv-body p { margin: 0; }
+.ps-pv-brand { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+.ps-pv-body h3 { margin: 0; font-family: var(--ay-font-display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; line-height: 1.15; }
+.ps-pv-price { font-weight: 700; }
+.ps-pv-btn { align-self: flex-start; background: #3e2723; color: #ffedac; border-radius: 999px; padding: 9px 18px; font-weight: 700; box-shadow: 0 3px 0 #f7badd; }
+.ps-pv-body section { border-top: 1px solid rgba(62, 39, 35, .15); padding-top: 10px; }
+.ps-pv-body h4 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+.ps-pv-body ul, .ps-pv-body ol { margin: 0; padding-left: 18px; }
+.ps-pv-where { font-size: 13px; opacity: .8; }
+@media (max-width: 720px) { .ps-pv-card { grid-template-columns: 1fr; } .ps-pv-img { max-width: 220px; } }
