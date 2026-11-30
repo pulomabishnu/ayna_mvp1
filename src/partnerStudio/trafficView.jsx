@@ -15,10 +15,6 @@ export function TrafficStrip({ traffic, period, className = 'b-12' }) {
   const focus = traffic.focus ? months.find((m) => m.month === traffic.focus) : null;
   const shown = focus || traffic;
   const max = Math.max(1, ...months.map((m) => m.people));
-  const i = focus ? months.indexOf(focus) : months.length - 1;
-  const cur = months[i];
-  const prev = months[i - 1];
-  const trend = cur && prev && !prev.partial ? `${MONTH(cur.month)}${cur.partial ? ' (to Nov 27)' : ''}: ${n(cur.people)} people, ${cur.people >= prev.people ? `${(cur.people / prev.people).toFixed(1)}x` : `${Math.round((cur.people / prev.people) * 100)}% of`} ${MONTH(prev.month)}.` : '';
   return (
     <section className={`ps-card ps-tile ps-traffic ${className}`} aria-labelledby="ps-traffic-h">
       <div className="ps-tile-head">
@@ -41,7 +37,7 @@ export function TrafficStrip({ traffic, period, className = 'b-12' }) {
           ))}
         </div>
       </div>
-      <p className="ps-small ps-muted">People per month. {trend} *Partial month: Aug starts Aug 29, Nov ends Nov 27.</p>
+      <p className="ps-small ps-muted">People per month. *Partial month.</p>
     </section>
   );
 }
