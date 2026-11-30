@@ -12,7 +12,7 @@ export const PERIODS = [
 ];
 export const COMPARE = [
   { id: 'all', label: 'All brands on ayna' },
-  { id: 'partners', label: 'ayna brand partners' },
+  { id: 'partners', label: 'ayna partners' },
 ];
 /** Category value meaning "every category the brand sells in". */
 export const MINE = '__mine';
@@ -88,7 +88,7 @@ export function filterSummary(data) {
   const parts = [data?.period ? `${data.period.label} (${data.period.short})` : 'Last 3 months'];
   if (f.category) parts.push(f.category === MINE ? 'Your categories' : nice(f.category));
   if (f.productName) parts.push(f.productName);
-  if (f.compare === 'partners') parts.push('compared with brand partners');
+  if (f.compare === 'partners') parts.push('compared with ayna partners');
   return parts.join(' · ');
 }
 
