@@ -13,7 +13,7 @@ const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).t
 const Mark = ({ v, compact, k, onOpen }) => (v == null ? <span className="ps-rd is-na">{compact ? 'N/A' : 'Not checked'}</span> : v ? <span className="ps-rd is-ok">{compact ? 'Yes' : k === 'fresh' ? 'Confirmed' : 'On file'}</span> : onOpen ? <button type="button" className="ps-rd is-miss ps-rd-btn" onClick={onOpen} title="See what is missing and how to fix it">{k === 'fresh' ? 'Overdue' : 'Missing'}</button> : <span className="ps-rd is-miss">{k === 'fresh' ? 'Overdue' : 'Missing'}</span>);
 
 /** One click for the common case: nothing changed on any overdue product. Goes to the ayna team's review inbox. */
-function ConfirmAll({ brand, products, fetcher }) {
+export function ConfirmAll({ brand, products, fetcher }) {
   const [state, setState] = useState('');
   if (!products.length) return null;
   const send = async () => {
@@ -60,7 +60,7 @@ export function Readiness({ data, b, go, fetcher = (...x) => fetch(...x) }) {
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="box" label="Ready to be recommended" calc={{ num: full, den: checked.length, unit: 'products', source: 'ayna product records and the matching simulation' }} value={`${full} of ${checked.length}`} den={full === checked.length ? 'every product passes every check' : `${checked.length - full} ${checked.length - full === 1 ? 'product is' : 'products are'} missing something`} meter={checked.length ? (full / checked.length) * 100 : 0} info="A product is ready when it passes every check below: price, ingredients, instructions, facts confirmed recently, safety facts and a matched need." /></div>
         <div className="b-3"><Kpi tone="pink" icon="doc" label="Checks passed" value={r.score == null ? 'N/A' : `${r.score}%`} den="average across your products" /></div>
-        <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="to fix in Update product information" /></div>
+        <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="to fix on the Products page" /></div>
         <div className="b-3"><Kpi tone="plain" icon="target" label="Most common gap" value={top ? GAP_NAME[top.key] : 'None'} den={top ? `${top.products.length} ${top.products.length === 1 ? 'product' : 'products'}` : 'all checks pass'} /></div>
         <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Tap a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update product information</button>}>
           <div className="ps-table-wrap">
