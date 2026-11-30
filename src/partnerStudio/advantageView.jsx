@@ -13,7 +13,7 @@ export function Advantage({ data, b, go }) {
   const cards = b.competitors || [];
   const [sku, setSku] = useState(cards[0]?.sku || '');
   const name = b.displayName || b.brand || b.name;
-  if (!cards.length) return <Empty title="Strengths vs similar products covers brand partners in simulated categories">It compares each product with the most similar products on ayna. {name} isn’t in a simulated category yet.</Empty>;
+  if (!cards.length) return <Empty title="Strengths vs similar products covers ayna partners in simulated categories">It compares each product with the most similar products on ayna. {name} isn’t in a simulated category yet.</Empty>;
   const card = cards.find((c) => c.sku === sku) || cards[0];
   const a = advantageRows(card, data.categories, fieldsFilled(data.catalog));
   // Hide columns where every product has the same value: they don't separate anyone.
