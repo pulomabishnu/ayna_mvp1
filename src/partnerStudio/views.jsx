@@ -372,7 +372,7 @@ function NeedWhy({ meta, b, c, need, col, budget, format, onClose }) {
   else if (isYou && !fit) verdict = 'None of your products is listed for this need, so they weren’t considered.';
   else if (isYou && !counts.s) verdict = `You were eligible in all ${fit} scenarios here, but ${winners.map((p) => p.brand).filter((v, k, arr) => arr.indexOf(v) === k).slice(0, 2).join(' and ')} were selected.`;
   else if (isYou) verdict = `You were selected in ${counts.s} of the ${fit} scenarios where you were eligible.`;
-  else verdict = row.slots ? `${col} won ${row.slots} of ${e.slots} top-3 spots for this need.` : `${col} wasn’t picked for this need.`;
+  else verdict = row.slots ? `${col} won ${row.slots} of ${e.slots} top-3 spots for this need.` : `${col} wasn’t selected for this need.`;
   const moves = [];
   if (isYou && !fit && counts.i) moves.push({ t: 'Send your full ingredient list', d: `It releases ${counts.i} scenarios with this need right away.` });
   if (isYou && !fit && !counts.i) moves.push({ t: 'Decide if this need is worth a product', d: `${e.scenarios} simulated scenarios include it. ${winners[0] ? `${winners[0].name} leads.` : ''}` });
@@ -464,11 +464,11 @@ export function Share({ data, b, cat, setCat, go }) {
     delta && !filtered ? `${delta.pp > 0 ? '+' : ''}${delta.pp} points since ${shortDay(delta.since)}.` : null,
     `Eligible in ${ex.eligibleToPlaced.den} of ${ex.scenarios} scenarios, selected in ${ex.eligibleToPlaced.num}.`,
     ex.slots < ex.scenarios * (meta.k || 3) ? `${ex.slots} of ${ex.scenarios * (meta.k || 3)} possible spots were filled; some scenarios had fewer than 3 products that met the rules.` : null,
-    bestNeed ? `Best need: ${bestNeed.need} (${bestNeed.e.slotShare.pct}%).` : 'Not picked for any single need yet.',
-    absent.length ? `Never picked for: ${absent.join(', ')}.` : null,
+    bestNeed ? `Best need: ${bestNeed.need} (${bestNeed.e.slotShare.pct}%).` : 'Not selected for any single need yet.',
+    absent.length ? `Never selected for: ${absent.join(', ')}.` : null,
   ];
   const actions = [
-    { text: 'See why you weren’t picked', note: 'Every miss, by reason.', go: 'losses' },
+    { text: 'See why you weren’t selected', note: 'Every miss, by reason.', go: 'losses' },
     ...(absent.length ? [{ text: `Made for ${absent[0].toLowerCase()}? Say so in the listing.`, note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
   ];
   return (
