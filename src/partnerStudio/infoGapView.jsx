@@ -11,7 +11,7 @@ import { readinessFor, GAP_NAME } from './engine/readiness.js';
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const Mark = ({ v }) => (v ? <span className="ps-rd is-ok">Yes</span> : <span className="ps-rd is-miss">Missing</span>);
 
-export function InfoGaps({ data, b, go }) {
+export function InfoGaps({ data, b, go, embedded = false }) {
   const [mode, setMode] = useState('matrix');
   const [pick, setPick] = useState(null);
   const brand = b.brand || b.name;
@@ -74,11 +74,11 @@ export function InfoGaps({ data, b, go }) {
           <div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update this product</button></div>
         </Drawer>
       ) : null}
-      <Method updated="this benchmark run" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
+      {embedded ? null : <Method updated="this benchmark run" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
         'Source: ayna’s product catalog. A field counts as filled when ayna has it on file for the product; it does not judge whether the text is good.',
         'Similar products are products from other brands in the same catalog categories as yours.',
         'Fields: price, ingredients or materials, how to use, warnings, who it’s for, description, photo, buy link and where to buy.',
-      ]} />
+      ]} />}
     </>
   );
 }
