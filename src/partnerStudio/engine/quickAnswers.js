@@ -44,10 +44,10 @@ const ANSWERS = {
     return fmt(`${ahead.length === 1 ? ahead[0].brand : `${ahead.length} brands`} ahead of you in your categories`, [
       ...ahead.map((r) => `${r.brand}: ${r.opened} product views from ${plural(r.products, 'product')}, ${pct(r.ctr)} click-through.`),
       `You: ${local.me.opened} product views from ${plural(local.me.products, 'product')}.`,
-    ], 'Compare listings side by side on Product comparison.');
+    ], 'Compare listings side by side on Compare similar products.');
   },
   'What should I fix first?': (data, b) => {
-    const a = groupActions(b.actions || [], b.categories)[0];
+    const a = groupActions(b.actions || [], b.categories, b.brand || b.name)[0];
     if (!a) return fmt('Nothing urgent to fix', ['No open actions.'], 'Keep facts current.');
     return fmt(a.title, [a.issue, a.affected ? `Affects ${a.affected} simulated scenarios.` : null], a.action);
   },
