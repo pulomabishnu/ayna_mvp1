@@ -166,3 +166,17 @@
 .ps-ed-confirm { display: flex; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 600; padding: 8px 0; }
 .ps-ed-safety { border: 1px solid var(--ps-line); border-radius: 12px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .ps .ps-bento .ps-kpi .ps-num.is-text, .ps .ps-bento .b-2 .ps-kpi .ps-num.is-text { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; }
+@media (max-width: 760px) {
+  .ps .ps-row-head { grid-template-columns: minmax(0, 1fr) 18px; row-gap: 6px; }
+  .ps .ps-row-head .ps-ab-tier { grid-column: 1; grid-row: 1; justify-self: start; }
+  .ps .ps-row-head .ps-row-title { grid-column: 1; grid-row: 2; }
+  .ps .ps-row-head .ps-row-meta { grid-column: 1; grid-row: 3; }
+  .ps .ps-row-head .ps-row-chev { grid-column: 2; grid-row: 1; }
+}
+/* Mobile: sub-tabs scroll sideways; tooltips stay on screen */
+@media (max-width: 760px) {
+  .ps .ps-subtabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ps .ps-subtabs::-webkit-scrollbar { display: none; }
+  .ps .ps-subtab { white-space: nowrap; flex: 0 0 auto; }
+  .ps .ps-tip-pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; transform: none; }
+}
