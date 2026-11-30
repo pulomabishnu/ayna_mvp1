@@ -18,7 +18,7 @@ export function Market({ data, b, go }) {
   const [mode, setMode] = useState('table');
   const [catShow, setCatShow] = useState('all');
   const [q, setQ] = useState('');
-  const [topN, setTopN] = useState(15);
+  const [topN, setTopN] = useState(8);
   const range = rangeOf(data);
   if (activityHidden(data)) return <div className="ps-bento"><CohortNotice data={data} name={b.displayName || brand} go={go} /></div>;
   const rows = marketRollup(data.catalog, brand);
@@ -64,27 +64,23 @@ export function Market({ data, b, go }) {
         </>}>
           {mode === 'chart' ? (
             <>
-              <RankedBars unit="" rows={catRows.filter((r) => r.opened).slice(0, 15).map((r) => ({ label: r.label, onOpen: () => setPick(r.id), value: r.opened, you: r.mine > 0, color: C.rival, sub: `${r.products} products, ${r.brandCount} brands${r.mine ? `, your share ${pct(r.myShare)}` : ''}` }))} />
+              <RankedBars unit="" rows={catRows.filter((r) => r.opened).slice(0, 10).map((r) => ({ label: r.label, onOpen: () => setPick(r.id), value: r.opened, you: r.mine > 0, color: C.rival, sub: `${r.products} products, ${r.brandCount} brands${r.mine ? `, your share ${pct(r.myShare)}` : ''}` }))} />
               <div className="ps-legend"><span><i style={{ background: C.you }} />You sell in this category</span><span><i style={{ background: C.rival }} />You don’t</span></div>
             </>
           ) : (
-            <SortTable limit={15} rows={catRows} rowClass={(r) => (r.mine ? 'is-you' : '')} initial={{ key: 'myShare', dir: 'desc' }} columns={[
+            <SortTable limit={8} rows={catRows} rowClass={(r) => (r.mine ? 'is-you' : '')} initial={{ key: 'myShare', dir: 'desc' }} columns={[
               { key: 'label', label: 'Category', render: (r) => <button type="button" className="ps-link" onClick={() => setPick(r.id)}>{r.label}</button> },
-              { key: 'products', label: 'Products', num: true },
-              { key: 'brandCount', label: 'Brands', num: true },
               { key: 'opened', label: NAME.opened, num: true },
-              { key: 'perProduct', label: 'Views per product', num: true },
-              { key: 'ctr', label: NAME.ctr, num: true, render: (r) => pct(r.ctr) },
-              { key: 'leader', label: 'Most viewed brand' },
+              { key: 'leader', label: 'Leader' },
               { key: 'myShare', label: 'Your share', num: true, sortValue: (r) => (r.mine ? r.myShare || 0 : -1), render: (r) => (r.mine ? pct(r.myShare ?? 0) : '–') },
-              { key: 'compAvg', label: 'Average competitor', num: true, sortValue: (r) => r.compAvg ?? -1, render: (r) => (r.mine && r.compAvg != null ? `${r.compAvg}%` : '–') },
-              { key: 'vs', label: 'You vs average', sortValue: (r) => (r.mine ? (r.myShare || 0) - (r.compAvg || 0) : -999), render: (r) => (r.vs ? <span className={`ps-vs is-${r.vs}`}>{VS_LABEL[r.vs]}</span> : '–') },
+              { key: 'compAvg', label: 'Avg competitor', num: true, sortValue: (r) => r.compAvg ?? -1, render: (r) => (r.mine && r.compAvg != null ? `${r.compAvg}%` : '–') },
+              { key: 'vs', label: 'You vs avg', sortValue: (r) => (r.mine ? (r.myShare || 0) - (r.compAvg || 0) : -999), render: (r) => (r.vs ? <span className={`ps-vs is-${r.vs}`}>{VS_LABEL[r.vs]}</span> : '–') },
             ]} />
           )}
         </Panel>
         <Panel className="b-12" id="mk-brands" title="Brands" info="Every brand with product views in this view, by name. ayna partners are tagged; partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search brand" aria-label="Search brands" value={q} onChange={(e) => setQ(e.target.value)} />
-          <ViewSwitch label="Rows" views={[['15', 'Top 15'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
+          <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
           <SortTable key={`${topN}-${q}`} rows={brands.map((r) => ({ ...r, id: r.brand }))} rowClass={(r) => (r.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
             { key: 'rank', label: '#', num: true, render: (r) => r.rank ?? '–' },
