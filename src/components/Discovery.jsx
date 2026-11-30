@@ -57,6 +57,7 @@ import { PlateName } from './cards/CardBits.jsx';
 import { matchBreakdownFor } from './pdp/decision.js';
 import { featuredOrder } from '../data/packshots.js';
 import AvoidChips from './explore/AvoidChips.jsx';
+import { AVOID_OPTIONS } from './explore/avoid.js';
 import useCardViews from './explore/useCardViews.js';
 import { trackCardClicked, eventSurface } from '../utils/analyticsEvents.js';
 import { passesAvoid, herAvoidAttrs } from './explore/avoid.js';
@@ -1962,13 +1963,22 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
             {(() => {
                 const AREA_LABEL = (v) => { const g = SHOP_GROUPS.find((x) => x.id === v) || MACRO_GROUPS.find((x) => x.id === v); return g ? sentenceCase(g.label) : v; };
                 const LABELS = { 'under-25': 'Under $25', '25-50': '$25–49', '50-100': '$50–99', '100-plus': '$100+', subscription: 'Subscription or membership', 'fsa-hsa': 'FSA/HSA eligible', fsa: 'FSA', hsa: 'HSA', 'fragrance-free': 'Fragrance-free', 'sensitive-skin': 'Sensitive skin', vegan: 'Vegan', 'cruelty-free': 'Cruelty-free', organic: 'Organic', 'clean-ingredients': 'Paraben or chlorine free', reusable: 'Reusable', recyclable: 'Recyclable', 'low-waste': 'Low waste', packaging: 'Sustainable packaging', clinician: CLINICAL_SOURCES_LABEL, community: 'Community favorite', 'best-match': 'Best matches', ecosystem: 'In my routine', fertility: 'Trying to conceive', pregnancy: 'Pregnant', postpartum: 'Postpartum', perimenopause: 'Perimenopause and menopause', postmenopause: 'Post-menopause', menopause: 'Menopause', period: 'Period years', products: 'Products', services: 'Apps & services', 'no-pill': 'Not a pill', pill: 'Pills, gummies and powders', topical: 'Creams, gels and patches', device: 'Devices', app: 'Apps and care', '4-plus': 'Rated 4+ stars' };
-                const applied = [...(inExplore && macroGroup !== 'all' ? [[macroGroup, () => setMacroGroup('all')]] : []), ...(inExplore ? [] : [[typeFilter, setTypeFilter]]), [priceFilter, setPriceFilter], [eligibilityFilter, setEligibilityFilter], [lifeStageFilter, setLifeStageFilter], [formatFilter, setFormatFilter], [ratingFilter, setRatingFilter], [preferenceFilter, setPreferenceFilter], [sustainabilityFilter, setSustainabilityFilter], [aynaFilter, setAynaFilter]].filter(([v]) => v && v !== 'all');
+                const applied = [...(inExplore && macroGroup !== 'all' ? [[macroGroup, () => setMacroGroup('all')]] : []), ...(inExplore ? [] : [[typeFilter, setTypeFilter]]), [priceFilter, setPriceFilter], [eligibilityFilter, setEligibilityFilter], [lifeStageFilter, setLifeStageFilter], [formatFilter, setFormatFilter], [ratingFilter, setRatingFilter], [preferenceFilter, setPreferenceFilter], [sustainabilityFilter, setSustainabilityFilter], [aynaFilter, setAynaFilter],
+                    // Nov 30 (founder: "a filter keeps defaulting on and you can't remove it"): everything the Filters
+                    // count counts gets a chip here, so nothing is on without a visible x. A remembered category and the
+                    // Products/Services type in Explore were counted but never shown.
+                    ...(inExplore && !lockType ? [[typeFilter, setTypeFilter]] : []),
+                    ...(!submittedQuery && categoryFilter !== 'all' ? [[categoryFilter, setCategoryFilter]] : []),
+                    ...avoidAttrs.map((a) => [`avoid:${a}`, () => setAvoidAttrs((list) => list.filter((x) => x !== a))]),
+                ].filter(([v]) => v && v !== 'all');
+                const avoidLabel = (v) => { const o = AVOID_OPTIONS.find((x) => `avoid:${x.attr}` === v); return o ? `No ${String(o.label).toLowerCase()}` : ''; };
+                const chipLabel = (v) => LABELS[v] || avoidLabel(v) || CATEGORY_LABELS[v] || AREA_LABEL(v);
                 return (
                     <div className="ayshop__applied" role="status">
                         <span className="ayshop__count">{!gridReady ? '\u00a0' : submittedQuery ? ((shownCount ?? catalogShown) === 0 ? '\u00a0' : `${shownCount ?? catalogShown} result${(shownCount ?? catalogShown) === 1 ? '' : 's'} for “${submittedQuery}”`) : applied.length > 0 || (categoryFilter && categoryFilter !== 'all') || macroGroup !== 'all' ? `Showing ${shownCount ?? catalogShown} of ${combined.filter((it) => !isTeenProduct(it)).length}` : shownCount == null ? '\u00a0' : shownCount > visibleCount ? `Showing ${visibleCount} of ${shownCount} ${servicesGrid ? 'services' : 'products'}` : (shownCount === 1 ? `1 ${servicesGrid ? 'service' : 'product'}` : `${shownCount} ${servicesGrid ? 'services' : 'products'}`)}</span>
                         {/* Partner placement is disclosed by each card's 'ayna partner' label and the header line (Oct 16: no extra note). */}
                         {applied.map(([v, set]) => (
-                            <button key={v} type="button" className="ay-chip is-on" onClick={() => set('all')} aria-label={`Remove filter ${LABELS[v] || AREA_LABEL(v)}`}>{LABELS[v] || AREA_LABEL(v)} <span aria-hidden="true">×</span></button>
+                            <button key={v} type="button" className="ay-chip is-on" onClick={() => set('all')} aria-label={`Remove filter ${chipLabel(v)}`}>{chipLabel(v)} <span aria-hidden="true">×</span></button>
                         ))}
                         {applied.length > 0 && <button type="button" className="ay-btn ay-btn--text ayshop__clear" onClick={clearSheetFilters}>Clear all</button>}
                     </div>
