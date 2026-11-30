@@ -38,9 +38,9 @@ export function Market({ data, b, go }) {
   const gaps = active.filter((r) => !r.mine && r.perProduct >= medPer && r.products >= 2);
   const myWeak = mineCats.filter((r) => r.opened >= 5).sort((a, c) => (a.myShare || 0) - (c.myShare || 0))[0];
   const steps = [
-    ...(myWeak ? [{ text: `Grow your share in ${myWeak.label.toLowerCase()}`, note: `You have ${pct(myWeak.myShare)} of its product views; ${myWeak.leaders[0]?.brand || 'the leader'} has the most. Compare listings side by side.`, go: 'competitors' }] : []),
-    ...(gaps[0] ? [{ text: `Look at ${gaps[0].label.toLowerCase()}`, note: `${gaps[0].perProduct} views per product and you have nothing listed there. One input for a product decision, not a forecast.` }] : []),
-    { text: 'Check where competitors sell', note: 'Where competitors sell lists the retailers next to similar products.', go: 'retail' },
+    ...(myWeak ? [{ text: `Grow your share in ${myWeak.label.toLowerCase()}`, note: `You have ${pct(myWeak.myShare)} of its product views.${myWeak.leaders[0] && myWeak.leaders[0].brand !== brand ? ` ${myWeak.leaders[0].brand} leads.` : ' You lead.'} Compare listings side by side.`, go: 'competitors' }] : []),
+    ...(gaps[0] ? [{ text: `Open category: ${gaps[0].label.toLowerCase()}`, note: `${gaps[0].perProduct} views per product. You have no products there.` }] : []),
+    { text: 'Check where competitors sell', note: 'Retailers that carry similar products.', go: 'retail' },
   ];
   const catRows = (catShow === 'mine' ? mineCats : rows).map((r) => ({ ...r, compAvg: compAvgOf(r), vs: r.mine ? vsAverage(r.myShare || 0, compAvgOf(r)) : null, leader: r.leaders[0]?.opened ? r.leaders[0].brand : '–', share: rate(r.opened, totalViews) }));
   const brands = compareSet(data.catalog, brand).brands
@@ -49,10 +49,10 @@ export function Market({ data, b, go }) {
   const sel = pick ? rows.find((r) => r.id === pick) : null;
   return (
     <>
-      <p className="ps-context">Showing: <b>{filterSummary(data)}</b>. Product views added up by category, every brand by name. ayna team and bots excluded.</p>
+      <p className="ps-context"><b>{filterSummary(data)}</b> · team and bots excluded</p>
       <div className="ps-bento">
         <div className="b-12 ps-kpirow">
-        <div className="b-kpi"><Kpi label="Your share of product views" value={pct(myShareAll)} den={`in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in`} info={DEF.share} calc={{ num: myViews, den: mineCats.reduce((a, r) => a + r.opened, 0), unit: 'product views in your categories', period: range }} /></div>
+        <div className="b-kpi"><Kpi label="Share in your categories" value={pct(myShareAll)} den={`in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in`} info={DEF.share} calc={{ num: myViews, den: mineCats.reduce((a, r) => a + r.opened, 0), unit: 'product views in your categories', period: range }} /></div>
         <div className="b-kpi"><Kpi label="Average competitor share" value={compAvg == null ? 'N/A' : `${compAvg}%`} den={vs ? `You are ${VS_LABEL[vs].toLowerCase()}` : 'No other brand in your categories'} info="(100% minus your share) ÷ the number of other brands in each of your categories, weighted by how many product views each category gets." /></div>
         <div className="b-kpi"><Kpi label="Rank in your categories" value={inMine.rank ? `#${inMine.rank}` : 'Not ranked'} den={inMine.rank ? `of ${inMine.activeBrands} brands with views` : 'No product views yet'} info={DEF.rank} /></div>
         <div className="b-kpi"><Kpi label="Categories with views" value={`${active.length} of ${rows.length}`} den={active[0] ? `Most viewed: ${active[0].label} (${rate(active[0].opened, totalViews)}%)` : ''} /></div>
@@ -91,7 +91,7 @@ export function Market({ data, b, go }) {
             { key: 'brand', label: 'Brand', render: (r) => <>{r.brand}{r.you ? ' (you)' : ''}{r.partner && !r.you ? <span className="ps-tag">Brand partner</span> : null}</> },
             { key: 'products', label: 'Products', num: true },
             { key: 'opened', label: NAME.opened, num: true },
-            { key: 'share', label: NAME.share, num: true, render: (r) => pct(r.share) },
+            { key: 'share', label: 'Share of all product views', num: true, render: (r) => pct(r.share) },
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (r) => pct(r.ctr) },
           ]} />
