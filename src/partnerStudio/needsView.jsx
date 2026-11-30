@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Kpi, Empty, SyntheticBadge } from './ui.jsx';
 import { Insights, NextSteps } from './tiles.jsx';
+import { SimExplainer } from './howItWorks.jsx';
 import { Panel, Method, SortTable, ViewSwitch } from './charts.jsx';
 import { needOwnership } from './engine/competitive.js';
 import { pct } from './engine/market.js';
@@ -30,6 +31,7 @@ export function Needs({ data, b, go }) {
       <div className="ps-filters">
         <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
+      <SimExplainer scenarios={(b.categories || []).reduce((n, c) => n + (c.scenarios || 0), 0)} />
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="crown" label="Needs you lead" value={`${owned.length} of ${rows.length}`} den="most selections in the simulation" /></div>
         <div className="b-4"><Kpi tone="pink" icon="target" label="Strongest need" calc={best ? { num: best.mine, den: best.slots, unit: 'filled top-3 spots', source: 'ayna matching engine, synthetic shopping scenarios' } : undefined} value={best ? `${pct(best.share)}` : 'None yet'} den={best ? best.need : 'no selections yet'} /></div>
