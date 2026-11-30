@@ -8,7 +8,8 @@
  * web        different people with a website page view
  * openers    different people who opened at least one product card
  * pageviews  website page views
- * months     per calendar month (Aug starts Aug 29; Nov runs to Nov 27)
+ * months     per calendar month (Aug starts Aug 29; Nov runs to Nov 27), with
+ *            people, product openers and page views for the period filter
  *
  * Refresh: SELECT uniq(person_id), uniqIf(person_id, event='$pageview'),
  * uniqIf(person_id, event='product_card_opened'), countIf(event='$pageview')
@@ -24,9 +25,9 @@ export const TRAFFIC = {
   openers: 217,
   pageviews: 10641,
   months: [
-    { month: '2026-08', people: 166, pageviews: 270, partial: true },
-    { month: '2026-09', people: 1113, pageviews: 2034 },
-    { month: '2026-10', people: 1165, pageviews: 2975 },
-    { month: '2026-11', people: 4415, pageviews: 5362, partial: true },
+    { month: '2026-08', people: 166, openers: 18, pageviews: 270, partial: true },
+    { month: '2026-09', people: 1113, openers: 101, pageviews: 2034 },
+    { month: '2026-10', people: 1165, openers: 96, pageviews: 2975 },
+    { month: '2026-11', people: 4415, openers: 15, pageviews: 5362, partial: true },
   ],
 };

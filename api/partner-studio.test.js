@@ -106,7 +106,7 @@ describe('partner-studio route', () => {
     await handler({ method: 'POST', query: {}, headers: {} }, res);
     expect(res.statusCode).toBe(405);
   });
-  it('brand preview shows own activity (minimum-people rule off) and never another brand’s per-product numbers', async () => {
+  it('brand preview shows own activity and every competitor product by name (Nov 29: no combined rows)', async () => {
     holder.snap = { ...fixtureSnapshot(), catalog: [
       { id: 'x1', name: 'Demo Pad', brand: 'Demo Brand', category: 'pad', eng: { seen: 5, opened: 9, detail: 1, buy: 2 } },
       { id: 'x2', name: 'Other Pad', brand: 'Other Labs', category: 'pad', eng: { seen: 3, opened: 4, detail: 0, buy: 1 } },
@@ -118,7 +118,8 @@ describe('partner-studio route', () => {
     const preview = await call({ brand: 'Demo Brand', as: 'brand' });
     expect(preview.body.privacy.view).toBe('brand');
     expect(preview.body.catalog.find((p) => p.id === 'x1').eng.opened).toBe(9);
-    expect(preview.body.catalog.find((p) => p.id === 'x2')?.eng).toBeUndefined();
+    expect(preview.body.catalog.find((p) => p.id === 'x2').eng.opened).toBe(4);
+    expect(preview.body.catalog.some((p) => p.aggregate)).toBe(false);
   });
   it('recall check keeps failed lookups distinct from no recalls', async () => {
     holder.snap = { ...fixtureSnapshot(), catalog: [

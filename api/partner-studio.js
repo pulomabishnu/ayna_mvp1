@@ -16,7 +16,7 @@
  *   PARTNER_STUDIO_BRAND_ACCESS=1 (see _partnerStudio/access.js). Until then
  *   no brand account can call this.
  * - brand must be a partner brand or a brand in the catalog.
- * - Brand view: other brands' per-product numbers fold into combined rows. The
+ * - Brand view: every product by name with aggregate counts (no combined rows). The
  *   minimum-people rule (_partnerStudio/cohorts.js) is off since Nov 29, 2026.
  *   The team can preview the brand view with ?as=brand.
  *
@@ -30,6 +30,7 @@ import { ADMIN_DOMAIN } from './_admin.js';
 import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 import { TRAFFIC } from './_partnerStudio/traffic.js';
+import { MONTHLY } from './_partnerStudio/monthly.js';
 
 function headers(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -132,10 +133,10 @@ export default async function handler(req, res) {
     // Earlier comparable runs (slot counts only) for trends; empty until run history is stored.
     history: snapshot.history || [],
     // Every catalog product with public facts and aggregate app activity, for whole-catalog comparisons.
-    // Website discovery source per product (search, browse, other) rides along with activity.
-    // Brand accounts never see another brand's per-product numbers: those fold into one combined row per category.
+    // Website discovery source per product (search, browse, other) and per-month activity (period filter) ride along.
+    // Brand accounts see every product by name with aggregate counts; discovery sources stay with their own products.
     catalog: (() => {
-      const full = (snapshot.catalog || []).map((p) => (DISCOVERY.has(p.id) ? { ...p, src: DISCOVERY.get(p.id) } : p));
+      const full = (snapshot.catalog || []).map((p) => ({ ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) }));
       return brandView ? scopeCatalog(full, scopeTo) : full;
     })(),
     discoveryRange: { from: DISC_FROM, to: DISC_TO },
