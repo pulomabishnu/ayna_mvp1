@@ -96,7 +96,7 @@ export function Products({ data, b, go }) {
   const [pick, setPick] = useState(null);
   const [show, setShow] = useState('all');
   const [highlight, setHighlight] = useState('');
-  const [topN, setTopN] = useState(15);
+  const [topN, setTopN] = useState(8);
   const [q, setQ] = useState('');
   const range = rangeOf(data);
   const x = useMemo(() => compareSet(data.catalog, brand), [data.catalog, brand]);
@@ -171,12 +171,10 @@ export function Products({ data, b, go }) {
         <Panel className="b-12" id="pp-tbl" title="Your products" info="Each of your products against the other products in its own category. Click a product for details.">
           <SortTable rows={rows} initial={{ key: 'opened', dir: 'desc' }} columns={[
             { key: 'label', label: 'Product', render: (p) => <><button type="button" className="ps-link" onClick={() => setPick(p)}>{p.label}</button><small className="ps-cell-sub">{nice(p.category)}</small></> },
-            { key: 'seen', label: 'Appearances', num: true },
             { key: 'opened', label: NAME.opened, num: true },
-            { key: 'catViews', label: 'Category average views', num: true, render: (p) => (p.catViews == null ? '–' : p.catViews) },
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
-            { key: 'catCtr', label: 'Category click-through rate', num: true, render: (p) => pct(p.catCtr) },
+            { key: 'catCtr', label: 'Category average', num: true, render: (p) => pct(p.catCtr) },
             ...(x.tot.opened < SMALL ? [] : [{ key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> }]),
           ]} />
         </Panel>
@@ -189,7 +187,7 @@ export function Products({ data, b, go }) {
         <NextSteps className="b-7" title="Next steps" actions={steps} onGo={go} />
         <Panel className="b-12" id="pp-all" title="Every product compared" info="All products with at least one product view in this view, every brand by name. Your products are highlighted; ayna partners are tagged. Partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search product or brand" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
-          <ViewSwitch label="Rows" views={[['15', 'Top 15'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
+          <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
           <SortTable key={`${topN}-${q}`} rows={all} rowClass={(p) => (p.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
             { key: 'label', label: 'Product', render: (p) => <>{p.name}{p.partner && !p.you ? <span className="ps-tag">ayna partner</span> : null}</> },
