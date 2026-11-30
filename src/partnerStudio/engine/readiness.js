@@ -6,6 +6,8 @@ import { missingFact } from './definitions.js';
 /** A product is scored only when ayna could run at least this many checks (price alone isn't a readiness score). */
 export const MIN_CHECKS = 3;
 
+/** Short gap names for tables, summaries and the brief. */
+export const GAP_NAME = { price: 'Price missing', materials: 'Ingredients missing', instructions: 'Instructions missing', fresh: 'Facts due for re-check', engine: 'Safety facts missing', need: 'No shopper need' };
 export const CHECKS = [
   { key: 'price', short: 'Price', label: 'Price on file', fix: 'Send the current price and pack size.' },
   { key: 'materials', short: 'Ingredients', label: 'Ingredients or materials listed', fix: 'Send the full ingredient or materials list from the label.' },
