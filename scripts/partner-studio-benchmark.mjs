@@ -223,7 +223,8 @@ if (!CHECK && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
     if (up.error) throw up.error;
     const { data, error } = await db.from('partner_studio_runs').select('run_id, created_at, scenario_set_version, category_set_version, adapter_version, summary').order('created_at', { ascending: false }).limit(24);
     if (error) throw error;
-    snapshot.history = (data || []).map((r) => ({ runId: r.run_id, createdAt: r.created_at, scenarioSetVersion: r.scenario_set_version, categorySetVersion: r.category_set_version, adapterVersion: r.adapter_version, summary: r.summary }));
+    // Product prices are only needed for the last two runs (alerts); older runs keep slot counts only.
+    snapshot.history = (data || []).map((r, i) => ({ runId: r.run_id, createdAt: r.created_at, scenarioSetVersion: r.scenario_set_version, categorySetVersion: r.category_set_version, adapterVersion: r.adapter_version, summary: i < 2 ? r.summary : { categories: r.summary?.categories || {} } }));
     console.log(`partner-studio: stored run, ${snapshot.history.length} runs in history.`);
   } catch (e) {
     console.log(`partner-studio: run history skipped (${e?.message || e}).`);
