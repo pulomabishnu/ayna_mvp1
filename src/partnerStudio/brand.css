@@ -71,3 +71,76 @@
 .ps-changes li i.is-new { background: rgba(118, 158, 190, .3); }
 .ps-changes li i.is-price { background: #ffedac; }
 .ps-changes li i.is-gone { background: #f7badd; }
+
+/* ---------------------------------------------------------------------------
+   Calm pass (Nov 30): fewer boxes, fewer colors, more space. One light surface,
+   espresso text, color only where it means something (status, "you").
+   --------------------------------------------------------------------------- */
+.ps { background: #fff8dc; }
+.ps .ps-card, .ps .ps-card--plain, .ps .ps-panel, .ps .ps-tile, .ps .ps-kpi, .ps .ps-next, .ps .ps-health, .ps .ps-changes { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .09); box-shadow: none; }
+.ps .ps-next { box-shadow: inset 3px 0 0 #f7badd; }
+.ps .ps-panel, .ps .ps-card { padding: 22px; }
+.ps .ps-bento { gap: 18px; }
+.ps-main, .ps-page { gap: 24px; }
+
+/* Sidebar: light, quiet; the current page is the one dark item. */
+.ps .ps-side { background: #fbf1cf; color: #3e2723; border: 1px solid rgba(62, 39, 35, .08); }
+.ps .ps-logo b { color: #3e2723; }
+.ps .ps-logo span { color: rgba(62, 39, 35, .78); }
+.ps .ps-brandpick label { color: rgba(62, 39, 35, .7); font-weight: 600; }
+.ps .ps-brandpick select { background: #fff8dc; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .15); }
+.ps .ps-nav { color: rgba(62, 39, 35, .82); font-weight: 500; }
+.ps .ps-nav:hover { background: rgba(62, 39, 35, .06); color: #3e2723; }
+.ps .ps-nav[aria-current='page'] { background: #3e2723; color: #ffedac; font-weight: 600; }
+.ps .ps-side-foot { color: rgba(62, 39, 35, .75); }
+
+/* Toolbar: one dark button (Ask ayna); the rest are quiet. */
+.ps .ps-top-actions .ps-btn:not(.ps-btn--ink) { box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .2); font-weight: 600; }
+.ps .ps-top-actions .ps-btn--ink[aria-pressed] { background: transparent; color: #3e2723; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .2); }
+.ps .ps-btn--ink { box-shadow: none; }
+.ps .ps-btn--ink:hover:not(:disabled) { transform: none; box-shadow: none; background: #2c1b18; }
+
+/* Text links: no underline until hover; arrows stay for links that leave the page. */
+.ps .ps-link { text-decoration: none; font-weight: 600; color: #3e2723; border-bottom: 1px solid rgba(62, 39, 35, .25); }
+.ps .ps-link:hover { border-bottom-color: #3e2723; }
+
+/* Info icons and tags fade back until needed. */
+.ps .ps-tip-btn { opacity: .4; }
+.ps .ps-panel:hover .ps-tip-btn, .ps .ps-kpi:hover .ps-tip-btn { opacity: .75; }
+.ps .ps-sim-label, .ps .ps-synth, .ps [class*="ps-badge"] { background: transparent; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .18); font-weight: 600; }
+
+/* Uppercase labels are smaller and lighter. */
+.ps .ps-next-k { font-size: 11px; letter-spacing: .06em; color: rgba(62, 39, 35, .74); font-weight: 700; }
+
+/* "You" highlights: a soft tint instead of solid pink. */
+.ps .ps-table tr.is-you td, .ps .ps-table th.is-you, .ps .ps-table td.is-you { background: rgba(255, 237, 172, .55); }
+.ps .ps-rank-row.is-you, .ps .ps-why-list li.is-you { background: rgba(255, 237, 172, .55); }
+
+/* KPI tiles: no box, just a hairline above, so a row of numbers reads as one strip. */
+.ps .ps-kpirow .ps-kpi { background: transparent; border: 0; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 12px 4px 4px; }
+.ps .ps-kpi .ps-num { font-size: 30px; }
+
+/* Segment switches: quiet. */
+.ps .ps-seg { background: rgba(62, 39, 35, .05); box-shadow: none; }
+.ps .ps-seg-btn[aria-selected="true"] { background: #fff8dc; box-shadow: 0 0 0 1px rgba(62, 39, 35, .12); }
+
+/* Product health card and pills in the product list: softer. */
+.ps .ps-ed-item { border-color: rgba(62, 39, 35, .1); }
+.ps .ps-ed-item.is-on { background: #3e2723; }
+.ps .ps-ed-tag.is-due { background: transparent; border-color: rgba(62, 39, 35, .25); }
+
+/* Filters bar: no card, just the controls. */
+.ps .ps-filterbar, .ps .ps-filters { background: transparent; border: 0; padding: 0; }
+.ps .ps-fbar { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.ps .ps-ed-card { background: transparent; border: 1px solid rgba(62, 39, 35, .1); }
+.ps .ps-confirm-all { background: transparent; border: 1px solid rgba(62, 39, 35, .12); }
+.ps .ps-note { background: rgba(62, 39, 35, .04); border: 0; border-left: 3px solid rgba(62, 39, 35, .2); color: rgba(62, 39, 35, .85); }
+.ps .ps-callout { background: rgba(62, 39, 35, .04); border: 0; }
+.ps .ps-ed-row.is-open { background: rgba(62, 39, 35, .04); }
+.ps .ps-how, .ps details.ps-how { background: transparent; }
+.ps .ps-pill[aria-pressed='true'] { background: rgba(255, 237, 172, .7); color: #3e2723; box-shadow: inset 0 0 0 1.5px #3e2723; }
+.ps .ps-pill[aria-pressed='true'] .ps-muted { color: rgba(62, 39, 35, .65); }
+.ps .ps-brief { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); }
+.ps .ps-brief-nums > div { background: transparent; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 10px 2px; }
+.ps .ps-brief-sim { background: rgba(62, 39, 35, .04); }
+@media print { .ps .ps-brief { border: 0; } }
