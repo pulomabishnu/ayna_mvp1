@@ -38,7 +38,7 @@ import { AnalyzeContext, textOf } from './askContext.js';
 // menu item with tabs; the action plan and updates open from the Overview.
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'overview', views: ['overview'] },
-  { id: 'products', label: 'Products', icon: 'box', views: ['products', 'discovery', 'readiness', 'infogaps', 'edit'], tabs: [['products', 'Product performance'], ['discovery', 'How shoppers find you'], ['readiness', 'Product readiness'], ['infogaps', 'Product information gaps'], ['edit', 'Edit product information']] },
+  { id: 'products', label: 'Products', icon: 'box', views: ['products', 'discovery', 'readiness', 'infogaps', 'edit'], tabs: [['products', 'Performance'], ['discovery', 'How shoppers find you'], ['readiness', 'Readiness'], ['infogaps', 'Listing fields'], ['edit', 'Edit product information']] },
   { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['market', 'competitors', 'advantage', 'retail', 'recalls'], tabs: [['market', 'Market opportunities'], ['competitors', 'Product comparison'], ['advantage', 'Strengths vs similar products'], ['retail', 'Where competitors sell'], ['recalls', 'Product safety updates']] },
   { id: 'share', label: 'Recommendations', icon: 'share', views: ['share', 'losses', 'needs'], tabs: [['share', 'Recommendation performance'], ['losses', 'Why products aren’t recommended'], ['needs', 'Selections by shopper need']] },
   { id: 'brief', label: 'Reports', icon: 'reports', views: ['brief', 'reports'], tabs: [['brief', 'Monthly brief'], ['reports', 'Data and methods']] },
@@ -49,28 +49,28 @@ const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['
 const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
 const TITLE_OF = { overview: 'Overview', products: 'Products', market: 'Competitive insights', competitors: 'Competitive insights', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Products', readiness: 'Products', billing: 'Sales & billing', inbox: 'Brand responses', infogaps: 'Products', edit: 'Products', advantage: 'Competitive insights', retail: 'Competitive insights', recalls: 'Competitive insights', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
-  overview: 'See how shoppers discover and engage with your products on ayna.',
-  products: 'See which products shoppers view and click through to a retailer.',
-  market: 'Where shoppers look on ayna, by category, and how much of that activity your brand gets.',
-  actions: 'Specific things to fix or try, with what each one is worth. Track them as you go.',
-  evidence: 'What your listings include next to similar products, and what to add first.',
-  claims: 'What your product pages say next to competitors’ pages, and what each statement cites. Quoted as written; ayna doesn’t judge whether claims are true.',
-  share: 'How your products do in ayna’s matching engine across simulated shopping scenarios. Not actual customer activity.',
-  losses: 'Why your products weren’t selected in simulated shopping scenarios, and what you can change.',
-  competitors: 'Your products next to the most similar products on ayna. Public information only.',
+  overview: 'How shoppers find and engage with your products.',
+  products: 'Views and clicks to retailer for each product.',
+  market: 'Shopper activity by category, and your share.',
+  actions: 'What to fix next, most useful first.',
+  evidence: 'What your listings include compared with similar products.',
+  claims: 'What your product pages say compared with competitors. Quoted as written.',
+  share: 'How often ayna’s matching engine picks your products. Simulated.',
+  losses: 'Why your products weren’t picked, and what you can change. Simulated.',
+  competitors: 'Your products next to the most similar products on ayna.',
   feed: 'Reviews, fact checks and changes on your products.',
-  reports: 'Review and export your brand’s performance, and see how every number is made.',
-  brief: 'One page with the month’s headline numbers and next steps. Print it, save it as a PDF or download the CSV.',
-  discovery: 'Whether shoppers reach your products through search or by browsing, next to brands in the same categories.',
-  readiness: 'Which product facts are complete, and what to add so your products can be matched and recommended.',
-  billing: 'Your plan, how commission on sales would work, and what ayna can measure today.',
+  reports: 'Export your numbers and see how each one is calculated.',
+  brief: 'This month on one page. Print, save as PDF or download CSV.',
+  discovery: 'How shoppers reach your products: search or browse.',
+  readiness: 'Which product facts are on file, and what’s missing.',
+  billing: 'Your plan and how commission would work.',
   inbox: 'Responses brands sent from their action plan.',
-  infogaps: 'Every listing field for your products, next to how often similar products fill it.',
-  edit: 'Update your product facts and the categories shoppers find them in. The ayna team checks each change before it goes live.',
-  advantage: 'One of your products next to the most similar products on ayna, column by column.',
-  retail: 'Where your products are sold, next to similar products from other brands.',
-  recalls: 'Your products checked against FDA recall records, live.',
-  needs: 'For each shopper need, which brands ayna’s matching engine selects most in the simulation.',
+  infogaps: 'Each listing field, and how often similar products fill it.',
+  edit: 'Update product facts. ayna reviews each change before it goes live.',
+  advantage: 'One product next to its closest competitors.',
+  retail: 'Where your products are sold, compared with similar products.',
+  recalls: 'Your products checked against FDA recalls.',
+  needs: 'Which brands the matching engine picks for each shopper need. Simulated.',
 };
 
 const DENIED = {
@@ -164,6 +164,9 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [ackMap, setAckMap] = useState({});
   const [asking, setAsking] = useState(false);
   const [aiRequest, setAiRequest] = useState(null);
+  // The toolbar already has Ask ayna; the floating button appears once the toolbar scrolls away.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const on = () => setScrolled(window.scrollY > 160); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   const analyze = useCallback((req) => { setAiRequest(req); setAsking(true); track('partner_studio_ask_opened', { kind: 'analyze' }); }, []);
   const [filters, setFilters] = useState(() => { const q = new URLSearchParams(window.location.search); return { ...DEFAULT_FILTERS, period: q.get('period') || 'all', category: q.get('cat') || '', compare: q.get('compare') || 'all' }; });
   const [reload, setReload] = useState(0);
@@ -271,7 +274,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'actions') body = <Actions b={b} actionState={actionState} setAction={setAction} go={go} features={data.features} fetcher={fetcher} />;
   else if (view === 'evidence') body = <Evidence data={data} b={b} openSource={openSource} />;
   else if (view === 'claims') body = <Claims data={data} b={b} />;
-  else if (view === 'share') body = <Share data={data} b={b} cat={catEff} setCat={setCat} />;
+  else if (view === 'share') body = <Share data={data} b={b} cat={catEff} setCat={setCat} go={go} />;
   else if (view === 'losses') body = <Losses data={data} b={b} cat={catEff} setCat={setCat} go={go} />;
   else if (view === 'competitors') body = <Competitors b={b} data={data} />;
   else if (view === 'feed') body = <Feed b={b} ack={ack} setAck={setAck} />;
@@ -296,7 +299,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
             </button>
           ))}
         </nav>
-        <p className="ps-side-foot">{team ? 'Private preview for the ayna team.' : 'Your brand on ayna.'} Real app activity counts, public product facts, and a separate simulation with synthetic shopping scenarios.</p>
+        <p className="ps-side-foot">{team ? 'Private preview for the ayna team.' : 'Your brand on ayna.'}</p>
       </aside>
       <main className="ps-main" id="main">
         <div className="ps-toolbar">
@@ -318,7 +321,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
             <p className="ps-muted">{SUBTITLE[view]}</p>
           </div>
         </header>
-        {previewing ? <p className="ps-callout ps-preview-note" role="status">Brand preview: this is exactly what {name} would see. Every brand and product is shown by name, with ayna partners tagged{minPeople(data) > 0 ? `, and activity numbers appear only with at least ${minPeople(data)} different people behind them` : ''}.</p> : null}
+        {previewing ? <p className="ps-callout ps-preview-note" role="status">Brand preview: what {name} sees.{minPeople(data) > 0 ? ` Activity shows only with ${minPeople(data)}+ people.` : ''}</p> : null}
         {!previewing && team && brandWouldBeHidden(data) ? <p className="ps-small ps-muted ps-preview-note">Team view. {name} would see activity numbers as private: fewer than {minPeople(data)} different people are behind them.</p> : null}
         {section?.tabs ? (
           <div className="ps-subtabs" role="tablist" aria-label={section.label}>
@@ -329,7 +332,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         {body}
       </main>
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]} filtersText={filtersFor(view).length ? filterSummary(fdata) : ''} fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
-      {!asking ? <button type="button" className="ps-ai-fab" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button> : null}
+      {!asking && scrolled ? <button type="button" className="ps-ai-fab" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button> : null}
       {source ? (
         <Drawer title={source.name} onClose={closeSource}>
           <div className="ps-item"><strong>ayna review record</strong><span className="ps-small">{source.qa.label}{source.qa.at ? ` · ${source.qa.at}` : ''}</span><span className="ps-small">{source.qa.by || 'Not reviewed yet'}</span></div>
