@@ -257,3 +257,6 @@
 .ps-sec-head .ps-section-h { margin: 0; }
 .ps-headline small { display: block; font-size: 13px; font-weight: 400; color: var(--ps-ink-2); margin-top: 4px; }
 .ps-more-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+#ed-pick .ps-confirm-all { margin-bottom: 12px; font-size: 13px; }
+#ed-pick .ps-confirm-all > span:first-child { flex-basis: 100%; }
+.ps-gap-top { margin-top: 28px; }
