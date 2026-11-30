@@ -81,7 +81,7 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
   // Analyze requests arrive from panels and the page header.
   useEffect(() => {
     if (!open || !request) return;
-    send({ mode: 'analyze', label: `Analyze: ${request.title}`, context: { page: pageTitle, title: request.title, filters: filtersText, text: request.text } });
+    send({ mode: 'analyze', label: `Explain: ${request.title}`, context: { page: pageTitle, title: request.title, filters: filtersText, text: request.text } });
     onRequestDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, request]);
@@ -117,9 +117,9 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
               <div className="ps-ai-chips">
                 {suggestions.map((q) => <button key={q} type="button" className="ps-ai-chip" onClick={() => send({ question: q })}>{q}</button>)}
               </div>
-              <span className="ps-ai-label">Or analyze</span>
+              <span className="ps-ai-label">Or explain</span>
               <div className="ps-ai-chips">
-                <button type="button" className="ps-ai-chip is-analyze" onClick={() => send({ mode: 'analyze', label: `Analyze: ${pageTitle}`, context: { page: pageTitle, title: pageTitle, filters: filtersText, text: textOf(document.getElementById('main')) } })}>Analyze this page</button>
+                <button type="button" className="ps-ai-chip is-analyze" onClick={() => send({ mode: 'analyze', label: `Explain: ${pageTitle}`, context: { page: pageTitle, title: pageTitle, filters: filtersText, text: textOf(document.getElementById('main')) } })}>Explain this page</button>
               </div>
             </div>
           ) : msgs.map((m, i) => (
@@ -149,5 +149,5 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
 export function AnalyzeButton({ title, targetRef }) {
   const analyze = useAnalyze();
   if (!analyze) return null;
-  return <button type="button" className="ps-analyze" onClick={() => analyze({ title, text: textOf(targetRef?.current) })} aria-label={`Analyze ${title} with ayna`}>Analyze</button>;
+  return <button type="button" className="ps-analyze" onClick={() => analyze({ title, text: textOf(targetRef?.current) })} aria-label={`Explain ${title} with ayna`}>Explain this</button>;
 }
