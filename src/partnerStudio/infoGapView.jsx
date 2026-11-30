@@ -22,12 +22,12 @@ export function InfoGaps({ data, b, go }) {
   const full = g.rows.filter((r) => r.score === 100).length;
   const top = g.gaps[0];
   // Listing fields can be complete while safety facts or re-checks are still open; point there so the two pages don't disagree.
-  const rd = readinessFor(b);
+  const rd = readinessFor(b, data.catalog);
   const rdGaps = (rd.gaps || []).filter((x) => x.products.length);
   const findings = [
     `Your listings fill ${g.score}% of ${FIELDS.length} fields on average; other brands in your categories fill ${g.peerScore ?? 'N/A'}%.`,
     top ? `Biggest gap: ${top.label.toLowerCase()} is missing on ${top.missing.length} of your products${(top.peerRate ?? 0) >= 50 ? `, while ${pct(top.peerRate)} of similar products have it` : ''}.` : 'Every field ayna tracks is filled on every product.',
-    full ? `${full} of ${g.rows.length} ${g.rows.length === 1 ? 'product is' : 'products are'} complete.` : null,
+    full ? `${full} of ${g.rows.length} ${g.rows.length === 1 ? 'product has' : 'products have'} every field filled.` : null,
   ];
   const actions = g.gaps.slice(0, 3).map((x) => ({ text: x.fix.replace(/\.$/, ''), note: `${x.label}: ${x.missing.map((n) => short(n, name)).join(', ')}.` }));
   return (
@@ -37,7 +37,7 @@ export function InfoGaps({ data, b, go }) {
         <div className="b-4 b-hero"><Kpi tone="ink" icon="doc" label="Fields filled" value={`${g.score}%`} den={`average across ${g.rows.length} products`} meter={g.score} info={`Share of the ${FIELDS.length} listing fields ayna tracks that are filled, averaged across your products.`} /></div>
         <div className="b-4"><Kpi tone="pink" icon="competitors" label="Similar products" value={g.peerScore == null ? 'N/A' : `${g.peerScore}%`} den={`fields filled, ${g.peerCount} products from other brands`} /></div>
         <div className="b-4"><Kpi tone="butter" icon="alert" label="Biggest gap" value={top ? top.label : 'None'} den={top ? `missing on ${top.missing.length} ${top.missing.length === 1 ? 'product' : 'products'}` : 'all fields filled'} /></div>
-        <Panel className="b-12" id="ig-matrix" title="Fields by product" info="Each row is one of your products, each column a listing field. The bottom row shows how often similar products from other brands fill that field. Tap a product for fixes." right={<><ViewSwitch label="Show as" views={[['matrix', 'Matrix'], ['bars', 'You vs others']]} value={mode} onChange={setMode} /><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Edit product information</button></>}>
+        <Panel className="b-12" id="ig-matrix" title="Fields by product" info="Each row is one of your products, each column a listing field. The bottom row shows how often similar products from other brands fill that field. Tap a product for fixes." right={<><ViewSwitch label="Show as" views={[['matrix', 'Matrix'], ['bars', 'You vs others']]} value={mode} onChange={setMode} /><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update product information</button></>}>
           {mode === 'matrix' ? (
             <div className="ps-table-wrap">
               <table className="ps-table ps-rd-table">
@@ -71,7 +71,7 @@ export function InfoGaps({ data, b, go }) {
           <ul className="ps-why-list">
             {FIELDS.map((f) => <li key={f.key}><span>{f.label}{!sel.checks[f.key] ? <small>{f.fix}</small> : <small>Similar products: {pct(g.peerRate[f.key])} have it</small>}</span><b><Mark v={sel.checks[f.key]} /></b></li>)}
           </ul>
-          <div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Edit product information</button></div>
+          <div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update product information</button></div>
         </Drawer>
       ) : null}
       <Method updated="this benchmark run" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
