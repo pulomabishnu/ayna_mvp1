@@ -104,15 +104,16 @@ export const ADV_COLS = [
 ];
 
 /** You and the most similar products, side by side, with the best value in each column marked. */
-export function advantageRows(card, categories, filled = {}) {
+export function advantageRows(card, categories, filled = {}, facts = {}) {
   if (!card) return null;
   const { m } = selectionsByProduct(categories);
   const row = (x, you) => ({
     id: x.sku, name: x.name, brand: x.brand, you,
     price: x.price ?? null,
     completeness: filled[x.sku] ?? x.completeness ?? null,
-    materials: x.materials === 'complete',
-    instructions: x.instructions === 'present',
+    // Listing facts win over the review card when the catalog has them (same rule as Readiness).
+    materials: typeof facts[x.sku]?.ingredients === 'boolean' ? facts[x.sku].ingredients : x.materials === 'complete',
+    instructions: typeof facts[x.sku]?.howToUse === 'boolean' ? facts[x.sku].howToUse : x.instructions === 'present',
     fresh: x.freshness === 'current',
     selections: m.get(x.sku) || 0,
   });
