@@ -28,7 +28,7 @@ export const DEF = {
   share: 'Share of product views = product views on your products ÷ product views on every product in the same categories × 100.',
   avgBrand: 'Average competitor = the total for every other brand in the comparison divided by the number of those brands that had at least one product view.',
   rank: 'Rank among brands by product views, out of every brand in the comparison with at least one product view. Ties share a rank.',
-  fresh: 'Up to date: ayna checked this product’s facts (price, ingredients, warnings) against your own product page within the review window. "Past review" means the check is overdue, not that anything is wrong.',
+  fresh: 'Confirmed recently: ayna checked this product’s facts (price, ingredients, warnings) against your own product page within its review window. "Overdue" means the re-check is due, not that anything is wrong. You can speed it up by confirming your facts in Edit product information.',
   traffic: 'ayna site traffic: different people who visited the ayna website or opened the ayna app in the period, ayna team and bots excluded. Platform-wide, not specific to your brand.',
 };
 
@@ -43,3 +43,17 @@ export const VS_LABEL = { above: 'Above average', same: 'About average', below: 
 
 /** Counts under this are shown, but flagged as too small to read much into. */
 export const SMALL = 30;
+
+/** The fact the matching engine held a product for, in plain words (engine codes from src/matching/score.js). */
+const MISSING_FACT = {
+  allergen_info: 'Allergen information',
+  ingredient_list: 'The full ingredient list',
+  pregnancy_info: 'Pregnancy safety information',
+  breastfeeding_info: 'Breastfeeding safety information',
+  interaction_info: 'Medicine interaction information',
+  product_facts: 'The label and safety facts',
+  clinician_review: 'ayna’s clinician review',
+};
+export const missingFact = (code) => MISSING_FACT[code] || 'A product fact';
+/** True when the brand can fix it (ayna's own review is ayna's step). */
+export const brandCanFix = (code) => code !== 'clinician_review';
