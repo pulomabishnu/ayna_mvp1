@@ -4,6 +4,7 @@
  * can't invent a figure). Pure and testable.
  */
 import { explore } from './engine/explore.js';
+import { missingFact } from './engine/definitions.js';
 
 export const QUESTIONS = [
   { id: 'overall', q: 'How am I doing overall?', keys: ['overall', 'doing', 'summary', 'how am i', 'score'] },
@@ -65,9 +66,9 @@ export function answer(id, data, b) {
   if (id === 'missing') {
     const f = first.funnel;
     if (!f.eligible_lost) return { title: 'No misses where you fit', lines: ['Every time one of your products fit a shopper, it made the top 3.'], go: 'losses' };
-    const lines = [`You fit ${f.eligible} shoppers but missed the top 3 for ${f.eligible_lost}.`];
+    const lines = [`In the simulation you were eligible in ${f.eligible} shopping scenarios and missed the top 3 in ${f.eligible_lost}.`];
     for (const r of f.reasons.slice(0, 3)) lines.push(`${r.label}: ${plural(r.n, 'shopper')} (${pct(r.share)}). ${r.action}`);
-    if (f.insufficient_info) lines.push(`Separately, ${plural(f.insufficient_info, 'shopper')} couldn’t be shown your product because a fact is missing (often ingredients or materials).`);
+    if (f.insufficient_info) lines.push(`Separately, ${f.insufficient_info} scenarios were on hold because a safety fact is missing${Object.keys(Object.assign({}, ...(first.skus || []).map((s) => s.missing || {}))).length ? ` (${Object.keys(Object.assign({}, ...(first.skus || []).map((s) => s.missing || {}))).map((k) => missingFact(k).toLowerCase()).join(', ')})` : ''}.`);
     return { title: 'Why you miss the top 3', lines, go: 'losses' };
   }
 
@@ -90,7 +91,7 @@ export function answer(id, data, b) {
   if (id === 'price') {
     const sims = (b.simulations || []).filter((s) => s.after.inclusion.num !== s.before.inclusion.num);
     if (!sims.length) return { title: 'Price isn’t the blocker', lines: ['A 20% lower price wouldn’t change how often any of your products are recommended.'], go: 'losses' };
-    return { title: 'What a 20% lower price would do', lines: sims.map((s) => `${s.name}: recommended to ${s.before.inclusion.num} → ${s.after.inclusion.num} of ${s.scenarios} shoppers at ${s.changeLabel}.`), go: 'losses' };
+    return { title: 'What a 20% lower price would do', lines: sims.map((s) => `${s.name}: recommended to ${s.before.inclusion.num} → ${s.after.inclusion.num} of ${s.scenarios} simulated scenarios at ${s.changeLabel}.`), go: 'losses' };
   }
 
   if (id === 'evidence') {
