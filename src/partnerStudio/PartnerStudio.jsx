@@ -57,7 +57,7 @@ const SUBTITLE = {
   evidence: 'What your listings include compared with similar products.',
   claims: 'What your product pages say compared with competitors. Quoted as written.',
   share: 'How often ayna’s matching engine picks your products. Simulated.',
-  losses: 'Why your products weren’t picked, and what you can change. Simulated.',
+  losses: 'Why your products weren’t selected, and what you can change. Simulated.',
   competitors: 'Your products next to the most similar products on ayna.',
   feed: 'Reviews, fact checks and changes on your products.',
   reports: 'Export your numbers and see how each one is calculated.',
