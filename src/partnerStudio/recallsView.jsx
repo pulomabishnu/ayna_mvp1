@@ -35,6 +35,10 @@ export function Recalls({ b, fetcher = fetch }) {
   const failed = d.products.filter((p) => p.status === 'failed' || p.status === 'partial');
   const checked = d.products.filter((p) => p.status === 'ok');
   const historical = d.products.filter((p) => p.historical.length);
+  // Every lookup failed: one calm message instead of a red card per product.
+  if (!checked.length && !active.length && failed.length === d.products.length) {
+    return <div className="ps-bento"><Panel className="b-12" id="rc-err" analyze={false} title="Recall check didn’t run"><p className="ps-small" role="status">The FDA database (openFDA) didn’t answer for any of {name}’s {d.products.length} products just now. This says nothing about your products either way. <button type="button" className="ps-link" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button></p></Panel></div>;
+  }
   return (
     <>
       <p className="ps-context">FDA recall records (openFDA) · checked {new Date(d.checkedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · matched by name, so open each record to confirm</p>
