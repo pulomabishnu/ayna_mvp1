@@ -123,8 +123,10 @@ export function skuBreakdown(results, brand) {
   for (const r of results) {
     for (const c of r.candidates) {
       if (c.brand !== brand) continue;
-      const row = m.get(c.sku) || { sku: c.sku, name: c.name, selected: 0, eligible_lost: 0, insufficient_info: 0, excluded: 0, out_of_scope: 0, reasons: {}, missing: {} };
+      const row = m.get(c.sku) || { sku: c.sku, name: c.name, selected: 0, eligible_lost: 0, insufficient_info: 0, excluded: 0, out_of_scope: 0, reasons: {}, missing: {}, excludedWhy: {} };
       row[c.stage] += 1;
+      // Why ayna's product rules excluded it (for example, made for teens while ayna is 18+), so the page can say so.
+      if (c.stage === 'excluded') { const k = String(c.detail || 'excluded').slice(0, 140); row.excludedWhy[k] = (row.excludedWhy[k] || 0) + 1; }
       // Which fact held the product back (engine codes such as clinician_review or ingredient_list), so the page names it.
       if (c.stage === 'insufficient_info') for (const f of String(c.detail || 'missing information').split(',').map((x) => x.trim()).filter(Boolean)) row.missing[f] = (row.missing[f] || 0) + 1;
       // Per-product loss reasons (p.11 drill-down): why this SKU missed when it was eligible.
