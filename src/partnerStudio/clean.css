@@ -106,3 +106,62 @@
 .ps .ps-bento .b-hero .ps-cmp { color: var(--ps-ink); }
 .ps .ps-filters .ps-select, .ps .ps-select { font: inherit; font-size: 14px; font-weight: 600; color: var(--ps-ink); background-color: #fff4cc; border: 1px solid var(--ps-line); border-radius: 10px; min-height: 38px; }
 .ps .ps-filters { gap: 12px; }
+
+/* Ask ayna: chat drawer, Analyze buttons, floating button */
+.ps-analyze { background: transparent; border: 1px solid var(--ps-line); color: var(--ps-ink); font: inherit; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 11px; min-height: 28px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ps-analyze::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--ps-pink); box-shadow: 0 0 0 2px rgba(247, 186, 221, .35); }
+.ps-analyze:hover { background: rgba(247, 186, 221, .25); border-color: rgba(62, 39, 35, .3); }
+.ps-analyze:focus-visible, .ps-ai-chip:focus-visible, .ps-ai-fab:focus-visible, .ps-ai-ghost:focus-visible { outline: 2px solid var(--ps-ink); outline-offset: 2px; }
+.ps-ai { position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); background: var(--ps-surface); z-index: 41; display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(62, 39, 35, .18); }
+.ps-ai-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 20px 22px 14px; background: var(--ps-ink); color: #fff8dc; }
+.ps-ai-head h2 { margin: 0; font-size: 20px; font-family: var(--ay-font-display, 'Bricolage Grotesque', sans-serif); color: #ffedac; }
+.ps-ai-head p { margin: 4px 0 0; font-size: 12.5px; color: rgba(255, 248, 220, .8); }
+.ps-ai-head-actions { display: flex; gap: 6px; }
+.ps-ai-ghost { background: transparent; border: 1px solid rgba(255, 237, 172, .4); color: #ffedac; font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.ps-ai-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ps-ai-hello { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; }
+.ps-ai-label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ps-ink-2); margin: 10px 0 6px; }
+.ps-ai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-ai-chip { background: #fff4cc; border: 1px solid var(--ps-line); color: var(--ps-ink); font: inherit; font-size: 13px; font-weight: 600; border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: left; line-height: 1.3; }
+.ps-ai-chip:hover { border-color: rgba(62, 39, 35, .35); background: #ffedac; }
+.ps-ai-chip.is-analyze { background: var(--ps-pink); border-color: transparent; }
+.ps-ai-msg { max-width: 92%; border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.ps-ai-msg p { margin: 0; }
+.ps-ai-msg.is-user { align-self: flex-end; background: var(--ps-ink); color: #fff8dc; border-bottom-right-radius: 4px; }
+.ps-ai-msg.is-assistant { align-self: flex-start; background: #fff4cc; border: 1px solid var(--ps-line); border-bottom-left-radius: 4px; }
+.ps-ai-msg.is-note { background: rgba(118, 158, 190, .14); }
+.ps-ai-rich { display: flex; flex-direction: column; gap: 6px; }
+.ps-ai-rich ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ps-ai-rich .ps-ai-next { margin-top: 4px; padding: 8px 10px; background: rgba(247, 186, 221, .3); border-radius: 10px; font-weight: 600; }
+.ps-ai-msg.is-typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
+.ps-ai-msg.is-typing span { width: 7px; height: 7px; border-radius: 999px; background: var(--ps-ink-2); animation: ps-ai-dot 1s infinite ease-in-out; }
+.ps-ai-msg.is-typing span:nth-child(2) { animation-delay: .15s; }
+.ps-ai-msg.is-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes ps-ai-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ps-ai-msg.is-typing span { animation: none; } }
+.ps-ai-follow { margin-top: 2px; }
+.ps-ai-form { display: flex; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--ps-line); align-items: flex-end; }
+.ps-ai-form textarea { flex: 1; font: inherit; font-size: 14px; color: var(--ps-ink); background: #fff4cc; border: 1px solid var(--ps-line); border-radius: 12px; padding: 10px 12px; resize: none; min-height: 44px; }
+.ps-ai-form textarea:focus-visible { outline: 2px solid var(--ps-ink); outline-offset: 1px; }
+.ps-ai-foot { margin: 0; padding: 0 22px 14px; font-size: 11.5px; color: var(--ps-ink-2); }
+.ps-ai-fab { position: fixed; right: 24px; bottom: 24px; z-index: 30; background: var(--ps-ink); color: #ffedac; border: 0; border-radius: 999px; padding: 13px 20px 13px 16px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(62, 39, 35, .28); display: inline-flex; align-items: center; gap: 8px; }
+.ps-ai-fab::before { content: ''; width: 9px; height: 9px; border-radius: 999px; background: var(--ps-pink); box-shadow: 0 0 0 3px rgba(247, 186, 221, .35); }
+@media print { .ps-ai-fab, .ps-analyze { display: none !important; } }
+.ps-ai-ghost { white-space: nowrap; }
+.ps .ps-kpi .ps-num.is-text { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; }
+.ps .ps-ai-fab { color: #ffedac; font-size: 14px; }
+.ps-main { padding-bottom: 96px; }
+/* `.ps button { font: inherit; color: inherit }` outranks single-class rules */
+.ps .ps-analyze { font-size: 12px; font-weight: 700; }
+.ps .ps-ai-chip { font-size: 13px; font-weight: 600; color: var(--ps-ink); }
+.ps .ps-ai-ghost { font-size: 12.5px; font-weight: 700; color: #ffedac; }
+.ps .ps-ai-fab { font-weight: 800; }
+.ps .ps-fbar-reset { font-size: 13px; font-weight: 700; }
+.ps .ps-ai-form textarea { font-size: 14px; color: var(--ps-ink); }
+.ps .ps-rd-btn { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+.ps .ps-rd-btn:hover { filter: brightness(.95); text-decoration: underline; }
+.ps .ps-rd-btn:focus-visible { outline: 2px solid var(--ps-ink); outline-offset: 2px; }
+.ps-ed-todo { background: rgba(247, 186, 221, .25); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+.ps-ed-todo ul { margin: 6px 0 0; padding-left: 18px; }
+.ps-ed-confirm { display: flex; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 600; padding: 8px 0; }
+.ps-ed-safety { border: 1px solid var(--ps-line); border-radius: 12px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
