@@ -9,6 +9,7 @@ import { Insights, NextSteps } from './tiles.jsx';
 import { ClaimCompare } from './claimCompare.jsx';
 import { shareSeries, changeSinceLast } from './engine/history.js';
 import { missingFact, brandCanFix } from './engine/definitions.js';
+import { SimExplainer } from './howItWorks.jsx';
 import { fieldsFilled } from './engine/competitive.js';
 import { Panel, ViewSwitch, RankedBars, Stacked100, Dumbbell, Matrix, Pareto, FunnelBars, BeforeAfter, TrendLine, SortTable, Method } from './charts.jsx';
 
@@ -493,6 +494,7 @@ export function Share({ data, b, cat, setCat, go }) {
         {filtered ? <button type="button" className="ps-link" onClick={() => { setNeed(''); setBudget(''); setFormat(''); }}>Clear filters</button> : null}
         <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
+      <SimExplainer scenarios={c.scenarios} category={c.label} />
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? 'N/A' : `${ex.slotShare.pct}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the simulated scenarios. Scenarios with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${ex.brands[0].share}%` } : null} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible in simulation" value={eligRate == null ? 'N/A' : `${eligRate}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} scenarios`} info="Scenarios where at least one of your products met the configured matching requirements." /></div>
@@ -620,6 +622,7 @@ export function Losses({ data, b, cat, setCat, go }) {
         <CategoryTabs cats={b.categories} cat={c} setCat={setCat} />
         <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
+      <SimExplainer scenarios={c.scenarios} category={c.label} />
       <div className="ps-bento">
         <div className={f.excluded ? 'b-4 b-hero' : 'b-6 b-hero'}><Kpi tone="ink" icon="share" label="Selected when eligible" calc={{ num: f.placed, den: f.eligible, unit: 'eligible scenarios', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? 'N/A' : `${pctOf(f.placed, f.eligible)}%`} den={`selected in ${f.placed} of ${f.eligible} eligible scenarios`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible scenarios" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} evaluated`} /></div>
