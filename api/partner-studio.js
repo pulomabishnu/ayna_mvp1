@@ -31,6 +31,8 @@ import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCateg
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 import { TRAFFIC } from './_partnerStudio/traffic.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
+import { answerAi } from './_partnerStudio/ai.js';
+import { rateLimit, getClientIp } from './_rateLimit.js';
 
 function headers(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -87,20 +89,22 @@ export async function recallsFor(brand, { check, now = Date.now() } = {}) {
 
 export default async function handler(req, res) {
   if (process.env.PARTNER_STUDIO_ENABLED !== '1') return res.status(404).json({ error: 'not_found' });
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'method_not_allowed' });
   }
   headers(res);
 
   const localDemo = !process.env.VERCEL_ENV && process.env.PARTNER_STUDIO_LOCAL_DEMO === '1';
   let access = { team: true, brands: [] };
+  let who = getClientIp(req);
   if (!localDemo) {
     const { user, error, admin } = await verifyUser(req);
     if (error || !user || !admin) {
       return res.status(error === 'auth_required' || error === 'invalid_session' ? 401 : 503).json({ error: error || 'auth_required' });
     }
     access = await accessFor(admin, user);
+    who = user.id || who;
     if (!access.team && !access.brands.length) {
       // Tell the signed-in person why, about their own account only (never the allowlist itself).
       const email = String(user.email || '').toLowerCase();
@@ -113,8 +117,9 @@ export default async function handler(req, res) {
   // Brand members only ever see their own brands in the picker and payload.
   const brands = brandList().filter((x) => access.team || canOpen(access, x.name));
   if (!brands.length) return res.status(403).json({ error: 'forbidden', reason: access.team ? 'not_listed' : 'no_brand_access' });
-  // Vercel fills req.query; the local dev proxy may not, so fall back to the URL.
-  let query = req.query;
+  // Vercel fills req.query; the local dev proxy may not, so fall back to the URL. POST (Ask ayna) sends brand and as in the body.
+  const body = req.method === 'POST' ? (typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body || {}) : null;
+  let query = body ? { brand: body.brand, as: body.as } : req.query;
   if (!query && typeof req.url === 'string') {
     try { query = Object.fromEntries(new URL(req.url, 'http://local').searchParams); } catch { query = {}; }
   }
@@ -127,7 +132,7 @@ export default async function handler(req, res) {
   const brandView = !access.team || query?.as === 'brand';
   const scopeTo = access.team ? [name] : access.brands;
 
-  return res.status(200).json({
+  const payload = {
     run: snapshot.run,
     categories: brandView ? scopeCategories(snapshot.categories, scopeTo) : snapshot.categories,
     // Earlier comparable runs (slot counts only) for trends; empty until run history is stored.
@@ -149,5 +154,13 @@ export default async function handler(req, res) {
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
-  });
+  };
+  if (!body) return res.status(200).json(payload);
+
+  // Ask ayna / Analyze: the model sees only this brand-view payload (aggregate counts) and the page text.
+  const limit = await rateLimit(`partner-studio-ai:${who}`, { max: 40, windowSec: 3600 });
+  if (!limit.ok) return res.status(429).json({ error: 'rate_limited', retryAfterSec: limit.retryAfterSec });
+  const aiPayload = brandView ? payload : { ...payload, catalog: scopeCatalog(payload.catalog, scopeTo), categories: scopeCategories(payload.categories, scopeTo) };
+  const out = await answerAi(body, aiPayload);
+  return res.status(out.status).json(out.body);
 }
