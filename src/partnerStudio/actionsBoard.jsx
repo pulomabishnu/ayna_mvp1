@@ -13,8 +13,9 @@ const TIER = {
   evidence: { label: 'Research', cls: 'is-ink' },
   documentation: { label: 'Product facts', cls: 'is-sky' },
   differentiation: { label: 'Growth', cls: 'is-sky2' },
+  info: { label: 'ayna review', cls: 'is-ink' },
 };
-const EFFORT = { S: 'Quick fix', M: 'Some work', L: 'Bigger change' };
+const EFFORT = { S: 'Quick fix', M: 'Some work', L: 'Bigger change', none: 'No action needed' };
 const LANES = [
   { id: 'open', label: 'To do' },
   { id: 'in_progress', label: 'Working on it' },
@@ -162,7 +163,7 @@ function ActionRow({ a, lane, setAction, go, brand, saved, onSaved, server, fetc
 
 /** Top actions for the Overview: same rows, no response form. */
 export function ActionPreview({ b, actionState = {}, go, limit = 3 }) {
-  const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done');
+  const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   if (!open.length) return <p className="ps-small">Nothing to review right now.</p>;
   return (
     <ul className="ps-rows">
@@ -181,10 +182,10 @@ export function Actions({ b, actionState, setAction, go, features, fetcher }) {
   }, [b.brand]);
   const list = groupActions(b.actions || [], b.categories);
   const laneOf = (a) => actionState[a.id] || 'open';
-  const open = list.filter((a) => laneOf(a) !== 'done');
+  const open = list.filter((a) => laneOf(a) !== 'done' && a.effort !== 'none');
   const stake = open.reduce((n, a) => n + (a.affected || 0), 0);
   const quick = open.filter((a) => a.effort === 'S').length;
-  const done = list.length - open.length;
+  const done = list.filter((a) => laneOf(a) === 'done').length;
   if (!list.length) return <section className="ps-card"><h2 className="ps-tile-title">Nothing to do right now</h2><p className="ps-small">Nothing on your products needs attention right now.</p></section>;
   const rows = list.filter((a) => laneOf(a) === lane);
   return (
@@ -192,7 +193,7 @@ export function Actions({ b, actionState, setAction, go, features, fetcher }) {
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="actions" label="Open actions" value={String(open.length)} den={`${done} done so far`} meter={list.length ? (done / list.length) * 100 : 0} /></div>
         <div className="b-4"><Kpi tone="pink" icon="target" label="Scenarios affected" value={String(stake)} den="simulated scenarios your open actions affect" /></div>
-        <div className="b-4"><Kpi tone="deep" icon="doc" label="Quick fixes" value={String(quick)} den="usually just sending ayna a document" /></div>
+        <div className="b-4"><Kpi tone="deep" icon="doc" label="Quick fixes" value={String(quick)} den="small changes, like adding a fact" /></div>
       </div>
       <section className="ps-card ps-panel">
         <div className="ps-panel-head">
