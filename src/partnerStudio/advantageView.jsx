@@ -15,7 +15,7 @@ export function Advantage({ data, b, go }) {
   const name = b.displayName || b.brand || b.name;
   if (!cards.length) return <Empty title="Strengths vs similar products covers ayna partners in simulated categories">It compares each product with the most similar products on ayna. {name} isn’t in a simulated category yet.</Empty>;
   const card = cards.find((c) => c.sku === sku) || cards[0];
-  const a = advantageRows(card, data.categories, fieldsFilled(data.catalog));
+  const a = advantageRows(card, data.categories, fieldsFilled(data.catalog), Object.fromEntries((data.catalog || []).filter((p) => p.facts).map((p) => [p.id, p.facts])));
   // Hide columns where every product has the same value: they don't separate anyone.
   const cols = ADV_COLS.filter((c) => c.key === 'price' || c.key === 'selections' || new Set(a.rows.map((r) => String(r[c.key]))).size > 1);
   const isBest = (r, c) => {
