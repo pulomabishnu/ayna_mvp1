@@ -50,7 +50,7 @@ const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['
 const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
 const TITLE_OF = { overview: 'Overview', products: 'Products', market: 'Competitive insights', competitors: 'Competitive insights', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Products', readiness: 'Products', billing: 'Sales & billing', inbox: 'Brand responses', infogaps: 'Products', edit: 'Products', advantage: 'Competitive insights', retail: 'Competitive insights', recalls: 'Competitive insights', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
-  overview: 'How shoppers find and engage with your products.',
+  overview: 'Your next step, your products’ status, and how shoppers find them.',
   products: 'Views and clicks to retailer for each product.',
   market: 'Shopper activity by category, and your share.',
   actions: 'What to fix next, most useful first.',
@@ -259,7 +259,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   let body;
   if (!scoped && !OPEN_TO_ALL.includes(view)) body = <OutOfScope b={b} outOfScope={data.outOfScope} />;
-  else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} />;
+  else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} catalogAll={data.catalog} filterBar={<FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />} />;
   else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
   else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
   else if (view === 'readiness') body = <Readiness data={data} b={b} go={go} />;
@@ -319,7 +319,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         <header className="ps-top">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-small" style={{ fontWeight: 700 }}>{name}</span>
-            <h1>{view === 'overview' ? `${name} overview` : TITLE_OF[view]}</h1>
+            <h1>{TITLE_OF[view]}</h1>
             <p className="ps-muted">{SUBTITLE[view]}</p>
           </div>
         </header>
@@ -330,7 +330,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
             {section.tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} className="ps-subtab" onClick={() => go(id)}>{label}</button>)}
           </div>
         ) : null}
-        <FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />
+        {view === 'overview' ? null : <FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />}
         {body}
       </main>
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]} filtersText={filtersFor(view).length ? filterSummary(fdata) : ''} fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
