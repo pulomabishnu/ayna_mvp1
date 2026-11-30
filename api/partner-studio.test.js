@@ -100,11 +100,21 @@ describe('partner-studio route', () => {
     expect(text).not.toMatch(/"(user_?id|email|distinct_id|session_?id|analytics_id)"\s*:/i);
   });
 
-  it('only allows GET', async () => {
+  it('only allows GET and POST', async () => {
     const { default: handler } = await import('./partner-studio.js');
     const res = mockRes();
-    await handler({ method: 'POST', query: {}, headers: {} }, res);
+    await handler({ method: 'PUT', query: {}, headers: {} }, res);
     expect(res.statusCode).toBe(405);
+  });
+  it('Ask ayna (POST) needs the same sign-in and says when AI isn\u2019t configured', async () => {
+    const { default: handler } = await import('./partner-studio.js');
+    const post = async (body, token) => { const res = mockRes(); await handler({ method: 'POST', query: {}, body, headers: token ? { authorization: `Bearer ${token}` } : {} }, res); return res; };
+    expect((await post({ brand: 'Demo Brand', question: 'How am I doing?' })).statusCode).toBe(401);
+    expect((await post({ brand: 'Demo Brand', question: 'How am I doing?' }, 'tok-member')).statusCode).toBe(403);
+    expect((await post({ brand: 'Demo Brand', question: '' }, 'tok-admin')).statusCode).toBe(400);
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    expect((await post({ brand: 'Demo Brand', question: 'How am I doing?' }, 'tok-admin')).statusCode).toBe(503);
   });
   it('brand preview shows own activity and every competitor product by name (Nov 29: no combined rows)', async () => {
     holder.snap = { ...fixtureSnapshot(), catalog: [
