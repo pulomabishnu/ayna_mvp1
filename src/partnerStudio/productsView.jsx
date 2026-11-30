@@ -15,6 +15,7 @@ import { CohortNotice } from './privacyView.jsx';
 import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definitions.js';
 import { rangeOf, filterSummary } from './engine/filters.js';
 
+const FEW = { text: 'Too few views to compare', dir: 'flat' };
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 const pct = (v) => (v == null ? 'N/A' : `${v}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
@@ -100,6 +101,8 @@ export function Products({ data, b, go }) {
   const [q, setQ] = useState('');
   const range = rangeOf(data);
   const x = useMemo(() => compareSet(data.catalog, brand), [data.catalog, brand]);
+  // Under 30 product views an above/below-average badge would read as a result; say so instead.
+  const few = x.tot.opened > 0 && x.tot.opened < SMALL;
   if (activityHidden(data)) return <div className="ps-bento"><CohortNotice data={data} name={name} go={go} /></div>;
   if (!x.mine.length) return <Empty title="None of your products match these filters">Pick another category or product, or reset the filters.</Empty>;
   const myCats = new Set(x.mine.map((p) => p.category));
@@ -135,9 +138,9 @@ export function Products({ data, b, go }) {
       <p className="ps-context"><b>{filterSummary(data)}</b> · {x.products.length} products from {x.brandCount} brands · team and bots excluded</p>
       <div className="ps-bento">
         <div className="b-12 ps-kpirow">
-        <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={few ? FEW : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.detail} value={String(x.tot.detail)} den="Full page on the ayna website" info={DEF.detail} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
