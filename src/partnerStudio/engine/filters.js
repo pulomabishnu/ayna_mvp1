@@ -91,3 +91,15 @@ export function filterSummary(data) {
   if (f.compare === 'partners') parts.push('compared with brand partners');
   return parts.join(' · ');
 }
+
+const MONTH_SHORT = { 8: 'Aug (from Aug 29)', 9: 'Sep', 10: 'Oct', 11: 'Nov' };
+/** The brand's own totals for the month before the selected one, or null (last-3-months view, or no earlier month). */
+export function previousMonth(data, products) {
+  const id = data?.period?.id;
+  if (!id || id === 'all') return null;
+  const prev = String(Number(id) - 1);
+  if (!MONTH_SHORT[prev]) return null;
+  const t = { label: MONTH_SHORT[prev], seen: 0, opened: 0, buy: 0 };
+  for (const p of products || []) { const m = p.months?.[prev]; if (m) { t.seen += m.seen || 0; t.opened += m.opened || 0; t.buy += m.buy || 0; } }
+  return t;
+}
