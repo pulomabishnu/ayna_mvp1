@@ -15,6 +15,14 @@ export const EDIT_FIELDS = [
   { key: 'stores', label: 'Where to buy', has: (f) => (f.stores || []).length > 0, current: (f) => ((f.stores || []).length ? f.stores.join(', ') : null), hint: 'Stores that carry it, separated by commas.', rows: 1 },
 ];
 
+/** Safety facts the matching engine asks for before it can match shoppers who give safety answers. Codes match src/matching/score.js. */
+export const SAFETY_FIELDS = [
+  { key: 'allergen_info', label: 'Allergen information', hint: 'Common allergens it contains or is free from (for example latex, fragrance, nuts, soy), as on the label.' },
+  { key: 'pregnancy_info', label: 'Pregnancy safety', hint: 'What the label or your medical team says about use in pregnancy.' },
+  { key: 'breastfeeding_info', label: 'Breastfeeding safety', hint: 'What the label or your medical team says about use while breastfeeding.' },
+  { key: 'interaction_info', label: 'Medicine interactions', hint: 'Known interactions with medicines, or "none known", with the source.' },
+];
+
 /** Every category in the catalog, for cross-tagging. */
 export function categoryOptions(catalog) {
   const ids = [...new Set((catalog || []).filter((p) => !p.aggregate).map((p) => p.category).filter(Boolean))];
@@ -24,7 +32,8 @@ export function categoryOptions(catalog) {
 /** The message sent to the ayna team: only fields the brand filled in, plus category changes. */
 export function editMessage(product, values, { categories = [], current = [] } = {}) {
   const lines = [];
-  for (const f of EDIT_FIELDS) {
+  if (values?.confirm) lines.push('Confirmed: the facts on ayna match our product page today.');
+  for (const f of [...EDIT_FIELDS, ...SAFETY_FIELDS]) {
     const v = String(values?.[f.key] ?? '').trim();
     if (v) lines.push(`${f.label}: ${v}`);
   }
