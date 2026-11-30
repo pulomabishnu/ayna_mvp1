@@ -5,7 +5,9 @@ import { C } from './chartColors.js';
 import { ENG_STAGES, ENG_RANGE, brandEngagement, productEngagement } from './engine/engagement.js';
 
 /** Plain-language read of the page: at most three short lines. */
-export function Insights({ items, title = 'Summary', className = '' }) {
+export function Insights({ items, title = 'Summary', className = '', show = false }) {
+  // Off by default: the numbers and next steps already say this. Kept for the brief and AI context.
+  if (!show) return null;
   return (
     <section className={`ps-card ps-tile ps-summary ${className}`} aria-label={title}>
       <h2 className="ps-tile-title">{title}</h2>
