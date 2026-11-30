@@ -116,20 +116,19 @@ function SignIn({ onDone, switching }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <button type="button" className="ps-btn ps-btn--ink" onClick={google} disabled={Boolean(busy)} style={{ justifyContent: 'center', width: '100%' }}>{busy === 'google' ? 'Opening Google…' : 'Continue with Google'}</button>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <input type="email" autoComplete="email" required placeholder="you@aynahealth.co" aria-label="Work email" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
+        <input type="email" autoComplete="email" required placeholder="you@yourbrand.com" aria-label="Work email" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
         <input type="password" autoComplete="current-password" required placeholder="Password" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
         <button type="submit" className="ps-btn" disabled={Boolean(busy)} style={{ justifyContent: 'center', width: '100%' }}>{busy === 'email' ? 'Signing in…' : 'Sign in with email'}</button>
       </form>
       {error ? <p className="ps-small" role="alert" style={{ color: '#3e2723', fontWeight: 700 }}>{error}</p> : null}
-      <p className="ps-small ps-muted">You’ll stay on this page.</p>
     </div>
   );
 }
 
 function Gate({ status, denied, onSignedIn }) {
   const copy = {
-    401: ['Sign in to Partner Studio', 'Use your @aynahealth.co account.'],
-    403: ['Private preview', 'Partner Studio is open to the ayna team while Phase 1 is reviewed. Brand access comes next.'],
+    401: ['Sign in to Partner Studio', 'Use the email ayna invited you with.'],
+    403: ['No access yet', 'This account isn’t set up for Partner Studio yet.'],
     404: ['Not available yet', 'Partner Studio is switched off here.'],
     503: ['No benchmark yet', 'The first benchmark run hasn’t been built for this deploy. It runs during the build when Partner Studio is switched on.'],
     error: ['Couldn’t load', 'Something went wrong loading the benchmark. Try again in a minute.'],
