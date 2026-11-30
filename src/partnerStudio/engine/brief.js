@@ -17,15 +17,15 @@ export function buildBrief(data, b, actionState = {}) {
   const d = discoveryFor(data.catalog, brand);
   const r = readinessFor(b);
   const recs = recommendationsFor(data.categories, brand);
-  const actions = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done').slice(0, 3);
+  const actions = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
   const bestCat = [...s.categories].sort((x, y) => (y.myShare || 0) - (x.myShare || 0))[0] || null;
   return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data), range: rangeOf(data) };
 }
 
 export function briefText(x) {
-  const activity = x.hidden ? ['Real activity in the ayna app', '- Private: too few different people behind these numbers', ''] : [
-    'Real activity in the ayna app',
+  const activity = x.hidden ? ['Real activity on ayna', '- Private: too few different people behind these numbers', ''] : [
+    'Real activity on ayna',
     `- Product views: ${x.s.tot.opened}`,
     `- Clicks to retailer: ${x.s.tot.buy} (clicks, not purchases)`,
     `- Website page views: ${x.s.tot.detail}`,
