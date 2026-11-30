@@ -28,7 +28,7 @@ export function Inbox({ fetcher = fetch, brand }) {
     } catch { setError('Couldn’t update that response. Try again.'); }
   };
   return (
-    <Panel className="b-12" id="ib" title="Brand responses" info="Notes, links and files brands sent from their action plan. Files open through links that expire after an hour." right={<label className="ps-check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> All brands</label>}>
+    <Panel className="b-12" id="ib" analyze={false} title="Brand responses" info="Notes, links and files brands sent from their action plan. Files open through links that expire after an hour." right={<label className="ps-check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> All brands</label>}>
       {error ? <p className="ps-small" role="alert">{error}</p> : null}
       {rows && !rows.length ? <Empty title="No responses yet">When a brand sends a response from its action plan, it shows up here.</Empty> : null}
       {rows?.length ? (
