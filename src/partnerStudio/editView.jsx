@@ -11,6 +11,9 @@ const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).t
 export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
   const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
+  // Products ayna needs something for come first in the list and are picked by default.
+  const heldFor = (sku) => { const o = new Set(); for (const c of b.categories || []) for (const sk of c.skus || []) if (sk.sku === sku) for (const k of Object.keys(sk.missing || {})) o.add(k); return [...o]; };
+  mine.sort((x, y) => heldFor(y.id).length - heldFor(x.id).length);
   const [id, setId] = useState(mine[0]?.id || '');
   const [values, setValues] = useState({});
   const [cats, setCats] = useState(null);
@@ -43,7 +46,7 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
   return (
     <div className="ps-bento">
-      <Panel className="b-4" id="ed-pick" title="Your products" info="Choose a product to update. Missing fields are the ones shoppers and similar listings most often have.">
+      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Choose a product to update. Missing fields are the ones shoppers and similar listings most often have.">
         <ul className="ps-ed-list">
           {mine.map((x) => {
             const f = x.facts || {};
@@ -52,39 +55,27 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
               <li key={x.id}>
                 <button type="button" className={`ps-ed-item${x.id === p.id ? ' is-on' : ''}`} aria-pressed={x.id === p.id} onClick={() => pick(x.id)}>
                   <span>{short(x.name, brand)}</span>
-                  <small>{filled} of {EDIT_FIELDS.length} fields on file</small>
+                  <small>{heldFor(x.id).length ? `Missing: ${heldFor(x.id).map((k) => SAFETY_FIELDS.find((f) => f.key === k)?.label || k).join(', ').toLowerCase()}` : `${filled} of ${EDIT_FIELDS.length} fields on file`}</small>
                 </button>
               </li>
             );
           })}
         </ul>
       </Panel>
-      <Panel className="b-8" id="ed-form" title={`Edit product information: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
+      <Panel className="b-8" id="ed-form" analyze={false} title={`Edit product information: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
         <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
           {overdue || Object.keys(held).length ? (
             <div className="ps-ed-todo" role="note">
               <b>What ayna needs for this product</b>
               <ul>
-                {Object.entries(held).map(([k, n]) => <li key={k}>{SAFETY_FIELDS.find((f) => f.key === k)?.label || k}: holds it back in {n} simulated shopping scenarios. Fill it in below.</li>)}
-                {overdue ? <li>The facts are due for a re-check. If nothing changed, tick the box below.</li> : null}
+                {Object.entries(held).map(([k, n]) => <li key={k}>{SAFETY_FIELDS.find((f) => f.key === k)?.label || k}: missing. Held back in {n} simulated scenarios.</li>)}
+                {overdue ? <li>Facts due for re-check. Nothing changed? Tick the box below.</li> : null}
               </ul>
             </div>
           ) : null}
-          <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed: the facts on ayna match our product page today</label>
-          {EDIT_FIELDS.map((f) => {
-            const on = f.has(facts);
-            const cur = f.current ? f.current(facts) : null;
-            return (
-              <label key={f.key} className="ps-ed-field">
-                <span className="ps-ed-lab">{f.label} <span className={`ps-ed-status ${on ? 'is-on' : 'is-off'}`}>{on ? (cur ? `On file: ${cur}` : 'On file') : 'Missing'}</span></span>
-                {f.rows > 1
-                  ? <textarea rows={f.rows} value={values[f.key] || ''} placeholder={on ? `New ${f.label.toLowerCase()}, only if it changed` : f.hint} onChange={(e) => set(f.key, e.target.value)} />
-                  : <input type="text" value={values[f.key] || ''} placeholder={on ? `New ${f.label.toLowerCase()}, only if it changed` : f.hint} onChange={(e) => set(f.key, e.target.value)} />}
-              </label>
-            );
-          })}
+          <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label>
           <fieldset className="ps-ed-safety">
-            <legend className="ps-ed-lab">Safety facts for matching <span className="ps-small ps-muted">Shoppers who give safety answers (allergies, pregnancy, breastfeeding, medicines) are matched only to products with these on file.</span></legend>
+            <legend className="ps-ed-lab">Safety facts for matching <span className="ps-small ps-muted">Needed to match shoppers with allergies, pregnancy, breastfeeding or medicines.</span></legend>
             {SAFETY_FIELDS.map((f) => (
               <label key={f.key} className="ps-ed-field">
                 <span className="ps-ed-lab">{f.label} {held[f.key] ? <span className="ps-ed-status is-off">Needed for matching</span> : null}</span>
@@ -92,6 +83,18 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
               </label>
             ))}
           </fieldset>
+          {EDIT_FIELDS.map((f) => {
+            const on = f.has(facts);
+            const cur = f.current ? f.current(facts) : null;
+            return (
+              <label key={f.key} className="ps-ed-field">
+                <span className="ps-ed-lab">{f.label} <span className={`ps-ed-status ${on ? 'is-on' : 'is-off'}`}>{on ? (cur ? `On file: ${cur}` : 'On file') : 'Missing'}</span></span>
+                {f.rows > 1
+                  ? <textarea rows={f.rows} value={values[f.key] || ''} placeholder={on ? 'Only if it changed' : f.hint} onChange={(e) => set(f.key, e.target.value)} />
+                  : <input type="text" value={values[f.key] || ''} placeholder={on ? 'Only if it changed' : f.hint} onChange={(e) => set(f.key, e.target.value)} />}
+              </label>
+            );
+          })}
           <fieldset className="ps-ed-cats">
             <legend className="ps-ed-lab">Categories <span className="ps-small ps-muted">Tick every category shoppers should find this product in.</span></legend>
             <div className="ps-ed-chips">
