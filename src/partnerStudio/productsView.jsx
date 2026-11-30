@@ -67,7 +67,7 @@ function Scatter({ points, xMid, yMid, highlight, onPick }) {
   const xTicks = LOG_TICKS.filter((t) => t <= maxV * 1.15);
   const axis = { fontSize: 11, fill: 'rgba(62,39,35,.7)' };
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="ps-quad" role="img" aria-label={`${points.length} products by ${NAME.opened} and ${NAME.ctr}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="ps-quad" role="group" aria-label={`${points.length} products by ${NAME.opened} and ${NAME.ctr}`}>
       {yTicks.map((t) => <line key={`g${t}`} x1={pad.l} x2={W - pad.r} y1={Y(t)} y2={Y(t)} stroke="rgba(62,39,35,.08)" />)}
       {yTicks.map((t) => <text key={`y${t}`} x={pad.l - 8} y={Y(t) + 4} textAnchor="end" {...axis}>{Math.round(t)}%</text>)}
       {xTicks.map((t) => <text key={`x${t}`} x={X(t)} y={H - pad.b + 18} textAnchor="middle" {...axis}>{t}</text>)}
@@ -141,12 +141,12 @@ export function Products({ data, b, go }) {
         <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={few ? FEW : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? FEW : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={few ? FEW : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.detail} value={String(x.tot.detail)} den="Full page on the ayna website" info={DEF.detail} calc={{ period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? 'Oct 28 to 31 only' : x.avg.seen == null ? '' : `Average competitor: ${x.avg.seen}`} info={DEF.seen} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
         {small ? <p className="ps-note b-12">Small numbers: fewer than {SMALL} product views, so one person can move a rate a lot. Read these as direction, not proof.</p> : null}
         <Panel className="b-8" id="pp-quad" title="Product views and click-through rate" info={`Each dot is one product. Further right = more ${NAME.opened.toLowerCase()} (log scale, so small numbers stay readable). Higher = a bigger share of viewers clicked to a retailer. Dashed lines are the averages of the products shown. ${DEF.ctr}`} right={<>
-          <ViewSwitch label="Show" views={[['all', 'All products'], ['cats', 'Your categories'], ['partners', 'Brand partners']]} value={show} onChange={(v) => { setShow(v); setHighlight(''); }} />
+          <ViewSwitch label="Show" views={[['all', 'All products'], ['cats', 'Your categories'], ['partners', 'ayna partners']]} value={show} onChange={(v) => { setShow(v); setHighlight(''); }} />
           <select className="ps-select ps-select--sm" aria-label="Highlight a brand" value={highlight} onChange={(e) => setHighlight(e.target.value)}>
             <option value="">Highlight a brand</option>
             {brandsInChart.map((br) => <option key={br} value={br}>{br}</option>)}
@@ -155,7 +155,7 @@ export function Products({ data, b, go }) {
           <Scatter points={chartPool.map((p) => ({ ...p, label: p.you ? short(p.name, name) : short(p.name, p.brand) }))} xMid={xMid} yMid={yMid} highlight={highlight} onPick={setPick} />
           <div className="ps-legend">
             <span><i style={{ background: C.you }} />{name} (you)</span>
-            <span><i style={{ background: C.pink }} />ayna brand partners</span>
+            <span><i style={{ background: C.pink }} />ayna partners</span>
             <span><i style={{ background: C.rival }} />Other brands</span>
             {highlight ? <span><i style={{ background: C.skyText }} />{highlight}</span> : null}
             <span className="ps-muted">{chartPool.length} products, {active.length} with views</span>
@@ -185,12 +185,12 @@ export function Products({ data, b, go }) {
           ]} />
         </Panel>
         <NextSteps className="b-7" title="Next steps" actions={steps} onGo={go} />
-        <Panel className="b-12" id="pp-all" title="Every product compared" info="All products with at least one product view in this view, every brand by name. Your products are highlighted; ayna brand partners are tagged. Partnering never changes rankings." right={<>
+        <Panel className="b-12" id="pp-all" title="Every product compared" info="All products with at least one product view in this view, every brand by name. Your products are highlighted; ayna partners are tagged. Partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search product or brand" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['15', 'Top 15'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
           <SortTable key={`${topN}-${q}`} rows={all} rowClass={(p) => (p.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
-            { key: 'label', label: 'Product', render: (p) => <>{p.name}{p.partner && !p.you ? <span className="ps-tag">Brand partner</span> : null}</> },
+            { key: 'label', label: 'Product', render: (p) => <>{p.name}{p.partner && !p.you ? <span className="ps-tag">ayna partner</span> : null}</> },
             { key: 'brand', label: 'Brand', render: (p) => (p.you ? `${p.brand} (you)` : p.brand) },
             { key: 'category', label: 'Category', render: (p) => nice(p.category) },
             { key: 'opened', label: NAME.opened, num: true },
