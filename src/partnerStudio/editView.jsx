@@ -1,6 +1,6 @@
 /* Edit product information: brands send changes to their product facts and category
    tags. The ayna team checks each change before it goes live (see engine/productEdit.js). */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Empty } from './ui.jsx';
 import { Panel } from './charts.jsx';
 import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
@@ -8,13 +8,19 @@ import { accessTokenFromBrowser } from './auth.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
-export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
+export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
   const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
   // Products ayna needs something for come first in the list and are picked by default.
   const heldFor = (sku) => { const o = new Set(); for (const c of b.categories || []) for (const sk of c.skus || []) if (sk.sku === sku) for (const k of Object.keys(sk.missing || {})) o.add(k); return [...o]; };
   mine.sort((x, y) => heldFor(y.id).length - heldFor(x.id).length);
-  const [id, setId] = useState(mine[0]?.id || '');
+  const [id, setId] = useState((focus?.sku && mine.some((x) => x.id === focus.sku) ? focus.sku : mine[0]?.id) || '');
+  // Opened from an action: scroll to the exact field and put the cursor in it.
+  useEffect(() => {
+    if (!focus?.field) return;
+    const el = document.getElementById(`ed-${focus.field}`);
+    if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); }
+  }, [focus?.field, focus?.sku]);
   const [values, setValues] = useState({});
   const [cats, setCats] = useState(null);
   const [state, setState] = useState('');
@@ -79,7 +85,7 @@ export function EditInfo({ data, b, fetcher = (...a) => fetch(...a) }) {
             {SAFETY_FIELDS.map((f) => (
               <label key={f.key} className="ps-ed-field">
                 <span className="ps-ed-lab">{f.label} {held[f.key] ? <span className="ps-ed-status is-off">Needed for matching</span> : null}</span>
-                <textarea rows={2} value={values[f.key] || ''} placeholder={f.hint} onChange={(e) => set(f.key, e.target.value)} />
+                <textarea id={`ed-${f.key}`} className={focus?.field === f.key && held[f.key] ? 'is-focus' : ''} rows={2} value={values[f.key] || ''} placeholder={f.hint} onChange={(e) => set(f.key, e.target.value)} />
               </label>
             ))}
           </fieldset>
