@@ -69,7 +69,7 @@ export function Brief({ data, b, actionState }) {
           </>
         )}
         <section className="ps-brief-sec">
-          <h3>Product information</h3>
+          <h3>Product status</h3>
           <p>{x.r.score != null ? `Checks passed: ${x.r.score}%.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${(GAP_NAME[g.key] || g.label).toLowerCase()} (${g.products.length} ${g.products.length === 1 ? 'product' : 'products'})`).join(', ')}.` : 'No open gaps.'}</p>
         </section>
         <section className="ps-brief-sec ps-brief-sim">
