@@ -221,3 +221,11 @@
 .ps .ps-headline { font-size: 16px; margin: 0; }
 .ps .ps-bento .b-kpi .ps-kpi .ps-kpi-den, .ps .ps-kpirow .ps-kpi .ps-kpi-den { color: rgba(62, 39, 35, .84); }
 .ps .ps-kpi .ps-kpi-den { opacity: 1; }
+
+/* A section that opens on demand (progressive disclosure for secondary detail). */
+.ps .ps-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; font-family: var(--ay-font-display); font-weight: 800; font-size: 20px; letter-spacing: -.02em; color: #3e2723; padding: 14px 4px; border-top: 1px solid rgba(62, 39, 35, .12); }
+.ps .ps-fold > summary::-webkit-details-marker { display: none; }
+.ps .ps-fold > summary::after { content: '+'; margin-left: auto; font-size: 22px; font-weight: 600; }
+.ps .ps-fold[open] > summary::after { content: '\2212'; }
+.ps .ps-fold[open] > summary { margin-bottom: 12px; }
+.ps .ps-fold > summary:focus-visible { outline: 2px solid #769ebe; outline-offset: 2px; border-radius: 8px; }
