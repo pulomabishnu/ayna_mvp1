@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { summarizeRun, comparable, shareSeries, changeSinceLast } from './history.js';
+import { summarizeRun, comparable, shareSeries, changeSinceLast, alertsFor } from './history.js';
 
 const snap = {
   categories: [{
@@ -47,5 +47,22 @@ describe('shareSeries and changeSinceLast', () => {
   });
   it('treats a brand with no slots as 0%', () => {
     expect(shareSeries([run('r1', '2026-11-13', 5, 100)], 'cat', 'Z').points[0].value).toBe(0);
+  });
+});
+
+describe('alertsFor', () => {
+  const run = (at, products, brands) => ({ ...V, createdAt: at, summary: { categories: { pad: { slots: 10, scenarios: 5, brands } }, products } });
+  it('lists competitor price changes, new and removed products in your categories, and share moves', () => {
+    const before = run('2026-11-20', { a: ['Rival', 'pad', 10, 'Rival Pads'], b: ['Gone Co', 'pad', 5, 'Old Pad'], m: ['Me', 'pad', 8, 'My Pad'] }, { Me: 2 });
+    const now = run('2026-11-27', { a: ['Rival', 'pad', 9, 'Rival Pads'], c: ['New Co', 'pad', 7, 'New Pad'], m: ['Me', 'pad', 9, 'My Pad'], x: ['Other', 'cup', 1, 'Cup'] }, { Me: 3 });
+    const t = alertsFor([before, now], 'Me', { categories: ['pad'] }).map((a) => a.text);
+    expect(t).toContain('Rival Pads: price lowered from $10.00 to $9.00');
+    expect(t).toContain('New similar product: New Co New Pad');
+    expect(t).toContain('No longer listed: Gone Co Old Pad');
+    expect(t).toContain('Your simulated selection share rose from 20% to 30%');
+    expect(t.some((x) => /My Pad|Cup/.test(x))).toBe(false);
+  });
+  it('is empty with fewer than two runs', () => {
+    expect(alertsFor([], 'Me')).toEqual([]);
   });
 });
