@@ -603,8 +603,15 @@ export function Losses({ data, b, cat, setCat, go }) {
     top ? `Top reason: ${top.short.toLowerCase()} (${top.n} of ${totalLost}).` : 'No losses recorded.',
     f.insufficient_info ? `${f.insufficient_info} scenarios on hold: ${missingText} missing. Quickest fix.` : null,
     f.excluded ? `${f.excluded} scenarios excluded by product rules.` : null,
-    f.sources && f.eligible_lost ? `${f.sources.engine} of ${f.eligible_lost} reasons were logged by the matching engine itself; the rest come from comparing match scores with the selected products.` : null,
+    skus.some((s) => !s.selected) ? `${skus.filter((s) => !s.selected).length} of ${skus.length} products were never selected. See the steps for why.` : null,
   ].filter(Boolean).slice(0, 3);
+  // Product-level steps: the brand total can look fine while one product is held back, excluded or never selected.
+  const pn = (s) => shortName(s.name, b.displayName || b.brand);
+  const productSteps = [
+    ...(!f.insufficient_info ? skus.filter((s) => s.insufficient_info).map((s) => ({ text: `Add ${Object.keys(s.missing || {}).map((k) => missingFact(k).toLowerCase()).join(' and ') || 'the missing fact'} for ${pn(s)}`, note: `Held back in ${s.insufficient_info} scenarios.`, go: 'edit' })) : []),
+    ...skus.filter((s) => s.excluded && !s.selected && !s.eligible_lost).map((s) => ({ text: `${pn(s)} was excluded by ayna’s product rules`, note: `In all ${s.excluded} scenarios it was considered for. Check its category and who it’s for are right.`, go: 'edit' })),
+    ...skus.filter((s) => !s.selected && s.eligible_lost).map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { text: `${pn(s)} was never selected`, note: r ? `Main reason: ${(LOSS[r[0]]?.label || r[0]).toLowerCase()} (${r[1]} of ${s.eligible_lost}).` : `Eligible in ${s.eligible_lost} scenarios.` }; }),
+  ];
   const actions = [
     ...(f.insufficient_info ? [{ text: holdAction, note: `${f.insufficient_info} scenarios on hold. Needed to match shoppers with allergies, pregnancy or medicines.`, go: 'edit' }] : []),
     ...reasons.filter((r) => r.fix && r.id !== 'insufficient_info').slice(0, 2).map((r) => {
@@ -614,6 +621,7 @@ export function Losses({ data, b, cat, setCat, go }) {
       const text = pn && LOSS_STEP[r.id] ? LOSS_STEP[r.id](pn) : LOSS_ACTION[r.id];
       return { text, note: `${r.label}: ${r.n} scenarios.`, go: r.id === 'budget' ? undefined : 'edit' };
     }),
+    ...productSteps,
     ...(sims.some((s) => s.after.inclusion.num > s.before.inclusion.num) ? [{ text: 'See the price test before changing price', note: 'Simulated.' }] : []),
   ].slice(0, 4);
   return (
@@ -690,14 +698,16 @@ export function Competitors({ b, data }) {
     return base.length >= 3 ? base : [...base, sku];
   });
   const filled = fieldsFilled(data?.catalog);
+  const facts = Object.fromEntries((data?.catalog || []).filter((p) => p.facts).map((p) => [p.id, p.facts]));
   const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never');
   const attrs = [
     ['Brand', (x, j) => (j === 0 ? b.displayName || b.brand : x.brand)],
     ['Price', (x) => money(x.price)],
-    ['Materials or ingredients', (x) => (x.materials === 'complete' ? 'Complete' : 'Unknown')],
-    ['Use instructions', (x) => (x.instructions === 'present' ? 'Complete' : 'Incomplete')],
+    // Listing facts from the catalog win over the review card, so this table agrees with Listing fields.
+    ['Ingredients or materials', (x) => { const f = facts[x.sku]; const v = typeof f?.ingredients === 'boolean' ? f.ingredients : x.materials === 'complete'; return v ? 'Listed' : 'Missing'; }],
+    ['How to use', (x) => { const f = facts[x.sku]; const v = typeof f?.howToUse === 'boolean' ? f.howToUse : x.instructions === 'present'; return v ? 'Listed' : 'Missing'; }],
     ['Regulatory record', (x) => x.regulatory || 'Unknown'],
-    ['Claims on the product page', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.length : x.claims || 'Not researched yet'; }],
+    ['Claims on the product page', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.length : x.claims || 'Not checked yet'; }],
     ['Claims backed by a product study', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.filter((c) => c.backing === 'product_study').length : x.direct; }],
     ['Listing fields filled', (x) => (filled[x.sku] != null ? `${filled[x.sku]}%` : x.completeness == null ? 'N/A' : `${x.completeness}%`)],
     ['Facts last confirmed', (x) => day(x.lastVerified)],
@@ -706,6 +716,7 @@ export function Competitors({ b, data }) {
     <>
       <section className="ps-card" aria-labelledby="co-h">
         <CardHead id="co-h" icon="competitors" title="Side-by-side with competitors" info="Products of the same type, closest in price first. Tap to pick up to three. Public information only." right={<ProductPicker items={comps} value={i} onChange={(k) => { setI(k); setPicked(null); }} />} />
+        <p className="ps-small ps-muted">Pick up to 3 products to compare. Dark = shown below.</p>
         <div className="ps-pills" role="group" aria-label="Competitors to compare">
           {row.peers.map((p) => (
             <button key={p.sku} type="button" className="ps-pill" aria-pressed={chosen.includes(p.sku)} disabled={!chosen.includes(p.sku) && chosen.length >= 3} onClick={() => toggle(p.sku)}>
