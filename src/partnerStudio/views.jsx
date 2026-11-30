@@ -423,12 +423,12 @@ function NeedWhy({ meta, b, c, need, col, budget, format, onClose }) {
           <div className="ps-why-ex"><b>{examples[0].label}</b><span>{examples[0].detail}</span><small>Selected instead: {examples[0].placed.join(', ') || 'nothing qualified'}</small></div>
         </section>
       ) : null}
-      <p className="ps-small ps-muted">Simulated shopping scenarios run through ayna’s matching engine. Not actual customer activity, sales or clinical suitability.</p>
+      <p className="ps-small ps-muted">Simulated. Not real shoppers, sales or clinical suitability.</p>
     </Drawer>
   );
 }
 
-export function Share({ data, b, cat, setCat }) {
+export function Share({ data, b, cat, setCat, go }) {
   const c = b.categories.find((x) => x.id === cat) || b.categories[0];
   const meta = data.categories.find((x) => x.id === c?.id);
   const [need, setNeed] = useState('');
@@ -459,7 +459,7 @@ export function Share({ data, b, cat, setCat }) {
   const shortDay = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const trendPoints = series.points.length ? series.points.map((pt) => ({ label: shortDay(pt.createdAt), value: pt.value ?? 0 })) : [{ label: updatedOn(data), value: ex.slotShare.pct ?? 0 }];
   const findings = [
-    me.slots ? `#${me.rank} of ${ex.brands.length} brands, ${ex.slotShare.pct ?? 0}% of slots. ${ex.brands[0]?.you ? 'You lead.' : `${ex.brands[0]?.brand} leads (${ex.brands[0]?.share}%).`}` : `Not in any top 3 yet. ${ex.brands[0]?.brand} leads (${ex.brands[0]?.share}%).`,
+    me.slots ? `#${me.rank} of ${ex.brands.filter((x) => x.slots).length} brands with a selection, ${ex.slotShare.pct ?? 0}% of filled spots. ${ex.brands[0]?.you ? 'You lead.' : `${ex.brands[0]?.brand} leads (${ex.brands[0]?.share}%).`}` : `Not in any top 3 yet. ${ex.brands[0]?.brand} leads (${ex.brands[0]?.share}%).`,
     delta && !filtered ? `${delta.pp > 0 ? '+' : ''}${delta.pp} points since ${shortDay(delta.since)}.` : null,
     `Eligible in ${ex.eligibleToPlaced.den} of ${ex.scenarios} scenarios, selected in ${ex.eligibleToPlaced.num}.`,
     ex.slots < ex.scenarios * (meta.k || 3) ? `${ex.slots} of ${ex.scenarios * (meta.k || 3)} possible spots were filled; some scenarios had fewer than 3 products that met the rules.` : null,
@@ -467,9 +467,8 @@ export function Share({ data, b, cat, setCat }) {
     absent.length ? `Never picked for: ${absent.join(', ')}.` : null,
   ];
   const actions = [
-    { text: 'See why you weren’t selected', note: 'Why products miss breaks down every unselected scenario by reason.' },
-    ...(absent.length ? [{ text: `Check whether a product of yours is made for ${absent[0].toLowerCase()}.`, note: 'If it is, make sure its listing says so plainly.' }] : []),
-    { text: 'Treat this as a simulation, not sales', note: 'Simulated selection share is never retail market share, purchase share or clinical effectiveness.' },
+    { text: 'See why you weren’t picked', note: 'Every miss, by reason.', go: 'losses' },
+    ...(absent.length ? [{ text: `Made for ${absent[0].toLowerCase()}? Say so in the listing.`, note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
   ];
   return (
     <>
@@ -492,7 +491,7 @@ export function Share({ data, b, cat, setCat }) {
           </select>
         </label>
         {filtered ? <button type="button" className="ps-link" onClick={() => { setNeed(''); setBudget(''); setFormat(''); }}>Clear filters</button> : null}
-        <SyntheticBadge text="Simulation: synthetic shopping scenarios, not actual activity or sales" />
+        <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? 'N/A' : `${ex.slotShare.pct}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the simulated scenarios. Scenarios with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${ex.brands[0].share}%` } : null} /></div>
@@ -506,7 +505,7 @@ export function Share({ data, b, cat, setCat }) {
         </Panel>
         <div className="b-5 ps-stack-col ps-col12">
           <Insights items={findings} />
-          <NextSteps actions={actions} />
+          <NextSteps actions={actions} onGo={go} />
         </div>
         <Panel className="b-12" id="sh-alt" title={{ need: 'Share by health need', heat: 'Need × budget', dist: 'Distribution of slots', trend: 'Over time' }[view]} right={<ViewSwitch views={[['need', 'By need'], ['heat', 'Heatmap'], ['dist', 'Distribution'], ['trend', 'Trend']]} value={view} onChange={setView} />} info="Tap any cell to see why.">
           {view === 'need' ? <Matrix corner="Health need" rows={needGroups.map((g) => ({ key: g.label, label: g.label }))} cols={needGroups[0]?.items.map((it) => ({ key: it.name, label: it.name, sub: it.you ? 'You' : '', you: it.you })) || []} cell={(r, col) => { const it = needGroups.find((g) => g.label === r.key).items.find((x) => x.name === col.key); const open = () => setWhy({ need: r.key, col: col.key }); if (it.value == null) return { text: 'N/A', color: C.missing, title: 'No product was recommended for this need', onClick: open }; const v = it.value; return { onClick: open, text: `${Math.round(v)}%`, color: v ? (it.you ? (v < 34 ? '#fcdcee' : C.pink) : (v < 34 ? C.rival2 : v < 67 ? '#a3bfd6' : C.rival)) : C.missing, title: `${col.key}: ${v}% of slots for ${r.key}. Tap to see why.` }; }} legend={[{ key: 'y', label: 'You (deeper is more)', color: C.pink }, { key: 'r', label: 'Competitors', color: C.rival }]} /> : null}
@@ -521,7 +520,7 @@ export function Share({ data, b, cat, setCat }) {
           { key: 'brand', label: 'Brand' },
           { key: 'slots', label: 'Selections', num: true },
           { key: 'share', label: 'Share', num: true, render: (p) => (p.share == null ? 'N/A' : `${p.share}%`) },
-          { key: 'eligible', label: 'Eligible scenarios', num: true, render: (p) => (p.eligible == null ? '–' : p.eligible) },
+          { key: 'eligible', label: 'Your eligible scenarios', num: true, render: (p) => (p.eligible == null ? '' : p.eligible) },
         ]} />
       </Panel>
       </div>
@@ -570,8 +569,8 @@ export function Losses({ data, b, cat, setCat, go }) {
   const missingCodes = Object.keys(missingBy).sort((x, y) => missingBy[y] - missingBy[x]);
   const missingText = missingCodes.length ? missingCodes.map((k) => missingFact(k).toLowerCase()).join(' and ') : 'a product fact';
   const holdAction = missingCodes.length && missingCodes.every((k) => !brandCanFix(k))
-    ? 'Nothing to send: ayna’s clinician review is in progress.'
-    : `Send ${missingText} for the products below, in Edit product information.`;
+    ? 'No action needed: ayna review pending.'
+    : `Add ${missingText}`;
   const reasons = [
     ...f.reasons.map((r) => ({ id: r.id, n: r.n })),
     { id: 'insufficient_info', n: f.insufficient_info },
@@ -594,12 +593,12 @@ export function Losses({ data, b, cat, setCat, go }) {
   const findings = [
     `Selected in ${f.placed} of ${f.eligible} scenarios where you were eligible (${pctOf(f.placed, f.eligible) ?? 'N/A'}%).`,
     top ? `Top reason: ${top.short.toLowerCase()} (${top.n} of ${totalLost}).` : 'No losses recorded.',
-    f.insufficient_info ? `${f.insufficient_info} scenarios on hold because ${missingText} is missing. The quickest fix.` : null,
-    f.excluded ? `${f.excluded} scenarios excluded by configured product rules. Not something to change.` : null,
+    f.insufficient_info ? `${f.insufficient_info} scenarios on hold: ${missingText} missing. Quickest fix.` : null,
+    f.excluded ? `${f.excluded} scenarios excluded by product rules.` : null,
     f.sources && f.eligible_lost ? `${f.sources.engine} of ${f.eligible_lost} reasons were logged by the matching engine itself; the rest come from comparing match scores with the selected products.` : null,
   ].filter(Boolean).slice(0, 3);
   const actions = [
-    ...(f.insufficient_info ? [{ text: holdAction, note: `Shoppers who give safety answers (allergies, pregnancy, medicines) are matched only when it is on file. Affects ${f.insufficient_info} simulated scenarios.`, go: 'edit' }] : []),
+    ...(f.insufficient_info ? [{ text: holdAction, note: `${f.insufficient_info} scenarios on hold. Needed to match shoppers with allergies, pregnancy or medicines.`, go: 'edit' }] : []),
     ...reasons.filter((r) => r.fix && r.id !== 'insufficient_info').slice(0, 2).map((r) => ({ text: LOSS_ACTION[r.id], note: `${r.label}: ${r.n} simulated scenarios.` })),
     ...(sims.some((s) => s.after.inclusion.num > s.before.inclusion.num) ? [{ text: 'Review the price test before changing price.', note: 'It is a hypothetical simulation, kept separate from real outcomes.' }] : []),
   ].slice(0, 4);
@@ -607,16 +606,16 @@ export function Losses({ data, b, cat, setCat, go }) {
     <>
       <div className="ps-filters" role="group" aria-label="Filters">
         <CategoryTabs cats={b.categories} cat={c} setCat={setCat} />
-        <SyntheticBadge text="Simulation: synthetic shopping scenarios, not actual activity or sales" />
+        <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Selected when eligible" calc={{ num: f.placed, den: f.eligible, unit: 'eligible scenarios', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? 'N/A' : `${pctOf(f.placed, f.eligible)}%`} den={`selected in ${f.placed} of ${f.eligible} eligible scenarios`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible scenarios" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} evaluated`} /></div>
         <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? `${top.n} of ${totalLost} unselected` : ''} info={top?.label} calc={top ? { num: top.n, den: totalLost, unit: 'unselected or held scenarios', source: f.sources ? `${f.sources.engine} reasons logged by the engine, ${f.sources.score} from score comparison` : 'ayna matching engine' } : undefined} /></div>
-        <div className="b-2"><Kpi tone="butter" icon="doc" label="On hold" value={String(f.insufficient_info)} den={f.insufficient_info ? `scenarios, ${missingText} missing` : 'no scenarios on hold'} /></div>
+        <div className="b-2"><Kpi tone="butter" icon="doc" label="On hold" value={String(f.insufficient_info)} den={f.insufficient_info ? `scenarios with none of your products eligible` : 'no scenarios on hold'} /></div>
         <div className="b-2"><Kpi tone="plain" icon="alert" label="Rule exclusions" value={String(f.excluded)} den="excluded by configured product rules" /></div>
         <Panel className="b-7" id="lo-rank" title="Why your products weren’t selected" info="One primary reason per unselected scenario, so the reasons add up to every scenario where you weren’t selected. Rule exclusions are shown for completeness and are not something to change.">
-          <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not something to change' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} unselected scenarios (need-matched scenarios minus selected)`} />
+          <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not fixable' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} unselected scenarios (need-matched scenarios minus selected)`} />
         </Panel>
         <div className="b-5 ps-stack-col ps-col12">
           <Insights items={findings} />
@@ -633,11 +632,12 @@ export function Losses({ data, b, cat, setCat, go }) {
           { key: 'name', label: 'Product' },
           { key: 'selected', label: 'Selected', num: true },
           { key: 'eligible_lost', label: 'Eligible but not selected', num: true },
-          { key: 'insufficient_info', label: 'On hold', num: true },
+          { key: 'insufficient_info', label: 'Held back', num: true },
           { key: 'fact', label: 'Fact missing', render: (r) => r.fact || '\u2013' },
           ...(skus.some((s) => s.excluded) ? [{ key: 'excluded', label: 'Rule exclusions', num: true }] : []),
           { key: 'top', label: 'Top reason', render: (r) => r.top || '–' },
         ]} />
+        {skus.length > 1 ? <p className="ps-small ps-muted">Per product: scenarios where that product was considered.</p> : null}
         <details className="ps-method" open={allEx} onToggle={(e) => setAllEx(e.currentTarget.open)}>
           <summary>Matching-engine results for selected synthetic scenarios ({f.examples.length})</summary>
           <div className="ps-table-wrap">
@@ -704,7 +704,7 @@ export function Competitors({ b, data }) {
             <tbody>{attrs.map(([label, fn]) => <tr key={label}><td><strong>{label}</strong></td>{cols.map((x, j) => <td key={x.sku} className={j === 0 ? 'is-you' : ''}>{String(fn(x, j))}</td>)}</tr>)}</tbody>
           </table>
         </div>
-        <p className="ps-small ps-muted">A competitor may hold private evidence ayna hasn’t seen. Brand-nominated competitors come in a later phase; the neutral benchmark stays fixed.</p>
+        <p className="ps-small ps-muted">Public information only.</p>
       </section>
     </>
   );
