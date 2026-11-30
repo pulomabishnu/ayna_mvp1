@@ -26,12 +26,12 @@ function nameMissing(a, cats, brand) {
   const where = heldSkus.length === 1 ? ` for ${strip(heldSkus[0].name)}` : heldSkus.length > 1 ? ` for ${heldSkus.length} products` : '';
   return {
     ...a,
-    // The SKU and field to open in Edit product information, so the action is one click from the fix.
+    // The SKU and field to open in Update product information, so the action is one click from the fix.
     sku: heldSkus[0]?.sku || null,
     field: codes[0],
     title: ayna ? 'ayna review pending' : `Add ${text}${where}`,
     issue: `Needed to match shoppers with allergies, pregnancy or medicines.${held.length > 1 ? ` Products: ${held.map(strip).join(', ')}.` : ''} Open the product to add it, with the label or another source.`,
-    action: ayna ? 'No action needed.' : `Add it in Edit product information.`,
+    action: ayna ? 'No action needed.' : `Add it in Update product information.`,
   };
 }
 export function groupActions(input, cats, brand) {
