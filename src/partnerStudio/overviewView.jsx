@@ -12,7 +12,6 @@ import { compareSet } from './engine/compare.js';
 import { groupActions } from './engine/actionGroups.js';
 import { activityHidden } from './engine/privacy.js';
 import { CohortNotice } from './privacyView.jsx';
-import { TrafficStrip } from './trafficView.jsx';
 import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definitions.js';
 import { rangeOf, filterSummary, previousMonth } from './engine/filters.js';
 import { readinessFor } from './engine/readiness.js';
@@ -58,8 +57,9 @@ function useSubmissions(brand, fetcher, on) {
 
 /** Product health at a glance: how many products are ready, what is holding the rest, and what is with ayna. */
 function ProductHealth({ r, rows, go }) {
+  // A due re-check is routine, not a gap: it gets its own line instead of making every product look not ready.
   const checked = r.products.filter((p) => p.score != null);
-  const ready = checked.filter((p) => p.score === 100).length;
+  const ready = checked.filter((p) => Object.entries(p.checks).every(([k, v]) => k === 'fresh' || v !== false)).length;
   const held = r.products.filter((p) => p.checks.engine === false).length;
   const due = r.products.filter((p) => p.checks.fresh === false).length;
   const gaps = r.products.filter((p) => p.checks.price === false || p.checks.materials === false || p.checks.instructions === false).length;
@@ -192,7 +192,6 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
             </table>
           ) : <p className="ps-small">The simulation covers period care, intimate care, and bladder and pelvic floor so far. {name}’s products aren’t in it yet.</p>}
         </Panel>
-        <TrafficStrip traffic={data.traffic} period={data.period} />
       </div>
       {sel ? (
         <Drawer title={short(sel.name, name)} onClose={() => setOpenId(null)}>
