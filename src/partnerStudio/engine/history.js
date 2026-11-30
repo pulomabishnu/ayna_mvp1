@@ -27,7 +27,47 @@ export function summarizeRun(snapshot) {
     }
     categories[c.id] = { slots, scenarios: (c.rows || []).length, brands };
   }
-  return { categories };
+  // Public catalog facts per product (brand, category, price), so the next run can say what changed.
+  const products = {};
+  for (const p of snapshot?.catalog || []) if (p?.id) products[p.id] = [p.brand || '', p.category || '', p.facts?.price ?? null, p.name || ''];
+  return Object.keys(products).length ? { categories, products } : { categories };
+}
+
+/**
+ * What changed between the last two runs, for one brand: competitor price changes and new
+ * or removed products in the brand's categories, and the brand's own selection share moves.
+ * Public catalog facts and synthetic results only. Returns [] until there are two runs.
+ */
+export function alertsFor(history, brand, { categories = [] } = {}) {
+  const runs = [...(history || [])].filter((h) => h?.summary).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (runs.length < 2) return [];
+  const [now, before] = runs;
+  const cats = new Set(categories);
+  const out = [];
+  const nm = (name, br) => (String(name).toLowerCase().startsWith(`${String(br).toLowerCase()} `) ? String(name).slice(String(br).length + 1) : name);
+  const A = now.summary.products || {};
+  const B = before.summary.products || {};
+  if (Object.keys(A).length && Object.keys(B).length) {
+    for (const [id, [br, cat, price, name]] of Object.entries(A)) {
+      if (!cats.has(cat) || br === brand) continue;
+      const was = B[id];
+      if (!was) { out.push({ kind: 'new', text: `New similar product: ${br} ${nm(name, br)}`, at: now.createdAt }); continue; }
+      if (price != null && was[2] != null && Math.abs(price - was[2]) >= 0.01) {
+        out.push({ kind: 'price', text: `${br} ${nm(name, br)}: price ${price < was[2] ? 'lowered' : 'raised'} from $${Number(was[2]).toFixed(2)} to $${Number(price).toFixed(2)}`, at: now.createdAt });
+      }
+    }
+    for (const [id, [br, cat, , name]] of Object.entries(B)) if (cats.has(cat) && br !== brand && !A[id]) out.push({ kind: 'gone', text: `No longer listed: ${br} ${nm(name, br)}`, at: now.createdAt });
+  }
+  if (comparable(now, before)) {
+    for (const [cid, c] of Object.entries(now.summary.categories || {})) {
+      const p = before.summary.categories?.[cid];
+      if (!p) continue;
+      const a = pct1(c.brands?.[brand] || 0, c.slots);
+      const b = pct1(p.brands?.[brand] || 0, p.slots);
+      if (a != null && b != null && Math.abs(a - b) >= 1) out.push({ kind: 'share', text: `Your simulated selection share ${a > b ? 'rose' : 'fell'} from ${b}% to ${a}%`, at: now.createdAt });
+    }
+  }
+  return out;
 }
 
 /** The versions that must match for two runs to be compared. */
