@@ -6,6 +6,7 @@ import { Panel } from './charts.jsx';
 import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
 import { listingString } from './engine/listingText.js';
 import { accessTokenFromBrowser } from './auth.js';
+import { ConfirmAll } from './readinessView.jsx';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
@@ -164,7 +165,8 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
   return (
     <div className="ps-bento">
-      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Choose a product to update. Missing fields are the ones shoppers and similar listings most often have.">
+      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means the matching engine skips it until a safety fact is added.">
+        {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
         <ul className="ps-ed-list">
           {mine.map((x) => {
             const f = x.facts || {};
