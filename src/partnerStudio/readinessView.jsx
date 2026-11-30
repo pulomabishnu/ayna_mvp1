@@ -7,14 +7,37 @@ import { Insights, NextSteps } from './tiles.jsx';
 import { Panel, Method } from './charts.jsx';
 import { money } from './format.js';
 import { CHECKS, GAP_NAME, readinessFor } from './engine/readiness.js';
+import { accessTokenFromBrowser } from './auth.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const Mark = ({ v, compact, k, onOpen }) => (v == null ? <span className="ps-rd is-na">{compact ? 'N/A' : 'Not checked'}</span> : v ? <span className="ps-rd is-ok">{compact ? 'Yes' : k === 'fresh' ? 'Confirmed' : 'On file'}</span> : onOpen ? <button type="button" className="ps-rd is-miss ps-rd-btn" onClick={onOpen} title="See what is missing and how to fix it">{k === 'fresh' ? 'Overdue' : 'Missing'}</button> : <span className="ps-rd is-miss">{k === 'fresh' ? 'Overdue' : 'Missing'}</span>);
 
-export function Readiness({ b, go }) {
+/** One click for the common case: nothing changed on any overdue product. Goes to the ayna team's review inbox. */
+function ConfirmAll({ brand, products, fetcher }) {
+  const [state, setState] = useState('');
+  if (!products.length) return null;
+  const send = async () => {
+    setState('sending');
+    try {
+      const t = accessTokenFromBrowser();
+      const res = await fetcher('/api/partner-submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ brand, actionId: 'confirm-unchanged', actionTitle: `Facts confirmed unchanged: ${products.length} ${products.length === 1 ? 'product' : 'products'}`, body: `Confirmed: the facts on ayna match our product pages today for:\n${products.map((n) => `- ${n}`).join('\n')}` }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setState('sent');
+    } catch { setState('error'); }
+  };
+  return (
+    <div className="ps-confirm-all">
+      <span><b>{products.length} {products.length === 1 ? 'product is' : 'products are'} due for a re-check.</b> If nothing changed, confirm them all at once.</span>
+      {state === 'sent' ? <span className="ps-row-flag">Sent to ayna for review</span> : <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" disabled={state === 'sending'} onClick={send}>{state === 'sending' ? 'Sending…' : 'Confirm nothing changed'}</button>}
+      {state === 'error' ? <span className="ps-small">Couldn’t send. Try again.</span> : null}
+    </div>
+  );
+}
+
+export function Readiness({ data, b, go, fetcher = (...x) => fetch(...x) }) {
   const [pick, setPick] = useState(null);
   const name = b.displayName || b.brand || b.name;
-  const r = readinessFor(b);
+  const r = readinessFor(b, data?.catalog);
   if (!r.products.length) {
     return <Empty title="Readiness checks run for ayna partners">ayna checks listing facts for products from ayna partners. Ask the ayna team to add {name}.</Empty>;
   }
@@ -25,22 +48,21 @@ export function Readiness({ b, go }) {
   const top = r.gaps[0];
   const sel = pick ? r.products.find((p) => p.id === pick) : null;
   const findings = [
-    r.score != null ? `${full} of ${checked.length} checked ${checked.length === 1 ? 'product is' : 'products are'} fully ready; average readiness ${r.score}%.` : 'None of your products is in a checked category yet.',
+    r.score != null ? `${full} of ${checked.length} ${checked.length === 1 ? 'product is' : 'products are'} ready to be recommended. Checks passed: ${r.score}%.` : 'None of your products is in a checked category yet.',
     top ? `Most common gap: ${GAP_NAME[top.key].toLowerCase()} (${top.products.length} ${top.products.length === 1 ? 'product' : 'products'}).` : 'No gaps found in the checks ayna runs today.',
     partial.length ? `${partial.length} of your products ${partial.length === 1 ? 'is' : 'are'} outside the categories ayna checks today, so only the price is checked and ${partial.length === 1 ? 'it isn’t' : 'they aren’t'} scored.` : null,
   ];
   const actions = r.gaps.slice(0, 3).map((g) => ({ text: g.fix.replace(/\.$/, ''), note: `${GAP_NAME[g.key]}: ${g.products.map((n) => short(n, name)).join(', ')}.`, go: 'edit' }));
   return (
     <>
-      <div className="ps-filters">
-        <span className="ps-small ps-muted">Click Missing to see what to add.</span>
-      </div>
+      <p className="ps-context">Click Missing or Overdue on a product to see exactly what to add.</p>
+      {data?.features?.submissions ? <ConfirmAll brand={b.brand || b.name} products={r.products.filter((p) => p.checks.fresh === false).map((p) => p.name)} fetcher={fetcher} /> : null}
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="box" label="Ready to be recommended" calc={{ num: full, den: checked.length, unit: 'products', source: 'ayna product records and the matching simulation' }} value={`${full} of ${checked.length}`} den={full === checked.length ? 'every product passes every check' : `${checked.length - full} ${checked.length - full === 1 ? 'product is' : 'products are'} missing something`} meter={checked.length ? (full / checked.length) * 100 : 0} info="A product is ready when it passes every check below: price, ingredients, instructions, facts confirmed recently, safety facts and a matched need." /></div>
         <div className="b-3"><Kpi tone="pink" icon="doc" label="Checks passed" value={r.score == null ? 'N/A' : `${r.score}%`} den="average across your products" /></div>
-        <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="to fix in Edit product information" /></div>
+        <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="to fix in Update product information" /></div>
         <div className="b-3"><Kpi tone="plain" icon="target" label="Most common gap" value={top ? GAP_NAME[top.key] : 'None'} den={top ? `${top.products.length} ${top.products.length === 1 ? 'product' : 'products'}` : 'all checks pass'} /></div>
-        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Tap a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Edit product information</button>}>
+        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Tap a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update product information</button>}>
           <div className="ps-table-wrap">
             <table className="ps-table ps-rd-table">
               <thead><tr><th>Product</th>{CHECKS.map((c) => <th key={c.key} title={c.label}>{c.short}</th>)}<th className="ps-r">Ready</th></tr></thead>
@@ -82,7 +104,7 @@ export function Readiness({ b, go }) {
           </ul>
           {!sel.inScope && sel.scopeNote ? <p className="ps-small ps-muted">{sel.scopeNote}</p> : null}
           <div className="ps-ab-row">
-            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Edit product information</button>
+            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update product information</button>
           </div>
         </Drawer>
       ) : null}
