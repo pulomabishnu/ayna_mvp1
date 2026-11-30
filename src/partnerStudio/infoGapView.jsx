@@ -28,9 +28,6 @@ export function InfoGaps({ data, b, go }) {
   const actions = g.gaps.slice(0, 3).map((x) => ({ text: x.fix.replace(/\.$/, ''), note: `${x.label}: ${x.missing.map((n) => short(n, name)).join(', ')}.` }));
   return (
     <>
-      <div className="ps-filters">
-        <span className="ps-small ps-muted">Which listing fields ayna has for each of your products, next to the {g.peerCount} products from other brands in your categories. Public listing facts only.</span>
-      </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="doc" label="Fields filled" value={`${g.score}%`} den={`average across ${g.rows.length} products`} meter={g.score} info={`Share of the ${FIELDS.length} listing fields ayna tracks that are filled, averaged across your products.`} /></div>
         <div className="b-4"><Kpi tone="pink" icon="competitors" label="Similar products" value={g.peerScore == null ? 'N/A' : `${g.peerScore}%`} den={`fields filled, ${g.peerCount} products from other brands`} /></div>
@@ -61,7 +58,7 @@ export function InfoGaps({ data, b, go }) {
           )}
         </Panel>
         <Insights className="b-6" items={findings} />
-        <NextSteps className="b-6" actions={actions.length ? actions : [{ text: 'Keep listings current', note: 'Confirm changes whenever you update a label or a product page.' }]} />
+        <NextSteps className="b-6" actions={actions.length ? actions : [{ text: 'Check safety facts and re-checks', note: 'On Readiness.', go: 'readiness' }]} onGo={go} />
       </div>
       {sel ? (
         <Drawer title={short(sel.name, name)} onClose={() => setPick(null)}>
