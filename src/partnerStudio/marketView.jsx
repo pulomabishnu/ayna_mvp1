@@ -82,13 +82,13 @@ export function Market({ data, b, go }) {
             ]} />
           )}
         </Panel>
-        <Panel className="b-12" id="mk-brands" title="Brands" info="Every brand with product views in this view, by name. ayna brand partners are tagged; partnering never changes rankings." right={<>
+        <Panel className="b-12" id="mk-brands" title="Brands" info="Every brand with product views in this view, by name. ayna partners are tagged; partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search brand" aria-label="Search brands" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['15', 'Top 15'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
           <SortTable key={`${topN}-${q}`} rows={brands.map((r) => ({ ...r, id: r.brand }))} rowClass={(r) => (r.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
             { key: 'rank', label: '#', num: true, render: (r) => r.rank ?? '–' },
-            { key: 'brand', label: 'Brand', render: (r) => <>{r.brand}{r.you ? ' (you)' : ''}{r.partner && !r.you ? <span className="ps-tag">Brand partner</span> : null}</> },
+            { key: 'brand', label: 'Brand', render: (r) => <>{r.brand}{r.you ? ' (you)' : ''}{r.partner && !r.you ? <span className="ps-tag">ayna partner</span> : null}</> },
             { key: 'products', label: 'Products', num: true },
             { key: 'opened', label: NAME.opened, num: true },
             { key: 'share', label: 'Share of all product views', num: true, render: (r) => pct(r.share) },
@@ -109,7 +109,7 @@ export function Market({ data, b, go }) {
           <section>
             <h3 className="ps-why-h">Every brand in {sel.label.toLowerCase()}</h3>
             <ul className="ps-why-list">
-              {[...sel.byBrand.values()].sort((a, c) => c.opened - a.opened || c.buy - a.buy).map((l) => <li key={l.brand}><span>{l.brand}{l.brand === brand ? ' (you)' : ''}<small>{l.products} {l.products === 1 ? 'product' : 'products'}{l.partner && l.brand !== brand ? ' · Brand partner' : ''}</small></span><b>{l.opened} views · {l.buy} clicks</b></li>)}
+              {[...sel.byBrand.values()].sort((a, c) => c.opened - a.opened || c.buy - a.buy).map((l) => <li key={l.brand}><span>{l.brand}{l.brand === brand ? ' (you)' : ''}<small>{l.products} {l.products === 1 ? 'product' : 'products'}{l.partner && l.brand !== brand ? ' · ayna partner' : ''}</small></span><b>{l.opened} views · {l.buy} clicks</b></li>)}
             </ul>
           </section>
           <p className="ps-small ps-muted">{range}. Small numbers: read them as direction, not proof.</p>
