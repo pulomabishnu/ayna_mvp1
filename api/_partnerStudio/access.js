@@ -69,13 +69,14 @@ export function scopeCatalog(catalog, brands, { min = COHORT_MIN, cohort = cohor
   const own = new Set(brands || []);
   const brandOk = (metric) => [...own].some((b) => cohort(`brand:${b}`, metric) >= min);
   return (catalog || []).map((p) => {
-    const { eng, src, months, ...facts } = p;
+    const { eng, src, months, listing, ...facts } = p;
     const ok = own.has(p.brand) ? (k) => brandOk('any') && brandOk(k) : (k) => cohort(`brand:${p.brand}`, k) >= min;
     const keep = (counts) => keepCounts(counts, METRICS, (k, v) => v >= min && ok(k));
     const e = keep(eng);
     const m = months ? Object.fromEntries(Object.entries(months).map(([k, v]) => [k, keep(v)]).filter(([, v]) => v)) : null;
     const out = { ...facts, ...(e ? { eng: e } : {}), ...(m && Object.keys(m).length ? { months: m } : {}) };
     if (!own.has(p.brand)) return out;
+    if (listing) out.listing = listing;
     const sAll = src && SOURCES.every((k) => !src[k] || src[k] >= min);
     return sAll && brandOk('opened') ? { ...out, src: keepCounts(src, SOURCES, () => true) } : out;
   });
