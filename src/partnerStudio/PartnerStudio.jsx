@@ -262,7 +262,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} />;
   else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
   else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
-  else if (view === 'readiness') body = <Readiness b={b} go={go} />;
+  else if (view === 'readiness') body = <Readiness data={data} b={b} go={go} />;
   else if (view === 'brief') body = <Brief data={fdata} b={b} actionState={actionState} />;
   else if (view === 'billing') body = <Billing data={fdata} b={b} team={team && !previewing} />;
   else if (view === 'infogaps') body = <InfoGaps data={fdata} b={b} go={go} />;
