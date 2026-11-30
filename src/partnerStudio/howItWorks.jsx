@@ -3,10 +3,9 @@
 import React, { useState } from 'react';
 
 const KEY = 'ps-how-sim-seen';
-const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
 export function SimExplainer({ scenarios, category }) {
-  const [open, setOpen] = useState(() => !seen());
+  const [open, setOpen] = useState(false);
   const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } setOpen(false); };
   return (
     <details className="ps-how" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
