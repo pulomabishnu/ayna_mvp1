@@ -1,7 +1,8 @@
 /* Overview: headline numbers with a comparison each, then your products, site
    traffic, category share and next steps. Real activity uses the filter row; the
    simulation summary at the bottom is labelled and never mixed in. */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { accessTokenFromBrowser } from './auth.js';
 import { Empty, Drawer, Kpi } from './ui.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
 import { ActionPreview } from './actionsBoard.jsx';
@@ -21,7 +22,52 @@ const vsText = (mine, avg, unit = '') => (avg == null ? 'No other brand to compa
 const FEW = { text: 'Too few views to compare', dir: 'flat' };
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 
-export function Overview({ data, b, go, actionState = {} }) {
+const REVIEW = { new: 'Submitted', in_review: 'In review', done: 'Verified' };
+
+/** The one thing to do now, one click from the exact product and field. */
+function NextAction({ a, count, go }) {
+  if (!a) return <section className="ps-card ps-next is-clear" aria-label="Your next action"><span className="ps-next-k">Your next action</span><h2>Nothing needs attention right now</h2><p>ayna re-checks your product facts on a schedule. New issues appear here first.</p></section>;
+  return (
+    <section className="ps-card ps-next" aria-label="Your next action">
+      <span className="ps-next-k">Your next action</span>
+      <h2>{a.title}</h2>
+      {a.issue ? <p>{a.issue}</p> : null}
+      <div className="ps-next-btns">
+        <button type="button" className="ps-btn ps-btn--ink" onClick={() => (a.sku ? go('edit', { sku: a.sku, field: a.field }) : go(a.go || 'actions'))}>{a.sku ? 'Review product' : 'Open'}</button>
+        {count > 1 ? <button type="button" className="ps-btn" onClick={() => go('actions')}>See all actions ({count})</button> : null}
+      </div>
+    </section>
+  );
+}
+
+/** Updates the brand sent, with ayna's review status (Submitted, In review, Verified). */
+function AwaitingReview({ brand, fetcher, go }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const t = accessTokenFromBrowser();
+    fetcher(`/api/partner-submissions?brand=${encodeURIComponent(brand)}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
+      .then((r) => (r.ok ? r.json() : { submissions: [] }))
+      .then((j) => { if (live) setRows(j.submissions || []); })
+      .catch(() => { if (live) setRows([]); });
+    return () => { live = false; };
+  }, [brand, fetcher]);
+  const open = (rows || []).filter((r) => r.status !== 'done');
+  const done = (rows || []).filter((r) => r.status === 'done');
+  return (
+    <section className="ps-card ps-await" aria-label="Awaiting ayna review">
+      <span className="ps-next-k">Awaiting ayna review</span>
+      {rows == null ? <p className="ps-small ps-muted">Loading…</p> : !rows.length ? <p className="ps-small">Nothing sent yet. Updates you send appear here with their review status.</p> : (
+        <ul>{[...open, ...done].slice(0, 4).map((r) => (
+          <li key={r.id}><span>{r.actionTitle || 'Product update'}<small>{new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></span><b className={`is-${r.status}`}>{REVIEW[r.status] || r.status}</b></li>
+        ))}</ul>
+      )}
+      {rows && rows.length ? <button type="button" className="ps-link" onClick={() => go('actions')}>See all updates</button> : null}
+    </section>
+  );
+}
+
+export function Overview({ data, b, go, actionState = {}, features, fetcher = (...x) => fetch(...x) }) {
   const [metric, setMetric] = useState('opened');
   const [mode, setMode] = useState('chart');
   const [openId, setOpenId] = useState(null);
@@ -52,7 +98,7 @@ export function Overview({ data, b, go, actionState = {} }) {
   const headline = !x.tot.opened ? 'No product views yet in this period. Start by naming the need each product is for.'
     : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? 'Too few views to compare with other brands yet.' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${x.avg.ctr}%)${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
   const recs = recommendationsFor(data.categories, brand);
-  const open = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
+  const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
     ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No views yet. Name the need each product is for.' }] : []),
@@ -64,6 +110,11 @@ export function Overview({ data, b, go, actionState = {} }) {
   return (
     <>
       <p className="ps-context"><b>{filterSummary(data)}</b> · ayna app and website · team and bots excluded</p>
+      <div className="ps-ov-top">
+        <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products' } : null)} count={open.length} go={go} />
+        {features?.submissions ? <AwaitingReview brand={brand} fetcher={fetcher} go={go} /> : null}
+      </div>
+      <h2 className="ps-section-h">Shopper activity on ayna</h2>
       {!hidden ? <p className="ps-headline">{headline}</p> : null}
       <div className="ps-bento">
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
@@ -116,11 +167,9 @@ export function Overview({ data, b, go, actionState = {} }) {
           </>
         )}
         <TrafficStrip traffic={data.traffic} period={data.period} />
-        <Panel className="b-7" id="ov-actions" title="Recommended actions" info="What to do next, most useful first." right={open.length ? <button type="button" className="ps-btn ps-btn--sm" onClick={() => go('actions')}>All actions ({open.length})</button> : null}>
-          {open.length ? <ActionPreview b={b} actionState={actionState} go={go} /> : <NextSteps title="" actions={steps} onGo={go} />}
-        </Panel>
-        <Panel className="b-5" id="ov-recs" title="Recommendation simulation" info="How often ayna’s matching engine puts your products in a shopper’s top 3, in synthetic shopping scenarios. Not real activity, sales or demand, and not affected by the filters above." right={recs.length ? <button type="button" className="ps-link" onClick={() => go('share')}>Open report</button> : null}>
+        <Panel className="b-12" id="ov-recs" title="Recommendation tests" info="How often ayna’s matching engine puts your products in a shopper’s top 3, in synthetic shopping scenarios. Not real activity, sales or demand, and not affected by the filters above.">
           <span className="ps-sim-label">Simulated, not real shoppers</span>
+          {recs.length ? <p className="ps-small">How your products matched across {recs.reduce((n, r) => n + (r.shoppers || 0), 0)} test shoppers, including which products were skipped and why. <button type="button" className="ps-link" onClick={() => go('losses')}>View test results</button></p> : null}
           {recs.length ? (
             <table className="ps-mini">
               <thead><tr><th>Category</th><th className="num">Top-3 spots</th><th className="num">Share</th></tr></thead>
