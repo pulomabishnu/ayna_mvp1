@@ -6,9 +6,8 @@ import { Kpi, Empty, Drawer } from './ui.jsx';
 import { Insights, NextSteps } from './tiles.jsx';
 import { Panel, Method } from './charts.jsx';
 import { money } from './format.js';
-import { CHECKS, readinessFor } from './engine/readiness.js';
+import { CHECKS, GAP_NAME, readinessFor } from './engine/readiness.js';
 
-const GAP_NAME = { price: 'Price missing', materials: 'Ingredients missing', instructions: 'Instructions missing', fresh: 'Facts due for re-check', engine: 'Safety facts missing', need: 'No shopper need' };
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const Mark = ({ v, compact, k, onOpen }) => (v == null ? <span className="ps-rd is-na">{compact ? 'N/A' : 'Not checked'}</span> : v ? <span className="ps-rd is-ok">{compact ? 'Yes' : k === 'fresh' ? 'Confirmed' : 'On file'}</span> : onOpen ? <button type="button" className="ps-rd is-miss ps-rd-btn" onClick={onOpen} title="See what is missing and how to fix it">{k === 'fresh' ? 'Overdue' : 'Missing'}</button> : <span className="ps-rd is-miss">{k === 'fresh' ? 'Overdue' : 'Missing'}</span>);
 
