@@ -31,6 +31,7 @@ import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
 import { EditInfo } from './editView.jsx';
 import { FilterBar } from './filterBar.jsx';
 import { applyFilters, DEFAULT_FILTERS, filtersFor, filterSummary } from './engine/filters.js';
+import { ENG_RANGE } from './engine/engagement.js';
 import { AskAyna } from './askAyna.jsx';
 import { AnalyzeContext, textOf } from './askContext.js';
 
@@ -309,7 +310,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
                 {previewing ? 'Back to team view' : 'Preview brand view'}
               </button>
             ) : null}
-            <SyntheticBadge text={`Updated ${new Date(data.run.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`} />
+            <SyntheticBadge text={`Data to ${ENG_RANGE.split(' to ')[1]}`} />
             {!['inbox', 'edit', 'billing'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Analyze this page</button> : null}
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
