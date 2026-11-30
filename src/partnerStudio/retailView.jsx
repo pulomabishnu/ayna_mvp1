@@ -17,23 +17,21 @@ export function Retail({ data, b }) {
   if (!r.rows.length) return <Empty title={`${name} has no products listed on ayna yet`}>Once products are listed, this page shows where they are sold.</Empty>;
   const listed = r.rows.filter((x) => x.count > 0);
   const findings = [
-    `Your products are listed at a median of ${r.myBreadth ?? 0} ${r.myBreadth === 1 ? 'store' : 'stores'}; similar products at ${r.peerBreadth ?? 0}.`,
-    r.openings.length ? `${r.openings[0]} carries ${pct(r.peerRate[r.openings[0]])} of similar products and none of yours, as far as ayna’s listings show.` : 'No store carries a large share of similar products without carrying yours.',
+    `Your products: ${r.myBreadth ?? 0} ${r.myBreadth === 1 ? 'store' : 'stores'} each (median). Similar products: ${r.peerBreadth ?? 0}.`,
+    r.openings.length ? `${r.openings[0]} carries ${pct(r.peerRate[r.openings[0]])} of similar products and none of yours` : 'No store carries a large share of similar products without carrying yours.',
     listed.length < r.rows.length ? `${r.rows.length - listed.length} of your products have no store listed on ayna.` : null,
   ];
   const actions = [
     ...(r.rows.some((x) => !x.count) ? [{ text: 'Send where your unlisted products are sold', note: 'Shoppers see the store list on each product; an empty list loses clicks.' }] : []),
-    ...r.openings.slice(0, 2).map((s) => ({ text: `Tell ayna if you’re sold at ${s}`, note: `${pct(r.peerRate[s])} of similar products list ${s}. If you are there, ayna adds it; if not, it may be worth a look.` })),
+    ...r.openings.slice(0, 2).map((s) => ({ text: `Tell ayna if you’re sold at ${s}`, note: `${pct(r.peerRate[s])} of similar products are listed there.` })),
   ];
   return (
     <>
-      <div className="ps-filters">
-        <span className="ps-small ps-muted">The stores ayna lists for each product, next to the {r.peerCount} products from other brands in your categories. Listings, not stock or sales.</span>
-      </div>
+      <p className="ps-context">Store listings on ayna · vs {r.peerCount} similar products · not stock or sales</p>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="grid" label="Stores per product" value={String(r.myBreadth ?? 0)} den="median across your products" info="How many stores ayna lists per product, the middle value across your products. Your own site counts as one." /></div>
         <div className="b-4"><Kpi tone="pink" icon="competitors" label="Similar products" value={String(r.peerBreadth ?? 0)} den={`stores per product, ${r.peerCount} products`} /></div>
-        <div className="b-4"><Kpi tone="butter" icon="target" label="Store openings" value={String(r.openings.length)} den="stores carrying 10%+ of similar products but none of yours" /></div>
+        <div className="b-4"><Kpi tone="butter" icon="target" label="Stores to consider" value={String(r.openings.length)} den="carry 10%+ of similar products, none of yours" /></div>
         <Panel className="b-12" id="rt-matrix" title="Where each product is sold" info="Each row is one of your products, each column a store. The bottom row shows the share of similar products from other brands listed there." right={<ViewSwitch label="Show as" views={[['matrix', 'Matrix'], ['bars', 'You vs others']]} value={mode} onChange={setMode} />}>
           {mode === 'matrix' ? (
             <div className="ps-table-wrap">
