@@ -24,7 +24,7 @@ export function Needs({ data, b, go }) {
   ];
   const actions = [
     ...(zero.length ? [{ text: 'Made for one of these needs? Say so in the listing.', note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
-    { text: 'See why products weren’t picked', note: 'Every miss, by reason.', go: 'losses' },
+    { text: 'See why products weren’t selected', note: 'Every miss, by reason.', go: 'losses' },
   ];
   return (
     <>
