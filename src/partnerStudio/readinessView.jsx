@@ -16,7 +16,7 @@ export function Readiness({ b, go }) {
   const name = b.displayName || b.brand || b.name;
   const r = readinessFor(b);
   if (!r.products.length) {
-    return <Empty title="Readiness checks run for brand partners">ayna checks listing facts for products from brand partners. Ask the ayna team to add {name}.</Empty>;
+    return <Empty title="Readiness checks run for ayna partners">ayna checks listing facts for products from ayna partners. Ask the ayna team to add {name}.</Empty>;
   }
   const checked = r.products.filter((p) => p.score != null);
   const partial = r.products.filter((p) => p.partial);
