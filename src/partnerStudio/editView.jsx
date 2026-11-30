@@ -2,7 +2,7 @@
    tags. The ayna team checks each change before it goes live (see engine/productEdit.js). */
 import React, { useEffect, useState } from 'react';
 import { Empty } from './ui.jsx';
-import { Panel } from './charts.jsx';
+import { Panel, ViewSwitch } from './charts.jsx';
 import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
 import { listingString } from './engine/listingText.js';
 import { accessTokenFromBrowser } from './auth.js';
@@ -107,6 +107,34 @@ function ResearchRequest({ p, brand, text, by, fetcher, canSend }) {
   );
 }
 
+/** The product as a shopper sees it on ayna, with any unsent changes already applied. */
+function ShopperPreview({ p, brand, text, changed }) {
+  const v = (k) => (typeof changed[k] === 'string' && changed[k].trim() ? changed[k] : text(k));
+  const list = (k) => v(k).split('\n').map((x) => x.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
+  const img = p.listing?.image;
+  const edited = Object.keys(changed).some((k) => !['note', 'confirm'].includes(k));
+  return (
+    <div className="ps-pv">
+      {edited ? <p className="ps-pv-note">Includes your unsent changes. Nothing changes on ayna until the team has checked them.</p> : <p className="ps-pv-note">This is how the product page reads on ayna today.</p>}
+      <article className="ps-pv-card" aria-label={`Preview of ${p.name}`}>
+        <div className="ps-pv-img">{img ? <img src={img} alt="" /> : <span aria-hidden="true" />}</div>
+        <div className="ps-pv-body">
+          <span className="ps-pv-brand">{brand}</span>
+          <h3>{short(p.name, brand)}</h3>
+          {v('price') ? <p className="ps-pv-price">{v('price')}</p> : null}
+          {v('summary') ? <p>{v('summary')}</p> : null}
+          <span className="ps-pv-btn" aria-hidden="true">Shop now</span>
+          {list('whoItsFor').length ? <section><h4>Who it’s for</h4><ul>{list('whoItsFor').map((x) => <li key={x}>{x}</li>)}</ul></section> : null}
+          {v('ingredients') ? <section><h4>Ingredients or materials</h4><p>{v('ingredients')}</p></section> : null}
+          {list('howToUse').length ? <section><h4>How to use</h4><ol>{list('howToUse').map((x) => <li key={x}>{x}</li>)}</ol></section> : null}
+          {list('warnings').length ? <section><h4>Warnings</h4><ul>{list('warnings').map((x) => <li key={x}>{x}</li>)}</ul></section> : null}
+          {(p.listing?.stores || []).length ? <p className="ps-pv-where">Sold at {v('stores') || p.listing.stores.join(', ')}</p> : null}
+        </div>
+      </article>
+    </div>
+  );
+}
+
 export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
   const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
@@ -123,6 +151,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const [values, setValues] = useState({});
   const [openRow, setOpenRow] = useState(focus?.field || null);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [pane, setPane] = useState('details');
   const [cats, setCats] = useState(null);
   const [state, setState] = useState('');
   if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
@@ -190,8 +219,9 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
           })}
         </ul>
       </Panel>
-      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Press Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it.">
-        <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Press Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it." right={<ViewSwitch label="Show" views={[['details', 'Details'], ['preview', 'Shopper view']]} value={pane} onChange={setPane} />}>
+        {pane === 'preview' ? <ShopperPreview p={p} brand={brand} text={now} changed={changed} /> : null}
+        <form className="ps-ed-form" hidden={pane === 'preview'} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <div className="ps-ed-card">
             {listing.image ? <img src={listing.image} alt="" width="88" height="88" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
             <div>
