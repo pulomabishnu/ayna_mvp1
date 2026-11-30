@@ -6,7 +6,8 @@
  * gauges, 3D or dual axes. Every chart labels exact values and never relies
  * on color alone. Bars start at zero.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { AnalyzeButton } from './askAyna.jsx';
 import { InfoTip } from './ui.jsx';
 
 import { C } from './chartColors.js';
@@ -25,12 +26,13 @@ export function ViewSwitch({ views, value, onChange, label = 'View' }) {
 }
 
 /** Card frame used by every page section: title, (i) tip, optional switch, body. */
-export function Panel({ title, info, right, children, className = '', id }) {
+export function Panel({ title, info, right, children, className = '', id, analyze = true }) {
+  const ref = useRef(null);
   return (
-    <section className={`ps-card ps-panel ${className}`} aria-labelledby={id}>
+    <section ref={ref} className={`ps-card ps-panel ${className}`} aria-labelledby={id}>
       <div className="ps-panel-head">
         <h2 id={id}>{title}<InfoTip text={info} /></h2>
-        {right ? <div className="ps-panel-right">{right}</div> : null}
+        <div className="ps-panel-right">{right}{analyze ? <AnalyzeButton title={typeof title === 'string' ? title : 'this section'} targetRef={ref} /> : null}</div>
       </div>
       {children}
     </section>
