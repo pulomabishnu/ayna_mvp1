@@ -59,7 +59,7 @@ export function answer(id, data, b) {
     if (!ahead.length) return { title: 'Nobody is ahead of you', lines: [`You’re #1 in ${first.label.toLowerCase()}.`], go: 'share' };
     const lines = ahead.map((x) => `${x.brand}: ${x.slots} top-3 picks (${pct(x.share)}), ${x.slots - (me?.slots || 0)} more than you.`);
     const topProduct = ex.products.find((p) => !p.you);
-    if (topProduct) lines.push(`The most-picked product is ${topProduct.name} (${topProduct.brand}), in the top 3 ${plural(topProduct.slots, 'time')}.`);
+    if (topProduct) lines.push(`The most-selected product is ${topProduct.name} (${topProduct.brand}), in the top 3 ${plural(topProduct.slots, 'time')}.`);
     return { title: `Brands ahead of you in ${first.label.toLowerCase()}`, lines, go: 'share' };
   }
 
