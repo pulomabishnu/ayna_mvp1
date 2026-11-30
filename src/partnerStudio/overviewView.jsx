@@ -191,7 +191,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
           <p className="ps-small ps-muted">{range}. Different people per product; ayna team and bots excluded.</p>
           <div className="ps-ab-row">
             <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setOpenId(null); go('products'); }}>Product performance</button>
-            <button type="button" className="ps-btn ps-btn--sm" onClick={() => { setOpenId(null); go('edit'); }}>Edit product information</button>
+            <button type="button" className="ps-btn ps-btn--sm" onClick={() => { setOpenId(null); go('edit'); }}>Update product information</button>
           </div>
         </Drawer>
       ) : null}
