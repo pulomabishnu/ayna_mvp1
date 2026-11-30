@@ -124,19 +124,19 @@ export function Products({ data, b, go }) {
     ...(look.length ? [{ text: `Review ${look[0].label}’s price, photos and opening lines`, note: QUAD.look.move }] : []),
     ...rows.filter((p) => p.quad === 'low').slice(0, 1).map((p) => ({ text: `Help shoppers find ${p.label}`, note: QUAD.low.move })),
     ...rows.filter((p) => p.quad === 'hidden').slice(0, 1).map((p) => ({ text: `Get ${p.label} in front of more shoppers`, note: QUAD.hidden.move })),
-    { text: 'Update product information', note: 'Fix facts and categories in Edit product information. The ayna team checks each change.', go: 'edit' },
+    { text: 'Update product information', note: 'ayna reviews each change.', go: 'edit' },
   ];
   const all = x.products.filter((p) => p.opened || p.you).map((p) => ({ ...p, label: p.name }))
     .filter((p) => !q || `${p.name} ${p.brand}`.toLowerCase().includes(q.toLowerCase()));
   const sel = pick ? rows.find((r) => r.id === pick.id) : null;
   return (
     <>
-      <p className="ps-context">Showing: <b>{filterSummary(data)}</b>. {x.products.length} products from {x.brandCount} brands compared by name. Clicks to retailer are not purchases.</p>
+      <p className="ps-context"><b>{filterSummary(data)}</b> · {x.products.length} products from {x.brandCount} brands · team and bots excluded</p>
       <div className="ps-bento">
         <div className="b-12 ps-kpirow">
         <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Other brands: ${x.avg.ctr}%`} cmp={vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.detail} value={String(x.tot.detail)} den="Full page on the ayna website" info={DEF.detail} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
@@ -167,17 +167,16 @@ export function Products({ data, b, go }) {
             { key: 'label', label: 'Product', render: (p) => <><button type="button" className="ps-link" onClick={() => setPick(p)}>{p.label}</button><small className="ps-cell-sub">{nice(p.category)}</small></> },
             { key: 'seen', label: 'Appearances', num: true },
             { key: 'opened', label: NAME.opened, num: true },
-            { key: 'catViews', label: 'Category avg views', num: true, render: (p) => (p.catViews == null ? '–' : p.catViews) },
+            { key: 'catViews', label: 'Category average views', num: true, render: (p) => (p.catViews == null ? '–' : p.catViews) },
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
-            { key: 'catCtr', label: 'Category CTR', num: true, render: (p) => pct(p.catCtr) },
+            { key: 'catCtr', label: 'Category click-through rate', num: true, render: (p) => pct(p.catCtr) },
             { key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> },
           ]} />
         </Panel>
-        <Panel className="b-5" id="pp-fun" title="From product view to retailer click" info="Different people at each step, for your products in this view.">
+        <Panel className="b-5" id="pp-fun" title="Product views to retailer clicks" info="Different people at each step, for your products in this view.">
           <FunnelBars steps={[
             { label: NAME.opened, n: x.tot.opened },
-            { label: NAME.detail, n: x.tot.detail },
             { label: NAME.buy, n: x.tot.buy },
           ]} />
         </Panel>
