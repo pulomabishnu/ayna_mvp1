@@ -1,6 +1,8 @@
 /* Product readiness for ayna's matching engine: which listing facts are on file
    and which ones the engine was missing in the simulation. Pure. */
 
+import { missingFact } from './definitions.js';
+
 /** A product is scored only when ayna could run at least this many checks (price alone isn't a readiness score). */
 export const MIN_CHECKS = 3;
 
@@ -8,9 +10,9 @@ export const CHECKS = [
   { key: 'price', short: 'Price', label: 'Price on file', fix: 'Send the current price and pack size.' },
   { key: 'materials', short: 'Ingredients', label: 'Ingredients or materials listed', fix: 'Send the full ingredient or materials list from the label.' },
   { key: 'instructions', short: 'Instructions', label: 'Use instructions', fix: 'Send the use instructions from the label or your site.' },
-  { key: 'fresh', short: 'Up to date', label: 'ayna checked the facts against your product page within the review window', fix: 'Confirm the facts are still current so ayna can mark them verified.' },
-  { key: 'engine', short: 'Engine had facts', label: 'Matching engine had every fact it needed', fix: 'Send the attribute the engine was missing (usually ingredients or materials).' },
-  { key: 'need', short: 'Matched to a need', label: 'Listed for a shopper need in the simulation', fix: 'Tell ayna which need the product is made for so it can be matched.' },
+  { key: 'fresh', short: 'Confirmed recently', label: 'Facts confirmed against your product page within ayna’s review window', fix: 'Confirm nothing has changed, or send the changes, in Edit product information.' },
+  { key: 'engine', short: 'Safety facts', label: 'Every safety fact matching needs (for example allergen information)', fix: 'Send the missing safety facts.' },
+  { key: 'need', short: 'Matched to a need', label: 'Listed for at least one shopper need', fix: 'Tell ayna which need the product is made for so it can be matched.' },
 ];
 
 /**
@@ -21,8 +23,9 @@ export function readinessFor(b) {
   const cards = Object.fromEntries((b?.competitors || []).map((c) => [c.sku, c]));
   const engine = {};
   for (const c of b?.categories || []) for (const s of c.skus || []) {
-    const e = engine[s.sku] || { missing: 0, inScope: 0 };
+    const e = engine[s.sku] || { missing: 0, inScope: 0, fields: {} };
     e.missing += s.insufficient_info || 0;
+    for (const [f, n] of Object.entries(s.missing || {})) e.fields[f] = (e.fields[f] || 0) + n;
     e.inScope += (s.selected || 0) + (s.eligible_lost || 0) + (s.insufficient_info || 0) + (s.excluded || 0);
     engine[s.sku] = e;
   }
@@ -49,13 +52,19 @@ export function readinessFor(b) {
       inScope: Boolean(s.inScope),
       scopeNote: s.scopeNote || null,
       checks,
+      missingFields: Object.keys(eng?.fields || {}),
       passed,
       checked: known.length,
       partial: known.length < MIN_CHECKS,
       score: known.length >= MIN_CHECKS ? Math.round((passed / known.length) * 100) : null,
     };
   });
-  const gaps = CHECKS.map((c) => ({ ...c, products: products.filter((p) => p.checks[c.key] === false).map((p) => p.name) })).filter((g) => g.products.length);
+  const gaps = CHECKS.map((c) => {
+    const hit = products.filter((p) => p.checks[c.key] === false);
+    const fields = c.key === 'engine' ? [...new Set(hit.flatMap((p) => p.missingFields))] : [];
+    const fix = fields.length ? `Send ${fields.map((f) => missingFact(f).toLowerCase()).join(' and ')}.` : c.fix;
+    return { ...c, fix, fields, products: hit.map((p) => p.name) };
+  }).filter((g) => g.products.length);
   const scored = products.filter((p) => p.score != null);
   const score = scored.length ? Math.round(scored.reduce((a, p) => a + p.score, 0) / scored.length) : null;
   return { products, score, gaps };
