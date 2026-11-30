@@ -64,7 +64,7 @@ describe('Partner Studio screens', () => {
         <Overview key="ob" data={{ ...data, catalog: [{ id: 'z1', name: 'Z', brand: b.brand || name, category: 'pad' }], privacy: { view: 'brand', activityHidden: true, min: 100 } }} b={b} go={noop} actionState={{}} />,
       ];
       for (const s of screens) expect(renderToStaticMarkup(s).length).toBeGreaterThan(50);
-      expect(renderToStaticMarkup(screens[4])).toMatch(/Simulation: synthetic shopping scenarios/);
+      expect(renderToStaticMarkup(screens[4])).toMatch(/Simulated, not real shoppers/);
       // Real catalog brand names, never anonymized labels (founder, Nov 25).
       expect(renderToStaticMarkup(screens[4])).not.toMatch(/Peer \d/);
       if (name === 'Demo Brand') expect(renderToStaticMarkup(screens[4])).toMatch(/Other Labs/);
