@@ -17,7 +17,7 @@ export function buildBrief(data, b, actionState = {}) {
   const d = discoveryFor(data.catalog, brand);
   const r = readinessFor(b);
   const recs = recommendationsFor(data.categories, brand);
-  const actions = groupActions(b.actions || [], b.categories).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none').slice(0, 3);
+  const actions = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
   const bestCat = [...s.categories].sort((x, y) => (y.myShare || 0) - (x.myShare || 0))[0] || null;
   return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data), range: rangeOf(data) };
@@ -39,8 +39,8 @@ export function briefText(x) {
     `${x.name}: ayna Partner Studio brief (${x.range})`,
     '',
     ...activity,
-    'Product readiness',
-    x.r.score != null ? `- Average readiness: ${x.r.score}%` : '- Not checked yet',
+    'Product information',
+    x.r.score != null ? `- Checks passed: ${x.r.score}%` : '- Not checked yet',
     ...x.r.gaps.slice(0, 3).map((g) => `- ${g.label}: ${g.products.map((n) => short(n, x.name)).join(', ')}`),
     '',
     'Product match simulation (synthetic shopping scenarios, not actual activity)',
