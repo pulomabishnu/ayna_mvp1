@@ -7,7 +7,7 @@ import { Empty, Drawer, Kpi } from './ui.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
 import { ActionPreview } from './actionsBoard.jsx';
 import { NextSteps } from './tiles.jsx';
-import { marketRollup, recommendationsFor, pct } from './engine/market.js';
+import { pct } from './engine/market.js';
 import { compareSet } from './engine/compare.js';
 import { groupActions } from './engine/actionGroups.js';
 import { activityHidden } from './engine/privacy.js';
@@ -83,15 +83,15 @@ function ProductHealth({ r, rows, go }) {
 }
 
 /** What changed since the last data update: competitor prices, new or removed similar products, your share. */
-function Changes({ items, runs, priced }) {
+function Changes({ items }) {
   const [all, setAll] = useState(false);
+  // Only shown when something changed; an empty card is noise.
+  if (!items.length) return null;
   const icon = { price: '$', new: '+', gone: '\u2212', share: '%' };
   return (
     <section className="ps-card ps-changes" aria-label="Since the last update">
       <div className="ps-changes-head"><span className="ps-next-k">Since the last update</span>{items.length > 4 ? <button type="button" className="ps-link" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${items.length}`}</button> : null}</div>
-      {items.length ? (
-        <ul>{items.slice(0, all ? 50 : 4).map((a) => <li key={a.text}><i className={`is-${a.kind}`} aria-hidden="true">{icon[a.kind]}</i>{a.text}</li>)}</ul>
-      ) : <p className="ps-small">{runs < 2 ? 'Changes appear here after the next data update: competitor price changes, new similar products, and moves in your selection share.' : priced ? 'Nothing changed in your categories since the last update.' : 'Your selection share held steady. Competitor price and listing changes are tracked from this update on, so they show from the next one.'}</p>}
+      <ul>{items.slice(0, all ? 50 : 4).map((a) => <li key={a.text}><i className={`is-${a.kind}`} aria-hidden="true">{icon[a.kind]}</i>{a.text}</li>)}</ul>
     </section>
   );
 }
@@ -116,15 +116,10 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
     return <Empty title={data.filters?.category || data.filters?.compare === 'partners' ? 'None of your products match these filters' : `${name} has no products listed on ayna yet`}>{data.filters?.category ? 'Pick another category, or reset the filters.' : 'Once products are in the catalog, this page shows how shoppers find and click through to them.'}</Empty>;
   }
   const small = x.tot.opened < SMALL;
-  const cats = marketRollup(data.catalog, brand).filter((c) => c.mine > 0);
-  const compAvgOf = (c) => (c.brandCount > 1 && c.opened ? Math.round(((100 - (c.myShare || 0)) / (c.brandCount - 1)) * 10) / 10 : null);
-  // Month bars in the 3-month view (Nov runs to Nov 27, so it is drawn as partial).
-  const series = (k) => (data.period?.id && data.period.id !== 'all' ? null : [['9', 'Sep'], ['10', 'Oct'], ['11', 'Nov*']].map(([m, label]) => ({ label, v: x.mine.reduce((n, p) => n + (p.months?.[m]?.[k] || 0), 0), partial: m === '11' })));
   const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
   const ctrGap = x.ctr != null && x.avg.ctr != null && !few ? (x.ctr > x.avg.ctr + 2 ? 'above' : x.ctr < x.avg.ctr - 2 ? 'below' : 'about') : null;
   const headline = !x.tot.opened ? 'No product views yet in this period. Start by naming the need each product is for.'
     : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? '' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${x.avg.ctr}%)${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
-  const recs = recommendationsFor(data.categories, brand);
   const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
@@ -140,23 +135,23 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
         <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products' } : null)} count={open.length} go={go} />
         <ProductHealth r={health} rows={subs} go={go} />
       </div>
-      <Changes items={alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] })} runs={(data.history || []).length} priced={Boolean([...(data.history || [])].sort((a, c) => String(c.createdAt).localeCompare(String(a.createdAt)))[1]?.summary?.products)} />
+      <Changes items={alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] })} />
       <div className="ps-sec-head">
         <h2 className="ps-section-h">Shopper activity</h2>
-        <p className="ps-small ps-muted">{filterSummary(data)} · ayna app and website · ayna team and bots excluded</p>
+        <p className="ps-small ps-muted">{filterSummary(data)} · ayna app and website</p>
       </div>
       {filterBar}
-      {!hidden ? <p className="ps-headline">{headline}{small && x.tot.opened ? <small>Fewer than {SMALL} product views, so one person can move a rate a lot. Read comparisons as direction, not proof.</small> : null}</p> : null}
+      {!hidden ? <p className="ps-headline">{headline}{small && x.tot.opened ? <small>Small numbers, so read comparisons as direction.</small> : null}</p> : null}
       <div className="ps-bento">
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
             <div className="b-12 ps-kpirow">
-            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? null : vsCmp(x.tot.opened, x.avg.opened)} spark={series('opened')} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} spark={series('buy')} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? null : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
             <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
             <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} /></div>
             </div>
-            <Panel className="b-8" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
+            <Panel className="b-12" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
               {mode === 'chart' ? (
                 <RankedBars unit={metric === 'ctr' ? '%' : ''} max={metric === 'ctr' ? 100 : undefined} bench={metric === 'ctr' ? x.avg.ctr : undefined} benchLabel="Other brands" rows={[...x.mine].sort((a, c) => (c[metric] || 0) - (a[metric] || 0)).slice(0, allRows ? 10 : 5).map((p) => ({ label: short(p.name, name), onOpen: () => setOpenId(p.id), value: p[metric] || 0, you: true, sub: metric === 'opened' ? noun('buy', p.buy) : noun('opened', p.opened) }))} />
               ) : (
@@ -173,41 +168,8 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
                 <button type="button" className="ps-link" onClick={() => go('products')}>Product performance report</button>
               </div>
             </Panel>
-            <Panel className="b-4" id="ov-cats" title="Your share by category" info={`${DEF.share} Average competitor share = (100% minus your share) ÷ number of other brands in the category.`}>
-              {cats.length ? (
-                <table className="ps-mini">
-                  <thead><tr><th>Category</th><th className="num">You</th><th className="num">Avg competitor</th></tr></thead>
-                  <tbody>{cats.slice(0, 6).map((c) => { const a = compAvgOf(c); const v = vsAverage(c.myShare || 0, a); return (
-                    <tr key={c.id}><td>{c.label}<small>{c.leaders[0]?.brand === brand ? 'You lead' : c.leaders[0]?.opened ? `Leader: ${c.leaders[0].brand}` : 'No views yet'}</small></td><td className="num"><b>{pct(c.myShare ?? 0)}</b>{v ? <small>{VS_LABEL[v]}</small> : null}</td><td className="num">{a == null ? '–' : `${a}%`}</td></tr>
-                  ); })}</tbody>
-                </table>
-              ) : <p className="ps-small">No categories match the filters.</p>}
-              {cats.length <= 2 && cats[0]?.leaders?.[0]?.opened ? (
-                <div className="ps-mini-rank">
-                  <h3>Most viewed in {cats[0].label.toLowerCase()}</h3>
-                  <ol>{cats[0].leaders.filter((l) => l.opened).slice(0, 5).map((l) => (
-                    <li key={l.brand} className={l.brand === brand ? 'is-you' : ''}>
-                      <span>{l.brand}{l.brand === brand ? ' (you)' : ''}</span>
-                      <i style={{ width: `${Math.max(4, (l.opened / cats[0].leaders[0].opened) * 100)}%` }} aria-hidden="true" />
-                      <b>{l.opened}</b>
-                    </li>
-                  ))}</ol>
-                </div>
-              ) : null}
-              <button type="button" className="ps-link ps-more" onClick={() => go('market')}>Market opportunities report</button>
-            </Panel>
           </>
         )}
-        <Panel className="b-12" id="ov-recs" title="Recommendation tests" info="How often ayna’s matching engine puts your products in a shopper’s top 3, in synthetic shopping scenarios. Not real activity, sales or demand, and not affected by the filters above.">
-          <span className="ps-sim-label">Simulated, not real shoppers</span>
-          {recs.length ? <p className="ps-small">How your products matched across {recs.reduce((n, r) => n + (r.shoppers || 0), 0)} test shoppers, including which products were skipped and why. <button type="button" className="ps-link" onClick={() => go('losses')}>View test results</button></p> : null}
-          {recs.length ? (
-            <table className="ps-mini">
-              <thead><tr><th>Category</th><th className="num">Top-3 spots</th><th className="num">Share</th></tr></thead>
-              <tbody>{recs.map((r) => <tr key={r.id}><td>{r.label}<small>{r.listed} {r.listed === 1 ? 'product' : 'products'}, {r.shoppers} scenarios</small></td><td className="num">{r.mine}</td><td className="num">{pct(r.share)}</td></tr>)}</tbody>
-            </table>
-          ) : <p className="ps-small">The simulation covers period care, intimate care, and bladder and pelvic floor so far. {name}’s products aren’t in it yet.</p>}
-        </Panel>
       </div>
       {sel ? (
         <Drawer title={short(sel.name, name)} onClose={() => setOpenId(null)}>
