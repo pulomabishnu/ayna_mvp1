@@ -145,6 +145,11 @@ export function Products({ data, b, go }) {
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
         {small ? <p className="ps-note b-12">Small numbers: fewer than {SMALL} product views, so one person can move a rate a lot. Read these as direction, not proof.</p> : null}
+        {x.tot.opened < SMALL ? (
+          <Panel className="b-12" id="pp-quad" title="Product views and click-through rate" analyze={false}>
+            <p className="ps-small">Your products have {x.tot.opened} product {x.tot.opened === 1 ? 'view' : 'views'} in this period. The comparison chart appears once they have {SMALL} or more, so one shopper can’t swing it. The table below has every number.</p>
+          </Panel>
+        ) : (<>
         <Panel className="b-8" id="pp-quad" title="Product views and click-through rate" info={`Each dot is one product. Further right = more ${NAME.opened.toLowerCase()} (log scale, so small numbers stay readable). Higher = a bigger share of viewers clicked to a retailer. Dashed lines are the averages of the products shown. ${DEF.ctr}`} right={<>
           <ViewSwitch label="Show" views={[['all', 'All products'], ['cats', 'Your categories'], ['partners', 'ayna partners']]} value={show} onChange={(v) => { setShow(v); setHighlight(''); }} />
           <select className="ps-select ps-select--sm" aria-label="Highlight a brand" value={highlight} onChange={(e) => setHighlight(e.target.value)}>
@@ -167,6 +172,7 @@ export function Products({ data, b, go }) {
           </dl>
           {x.tot.opened < SMALL ? <p className="ps-small ps-muted">Your products have {x.tot.opened} product views in this period, too few to place them in a group yet.</p> : null}
         </Panel>
+        </>)}
         <Panel className="b-12" id="pp-tbl" title="Your products" info="Each of your products against the other products in its own category. Click a product for details.">
           <SortTable rows={rows} initial={{ key: 'opened', dir: 'desc' }} columns={[
             { key: 'label', label: 'Product', render: (p) => <><button type="button" className="ps-link" onClick={() => setPick(p)}>{p.label}</button><small className="ps-cell-sub">{nice(p.category)}</small></> },
@@ -223,7 +229,7 @@ export function Products({ data, b, go }) {
             </ul>
           </section>
           <div className="ps-ab-row">
-            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Edit product information</button>
+            <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update product information</button>
             <button type="button" className="ps-btn ps-btn--sm" onClick={() => { setPick(null); go?.('competitors'); }}>Compare with similar products</button>
           </div>
           <p className="ps-small ps-muted">{range}. Different people per product; ayna team and bots excluded.</p>
