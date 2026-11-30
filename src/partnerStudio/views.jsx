@@ -8,6 +8,8 @@ import { BACKING as CR_BACKING, PRODUCTS as CR_PRODUCTS, TOPICS as CR_TOPICS, CH
 import { Insights, NextSteps } from './tiles.jsx';
 import { ClaimCompare } from './claimCompare.jsx';
 import { shareSeries, changeSinceLast } from './engine/history.js';
+import { missingFact, brandCanFix } from './engine/definitions.js';
+import { fieldsFilled } from './engine/competitive.js';
 import { Panel, ViewSwitch, RankedBars, Stacked100, Dumbbell, Matrix, Pareto, FunnelBars, BeforeAfter, TrendLine, SortTable, Method } from './charts.jsx';
 
 /* Evidence statuses in the plan's own words (p.4). Every status is a draft until a reviewer signs it off. */
@@ -543,7 +545,7 @@ const LOSS = {
   evidence: { label: 'Weaker research than the picks', short: 'Research', fix: true },
   below_cutoff: { label: 'Match score too low', short: 'Low match', fix: true },
   shelf_rules: { label: 'Shelf variety rules (brand or kind limit)', short: 'Shelf rules', fix: false },
-  insufficient_info: { label: 'Missing product information', short: 'Missing info', fix: true, color: C.amber },
+  insufficient_info: { label: 'On hold: a safety fact is missing', short: 'Missing safety fact', fix: true, color: C.amber },
   excluded: { label: 'Excluded by configured product rules', short: 'Product rules', fix: false, color: C.red },
   unclassified: { label: 'Other', short: 'Other', fix: false },
 };
@@ -556,12 +558,20 @@ const LOSS_ACTION = {
   insufficient_info: 'Send the official ingredient or materials list so the engine can check it.',
 };
 
-export function Losses({ data, b, cat, setCat }) {
+export function Losses({ data, b, cat, setCat, go }) {
   const [view, setView] = useState('funnel');
   const [allEx, setAllEx] = useState(false);
   const c = b.categories.find((x) => x.id === cat) || b.categories[0];
   if (!c) return null;
   const f = c.funnel;
+  // Which fact held products back (engine codes), so the page can name it instead of "missing information".
+  const missingBy = {};
+  for (const s of c.skus || []) for (const [k, n] of Object.entries(s.missing || {})) missingBy[k] = (missingBy[k] || 0) + n;
+  const missingCodes = Object.keys(missingBy).sort((x, y) => missingBy[y] - missingBy[x]);
+  const missingText = missingCodes.length ? missingCodes.map((k) => missingFact(k).toLowerCase()).join(' and ') : 'a product fact';
+  const holdAction = missingCodes.length && missingCodes.every((k) => !brandCanFix(k))
+    ? 'Nothing to send: ayna’s clinician review is in progress.'
+    : `Send ${missingText} for the products below, in Edit product information.`;
   const reasons = [
     ...f.reasons.map((r) => ({ id: r.id, n: r.n })),
     { id: 'insufficient_info', n: f.insufficient_info },
@@ -573,7 +583,7 @@ export function Losses({ data, b, cat, setCat }) {
     { label: 'Simulated scenarios', n: c.scenarios, note: 'Synthetic shopping scenarios in this category' },
     { label: 'Need matches your listing', n: f.in_scope, note: 'One of your products is listed for the scenario’s need' },
     { label: 'Passed configured product rules', n: f.in_scope - f.excluded, note: `${f.excluded} excluded by configured product rules` },
-    { label: 'Eligible with complete information', n: f.eligible, note: `${f.insufficient_info} on hold for missing product information` },
+    { label: 'Eligible with complete information', n: f.eligible, note: `${f.insufficient_info} on hold: ${missingText} missing` },
     { label: 'Selected', n: f.placed, note: 'In the scenario’s top 3' },
   ];
   const skus = c.skus || [];
@@ -584,12 +594,12 @@ export function Losses({ data, b, cat, setCat }) {
   const findings = [
     `Selected in ${f.placed} of ${f.eligible} scenarios where you were eligible (${pctOf(f.placed, f.eligible) ?? 'N/A'}%).`,
     top ? `Top reason: ${top.short.toLowerCase()} (${top.n} of ${totalLost}).` : 'No losses recorded.',
-    f.insufficient_info ? `${f.insufficient_info} scenarios on hold for missing product information. The quickest fix.` : null,
+    f.insufficient_info ? `${f.insufficient_info} scenarios on hold because ${missingText} is missing. The quickest fix.` : null,
     f.excluded ? `${f.excluded} scenarios excluded by configured product rules. Not something to change.` : null,
     f.sources && f.eligible_lost ? `${f.sources.engine} of ${f.eligible_lost} reasons were logged by the matching engine itself; the rest come from comparing match scores with the selected products.` : null,
   ].filter(Boolean).slice(0, 3);
   const actions = [
-    ...(f.insufficient_info ? [{ text: LOSS_ACTION.insufficient_info, note: `Affects ${f.insufficient_info} simulated scenarios.` }] : []),
+    ...(f.insufficient_info ? [{ text: holdAction, note: `Shoppers who give safety answers (allergies, pregnancy, medicines) are matched only when it is on file. Affects ${f.insufficient_info} simulated scenarios.`, go: 'edit' }] : []),
     ...reasons.filter((r) => r.fix && r.id !== 'insufficient_info').slice(0, 2).map((r) => ({ text: LOSS_ACTION[r.id], note: `${r.label}: ${r.n} simulated scenarios.` })),
     ...(sims.some((s) => s.after.inclusion.num > s.before.inclusion.num) ? [{ text: 'Review the price test before changing price.', note: 'It is a hypothetical simulation, kept separate from real outcomes.' }] : []),
   ].slice(0, 4);
@@ -603,14 +613,14 @@ export function Losses({ data, b, cat, setCat }) {
         <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Selected when eligible" calc={{ num: f.placed, den: f.eligible, unit: 'eligible scenarios', period: updatedOn(data), source: 'ayna matching engine, synthetic shopping scenarios', version: `engine ${data.run.adapterVersion}, scenarios ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? 'N/A' : `${pctOf(f.placed, f.eligible)}%`} den={`selected in ${f.placed} of ${f.eligible} eligible scenarios`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
         <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible scenarios" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} evaluated`} /></div>
         <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? `${top.n} of ${totalLost} unselected` : ''} info={top?.label} calc={top ? { num: top.n, den: totalLost, unit: 'unselected or held scenarios', source: f.sources ? `${f.sources.engine} reasons logged by the engine, ${f.sources.score} from score comparison` : 'ayna matching engine' } : undefined} /></div>
-        <div className="b-2"><Kpi tone="butter" icon="doc" label="Missing information" value={String(f.insufficient_info)} den="scenarios on hold" /></div>
+        <div className="b-2"><Kpi tone="butter" icon="doc" label="On hold" value={String(f.insufficient_info)} den={f.insufficient_info ? `scenarios, ${missingText} missing` : 'no scenarios on hold'} /></div>
         <div className="b-2"><Kpi tone="plain" icon="alert" label="Rule exclusions" value={String(f.excluded)} den="excluded by configured product rules" /></div>
         <Panel className="b-7" id="lo-rank" title="Why your products weren’t selected" info="One primary reason per unselected scenario, so the reasons add up to every scenario where you weren’t selected. Rule exclusions are shown for completeness and are not something to change.">
           <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not something to change' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} unselected scenarios (need-matched scenarios minus selected)`} />
         </Panel>
         <div className="b-5 ps-stack-col ps-col12">
           <Insights items={findings} />
-          <NextSteps actions={actions.length ? actions : [{ text: 'Nothing to fix here.' }]} />
+          <NextSteps actions={actions.length ? actions : [{ text: 'Nothing to fix here.' }]} onGo={go} />
         </div>
         <Panel className="b-5" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['pareto', 'Pareto'], ['product', 'By product'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
           {view === 'funnel' ? <FunnelBars steps={steps} /> : null}
@@ -619,12 +629,13 @@ export function Losses({ data, b, cat, setCat }) {
           {view === 'sim' ? (sims.length ? <><BeforeAfter rows={sims.map((s) => ({ label: `${shortName(s.name, b.displayName || b.brand)} at ${String(s.changeLabel).split(' ')[0]}`, before: s.before.inclusion.num, after: s.after.inclusion.num }))} unit=" scenarios" /><p className="ps-small ps-muted">Hypothetical: same engine, competitors and scenarios, only the price changes. Product rules still applied in every run. Not a forecast.</p></> : <p className="ps-small">No priced product to simulate.</p>) : null}
         </Panel>
       <Panel className="b-7" id="lo-tbl" title="By product" info="Exact counts per product. Each scenario counts once per product.">
-        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
+        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
           { key: 'name', label: 'Product' },
           { key: 'selected', label: 'Selected', num: true },
           { key: 'eligible_lost', label: 'Eligible but not selected', num: true },
-          { key: 'insufficient_info', label: 'Missing information', num: true },
-          { key: 'excluded', label: 'Rule exclusions', num: true },
+          { key: 'insufficient_info', label: 'On hold', num: true },
+          { key: 'fact', label: 'Fact missing', render: (r) => r.fact || '\u2013' },
+          ...(skus.some((s) => s.excluded) ? [{ key: 'excluded', label: 'Rule exclusions', num: true }] : []),
           { key: 'top', label: 'Top reason', render: (r) => r.top || '–' },
         ]} />
         <details className="ps-method" open={allEx} onToggle={(e) => setAllEx(e.currentTarget.open)}>
@@ -650,7 +661,7 @@ export function Losses({ data, b, cat, setCat }) {
 }
 
 /* ---------------- Competitors (p.12) ---------------- */
-export function Competitors({ b }) {
+export function Competitors({ b, data }) {
   const comps = b.competitors || [];
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -663,7 +674,8 @@ export function Competitors({ b }) {
     if (base.includes(sku)) return base.filter((s) => s !== sku);
     return base.length >= 3 ? base : [...base, sku];
   });
-  const themeLabel = Object.fromEntries((b.claims.rows || []).map((r) => [r.theme, r.label]));
+  const filled = fieldsFilled(data?.catalog);
+  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never');
   const attrs = [
     ['Brand', (x, j) => (j === 0 ? b.displayName || b.brand : x.brand)],
     ['Price', (x) => money(x.price)],
@@ -672,9 +684,8 @@ export function Competitors({ b }) {
     ['Regulatory record', (x) => x.regulatory || 'Unknown'],
     ['Claims on the product page', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.length : x.claims || 'Not researched yet'; }],
     ['Claims backed by a product study', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.filter((c) => c.backing === 'product_study').length : x.direct; }],
-    ['Claim themes', (x) => (x.themes.length ? x.themes.map((t) => themeLabel[t] || t).join(', ') : 'None logged')],
-    ['Information completeness', (x) => (x.completeness == null ? 'N/A' : `${x.completeness}%`)],
-    ['Last verified', (x) => x.lastVerified || 'Never'],
+    ['Listing fields filled', (x) => (filled[x.sku] != null ? `${filled[x.sku]}%` : x.completeness == null ? 'N/A' : `${x.completeness}%`)],
+    ['Facts last confirmed', (x) => day(x.lastVerified)],
   ];
   return (
     <>
