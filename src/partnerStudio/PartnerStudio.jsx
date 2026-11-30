@@ -39,10 +39,10 @@ import { AnalyzeContext, textOf } from './askContext.js';
 // menu item with tabs; the action plan and updates open from the Overview.
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'overview', views: ['overview'] },
-  { id: 'products', label: 'Products', icon: 'box', views: ['products', 'discovery', 'readiness', 'infogaps', 'edit'], tabs: [['products', 'Performance'], ['discovery', 'How shoppers find you'], ['readiness', 'Readiness'], ['infogaps', 'Listing fields'], ['edit', 'Edit product information']] },
-  { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['market', 'competitors', 'advantage', 'retail', 'recalls'], tabs: [['market', 'Market opportunities'], ['competitors', 'Product comparison'], ['advantage', 'Strengths vs similar products'], ['retail', 'Where competitors sell'], ['recalls', 'Product safety updates']] },
-  { id: 'share', label: 'Recommendations', icon: 'share', views: ['share', 'losses', 'needs'], tabs: [['share', 'Recommendation performance'], ['losses', 'Why products aren’t recommended'], ['needs', 'Selections by shopper need']] },
-  { id: 'brief', label: 'Reports', icon: 'reports', views: ['brief', 'reports'], tabs: [['brief', 'Monthly brief'], ['reports', 'Data and methods']] },
+  { id: 'products', label: 'Products', icon: 'box', views: ['readiness', 'edit', 'infogaps', 'recalls', 'products', 'discovery'], tabs: [['readiness', 'Product information'], ['edit', 'Update product information'], ['infogaps', 'Listing fields'], ['recalls', 'Safety updates'], ['products', 'Activity'], ['discovery', 'How shoppers find you']] },
+  { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['competitors', 'advantage', 'retail', 'market'], tabs: [['competitors', 'Compare similar products'], ['advantage', 'Strengths'], ['retail', 'Where similar products sell'], ['market', 'Category opportunities']] },
+  { id: 'share', label: 'Recommendations', icon: 'share', views: ['losses', 'share', 'needs'], tabs: [['losses', 'Why products were skipped'], ['share', 'Selection share'], ['needs', 'By shopper need']] },
+  { id: 'brief', label: 'Reports', icon: 'reports', views: ['brief', 'reports'], tabs: [['brief', 'Product brief'], ['reports', 'Data and methods']] },
   { id: 'billing', label: 'Sales & billing', icon: 'tag', views: ['billing'] },
 ];
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
@@ -61,7 +61,7 @@ const SUBTITLE = {
   competitors: 'Your products next to the most similar products on ayna.',
   feed: 'Reviews, fact checks and changes on your products.',
   reports: 'Export your numbers and see how each one is calculated.',
-  brief: 'This month on one page. Print, save as PDF or download CSV.',
+  brief: 'What happened, what changed and what to do next, for the selected period.',
   discovery: 'How shoppers reach your products: search or browse.',
   readiness: 'Which product facts are on file, and what’s missing.',
   billing: 'Your plan and how commission would work.',
@@ -217,7 +217,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
     window.history.replaceState(null, '', url);
   }, [brand, view, asBrand, filters]);
 
-  const go = useCallback((v) => { setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
+  const [editFocus, setEditFocus] = useState(null);
+  const go = useCallback((v, opts) => { setEditFocus(v === 'edit' && opts?.sku ? opts : null); setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
   const setAction = useCallback((id, s) => {
     const next = { ...actionState, [id]: s };
     writeLocal(`ps-actions:${bname}`, next);
@@ -258,14 +259,14 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   let body;
   if (!scoped && !OPEN_TO_ALL.includes(view)) body = <OutOfScope b={b} outOfScope={data.outOfScope} />;
-  else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} />;
+  else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} />;
   else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
   else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
   else if (view === 'readiness') body = <Readiness b={b} go={go} />;
   else if (view === 'brief') body = <Brief data={fdata} b={b} actionState={actionState} />;
-  else if (view === 'billing') body = <Billing data={fdata} b={b} />;
+  else if (view === 'billing') body = <Billing data={fdata} b={b} team={team && !previewing} />;
   else if (view === 'infogaps') body = <InfoGaps data={fdata} b={b} go={go} />;
-  else if (view === 'edit') body = <EditInfo data={data} b={b} />;
+  else if (view === 'edit') body = <EditInfo data={data} b={b} focus={editFocus} />;
   else if (view === 'advantage') body = <Advantage data={fdata} b={b} go={go} />;
   else if (view === 'retail') body = <Retail data={fdata} b={b} />;
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
@@ -295,7 +296,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         </div>
         <nav aria-label="Sections" className="ps-navgroup">
           {nav.map((n) => (
-            <button key={n.id} type="button" className="ps-nav" aria-current={n.views.includes(view) ? 'page' : undefined} onClick={() => go(n.id)}>
+            <button key={n.id} type="button" className="ps-nav" aria-current={n.views.includes(view) ? 'page' : undefined} onClick={() => go(n.views[0])}>
               <Icon name={n.icon} />{n.label}
             </button>
           ))}
@@ -311,7 +312,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
               </button>
             ) : null}
             <SyntheticBadge text={`Data to ${ENG_RANGE.split(' to ')[1]}`} />
-            {!['inbox', 'edit', 'billing'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Analyze this page</button> : null}
+            {!['inbox', 'edit', 'billing'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
         </div>
