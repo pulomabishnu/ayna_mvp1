@@ -1,4 +1,4 @@
-/* Edit product information: brands send changes to their product facts and category
+/* Update product information: brands send changes to their product facts and category
    tags. The ayna team checks each change before it goes live (see engine/productEdit.js). */
 import React, { useEffect, useState } from 'react';
 import { Empty } from './ui.jsx';
@@ -68,7 +68,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
           })}
         </ul>
       </Panel>
-      <Panel className="b-8" id="ed-form" analyze={false} title={`Edit product information: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
+      <Panel className="b-8" id="ed-form" analyze={false} title={`Update: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
         <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
           {overdue || Object.keys(held).length ? (
             <div className="ps-ed-todo" role="note">
