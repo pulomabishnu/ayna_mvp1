@@ -1,7 +1,7 @@
 /**
  * ayna Partner Studio (Phase 1, private preview).
- * Six sections: Overview, Products, Competitive insights, Recommendations,
- * Reports, Sales & billing (plus a team-only Brand responses inbox when
+ * Seven sections: Overview, Products, Shopper activity, Competitors,
+ * Recommendations, Reports, Plan and billing (plus a team-only Brand responses inbox when
  * submissions are on). All data comes from GET /api/partner-studio, which is
  * feature-flagged and checks who may see which brand on the server.
  */
@@ -12,7 +12,6 @@ import { Products } from './productsView.jsx';
 import { Market } from './marketView.jsx';
 import { Overview } from './overviewView.jsx';
 import { Discovery } from './discoveryView.jsx';
-import { Readiness } from './readinessView.jsx';
 import { Brief } from './briefView.jsx';
 import { Billing } from './billingView.jsx';
 import { Inbox } from './inboxView.jsx';
@@ -39,20 +38,23 @@ import { AnalyzeContext, textOf } from './askContext.js';
 // menu item with tabs; the action plan and updates open from the Overview.
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'overview', views: ['overview'] },
-  { id: 'products', label: 'Products', icon: 'box', views: ['readiness', 'edit', 'infogaps', 'recalls', 'products', 'discovery'], tabs: [['readiness', 'Product information'], ['edit', 'Update product information'], ['infogaps', 'Listing fields'], ['recalls', 'Safety updates'], ['products', 'Activity'], ['discovery', 'How shoppers find you']] },
-  { id: 'market', label: 'Competitive insights', icon: 'competitors', views: ['competitors', 'advantage', 'retail', 'market'], tabs: [['competitors', 'Compare similar products'], ['advantage', 'Strengths'], ['retail', 'Where similar products sell'], ['market', 'Category opportunities']] },
+  { id: 'products', label: 'Products', icon: 'box', views: ['edit', 'readiness', 'recalls'], tabs: [['edit', 'Your products'], ['recalls', 'FDA recall check']] },
+  { id: 'activity', label: 'Shopper activity', icon: 'reports', views: ['products', 'discovery'], tabs: [['products', 'By product'], ['discovery', 'How shoppers find you']] },
+  { id: 'market', label: 'Competitors', icon: 'competitors', views: ['competitors', 'advantage', 'infogaps', 'retail', 'market'], tabs: [['competitors', 'Compare products'], ['advantage', 'Strengths and gaps'], ['retail', 'Where they sell'], ['market', 'Category opportunities']] },
   { id: 'share', label: 'Recommendations', icon: 'share', views: ['losses', 'share', 'needs'], tabs: [['losses', 'Why products were skipped'], ['share', 'Selection share'], ['needs', 'By shopper need']] },
-  { id: 'brief', label: 'Reports', icon: 'reports', views: ['brief', 'reports'], tabs: [['brief', 'Product brief'], ['reports', 'Data and methods']] },
-  { id: 'billing', label: 'Sales & billing', icon: 'tag', views: ['billing'] },
+  { id: 'brief', label: 'Reports', icon: 'doc', views: ['brief', 'reports'], tabs: [['brief', 'Product brief'], ['reports', 'Data and methods']] },
+  { id: 'billing', label: 'Plan and billing', icon: 'tag', views: ['billing'] },
 ];
+// Old page names still open the page that replaced them (links, bookmarks, actions).
+const ALIAS = { readiness: 'edit', infogaps: 'advantage' };
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
 // Pages built from the whole catalog work for every brand; the rest need the recommendation benchmark.
 const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
-const TITLE_OF = { overview: 'Overview', products: 'Products', market: 'Competitive insights', competitors: 'Competitive insights', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Products', readiness: 'Products', billing: 'Sales & billing', inbox: 'Brand responses', infogaps: 'Products', edit: 'Products', advantage: 'Competitive insights', retail: 'Competitive insights', recalls: 'Competitive insights', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
+const TITLE_OF = { overview: 'Overview', products: 'Shopper activity', market: 'Competitors', competitors: 'Competitors', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Shopper activity', readiness: 'Products', billing: 'Plan and billing', inbox: 'Brand responses', infogaps: 'Competitors', edit: 'Products', advantage: 'Competitors', retail: 'Competitors', recalls: 'Products', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
   overview: 'Your next step, your products’ status, and how shoppers find them.',
   products: 'Views and clicks to retailer for each product.',
-  market: 'Shopper activity by category, and your share.',
+  market: 'Categories where shoppers look, and how much of that attention you get.',
   actions: 'What to fix next, most useful first.',
   evidence: 'What your listings include compared with similar products.',
   claims: 'What your product pages say compared with competitors. Quoted as written.',
@@ -64,11 +66,11 @@ const SUBTITLE = {
   brief: 'What happened, what changed and what to do next, for the selected period.',
   discovery: 'How shoppers reach your products: search or browse.',
   readiness: 'Which product facts are on file, and what’s missing.',
-  billing: 'Your plan and how commission would work.',
+  billing: 'Your plan, and how commission would work.',
   inbox: 'Responses brands sent from their action plan.',
   infogaps: 'Each listing field, and how often similar products fill it.',
-  edit: 'Update product facts. ayna reviews each change before it goes live.',
-  advantage: 'One product next to its closest competitors.',
+  edit: 'What ayna shows for each product, and what to change. ayna checks every change before it goes live.',
+  advantage: 'Where your listings are stronger or weaker than similar products.',
   retail: 'Where your products are sold, compared with similar products.',
   recalls: 'Your products checked against FDA recalls.',
   needs: 'Which brands the matching engine picks for each shopper need. Simulated.',
@@ -157,7 +159,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [brand, setBrand] = useState(() => new URLSearchParams(window.location.search).get('brand') || '');
   const [view, setView] = useState(() => {
     const v = new URLSearchParams(window.location.search).get('view');
-    return v && TITLE_OF[v] ? v : 'overview';
+    return v && TITLE_OF[v] ? (ALIAS[v] || v) : 'overview';
   });
   const [cat, setCat] = useState('');
   const [source, setSource] = useState(null);
@@ -218,7 +220,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   }, [brand, view, asBrand, filters]);
 
   const [editFocus, setEditFocus] = useState(null);
-  const go = useCallback((v, opts) => { setEditFocus(v === 'edit' && opts?.sku ? opts : null); setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
+  const go = useCallback((v0, opts) => { const v = ALIAS[v0] || v0; setEditFocus(v === 'edit' && opts?.sku ? opts : null); setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
   const setAction = useCallback((id, s) => {
     const next = { ...actionState, [id]: s };
     writeLocal(`ps-actions:${bname}`, next);
@@ -262,12 +264,10 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} catalogAll={data.catalog} filterBar={<FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />} />;
   else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
   else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
-  else if (view === 'readiness') body = <Readiness data={data} b={b} go={go} />;
   else if (view === 'brief') body = <Brief data={fdata} b={b} actionState={actionState} />;
   else if (view === 'billing') body = <Billing data={fdata} b={b} team={team && !previewing} />;
-  else if (view === 'infogaps') body = <InfoGaps data={fdata} b={b} go={go} />;
-  else if (view === 'edit') body = <EditInfo data={data} b={b} focus={editFocus} />;
-  else if (view === 'advantage') body = <Advantage data={fdata} b={b} go={go} />;
+  else if (view === 'edit') body = <EditInfo data={data} b={b} focus={editFocus} fetcher={fetcher} />;
+  else if (view === 'advantage') body = <><Advantage data={fdata} b={b} go={go} /><h2 className="ps-section-h ps-gap-top">Listing fields compared with similar products</h2><InfoGaps data={fdata} b={b} go={go} /></>;
   else if (view === 'retail') body = <Retail data={fdata} b={b} />;
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
   else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
