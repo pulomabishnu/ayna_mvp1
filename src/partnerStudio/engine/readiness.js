@@ -12,16 +12,19 @@ export const CHECKS = [
   { key: 'price', short: 'Price', label: 'Price on file', fix: 'Send the current price and pack size.' },
   { key: 'materials', short: 'Ingredients', label: 'Ingredients or materials listed', fix: 'Send the full ingredient or materials list from the label.' },
   { key: 'instructions', short: 'Instructions', label: 'Use instructions', fix: 'Send the use instructions from the label or your site.' },
-  { key: 'fresh', short: 'Confirmed recently', label: 'Facts confirmed against your product page within ayna’s review window', fix: 'Confirm nothing has changed, or send the changes, in Edit product information.' },
+  { key: 'fresh', short: 'Confirmed recently', label: 'Facts confirmed against your product page within ayna’s review window', fix: 'Confirm nothing has changed, or send the changes, in Update product information.' },
   { key: 'engine', short: 'Safety facts', label: 'Every safety fact matching needs (for example allergen information)', fix: 'Send the missing safety facts.' },
   { key: 'need', short: 'Matched to a need', label: 'Listed for at least one shopper need', fix: 'Tell ayna which need the product is made for so it can be matched.' },
 ];
 
 /**
  * @param {object} b brand rollup (skus, competitors, categories)
+ * @param {object[]} [catalog] the catalog; its listing facts win over the review card, so Readiness,
+ *   Listing fields and Update product information agree on what is on file.
  * @returns {{ products: object[], score: number|null, gaps: object[] }}
  */
-export function readinessFor(b) {
+export function readinessFor(b, catalog) {
+  const facts = Object.fromEntries((catalog || []).filter((p) => p.facts).map((p) => [p.id, p.facts]));
   const cards = Object.fromEntries((b?.competitors || []).map((c) => [c.sku, c]));
   const engine = {};
   for (const c of b?.categories || []) for (const s of c.skus || []) {
@@ -36,8 +39,8 @@ export function readinessFor(b) {
     const eng = engine[s.id];
     const checks = {
       price: s.price != null || card?.price != null,
-      materials: card ? card.materials === 'complete' : null,
-      instructions: card ? card.instructions === 'present' : null,
+      materials: typeof facts[s.id]?.ingredients === 'boolean' ? facts[s.id].ingredients : card ? card.materials === 'complete' : null,
+      instructions: typeof facts[s.id]?.howToUse === 'boolean' ? facts[s.id].howToUse : card ? card.instructions === 'present' : null,
       fresh: card ? card.freshness === 'current' : null,
       engine: eng ? eng.missing === 0 : null,
       need: s.inScope ? Boolean(eng && eng.inScope > 0) : null,
