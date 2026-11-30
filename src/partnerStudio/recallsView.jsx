@@ -37,9 +37,7 @@ export function Recalls({ b, fetcher = fetch }) {
   const historical = d.products.filter((p) => p.historical.length);
   return (
     <>
-      <div className="ps-filters">
-        <span className="ps-small ps-muted">A live check of your products against FDA recall and enforcement records (openFDA), {new Date(d.checkedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Public data. Matches are by product and brand name and can include near matches; open each record before acting.</span>
-      </div>
+      <p className="ps-context">FDA recall records (openFDA) · checked {new Date(d.checkedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · matched by name, so open each record to confirm</p>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="alert" label="Active recall matches" value={checked.length || active.length ? String(active.length) : 'Unknown'} den={checked.length || active.length ? `among ${checked.length + failed.filter((p) => p.active.length).length} products with an answer` : 'the FDA lookups didn’t answer'} info="Products with a recall record that openFDA lists as ongoing or recent. Matched by name, so read the record to confirm it is your product." /></div>
         <div className="b-4"><Kpi tone="pink" icon="doc" label="Fully checked" value={`${checked.length} of ${d.products.length}`} den={failed.length ? `${failed.length} couldn’t be fully checked` : 'every lookup answered'} /></div>
