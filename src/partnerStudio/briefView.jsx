@@ -6,6 +6,7 @@ import { rangeOf } from './engine/filters.js';
 import { pct } from './engine/market.js';
 import { buildBrief, briefText, briefCsv, short } from './engine/brief.js';
 import { minPeople } from './engine/privacy.js';
+import { GAP_NAME } from './engine/readiness.js';
 
 export function Brief({ data, b, actionState }) {
   const [copied, setCopied] = useState(false);
@@ -37,20 +38,20 @@ export function Brief({ data, b, actionState }) {
         </header>
         {x.hidden ? (
           <section className="ps-brief-sec">
-            <h3>Real activity in the ayna app</h3>
+            <h3>Real activity on ayna</h3>
             <p>{privateNote}</p>
           </section>
         ) : (
           <>
         <section className="ps-brief-sec">
-          <h3>Real activity in the ayna app</h3>
+          <h3>Real activity on ayna</h3>
           <div className="ps-brief-nums">
             <div><b>{x.s.tot.opened}</b><span>product views</span></div>
             <div><b>{x.s.tot.buy}</b><span>clicks to retailer</span></div>
             <div><b>{x.s.tot.detail}</b><span>website page views</span></div>
             <div><b>{x.s.tot.seen}</b><span>product appearances (Explore only)</span></div>
           </div>
-          <p>{x.top ? `${short(x.top.name, x.name)} was viewed most (${x.top.opened}).` : 'No product views yet.'} {x.bestCat && x.bestCat.myOpened ? `You have ${pct(x.bestCat.myShare)} of product views in ${x.bestCat.label.toLowerCase()}.` : ''} Clicks to retailer are not purchases.</p>
+          <p>{x.top ? `${short(x.top.name, x.name)} was viewed most (${x.top.opened}).` : 'No product views yet.'} {x.bestCat && x.bestCat.myOpened ? `You have ${pct(x.bestCat.myShare)} of product views in ${x.bestCat.label.toLowerCase()}.` : ''}</p>
         </section>
         <section className="ps-brief-sec">
           <h3>How shoppers found you</h3>
@@ -60,7 +61,7 @@ export function Brief({ data, b, actionState }) {
         )}
         <section className="ps-brief-sec">
           <h3>Product readiness</h3>
-          <p>{x.r.score != null ? `Average readiness ${x.r.score}%.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${g.label.toLowerCase()} (${g.products.length})`).join(', ')}.` : 'No open gaps.'}</p>
+          <p>{x.r.score != null ? `Average readiness ${x.r.score}%.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${(GAP_NAME[g.key] || g.label).toLowerCase()} (${g.products.length} ${g.products.length === 1 ? 'product' : 'products'})`).join(', ')}.` : 'No open gaps.'}</p>
         </section>
         <section className="ps-brief-sec ps-brief-sim">
           <h3>Product match simulation <span className="ps-sim-label">Simulation only</span></h3>
