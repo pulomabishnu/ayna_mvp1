@@ -35,7 +35,7 @@ export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon
   return (
     <div className={`ps-kpi ps-kpi--${tone}`}>
       <div className="ps-kpi-label">{icon ? <span className="ps-kpi-icon"><Icon name={icon} /></span> : null}<span className="ps-kpi-text">{label}</span>{badge}<InfoTip text={info} calc={calc} /></div>
-      <span className="ps-num">{value}</span>
+      <span className={`ps-num${typeof value === 'string' && value.length > 7 && !/^[#$\d.,% of]+$/.test(value) ? ' is-text' : ''}`}>{value}</span>
       {meter != null ? <span className="ps-kpi-meter" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, meter))}%` }} /></span> : null}
       {cmp ? <span className={`ps-cmp ps-cmp--${cmp.dir || 'flat'}`}>{cmp.dir === 'up' ? '▲ ' : cmp.dir === 'down' ? '▼ ' : ''}{cmp.text}</span> : null}
       <span className="ps-kpi-den">{den}</span>
