@@ -30,6 +30,7 @@ import { compactScenarios } from '../src/partnerStudio/engine/explore.js';
 import { brandOf as appBrandOf } from '../src/mobile/data/brandFallback.js';
 import { runScenarios, counterfactual, priceOf, K, ENGINE_ADAPTER_VERSION } from '../src/partnerStudio/engine/benchmark.js';
 import { recommendationShare } from '../src/partnerStudio/engine/metrics.js';
+import { listingText } from '../src/partnerStudio/engine/listingText.js';
 import { evidenceRecord } from '../src/partnerStudio/engine/evidence.js';
 import { brandRollup } from '../src/partnerStudio/engine/rollup.js';
 import { ENGAGEMENT, ENG_FROM, ENG_TO } from '../api/_partnerStudio/engagement.js';
@@ -152,7 +153,8 @@ function listingFacts(p) {
   return {
     price: Number.isFinite(priceNum) ? priceNum : null,
     stores: (Array.isArray(p.whereToBuy) ? p.whereToBuy : []).map((w) => String(w).trim().slice(0, 40)).filter(Boolean).slice(0, 12),
-    ingredients: has(p.ingredients) || has(p.materials),
+    // Many listings keep the ingredient or materials list under safety.materials.
+    ingredients: has(p.ingredients) || has(p.materials) || has(p.safety?.materials),
     howToUse: has(p.howToUse),
     warnings: has(p.warnings),
     image: has(p.image),
@@ -195,6 +197,8 @@ const snapshot = {
     id: p.id, name: p.name, brand: brandOf(p), category: p.category || 'other', partner: Boolean(isPartnerBrandItem(p)),
     // Public listing facts for the information-gap and retail pages: yes/no flags, the price and where it is sold.
     facts: listingFacts(p),
+    // The listing text itself, so the brand sees exactly what ayna shows today (own products only, see access.js).
+    listing: listingText(p),
     ...(ENGAGEMENT.has(p.id) ? { eng: ENGAGEMENT.get(p.id) } : {}),
   })),
   brands,
