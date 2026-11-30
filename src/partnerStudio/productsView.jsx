@@ -84,6 +84,7 @@ function Scatter({ points, xMid, yMid, highlight, onPick }) {
           <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="8" fill={C.you} stroke="#fff8dc" strokeWidth="2.5"><title>{`${p.name}: ${noun('opened', p.opened)}, ${pct(p.ctr)} click-through. Click for details.`}</title></circle>
         </g>
       ))}
+      {[...mine, ...hl].map((p) => { const l = labels.get(p.id); return l ? <line key={`c${p.id}`} x1={l.lx} y1={l.ly} x2={X(p.opened)} y2={Y(p.ctr || 0)} stroke="rgba(62,39,35,.45)" strokeWidth="1" /> : null; })}
       {[...mine, ...hl].map((p) => { const l = labels.get(p.id); return l ? <text key={`l${p.id}`} x={l.x} y={l.y} textAnchor={l.anchor} fontSize="11.5" fontWeight={p.you ? 700 : 600} fill="#3e2723" paintOrder="stroke" stroke="#fff8dc" strokeWidth="3">{p.label}</text> : null; })}
     </svg>
   );
