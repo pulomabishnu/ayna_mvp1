@@ -31,7 +31,7 @@ function nameMissing(a, cats, brand) {
     field: codes[0],
     title: ayna ? 'ayna review pending' : `Add ${text}${where}`,
     issue: `Needed to match shoppers with allergies, pregnancy or medicines.${held.length > 1 ? ` Products: ${held.map(strip).join(', ')}.` : ''} Open the product to add it, with the label or another source.`,
-    action: ayna ? 'No action needed.' : `Add it in Update product information.`,
+    action: ayna ? 'No action needed.' : 'Add it on the Products page.',
   };
 }
 export function groupActions(input, cats, brand) {
