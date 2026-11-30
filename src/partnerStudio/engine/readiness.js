@@ -12,7 +12,7 @@ export const CHECKS = [
   { key: 'price', short: 'Price', label: 'Price on file', fix: 'Send the current price and pack size.' },
   { key: 'materials', short: 'Ingredients', label: 'Ingredients or materials listed', fix: 'Send the full ingredient or materials list from the label.' },
   { key: 'instructions', short: 'Instructions', label: 'Use instructions', fix: 'Send the use instructions from the label or your site.' },
-  { key: 'fresh', short: 'Confirmed recently', label: 'Facts confirmed against your product page within ayna’s review window', fix: 'Confirm nothing has changed, or send the changes, in Update product information.' },
+  { key: 'fresh', short: 'Confirmed recently', label: 'Facts confirmed against your product page within ayna’s review window', fix: 'Confirm nothing has changed, or send the changes, on the Products page.' },
   { key: 'engine', short: 'Safety facts', label: 'Every safety fact matching needs (for example allergen information)', fix: 'Send the missing safety facts.' },
   { key: 'need', short: 'Matched to a need', label: 'Listed for at least one shopper need', fix: 'Tell ayna which need the product is made for so it can be matched.' },
 ];
