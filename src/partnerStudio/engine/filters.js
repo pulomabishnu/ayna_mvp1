@@ -27,7 +27,6 @@ const SHOW = {
   billing: ['period'],
   discovery: ['category', 'compare', 'product'],
   infogaps: ['category', 'compare', 'product'],
-  advantage: ['category', 'compare', 'product'],
   retail: ['category', 'compare', 'product'],
 };
 export const filtersFor = (view) => SHOW[view] || [];
