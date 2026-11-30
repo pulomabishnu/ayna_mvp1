@@ -53,28 +53,28 @@ const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['
 const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
 const TITLE_OF = { overview: 'Overview', products: 'Shopper activity', market: 'Competitors', competitors: 'Competitors', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Shopper activity', readiness: 'Products', billing: 'Plan and billing', inbox: 'Brand responses', infogaps: 'Competitors', edit: 'Products', advantage: 'Competitors', retail: 'Competitors', recalls: 'Products', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
-  overview: 'Your next step, your products’ status, and how shoppers find them.',
-  products: 'Views and clicks to retailer for each product.',
-  market: 'Categories where shoppers look, and how much of that attention you get.',
+  overview: 'What to do next, and how your products are doing.',
+  products: 'Views and clicks for each product.',
+  market: 'Categories and brands shoppers look at most.',
   actions: 'What to fix next, most useful first.',
   evidence: 'What your listings include compared with similar products.',
   claims: 'What your product pages say compared with competitors. Quoted as written.',
-  share: 'How often ayna’s matching engine picks your products. Simulated.',
-  losses: 'Why your products weren’t selected, and what you can change. Simulated.',
-  competitors: 'Your products next to the most similar products on ayna.',
+  share: 'How often ayna picks your products. Simulated.',
+  losses: 'Why your products weren’t picked. Simulated.',
+  competitors: 'Your product next to similar ones.',
   feed: 'Reviews, fact checks and changes on your products.',
-  reports: 'Export your numbers and see how each one is calculated.',
-  brief: 'What happened, what changed and what to do next, for the selected period.',
-  discovery: 'How shoppers reach your products: search or browse.',
+  reports: 'Export your numbers and see how they’re calculated.',
+  brief: 'A one-page summary you can download.',
+  discovery: 'How shoppers reach your products.',
   readiness: 'Which product facts are on file, and what’s missing.',
-  billing: 'Your plan, and how commission would work.',
+  billing: 'Your plan and how commission would work.',
   inbox: 'Responses brands sent from their action plan.',
   infogaps: 'Each listing field, and how often similar products fill it.',
-  edit: 'What ayna shows for each product, and what to change. ayna checks every change before it goes live.',
-  advantage: 'Where your listings are stronger or weaker than similar products.',
-  retail: 'Where your products are sold, compared with similar products.',
+  edit: 'What ayna shows for each product. Change anything that’s out of date.',
+  advantage: 'Where your listings are ahead or behind.',
+  retail: 'Where similar products are sold.',
   recalls: 'Your products checked against FDA recalls.',
-  needs: 'Which brands the matching engine picks for each shopper need. Simulated.',
+  needs: 'Who gets picked for each shopper need. Simulated.',
 };
 
 const DENIED = {
@@ -318,7 +318,6 @@ export default function PartnerStudio({ fetcher = fetch }) {
         </div>
         <header className="ps-top">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="ps-small" style={{ fontWeight: 700 }}>{name}</span>
             <h1>{TITLE_OF[view]}</h1>
             <p className="ps-muted">{SUBTITLE[view]}</p>
           </div>
