@@ -1,0 +1,56 @@
+/* Brand layer: matches aynahealth.co. Butter page, cream cards, ayna Display headings
+   (800, tight tracking), espresso pill buttons with the pink offset, pill tabs, and one
+   pink and one espresso accent card on the Overview. Loaded last. */
+
+.ps { background: #ffedac; }
+.ps-main { --ps-butter: #fff8dc; }
+
+/* Type: same heading family, weight and tracking as the website. */
+.ps .ps-top h1 { font-family: var(--ay-font-display); font-weight: 800; font-size: 40px; letter-spacing: -.03em; line-height: 1.05; }
+.ps .ps-top .ps-muted { font-size: 15px; }
+.ps .ps-section-h { font-family: var(--ay-font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+.ps .ps-panel-head h2, .ps .ps-tile-title { font-family: var(--ay-font-display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.ps .ps-kpi .ps-num, .ps .ps-bento .b-2 .ps-kpi .ps-num, .ps .ps-bento .b-hero .ps-num { font-family: var(--ay-font-display); font-weight: 800; letter-spacing: -.03em; }
+.ps .ps-next h2 { font-family: var(--ay-font-display); font-weight: 800; letter-spacing: -.02em; font-size: 24px; }
+
+/* Cards: cream on butter, soft edge, no heavy shadow (like the site's product tiles). */
+.ps .ps-card, .ps .ps-card--plain, .ps .ps-panel, .ps .ps-tile, .ps .ps-kpi { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); box-shadow: none; border-radius: 18px; }
+.ps .ps-filters, .ps .ps-main > .ps-filters { background: transparent; border: 0; box-shadow: none; padding: 0; }
+
+/* Buttons: espresso pill with the pink offset; secondary is an outlined pill. */
+.ps .ps-btn { border-radius: 999px; font-weight: 700; box-shadow: inset 0 0 0 1.5px #3e2723; border: 0; background: transparent; color: #3e2723; transition: transform .12s ease, box-shadow .12s ease; }
+.ps .ps-btn--ink { background: #3e2723; color: #ffedac; box-shadow: 0 3px 0 #f7badd; }
+.ps .ps-btn--ink:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 #f7badd; }
+.ps .ps-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.ps .ps-btn:focus-visible { outline: 2px solid #769ebe; outline-offset: 2px; }
+
+/* Section tabs: pills, selected is espresso (like the site's chips). */
+.ps .ps-subtabs { border-bottom: 0; gap: 6px; margin: 4px 0 18px; flex-wrap: wrap; }
+.ps .ps-subtab { border: 0; margin: 0; border-radius: 999px; padding: 8px 16px; box-shadow: inset 0 0 0 1.5px rgba(62, 39, 35, .25); color: #3e2723; }
+.ps .ps-subtab:hover { box-shadow: inset 0 0 0 1.5px #3e2723; }
+.ps .ps-subtab[aria-selected="true"] { background: #3e2723; color: #ffedac; box-shadow: none; }
+
+/* Links that move to another page get the site's arrow. */
+.ps .ps-more-row .ps-link::after, .ps .ps-health .ps-link::after, .ps .ps-more::after { content: ' \2192'; }
+.ps .ps-more-row .ps-link[aria-expanded]::after { content: none; }
+
+/* Overview accents: the next action on pink, product health on espresso. */
+.ps .ps-next { background: #f7badd; border: 0; border-left: 0; }
+.ps .ps-next.is-clear { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); }
+.ps .ps-next p { color: #3e2723; }
+.ps .ps-next .ps-btn--ink { box-shadow: 0 3px 0 #ffedac; }
+.ps .ps-next .ps-btn:not(.ps-btn--ink) { background: transparent; }
+.ps .ps-health { background: #3e2723; color: #ffedac; border: 0; }
+.ps .ps-health .ps-next-k, .ps .ps-health .ps-small { color: rgba(255, 237, 172, .8); }
+.ps .ps-health-bar { background: rgba(255, 237, 172, .18); }
+.ps .ps-health-bar i { background: #f7badd; }
+.ps .ps-health .ps-link { color: #ffedac; }
+.ps .ps-health li i { outline: 0; }
+.ps .ps-health li i.is-due { background: #ffedac; }
+
+/* Brand preview note reads as a quiet tag, not a full-width box. */
+.ps .ps-preview-note.ps-callout { display: block; width: fit-content; background: #3e2723; color: #ffedac; border: 0; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600; }
+
+@media (max-width: 700px) {
+  .ps .ps-top h1 { font-size: 30px; }
+}
