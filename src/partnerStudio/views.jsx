@@ -644,17 +644,11 @@ export function Losses({ data, b, cat, setCat, go }) {
           <Insights items={findings} />
           <NextSteps actions={actions.length ? actions : [{ text: 'Nothing to fix here.' }]} onGo={go} />
         </div>
-        <Panel className="b-5" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['pareto', 'Pareto'], ['product', 'By product'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
-          {view === 'funnel' ? <FunnelBars steps={steps} /> : null}
-          {view === 'pareto' ? <Pareto rows={reasons.map((r) => ({ label: r.label, short: r.short, n: r.n, color: r.color }))} /> : null}
-          {view === 'product' ? (skus.length ? <Matrix corner="Product" rows={skus.map((s) => ({ key: s.sku, label: shortName(s.name, b.displayName || b.brand) }))} cols={rcols} cell={(r, col) => { const s = skus.find((x) => x.sku === r.key); const v = skuVal(s, col.key); return v == null ? { text: '–', color: C.missing, title: 'Per-product reasons arrive with the next benchmark run' } : { text: String(v), color: v ? `rgba(62,39,35,${(0.08 + 0.6 * (v / maxCell)).toFixed(2)})` : undefined, dark: v / maxCell > 0.6 }; }} /> : <p className="ps-small">No products in this category.</p>) : null}
-          {view === 'sim' ? (sims.length ? <><BeforeAfter rows={sims.map((s) => ({ label: `${shortName(s.name, b.displayName || b.brand)} at ${String(s.changeLabel).split(' ')[0]}`, before: s.before.inclusion.num, after: s.after.inclusion.num }))} unit=" scenarios" /><p className="ps-small ps-muted">Hypothetical: same engine, competitors and scenarios, only the price changes. Product rules still applied in every run. Not a forecast.</p></> : <p className="ps-small">No priced product to simulate.</p>) : null}
-        </Panel>
-      <Panel className="b-7" id="lo-tbl" title="By product" info="Exact counts per product. Each scenario counts once per product.">
+      <Panel className="b-12" id="lo-tbl" title="By product" info="Exact counts per product. Each scenario counts once per product.">
         <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
           { key: 'name', label: 'Product' },
           { key: 'selected', label: 'Selected', num: true },
-          { key: 'eligible_lost', label: 'Eligible but not selected', num: true },
+          { key: 'eligible_lost', label: 'Matched, not selected', num: true },
           { key: 'insufficient_info', label: 'Held back', num: true },
           { key: 'fact', label: 'Fact missing', render: (r) => r.fact || '\u2013' },
           ...(skus.some((s) => s.excluded) ? [{ key: 'excluded', label: 'Rule exclusions', num: true }] : []),
@@ -671,6 +665,12 @@ export function Losses({ data, b, cat, setCat, go }) {
           </div>
         </details>
       </Panel>
+        <Panel className="b-12" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['pareto', 'Pareto'], ['product', 'By product'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
+          {view === 'funnel' ? <FunnelBars steps={steps} /> : null}
+          {view === 'pareto' ? <Pareto rows={reasons.map((r) => ({ label: r.label, short: r.short, n: r.n, color: r.color }))} /> : null}
+          {view === 'product' ? (skus.length ? <Matrix corner="Product" rows={skus.map((s) => ({ key: s.sku, label: shortName(s.name, b.displayName || b.brand) }))} cols={rcols} cell={(r, col) => { const s = skus.find((x) => x.sku === r.key); const v = skuVal(s, col.key); return v == null ? { text: '–', color: C.missing, title: 'Per-product reasons arrive with the next benchmark run' } : { text: String(v), color: v ? `rgba(62,39,35,${(0.08 + 0.6 * (v / maxCell)).toFixed(2)})` : undefined, dark: v / maxCell > 0.6 }; }} /> : <p className="ps-small">No products in this category.</p>) : null}
+          {view === 'sim' ? (sims.length ? <><BeforeAfter rows={sims.map((s) => ({ label: `${shortName(s.name, b.displayName || b.brand)} at ${String(s.changeLabel).split(' ')[0]}`, before: s.before.inclusion.num, after: s.after.inclusion.num }))} unit=" scenarios" /><p className="ps-small ps-muted">Hypothetical: same engine, competitors and scenarios, only the price changes. Product rules still applied in every run. Not a forecast.</p></> : <p className="ps-small">No priced product to simulate.</p>) : null}
+        </Panel>
       </div>
       <Method updated={updatedOn(data)} scope={`engine ${data.run.adapterVersion}`} items={[
         'Each unselected scenario gets one primary reason, so reasons are mutually exclusive and sum to need-matched scenarios minus selected.',
@@ -699,7 +699,7 @@ export function Competitors({ b, data }) {
   });
   const filled = fieldsFilled(data?.catalog);
   const facts = Object.fromEntries((data?.catalog || []).filter((p) => p.facts).map((p) => [p.id, p.facts]));
-  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never');
+  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not yet confirmed');
   const attrs = [
     ['Brand', (x, j) => (j === 0 ? b.displayName || b.brand : x.brand)],
     ['Price', (x) => money(x.price)],
