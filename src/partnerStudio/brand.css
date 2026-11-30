@@ -139,8 +139,50 @@
 .ps .ps-ed-row.is-open { background: rgba(62, 39, 35, .04); }
 .ps .ps-how, .ps details.ps-how { background: transparent; }
 .ps .ps-pill[aria-pressed='true'] { background: rgba(255, 237, 172, .7); color: #3e2723; box-shadow: inset 0 0 0 1.5px #3e2723; }
-.ps .ps-pill[aria-pressed='true'] .ps-muted { color: rgba(62, 39, 35, .65); }
+.ps .ps-pill[aria-pressed='true'] .ps-muted { color: rgba(62, 39, 35, .8); }
 .ps .ps-brief { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); }
 .ps .ps-brief-nums > div { background: transparent; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 10px 2px; }
 .ps .ps-brief-sim { background: rgba(62, 39, 35, .04); }
 @media print { .ps .ps-brief { border: 0; } }
+
+/* ---------------------------------------------------------------------------
+   Consistency pass: one type scale, one set of corners, one set of fills.
+   Type: 11.5 labels · 12.5 small · 14 body · 17 card titles · 22 sections · 30 numbers · 40 page
+   Corners: 999 pills · 18 cards · 12 controls and inner blocks · 4 bars
+   Fills: cream #fff8dc surface · butter tint for "you" · espresso tints for tracks · sky for data only
+   --------------------------------------------------------------------------- */
+.ps .ps-card.ps-panel, .ps .ps-card, .ps .ps-panel, .ps .ps-method, .ps .ps-brief, .ps .ps-ed-card, .ps .ps-health, .ps .ps-next, .ps .ps-changes { border-radius: 18px; }
+.ps .ps-table-wrap, .ps .ps-item, .ps .ps-fbar, .ps .ps-row, .ps .ps-ed-item, .ps .ps-brief-sim, .ps .ps-confirm-all { border-radius: 12px; }
+.ps select, .ps .ps-select, .ps .ps-input, .ps .ps-seg { border-radius: 12px; }
+.ps .ps-bars-track, .ps .ps-bars-fill, .ps .ps-fun-track, .ps .ps-fun-track > span { border-radius: 4px; }
+
+/* Controls: one quiet look for every select and input. */
+.ps select, .ps .ps-select, .ps .ps-input { background: #fff8dc; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .18); border: 0; color: #3e2723; }
+.ps select:focus-visible, .ps .ps-input:focus-visible { outline: 2px solid #769ebe; outline-offset: 1px; }
+
+/* Tracks behind bars: one espresso tint. */
+.ps .ps-fun-track, .ps .ps-bars-track, .ps .ps-need-bar { background: rgba(62, 39, 35, .07); }
+.ps .ps-item, .ps .ps-row { background: transparent; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .09); }
+
+/* "Yes" cells in field tables: a check, not a blue pill. */
+.ps .ps-rd.is-ok { background: transparent; box-shadow: none; color: #3e2723; font-weight: 600; }
+
+/* Best-value cells and the "you" column: the same butter tint as other "you" rows. */
+.ps td[style*="rgb(239, 220, 160)"], .ps .ps-cmp td.is-you { background: rgba(255, 237, 172, .55) !important; }
+
+/* Type scale. */
+.ps .ps-tag, .ps .ps-tip-btn, .ps .ps-ed-tag { font-size: 11.5px; }
+.ps .ps-muted { font-size: inherit; }
+.ps .ps-top > div > .ps-muted { font-size: 15px; }
+.ps h3 { font-size: 15px; }
+.ps .ps-panel-head h2 { font-size: 17px; }
+.ps b, .ps strong { font-weight: 700; }
+.ps .ps-num, .ps .ps-health-n b { font-weight: 800; }
+.ps .ps-num:not(.is-text) { font-size: 30px; }
+.ps .ps-num.is-text { font-size: 20px; }
+
+/* Every number tile looks the same on every page: a hairline above, no box. */
+.ps .ps-kpi, .ps .ps-bento .ps-kpi, .ps .ps-kpi--ink, .ps .ps-kpi--pink, .ps .ps-kpi--deep, .ps .ps-kpi--butter, .ps .ps-kpi--plain { background: transparent; color: #3e2723; border: 0; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 12px 4px 4px; box-shadow: none; }
+.ps .ps-kpi .ps-kpi-icon { display: none; }
+.ps .ps-kpi .ps-kpi-den, .ps .ps-kpi .ps-kpi-label { color: rgba(62, 39, 35, .78); }
+.ps #lo-rank { align-self: start; }
