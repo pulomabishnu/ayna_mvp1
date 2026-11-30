@@ -28,7 +28,7 @@ export function Needs({ data, b, go }) {
   return (
     <>
       <div className="ps-filters">
-        <SyntheticBadge text="Simulation: synthetic shopping scenarios, not actual activity or sales" />
+        <SyntheticBadge text="Simulated, not real shoppers" />
       </div>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="crown" label="Needs you lead" value={`${owned.length} of ${rows.length}`} den="most selections in the simulation" /></div>
