@@ -590,7 +590,7 @@ export function Losses({ data, b, cat, setCat, go }) {
     { label: 'Passed configured product rules', n: f.in_scope - f.excluded, note: `${f.excluded} excluded by configured product rules` },
     { label: 'Eligible with complete information', n: f.eligible, note: `${f.insufficient_info} on hold: ${missingText} missing` },
     { label: 'Selected', n: f.placed, note: 'In the scenario’s top 3' },
-  ];
+  ].filter((st, i, all) => i === 0 || i === all.length - 1 || st.n !== all[i - 1].n); // steps that lose nobody add nothing
   const skus = c.skus || [];
   const rcols = reasons.map((r) => ({ key: r.id, label: r.short }));
   const skuVal = (s, id) => (id === 'insufficient_info' ? s.insufficient_info : id === 'excluded' ? s.excluded : s.reasons?.[id] ?? null);
