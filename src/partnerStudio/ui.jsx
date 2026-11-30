@@ -31,7 +31,7 @@ export function InfoTip({ text, label = 'What this means', calc }) {
 }
 
 /** KPI tile. `cmp` is the one comparison every number needs (peer median, rank). */
-export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon, info, calc }) {
+export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon, info, calc, spark }) {
   return (
     <div className={`ps-kpi ps-kpi--${tone}`}>
       <div className="ps-kpi-label">{icon ? <span className="ps-kpi-icon"><Icon name={icon} /></span> : null}<span className="ps-kpi-text">{label}</span>{badge}<InfoTip text={info} calc={calc} /></div>
@@ -39,7 +39,23 @@ export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon
       {meter != null ? <span className="ps-kpi-meter" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, meter))}%` }} /></span> : null}
       {cmp ? <span className={`ps-cmp ps-cmp--${cmp.dir || 'flat'}`}>{cmp.dir === 'up' ? '▲ ' : cmp.dir === 'down' ? '▼ ' : ''}{cmp.text}</span> : null}
       <span className="ps-kpi-den">{den}</span>
+      {spark ? <Spark points={spark} /> : null}
     </div>
+  );
+}
+
+/** Tiny month bars under a KPI: [{ label, v, partial }]. Values are printed, so the bars never carry meaning alone. */
+export function Spark({ points }) {
+  const hi = Math.max(1, ...points.map((p) => p.v || 0));
+  return (
+    <span className="ps-spark" role="img" aria-label={points.map((p) => `${p.label} ${p.v}`).join(', ')}>
+      {points.map((p) => (
+        <span key={p.label} className={p.partial ? 'is-partial' : ''}>
+          <i style={{ height: `${Math.max(2, (p.v / hi) * 22)}px` }} />
+          <small>{p.label}<b>{p.v}</b></small>
+        </span>
+      ))}
+    </span>
   );
 }
 
