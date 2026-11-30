@@ -4,9 +4,107 @@ import React, { useEffect, useState } from 'react';
 import { Empty } from './ui.jsx';
 import { Panel } from './charts.jsx';
 import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engine/productEdit.js';
+import { listingString } from './engine/listingText.js';
 import { accessTokenFromBrowser } from './auth.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
+
+/* Layout follows the review-list pattern (GOV.UK summary list, Shopify resource details):
+   each fact is shown as read-only text with a Change link, and only the row being changed
+   turns into a field. One send button at the end. */
+
+/** One fact: label, what ayna shows today, and Change. Opens into a field when changing. */
+function FactRow({ id, label, tag, now, value, open, onOpen, onClose, onChange, hint, rows = 3, note, flag }) {
+  const [all, setAll] = useState(false);
+  const edited = value != null && value.trim() !== (now || '').trim();
+  const long = (now || '').length > 200 || (now || '').split('\n').length > 3;
+  return (
+    <div className={`ps-ed-row${open ? ' is-open' : ''}${edited ? ' is-edited' : ''}`}>
+      <div className="ps-ed-key">
+        {open ? <label htmlFor={`ed-${id}`}>{label}</label> : <span>{label}</span>}
+        {tag}
+      </div>
+      <div className="ps-ed-val">
+        {open ? (
+          <>
+            {rows > 1
+              ? <textarea id={`ed-${id}`} rows={Math.max(rows, Math.min(10, (value || '').split('\n').length + 1))} value={value ?? ''} placeholder={hint} onChange={(e) => onChange(e.target.value)} />
+              : <input id={`ed-${id}`} type="text" value={value ?? ''} placeholder={hint} onChange={(e) => onChange(e.target.value)} />}
+            {note ? <p className="ps-ed-hint">{note}</p> : null}
+            <div className="ps-ed-rowact">
+              <button type="button" className="ps-btn ps-btn--sm" onClick={() => onClose(false)}>Done</button>
+              <button type="button" className="ps-link" onClick={() => onClose(true)}>{edited ? 'Undo change' : 'Cancel'}</button>
+            </div>
+          </>
+        ) : edited ? (
+          <p className="ps-ed-text"><span className="ps-ed-new">New</span>{value || 'Remove this text'}</p>
+        ) : now ? (
+          <>
+            <p className={`ps-ed-text${long && !all ? ' is-clamp' : ''}`}>{now}</p>
+            {long ? <button type="button" className="ps-link ps-ed-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show all'}</button> : null}
+          </>
+        ) : <p className="ps-ed-text ps-ed-empty">Not on ayna yet</p>}
+        {!open && flag ? <p className="ps-ed-hint">{flag}</p> : null}
+      </div>
+      <div className="ps-ed-act">
+        {open ? null : <button type="button" className="ps-link" onClick={onOpen}>{now || edited ? 'Change' : 'Add'}<span className="ps-visually-hidden"> {label.toLowerCase()}</span></button>}
+      </div>
+    </div>
+  );
+}
+
+/** ayna's research summary is written by the ayna team, so brands request changes instead of editing it. */
+function ResearchRequest({ p, brand, text, by, fetcher, canSend }) {
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
+  const [what, setWhat] = useState('');
+  const [links, setLinks] = useState('');
+  const [state, setState] = useState('');
+  const long = (text || '').length > 260;
+  const body = what.trim() ? `Requested change to the research summary:\n${what.trim()}` : '';
+  const send = async () => {
+    if (!body) return;
+    setState('sending');
+    try {
+      const token = accessTokenFromBrowser();
+      const res = await fetcher('/api/partner-submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ brand, actionId: `research-${p.id}`.slice(0, 120), actionTitle: `Research summary request: ${p.name}`, body, links: links.split(/\s+/).filter(Boolean) }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setState('sent'); setOpen(false); setWhat(''); setLinks('');
+    } catch { setState('error'); }
+  };
+  const mail = body ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(`Research summary request: ${p.name}`)}&body=${encodeURIComponent(`${body}\n\nSources:\n${links}`)}` : null;
+  return (
+    <div className={`ps-ed-row${open ? ' is-open' : ''}`}>
+      <div className="ps-ed-key"><span>Research summary</span><span className="ps-small ps-muted">Written by ayna</span></div>
+      <div className="ps-ed-val">
+        {text ? (
+          <>
+            <p className={`ps-ed-text${long && !all ? ' is-clamp' : ''}`}>{text}</p>
+            {long ? <button type="button" className="ps-link ps-ed-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show all'}</button> : null}
+            {by && all ? <p className="ps-ed-hint">{by}</p> : null}
+          </>
+        ) : <p className="ps-ed-text ps-ed-empty">No research summary yet</p>}
+        {open ? (
+          <>
+            <label className="ps-ed-lab" htmlFor="ed-research">What should change, and why</label>
+            <textarea id="ed-research" rows={3} value={what} placeholder="For example, a newer study, a result that is described wrongly, or a claim that is out of date." onChange={(e) => { setWhat(e.target.value); setState(''); }} />
+            <label className="ps-ed-lab" htmlFor="ed-research-links">Sources (optional)</label>
+            <input id="ed-research-links" type="text" value={links} placeholder="Links to the studies or pages, separated by spaces" onChange={(e) => setLinks(e.target.value)} />
+            <p className="ps-ed-hint">The ayna research team reads every request and checks the sources. The summary stays independent, so it changes only if the evidence supports it.</p>
+            <div className="ps-ed-rowact">
+              {canSend
+                ? <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" disabled={!body || state === 'sending'} onClick={send}>{state === 'sending' ? 'Sending...' : 'Send request'}</button>
+                : (mail ? <a className="ps-btn ps-btn--ink ps-btn--sm" href={mail}>Email request</a> : <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" disabled>Send request</button>)}
+              <button type="button" className="ps-link" onClick={() => { setOpen(false); setState(''); }}>Cancel</button>
+            </div>
+          </>
+        ) : null}
+        {state === 'sent' ? <p className="ps-ed-hint" role="status">Request sent to the ayna research team.</p> : state === 'error' ? <p className="ps-ed-hint" role="status">We couldn’t send this. Please try again, or email team@aynahealth.co.</p> : null}
+      </div>
+      <div className="ps-ed-act">{open ? null : <button type="button" className="ps-link" onClick={() => { setOpen(true); setTimeout(() => document.getElementById('ed-research')?.focus(), 0); }}>Request a change</button>}</div>
+    </div>
+  );
+}
 
 export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
@@ -18,26 +116,40 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   // Opened from an action: scroll to the exact field and put the cursor in it.
   useEffect(() => {
     if (!focus?.field) return;
-    const el = document.getElementById(`ed-${focus.field}`);
-    if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); }
+    setOpenRow(focus.field);
+    setTimeout(() => { const el = document.getElementById(`ed-${focus.field}`); if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); } }, 0);
   }, [focus?.field, focus?.sku]);
   const [values, setValues] = useState({});
+  const [openRow, setOpenRow] = useState(focus?.field || null);
+  const [catsOpen, setCatsOpen] = useState(false);
   const [cats, setCats] = useState(null);
   const [state, setState] = useState('');
   if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
   const p = mine.find((x) => x.id === id) || mine[0];
   const facts = p.facts || {};
+  const listing = p.listing || {};
+  const now = (k) => listingString(listing[k]);
   const current = [p.category].filter(Boolean);
   const chosen = cats ?? current;
   const options = categoryOptions(data.catalog);
-  const msg = editMessage(p, values, { categories: chosen, current });
+  // Text left exactly as it is on ayna is not a change.
+  const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => typeof v !== 'string' || v.trim() !== now(k).trim()));
+  const msg = editMessage(p, changed, { categories: chosen, current });
   // Safety facts the matching engine held this product for, from the simulation (scenario counts).
   const held = {};
   for (const c of b.categories || []) for (const sk of c.skus || []) if (sk.sku === p.id) for (const [k, n] of Object.entries(sk.missing || {})) held[k] = (held[k] || 0) + n;
   const card = (b.competitors || []).find((x) => x.sku === p.id);
   const overdue = card && card.freshness && card.freshness !== 'current';
   const canSend = Boolean(data.features?.submissions);
-  const pick = (next) => { setId(next); setValues({}); setCats(null); setState(''); };
+  const pick = (next) => { setId(next); setValues({}); setCats(null); setState(''); setOpenRow(null); setCatsOpen(false); };
+  const row = (key) => ({
+    open: openRow === key,
+    value: values[key],
+    onOpen: () => { setOpenRow(key); if (values[key] == null) set(key, now(key)); setTimeout(() => document.getElementById(`ed-${key}`)?.focus(), 0); },
+    onClose: (undo) => { if (undo) setValues((o) => { const n = { ...o }; delete n[key]; return n; }); setOpenRow(null); },
+    onChange: (v) => set(key, v),
+  });
+  const edits = Object.keys(changed).filter((k) => k !== 'note' && k !== 'confirm').length + (cats ? 1 : 0);
   const set = (k, v) => { setValues((o) => ({ ...o, [k]: v })); setState(''); };
   const send = async () => {
     if (!msg) return;
@@ -56,54 +168,84 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
         <ul className="ps-ed-list">
           {mine.map((x) => {
             const f = x.facts || {};
-            const filled = EDIT_FIELDS.filter((e) => e.has(f)).length;
+            const miss = EDIT_FIELDS.filter((e) => !e.has(f)).length;
+            const hf = heldFor(x.id);
+            const due = (b.competitors || []).find((c) => c.sku === x.id)?.freshness;
+            const pill = hf.length ? ['is-warn', 'Held back'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
+            const img = x.listing?.image;
             return (
               <li key={x.id}>
                 <button type="button" className={`ps-ed-item${x.id === p.id ? ' is-on' : ''}`} aria-pressed={x.id === p.id} onClick={() => pick(x.id)}>
-                  <span>{short(x.name, brand)}</span>
-                  <small>{heldFor(x.id).length ? `Missing: ${heldFor(x.id).map((k) => SAFETY_FIELDS.find((f) => f.key === k)?.label || k).join(', ').toLowerCase()}` : `${filled} of ${EDIT_FIELDS.length} fields on file`}</small>
+                  {img ? <img src={img} alt="" width="40" height="40" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
+                  <span className="ps-ed-item-t">
+                    <span>{short(x.name, brand)}</span>
+                    <small>{hf.length ? `Missing: ${hf.map((k) => SAFETY_FIELDS.find((s2) => s2.key === k)?.label || k).join(', ').toLowerCase()}` : `${EDIT_FIELDS.length - miss} of ${EDIT_FIELDS.length} fields on ayna`}</small>
+                  </span>
+                  <span className={`ps-ed-tag ${pill[0]}`}>{pill[1]}</span>
                 </button>
               </li>
             );
           })}
         </ul>
       </Panel>
-      <Panel className="b-8" id="ed-form" analyze={false} title={`Update: ${short(p.name, brand)}`} info="Fill in only what you want to change. The ayna team checks each change against your product page or label, usually within two business days, before it appears on ayna.">
+      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Press Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it.">
         <form className="ps-ed-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
-          {overdue || Object.keys(held).length ? (
-            <div className="ps-ed-todo" role="note">
-              <b>What ayna needs for this product</b>
-              <ul>
-                {Object.entries(held).map(([k, n]) => <li key={k}>{SAFETY_FIELDS.find((f) => f.key === k)?.label || k}: missing. Held back in {n} simulated scenarios.</li>)}
-                {overdue ? <li>Facts due for re-check. Nothing changed? Tick the box below.</li> : null}
-              </ul>
+          <div className="ps-ed-card">
+            {listing.image ? <img src={listing.image} alt="" width="88" height="88" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
+            <div>
+              <b className="ps-ed-name">{p.name}</b>
+              <span className="ps-small ps-muted">{[now('price'), (listing.stores || []).length ? `Sold at ${listing.stores.join(', ')}` : ''].filter(Boolean).join(' · ') || 'No price or stores on ayna yet'}</span>
+              <div className="ps-ed-tags">
+                <span className="ps-ed-tag">{options.find((o) => o.id === p.category)?.label || p.category}</span>
+                {p.partner ? <span className="ps-ed-tag">ayna partner</span> : null}
+                {Object.keys(held).length ? <span className="ps-ed-tag is-warn">Held back: {Object.keys(held).map((k) => (SAFETY_FIELDS.find((f) => f.key === k)?.label || k).toLowerCase()).join(', ')}</span> : <span className="ps-ed-tag is-ok">Ready to be recommended</span>}
+                {overdue ? <span className="ps-ed-tag is-due">Re-check due</span> : null}
+              </div>
             </div>
-          ) : null}
-          <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label>
-          <fieldset className="ps-ed-safety">
-            <legend className="ps-ed-lab">Safety facts for matching <span className="ps-small ps-muted">Needed to match shoppers with allergies, pregnancy, breastfeeding or medicines.</span></legend>
+            {overdue ? <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label> : null}
+          </div>
+          {overdue ? <p className="ps-ed-hint">Due for its regular re-check. If nothing below has changed, tick the box and send.</p> : null}
+
+          <section className="ps-ed-sec" aria-labelledby="ed-sec-safety">
+            <header><h3 id="ed-sec-safety">Safety facts</h3><p>Used to match shoppers with allergies, pregnancy, breastfeeding or medicines.</p></header>
             {SAFETY_FIELDS.map((f) => (
-              <label key={f.key} className="ps-ed-field">
-                <span className="ps-ed-lab">{f.label} {held[f.key] ? <span className="ps-ed-status is-off">Needed for matching</span> : null}</span>
-                <textarea id={`ed-${f.key}`} className={focus?.field === f.key && held[f.key] ? 'is-focus' : ''} rows={2} value={values[f.key] || ''} placeholder={f.hint} onChange={(e) => set(f.key, e.target.value)} />
-              </label>
+              <FactRow key={f.key} id={f.key} label={f.label} now={now(f.key)} hint={f.hint}
+                tag={held[f.key] ? <span className="ps-ed-status is-off">Needed</span> : null}
+                note={held[f.key] && now(f.key) ? 'Name the specific allergens it contains or is free from, as on the label.' : null}
+                flag={held[f.key] ? `${now(f.key) ? 'Not specific enough for matching. ' : ''}Held back in ${held[f.key]} simulated scenarios until this is added.` : null}
+                {...row(f.key)} rows={2} />
             ))}
-          </fieldset>
-          {EDIT_FIELDS.map((f) => {
-            const on = f.has(facts);
-            const cur = f.current ? f.current(facts) : null;
-            return (
-              <label key={f.key} className="ps-ed-field">
-                <span className="ps-ed-lab">{f.label} <span className={`ps-ed-status ${on ? 'is-on' : 'is-off'}`}>{on ? (cur ? `On file: ${cur}` : 'On file') : 'Missing'}</span></span>
-                {f.rows > 1
-                  ? <textarea rows={f.rows} value={values[f.key] || ''} placeholder={on ? 'Only if it changed' : f.hint} onChange={(e) => set(f.key, e.target.value)} />
-                  : <input type="text" value={values[f.key] || ''} placeholder={on ? 'Only if it changed' : f.hint} onChange={(e) => set(f.key, e.target.value)} />}
-              </label>
-            );
-          })}
-          <fieldset className="ps-ed-cats">
-            <legend className="ps-ed-lab">Categories <span className="ps-small ps-muted">Tick every category shoppers should find this product in.</span></legend>
-            <div className="ps-ed-chips">
+          </section>
+
+          <section className="ps-ed-sec" aria-labelledby="ed-sec-listing">
+            <header><h3 id="ed-sec-listing">Listing</h3><p>What shoppers read on the product page.</p></header>
+            {EDIT_FIELDS.filter((f) => !['buyLink', 'stores'].includes(f.key)).map((f) => (
+              <FactRow key={f.key} id={f.key} label={f.label} now={now(f.key) || (f.has(facts) && f.current ? f.current(facts) : '')} hint={f.hint}
+                tag={f.has(facts) ? null : <span className="ps-ed-status is-off">Missing</span>} {...row(f.key)} rows={f.rows} />
+            ))}
+          </section>
+
+          <section className="ps-ed-sec" aria-labelledby="ed-sec-research">
+            <header><h3 id="ed-sec-research">Research</h3><p>ayna’s independent summary of the evidence. You can ask the research team to review it.</p></header>
+            <ResearchRequest key={p.id} p={p} brand={brand} text={now('research')} by={now('researchBy')} fetcher={fetcher} canSend={canSend} />
+          </section>
+
+          <section className="ps-ed-sec" aria-labelledby="ed-sec-buy">
+            <header><h3 id="ed-sec-buy">Where to buy</h3><p>Where the Buy button sends shoppers.</p></header>
+            {EDIT_FIELDS.filter((f) => ['buyLink', 'stores'].includes(f.key)).map((f) => (
+              <FactRow key={f.key} id={f.key} label={f.key === 'stores' ? 'Stores' : f.label} now={now(f.key)} hint={f.hint}
+                tag={f.has(facts) ? null : <span className="ps-ed-status is-off">Missing</span>} {...row(f.key)} rows={1} />
+            ))}
+          </section>
+
+          <section className="ps-ed-sec" aria-labelledby="ed-sec-cats">
+            <header><h3 id="ed-sec-cats">Categories</h3><p>Where shoppers find this product on ayna.</p></header>
+            <div className={`ps-ed-row${catsOpen ? ' is-open' : ''}`}>
+              <div className="ps-ed-key"><span>Shown in</span></div>
+              <div className="ps-ed-val">
+                {catsOpen ? null : <p className="ps-ed-text">{chosen.map((c) => options.find((o) => o.id === c)?.label || c).join(', ') || 'No category yet'}{cats ? <span className="ps-ed-new" style={{ marginLeft: 8 }}>New</span> : null}</p>}
+                {catsOpen ? (
+            <div className="ps-ed-chips" role="group" aria-labelledby="ed-sec-cats">
               {options.map((o) => (
                 <label key={o.id} className={`ps-ed-chip${chosen.includes(o.id) ? ' is-on' : ''}`}>
                   <input type="checkbox" checked={chosen.includes(o.id)} onChange={(e) => { setCats(e.target.checked ? [...chosen, o.id] : chosen.filter((c) => c !== o.id)); setState(''); }} />
@@ -111,19 +253,28 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
                 </label>
               ))}
             </div>
-          </fieldset>
-          <label className="ps-ed-field">
-            <span className="ps-ed-lab">Note for the ayna team</span>
-            <textarea rows={2} value={values.note || ''} placeholder="Optional. For example, where we can confirm the change." onChange={(e) => set('note', e.target.value)} />
-          </label>
+                ) : null}
+                {catsOpen ? <div className="ps-ed-rowact"><button type="button" className="ps-btn ps-btn--sm" onClick={() => setCatsOpen(false)}>Done</button>{cats ? <button type="button" className="ps-link" onClick={() => { setCats(null); setCatsOpen(false); }}>Undo change</button> : null}</div> : null}
+              </div>
+              <div className="ps-ed-act">{catsOpen ? null : <button type="button" className="ps-link" onClick={() => setCatsOpen(true)}>Change<span className="ps-visually-hidden"> categories</span></button>}</div>
+            </div>
+          </section>
+
+          <section className="ps-ed-sec ps-ed-send" aria-labelledby="ed-sec-send">
+            <header><h3 id="ed-sec-send">Send for review</h3><p>{edits ? `${edits} ${edits === 1 ? 'change' : 'changes'} ready.` : 'No changes yet.'} The ayna team checks each change against your label or product page, usually within two business days.</p></header>
+            <label className="ps-ed-field">
+              <span className="ps-ed-lab">Note for the ayna team (optional)</span>
+              <textarea rows={2} value={values.note || ''} placeholder="For example, a link to the label or page that shows the change." onChange={(e) => set('note', e.target.value)} />
+            </label>
           <div className="ps-ab-row">
             {canSend
               ? <button type="submit" className="ps-btn ps-btn--ink" disabled={!msg || state === 'sending'}>{state === 'sending' ? 'Sending...' : 'Send changes for review'}</button>
               : (mail ? <a className="ps-btn ps-btn--ink" href={mail}>Email changes to ayna</a> : <button type="button" className="ps-btn ps-btn--ink" disabled>Send changes for review</button>)}
             <span className="ps-small ps-muted" role="status">
-              {state === 'sent' ? 'Sent. The ayna team will check it and update your listing.' : state === 'error' ? 'We couldn’t send this. Please try again, or email team@aynahealth.co.' : msg ? 'Changes stay as they are on ayna until the team has checked them.' : 'No changes yet.'}
+              {state === 'sent' ? 'Sent. The ayna team will check it and update your listing.' : state === 'error' ? 'We couldn’t send this. Please try again, or email team@aynahealth.co.' : ''}
             </span>
           </div>
+          </section>
         </form>
       </Panel>
     </div>
