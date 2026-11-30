@@ -15,7 +15,7 @@ export function buildBrief(data, b, actionState = {}) {
   const name = b.displayName || brand;
   const s = brandSnapshot(data.catalog, brand);
   const d = discoveryFor(data.catalog, brand);
-  const r = readinessFor(b);
+  const r = readinessFor(b, data.catalog);
   const recs = recommendationsFor(data.categories, brand);
   const actions = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
