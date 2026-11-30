@@ -29,6 +29,7 @@ import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
 import { EditInfo } from './editView.jsx';
 import { FilterBar } from './filterBar.jsx';
+import { TrafficStrip } from './trafficView.jsx';
 import { applyFilters, DEFAULT_FILTERS, filtersFor, filterSummary } from './engine/filters.js';
 import { ENG_RANGE } from './engine/engagement.js';
 import { AskAyna } from './askAyna.jsx';
@@ -267,7 +268,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'brief') body = <Brief data={fdata} b={b} actionState={actionState} />;
   else if (view === 'billing') body = <Billing data={fdata} b={b} team={team && !previewing} />;
   else if (view === 'edit') body = <EditInfo data={data} b={b} focus={editFocus} fetcher={fetcher} />;
-  else if (view === 'advantage') body = <><Advantage data={fdata} b={b} go={go} /><h2 className="ps-section-h ps-gap-top">Listing fields compared with similar products</h2><InfoGaps data={fdata} b={b} go={go} /></>;
+  else if (view === 'advantage') body = <><Advantage data={fdata} b={b} go={go} /><h2 className="ps-section-h ps-gap-top">Listing fields compared with similar products</h2><InfoGaps data={fdata} b={b} go={go} embedded /></>;
   else if (view === 'retail') body = <Retail data={fdata} b={b} />;
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
   else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
@@ -280,7 +281,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'losses') body = <Losses data={data} b={b} cat={catEff} setCat={setCat} go={go} />;
   else if (view === 'competitors') body = <Competitors b={b} data={data} />;
   else if (view === 'feed') body = <Feed b={b} ack={ack} setAck={setAck} />;
-  else body = <Reports data={data} b={b} onExport={onExport} />;
+  else body = <><Reports data={data} b={b} onExport={onExport} /><h2 className="ps-section-h ps-gap-top">ayna site traffic</h2><div className="ps-bento"><TrafficStrip traffic={fdata.traffic} period={fdata.period} /></div></>;
 
   return (
     <AnalyzeContext.Provider value={analyze}>
@@ -331,7 +332,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
           </div>
         ) : null}
         {view === 'overview' ? null : <FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />}
-        {body}
+        <div className="ps-page" key={view}>{body}</div>
       </main>
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]} filtersText={filtersFor(view).length ? filterSummary(fdata) : ''} fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
       {!asking && scrolled ? <button type="button" className="ps-ai-fab" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button> : null}
