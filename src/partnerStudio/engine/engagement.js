@@ -13,10 +13,10 @@ const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { mo
 export const ENG_RANGE = `${fmtDay(ENG_FROM)} to ${fmtDay(ENG_TO)}`;
 
 export const ENG_STAGES = [
-  { key: 'seen', label: 'Saw the card', short: 'Saw' },
-  { key: 'opened', label: 'Opened the card', short: 'Opened' },
-  { key: 'detail', label: 'Viewed the product page', short: 'Product page' },
-  { key: 'buy', label: 'Clicked to buy', short: 'Buy click' },
+  { key: 'seen', label: 'Product appearances', short: 'Appearances' },
+  { key: 'opened', label: 'Product views', short: 'Views' },
+  { key: 'detail', label: 'Website page views', short: 'Page views' },
+  { key: 'buy', label: 'Clicks to retailer', short: 'Clicks' },
 ];
 
 const ZERO = { seen: 0, opened: 0, detail: 0, buy: 0 };

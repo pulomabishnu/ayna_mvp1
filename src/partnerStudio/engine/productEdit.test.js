@@ -19,8 +19,8 @@ describe('product information edits', () => {
 });
 
 describe('metric definitions', () => {
-  it('defines click-through rate as clicks to retailer over card opens', () => {
-    expect(DEF.ctr).toMatch(/clicks to retailer ÷ product card opens/);
+  it('defines click-through rate as clicks to retailer over product views', () => {
+    expect(DEF.ctr).toMatch(/clicks to retailer ÷ product views/);
   });
   it('compares with the average using a 10% band', () => {
     expect(vsAverage(12, 10)).toBe('above');

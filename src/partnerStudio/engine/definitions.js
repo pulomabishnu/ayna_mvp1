@@ -1,13 +1,33 @@
-/* Formal metric definitions shown in the (i) tips (team sync, Nov 29: "include the
-   definition in the eye" so smaller brands know exactly what each number means).
-   One place, so every page words a metric the same way. */
+/* Metric names and formal definitions, in one place so every page uses the same
+   words (Nov 28 wording guide: Product appearances, Product views, Clicks to
+   retailer, Click-through rate; team sync Nov 29: put the definition in the (i)). */
+
+/** The one name each metric has, everywhere. */
+export const NAME = {
+  seen: 'Product appearances',
+  opened: 'Product views',
+  detail: 'Website page views',
+  buy: 'Clicks to retailer',
+  ctr: 'Click-through rate',
+  share: 'Share of product views',
+};
+
+/** Lower-case forms for sentences ("4 product views"). */
+export const noun = (key, n) => {
+  const one = { seen: 'product appearance', opened: 'product view', detail: 'website page view', buy: 'click to retailer' }[key];
+  const many = { seen: 'product appearances', opened: 'product views', detail: 'website page views', buy: 'clicks to retailer' }[key];
+  return `${n} ${n === 1 ? one : many}`;
+};
+
 export const DEF = {
-  seen: 'Card appearances: different people who had one of your product cards on screen in a list (Explore page only, tracked since Oct 28). Counted once per person per product.',
-  opened: 'Product card opens: different people who tapped a product card to open its details panel in the ayna app or website. Counted once per person per product. This is the "impression" in click-through rate.',
-  detail: 'Full product page views: different people who went one step further and opened the product’s own full page on the ayna website. The app shows details in the card panel only, so this number is always smaller than card opens.',
-  buy: 'Clicks to retailer: different people who pressed Buy now or a retailer link on one of your products, counted once per product. A click is not a purchase; the sale happens on your site or the retailer’s.',
-  ctr: 'Click-through rate (CTR) = clicks to retailer ÷ product card opens × 100. The same idea as CTR on Amazon or Shopify: of the people who opened your listing, the share who clicked out to buy.',
-  share: 'Share of card opens = card opens on your products ÷ all card opens on products in the same categories × 100.',
+  seen: 'Product appearances: different people who had the product on screen in a list on the Explore page (tracked since Oct 28). Counted once per person per product.',
+  opened: 'Product views: different people who opened the product’s details in the ayna app or website. Counted once per person per product. This is the denominator of click-through rate.',
+  detail: 'Website page views: different people who opened the product’s full page on the ayna website. The app shows details in a panel instead, so this is always smaller than product views.',
+  buy: 'Clicks to retailer: different people who pressed Buy now or a retailer link for the product, counted once per product. A click is not a purchase: the sale happens on your site or the retailer’s.',
+  ctr: 'Click-through rate = clicks to retailer ÷ product views × 100. Of the people who viewed the product, the share who clicked out to buy.',
+  share: 'Share of product views = product views on your products ÷ product views on every product in the same categories × 100.',
+  avgBrand: 'Average competitor = the total for every other brand in the comparison divided by the number of those brands that had at least one product view.',
+  rank: 'Rank among brands by product views, out of every brand in the comparison with at least one product view. Ties share a rank.',
   fresh: 'Up to date: ayna checked this product’s facts (price, ingredients, warnings) against your own product page within the review window. "Past review" means the check is overdue, not that anything is wrong.',
   traffic: 'ayna site traffic: different people who visited the ayna website or opened the ayna app in the period, ayna team and bots excluded. Platform-wide, not specific to your brand.',
 };
@@ -20,3 +40,6 @@ export function vsAverage(mine, avg) {
   return r > 1.1 ? 'above' : r < 0.9 ? 'below' : 'same';
 }
 export const VS_LABEL = { above: 'Above average', same: 'About average', below: 'Below average' };
+
+/** Counts under this are shown, but flagged as too small to read much into. */
+export const SMALL = 30;

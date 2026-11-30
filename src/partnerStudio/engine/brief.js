@@ -3,7 +3,7 @@ import { brandSnapshot, recommendationsFor } from './market.js';
 import { discoveryFor } from './discovery.js';
 import { readinessFor } from './readiness.js';
 import { groupActions } from './actionGroups.js';
-import { ENG_RANGE } from './engagement.js';
+import { rangeOf } from './filters.js';
 import { activityHidden } from './privacy.js';
 
 export const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
@@ -20,23 +20,23 @@ export function buildBrief(data, b, actionState = {}) {
   const actions = groupActions(b.actions || []).filter((a) => (actionState[a.id] || 'open') !== 'done').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
   const bestCat = [...s.categories].sort((x, y) => (y.myShare || 0) - (x.myShare || 0))[0] || null;
-  return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data) };
+  return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data), range: rangeOf(data) };
 }
 
 export function briefText(x) {
-  const activity = x.hidden ? ['Real activity in the ayna app', '- Private until at least 100 different people are behind these numbers', ''] : [
+  const activity = x.hidden ? ['Real activity in the ayna app', '- Private: too few different people behind these numbers', ''] : [
     'Real activity in the ayna app',
-    `- Product card opens: ${x.s.tot.opened}`,
+    `- Product views: ${x.s.tot.opened}`,
     `- Clicks to retailer: ${x.s.tot.buy} (clicks, not purchases)`,
-    `- Full product page views (website): ${x.s.tot.detail}`,
-    x.top ? `- Most opened product: ${short(x.top.name, x.name)} (${x.top.opened})` : '- No product opens yet',
+    `- Website page views: ${x.s.tot.detail}`,
+    x.top ? `- Most viewed product: ${short(x.top.name, x.name)} (${x.top.opened})` : '- No product views yet',
     '',
     'How shoppers found you (website)',
     `- Search: ${x.d.me.search}, browsing: ${x.d.me.browse}, elsewhere: ${x.d.me.other}`,
     '',
   ];
   const lines = [
-    `${x.name}: ayna Partner Studio brief (${ENG_RANGE})`,
+    `${x.name}: ayna Partner Studio brief (${x.range})`,
     '',
     ...activity,
     'Product readiness',
@@ -56,17 +56,17 @@ export function briefCsv(x) {
   const rows = [
     ['section', 'metric', 'value'],
     ...(x.hidden ? [['activity', 'private_below_minimum_people', 'yes']] : [
-    ['activity', 'product_card_opens', x.s.tot.opened],
+    ['activity', 'product_views', x.s.tot.opened],
     ['activity', 'clicks_to_retailer', x.s.tot.buy],
-    ['activity', 'full_product_page_views', x.s.tot.detail],
-    ['activity', 'card_appearances', x.s.tot.seen],
+    ['activity', 'website_page_views', x.s.tot.detail],
+    ['activity', 'product_appearances', x.s.tot.seen],
     ['discovery', 'from_search', x.d.me.search],
     ['discovery', 'from_browsing', x.d.me.browse],
     ['discovery', 'from_elsewhere', x.d.me.other],
     ]),
     ['readiness', 'average_percent', x.r.score ?? ''],
     ...x.recs.map((rc) => ['simulation', `${rc.id}_selections`, rc.mine]),
-    ...(x.hidden ? [] : x.s.products.map((p) => ['product', p.name, `opens=${p.opened}; clicks=${p.buy}`])),
+    ...(x.hidden ? [] : x.s.products.map((p) => ['product', p.name, `views=${p.opened}; clicks=${p.buy}`])),
   ];
   return rows.map((r) => r.map(csvCell).join(',')).join('\n');
 }

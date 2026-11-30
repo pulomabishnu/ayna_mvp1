@@ -45,36 +45,28 @@ describe('readinessFor', () => {
 });
 
 describe('scopeCatalog (brand accounts)', () => {
-  // min: 0 isolates the folding logic; the minimum-people rule is tested below.
   const scoped = scopeCatalog(catalog, ['Acme'], { min: 0 });
-  it('keeps own activity and removes every other brand’s per-product numbers', () => {
+  it('shows every product by name with its own numbers (no combined rows)', () => {
     expect(scoped.find((p) => p.id === 'a1').eng.opened).toBe(12);
-    for (const p of scoped.filter((x) => x.brand !== 'Acme' && !x.aggregate)) {
-      expect(p.eng).toBeUndefined();
-      expect(p.src).toBeUndefined();
+    expect(scoped.some((p) => p.aggregate)).toBe(false);
+    expect(scoped.length).toBe(catalog.length);
+    for (const p of catalog.filter((x) => x.brand !== 'Acme' && x.eng)) {
+      expect(scoped.find((x) => x.id === p.id).eng).toBeDefined();
     }
   });
-  it('folds other brands into one combined row per category so totals still add up', () => {
+  it('keeps website discovery sources only on the brand’s own products', () => {
+    for (const p of scoped.filter((x) => x.brand !== 'Acme')) expect(p.src).toBeUndefined();
+  });
+  it('gives the same market numbers and ranks as the team view', () => {
     const full = marketRollup(catalog, 'Acme');
     const part = marketRollup(scoped, 'Acme');
-    const pad = (rows) => rows.find((r) => r.id === 'pad');
-    expect(pad(part).opened).toBe(pad(full).opened);
-    expect(pad(part).myShare).toBe(pad(full).myShare);
-    expect(pad(part).products).toBe(2);
-    expect(pad(part).brandCount).toBe(2);
-    // Combined rows never carry discovery sources.
-    expect(discoveryFor(scoped, 'Acme').peers.total).toBe(0);
+    expect(part).toEqual(full);
+    expect(brandSnapshot(scoped, 'Acme').brandCount).toBe(3);
   });
-  it('hides ranks once competitors are combined', () => {
-    const s = brandSnapshot(scoped, 'Acme');
-    expect(s.viewRank).toBeNull();
-    expect(s.activeBrands).toBeNull();
-    expect(s.brandCount).toBe(3);
-  });
-  it('strips other brands’ activity from benchmark categories', () => {
+  it('keeps competitor activity in benchmark categories', () => {
     const cats = scopeCategories([{ id: 'pad', products: [catalog[0], catalog[2]] }], ['Acme'], { min: 0 });
     expect(cats[0].products[0].eng).toBeDefined();
-    expect(cats[0].products[1].eng).toBeUndefined();
+    expect(cats[0].products[1].eng).toEqual(catalog[2].eng);
   });
 });
 
@@ -95,11 +87,9 @@ describe('minimum-people rule for brand accounts (off by default; mechanism kept
     expect(p.activityHidden).toBe(false);
     expect(p.metrics).toEqual({ seen: true, opened: true, detail: true, buy: false });
   });
-  it('drops combined competitor rows for categories under 100 people', () => {
-    const scoped = scopeCatalog(catalog, ['Acme'], { min: 100, cohort: (g) => (g === 'cat:pad' ? 150 : g.startsWith('brand:') ? 150 : 10) });
-    const rows = scoped.filter((p) => p.aggregate);
-    expect(rows.map((r) => r.category)).toEqual(['pad']);
-    expect(rows[0].src).toBeUndefined();
+  it('with the rule on, hides a competitor’s numbers when that brand is under 100 people', () => {
+    const scoped = scopeCatalog(catalog, ['Acme'], { min: 1, cohort: (g) => (g === 'brand:Acme' ? 150 : 0) });
+    expect(scoped.filter((p) => p.brand !== 'Acme').some((p) => p.eng)).toBe(false);
   });
   it('with the rule on, fails closed for brands not in the cohort table', () => {
     expect(privacyFor(['BUNI'], { min: 100 }).activityHidden).toBe(true);
@@ -119,13 +109,13 @@ describe('monthly brief', () => {
     expect(x.s.tot).toMatchObject({ opened: 15, buy: 4, detail: 3, seen: 2 });
     expect(x.top.id).toBe('a1');
     const text = briefText(x);
-    expect(text).toContain('Product card opens: 15');
+    expect(text).toContain('Product views: 15');
     expect(text).toContain('Clicks to retailer: 4 (clicks, not purchases)');
     expect(text).toContain('Product match simulation (synthetic shopping scenarios, not actual activity)');
     expect(text).toContain('1. Send ingredients');
     const csv = briefCsv(x).split('\n');
     expect(csv[0]).toBe('"section","metric","value"');
-    expect(csv).toContain('"activity","product_card_opens","15"');
+    expect(csv).toContain('"activity","product_views","15"');
     expect(csv).toContain('"discovery","from_search","2"');
   });
   it('drops actions marked done', () => {
