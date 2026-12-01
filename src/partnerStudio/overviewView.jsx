@@ -3,7 +3,8 @@
    simulation summary at the bottom is labelled and never mixed in. */
 import React, { useEffect, useState } from 'react';
 import { accessTokenFromBrowser } from './auth.js';
-import { Empty, Drawer, Kpi } from './ui.jsx';
+import { Empty, Drawer } from './ui.jsx';
+import { KpiCard as Kpi } from './kpiCard.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
 import { ActionPreview } from './actionsBoard.jsx';
 import { NextSteps } from './tiles.jsx';
@@ -118,7 +119,12 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
   // Under 30 product views an above/below-average badge would read as a result; say so instead.
   const few = x.tot.opened > 0 && x.tot.opened < SMALL;
   const prev = previousMonth(data, x.mine);
-  const withPrev = (text, k) => (prev ? <>{text}<br />{prev.label}: {prev[k]}</> : text);
+  // KPI cards say what the number is compared with (research: a delta needs an explicit window, e.g. "+2 vs Oct").
+  const vsPrev = (k) => {
+    if (!prev || prev[k] == null) return null;
+    const d = x.tot[k] - prev[k];
+    return d ? { text: `${Math.abs(d)} vs ${prev.label}`, dir: d > 0 ? 'up' : 'down' } : { text: `Same as ${prev.label}`, dir: 'flat' };
+  };
   const hidden = activityHidden(data);
   const subs = useSubmissions(brand, fetcher, Boolean(features?.submissions));
   const health = readinessFor(b, catalogAll || data.catalog);
@@ -156,10 +162,10 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
             <div className="b-12 ps-kpirow">
-            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={withPrev(vsText(x.tot.opened, x.avg.opened), 'opened')} cmp={few ? null : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={withPrev(vsText(x.tot.buy, x.avg.buy), 'buy')} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
-            <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} /></div>
+            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={vsText(x.tot.opened, x.avg.opened)} cmp={vsPrev('opened') || (few ? null : vsCmp(x.tot.opened, x.avg.opened))} onOpen={() => go('products')} openText="By product" info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={vsText(x.tot.buy, x.avg.buy)} cmp={vsPrev('buy') || (few ? null : vsCmp(x.tot.buy, x.avg.buy))} onOpen={() => go('products')} openText="By product" info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} onOpen={() => go('discovery')} openText="How shoppers find you" info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+            <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} onOpen={() => go('market')} openText="All brands" /></div>
             </div>
             <Panel className="b-12" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
               {mode === 'chart' ? (
