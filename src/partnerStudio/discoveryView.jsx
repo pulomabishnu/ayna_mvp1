@@ -72,10 +72,12 @@ export function Discovery({ data, b, go }) {
           <Insights items={findings} />
           <NextSteps actions={actions} onGo={go} />
         </div>
+        <details className="ps-fold b-12"><summary>By product</summary>
         <Panel className="b-12" id="ds-products" title="By product" info="Website product views per product, split by where the shopper was." right={<button type="button" className="ps-link" onClick={() => go('products')}>View product performance ›</button>}>
           <Stacked100 rows={d.products.filter((p) => p.total).slice(0, 10).map((p) => ({ label: short(p.name, name), counts: p }))} keys={KEYS} />
           {unseen.length ? <p className="ps-small ps-muted">No website product views yet: {unseen.map((p) => short(p.name, name)).join(', ')}.</p> : null}
         </Panel>
+        </details>
       </div>
       <Method updated={range} scope={`${d.products.length} products`} items={[
         `Source: product_card_opened events on the ayna website, ${range}, grouped by the page the shopper was on. Different people per product. ayna team accounts and bots excluded.`,
