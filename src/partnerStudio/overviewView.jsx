@@ -33,7 +33,7 @@ function NextAction({ a, count, go }) {
       <h2>{a.title}</h2>
       {a.issue ? <p>{a.issue}</p> : null}
       <div className="ps-next-btns">
-        <button type="button" className="ps-btn ps-btn--ink" onClick={() => (a.sku ? go('edit', { sku: a.sku, field: a.field }) : go(a.go || 'actions'))}>{a.sku ? 'Review product' : 'Open'}</button>
+        <button type="button" className="ps-btn ps-btn--ink" onClick={() => (a.sku ? go('edit', { sku: a.sku, field: a.field }) : go(a.go || 'actions'))}>{a.sku ? 'Review product' : ({ edit: 'Update products', competitors: 'Compare products', products: 'See activity', losses: 'See why', share: 'See selection share', market: 'See categories', retail: 'See stores', readiness: 'Review products' }[a.go] || 'See details')}</button>
         {count > 1 ? <button type="button" className="ps-btn" onClick={() => go('actions')}>See all actions ({count})</button> : null}
       </div>
     </section>
@@ -57,7 +57,7 @@ function useSubmissions(brand, fetcher, on) {
 }
 
 /** Product health at a glance: how many products are ready, what is holding the rest, and what is with ayna. */
-function ProductHealth({ r, rows, go }) {
+function ProductHealth({ r, rows, go, listed = 0 }) {
   // A due re-check is routine, not a gap: it gets its own line instead of making every product look not ready.
   const checked = r.products.filter((p) => p.score != null);
   const ready = checked.filter((p) => Object.entries(p.checks).every(([k, v]) => k === 'fresh' || v !== false)).length;
@@ -71,6 +71,16 @@ function ProductHealth({ r, rows, go }) {
     due ? [`${due} due for a re-check`, 'is-due'] : null,
     pending.length ? [`${pending.length} ${pending.length === 1 ? 'update' : 'updates'} with ayna for review`, 'is-ok'] : null,
   ].filter(Boolean);
+  if (!checked.length) {
+    return (
+      <section className="ps-card ps-health" aria-label="Your products on ayna">
+        <span className="ps-next-k">Your products on ayna</span>
+        <p className="ps-health-n"><b>{listed}</b> {listed === 1 ? 'product' : 'products'} on ayna</p>
+        <p className="ps-small">Readiness checks cover the categories ayna’s recommendation tests include. Yours aren’t in one yet. Keep each listing complete and current so shoppers can find it.</p>
+        <button type="button" className="ps-link" onClick={() => go('edit')}>Review products</button>
+      </section>
+    );
+  }
   return (
     <section className="ps-card ps-health" aria-label="Your products on ayna">
       <span className="ps-next-k">Your products on ayna</span>
@@ -123,8 +133,8 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
   const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
-    ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No views yet. Name the need each product is for.' }] : []),
-    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${pct(x.avg.ctr)} average. Check price, photos and description.` }] : []),
+    ...(unseen.length ? [{ text: `Help shoppers find ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} of your products`}`, note: `No product views in this period. Name the need ${unseen.length === 1 ? 'it is' : 'each one is'} for in the listing so ayna can match ${unseen.length === 1 ? 'it' : 'them'}.`, go: 'edit', ...(unseen.length === 1 ? { sku: unseen[0].id } : {}) }] : []),
+    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${pct(x.avg.ctr)} average. Check price, photos and description.`, go: 'edit', sku: lowCtr.id }] : []),
     { text: 'Update your product information', note: 'ayna reviews each change.', go: 'edit' },
     { text: 'Compare your listings with similar products', note: 'Price and facts side by side.', go: 'competitors' },
   ];
@@ -132,8 +142,8 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
   return (
     <>
       <div className="ps-ov-top">
-        <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products' } : null)} count={open.length} go={go} />
-        <ProductHealth r={health} rows={subs} go={go} />
+        <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} go={go} />
+        <ProductHealth r={health} rows={subs} go={go} listed={x.mine.length} />
       </div>
       <Changes items={alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] })} />
       <div className="ps-sec-head">
