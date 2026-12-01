@@ -74,7 +74,7 @@ export function InfoGaps({ data, b, go, embedded = false }) {
           <div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update this product</button></div>
         </Drawer>
       ) : null}
-      {embedded ? null : <Method updated="the latest data refresh" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
+      {embedded ? null : <Method updated="with the latest data" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
         'Source: ayna’s product catalog. A field counts as filled when ayna has it on file for the product; it does not judge whether the text is good.',
         'Similar products are products from other brands in the same catalog categories as yours.',
         'Fields: price, ingredients or materials, how to use, warnings, who it’s for, description, photo, buy link and where to buy.',
