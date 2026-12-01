@@ -171,7 +171,11 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const card = (b.competitors || []).find((x) => x.sku === p.id);
   const overdue = card && card.freshness && card.freshness !== 'current';
   const canSend = Boolean(data.features?.submissions);
-  const pick = (next) => { setId(next); setValues({}); setCats(null); setState(''); setOpenRow(null); setCatsOpen(false); };
+  const pick = (next) => {
+    setId(next); setValues({}); setCats(null); setState(''); setOpenRow(null); setCatsOpen(false);
+    // On a phone the details sit below the list, so bring them into view after picking.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches) requestAnimationFrame(() => document.getElementById('ed-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   const row = (key) => ({
     open: openRow === key,
     value: values[key],
