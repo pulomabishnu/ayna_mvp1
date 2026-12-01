@@ -108,7 +108,7 @@ export function Readiness({ data, b, go, fetcher = (...x) => fetch(...x) }) {
           </div>
         </Drawer>
       ) : null}
-      <Method updated="the latest data refresh" scope={`${r.products.length} products`} items={[
+      <Method updated="with the latest data" scope={`${r.products.length} products`} items={[
         'Checks come from the ayna product passport (facts on file and when they were verified) and ayna’s matching simulation (attributes it needed but couldn’t find).',
         'A dash (not checked) means the check doesn’t apply, usually because the product is outside the categories ayna simulates today.',
         'A regulatory record is shown for information only and isn’t scored: many products don’t need one.',
