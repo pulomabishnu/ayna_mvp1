@@ -49,7 +49,7 @@ const ANSWERS = {
   'What should I fix first?': (data, b) => {
     const a = groupActions(b.actions || [], b.categories, b.brand || b.name)[0];
     if (!a) return fmt('Nothing urgent to fix', ['No open actions.'], 'Keep facts current.');
-    return fmt(a.title, [a.issue, a.affected ? `Affects ${a.affected} simulated scenarios.` : null], a.action);
+    return fmt(a.title, [a.issue, a.affected ? `Affects ${a.affected} test shoppers.` : null], a.action);
   },
   'Which product should I push?': (data, b) => {
     const { mine } = activity(data, b);
@@ -125,13 +125,13 @@ function simAnswers(b) {
   const top3 = reasons.slice(0, 3).map((r) => `${r.label}: ${r.n} (${r.share}%).`);
   return {
     'What is the quickest fix?': () => (f.insufficient_info ? fmt(`Add ${missText || 'the missing safety fact'}`, [`${f.insufficient_info} scenarios had none of your products eligible because it’s missing.`, 'Needed to match shoppers with allergies, pregnancy or medicines.'], 'Add it on the Products page.') : fmt('No product is on hold', top3, null)),
-    'Why is my match score too low?': () => { const r = reasons.find((x) => x.id === 'below_cutoff'); return fmt(r ? `Match score too low in ${r.n} scenarios` : 'Match score isn’t a main reason', [r ? 'Another product matched the shopper’s answers more closely.' : null], r?.action || null); },
+    'Why is my match score too low?': () => { const r = reasons.find((x) => x.id === 'below_cutoff'); return fmt(r ? `Match score too low for ${r.n} test shoppers` : 'Match score isn’t a main reason', [r ? 'Another product matched the shopper’s answers more closely.' : null], r?.action || null); },
     'What are shelf variety rules?': () => fmt('Shelf variety rules', ['Each top 3 mixes brands and kinds of product, so one brand can’t fill every spot.', ...(reasons.find((x) => x.id === 'shelf_rules') ? [`Applied in ${reasons.find((x) => x.id === 'shelf_rules').n} of your misses.`] : [])], 'Nothing to fix.'),
     'Which product loses the most?': () => { const s = [...(c.skus || [])].sort((p, q) => q.eligible_lost - p.eligible_lost)[0]; return s ? fmt(`${short(s.name, brand)}: eligible but not selected in ${s.eligible_lost} scenarios`, Object.entries(s.reasons || {}).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, n]) => `${(reasons.find((r) => r.id === k) || { label: k }).label}: ${n}.`), null) : null; },
-    'Why am I not in more top 3s?': () => fmt(`Selected in ${f.placed} of ${f.eligible} eligible scenarios`, top3, reasons.find((r) => r.action && !/^Nothing/.test(r.action))?.action || null),
+    'Why am I not in more top 3s?': () => fmt(`Selected for ${f.placed} of ${f.eligible} eligible test shoppers`, top3, reasons.find((r) => r.action && !/^Nothing/.test(r.action))?.action || null),
     'Which shopper needs am I winning?': () => { const w = (c.byNeed || []).filter((n) => n.brandSlots).sort((p, q) => q.slotShare - p.slotShare); return fmt(w.length ? `Selected for ${plural(w.length, 'need')}` : 'Not selected for any need yet', w.map((n) => `${n.need}: ${pct(n.slotShare)} of spots.`), null); },
-    'Would a lower price help?': () => { const sims = (b.simulations || []).filter((s) => s.change?.field === 'price'); return fmt(sims.some((s) => s.after.inclusion.num > s.before.inclusion.num) ? 'A lower price adds selections for some products' : 'A lower price doesn’t change selections', [...sims.map((s) => `${short(s.name, brand)} at ${String(s.changeLabel).split(' ')[0]}: ${s.before.inclusion.num} → ${s.after.inclusion.num} scenarios.`), 'Simulated: same engine and scenarios, only the price changes.'], null); },
-    'Who wins the scenarios I lose?': () => fmt('Most selected brands in your category', (c.field?.rows || []).filter((r) => !r.you).slice(0, 4).map((r) => `${r.label}: ${r.share}% of spots.`), null),
+    'Would a lower price help?': () => { const sims = (b.simulations || []).filter((s) => s.change?.field === 'price'); return fmt(sims.some((s) => s.after.inclusion.num > s.before.inclusion.num) ? 'A lower price adds selections for some products' : 'A lower price doesn’t change selections', [...sims.map((s) => `${short(s.name, brand)} at ${String(s.changeLabel).split(' ')[0]}: ${s.before.inclusion.num} → ${s.after.inclusion.num} test shoppers.`), 'Simulated: same engine and test shoppers, only the price changes.'], null); },
+    'Who gets picked when I don’t?': () => fmt('Most selected brands in your category', (c.field?.rows || []).filter((r) => !r.you).slice(0, 4).map((r) => `${r.label}: ${r.share}% of spots.`), null),
   };
 }
 
