@@ -119,12 +119,12 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
   const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
   const ctrGap = x.ctr != null && x.avg.ctr != null && !few ? (x.ctr > x.avg.ctr + 2 ? 'above' : x.ctr < x.avg.ctr - 2 ? 'below' : 'about') : null;
   const headline = !x.tot.opened ? 'No product views yet in this period. Start by naming the need each product is for.'
-    : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? '' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${x.avg.ctr}%)${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
+    : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? '' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${pct(x.avg.ctr)})${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
   const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
     ...(unseen.length ? [{ text: `Get ${unseen.length === 1 ? short(unseen[0].name, name) : `${unseen.length} products`} viewed`, note: 'No views yet. Name the need each product is for.' }] : []),
-    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${x.avg.ctr}% average. Check price, photos and description.` }] : []),
+    ...(lowCtr ? [{ text: `Review ${short(lowCtr.name, name)}’s listing`, note: `Click-through rate ${pct(lowCtr.ctr)} vs ${pct(x.avg.ctr)} average. Check price, photos and description.` }] : []),
     { text: 'Update your product information', note: 'ayna reviews each change.', go: 'edit' },
     { text: 'Compare your listings with similar products', note: 'Price and facts side by side.', go: 'competitors' },
   ];
