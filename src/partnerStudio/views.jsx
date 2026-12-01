@@ -642,7 +642,7 @@ export function Losses({ data, b, cat, setCat, go }) {
         <div className="b-2"><Kpi tone="butter" icon="doc" label="On hold" value={String(f.insufficient_info)} den={f.insufficient_info ? `test shoppers with none of your products eligible` : 'no test shoppers on hold'} /></div>
         {f.excluded ? <div className="b-2"><Kpi tone="plain" icon="alert" label="Rule exclusions" value={String(f.excluded)} den="excluded by product rules" /></div> : null}
         <Panel className="b-7" id="lo-rank" title="Why your products weren’t selected" info="One primary reason per test shopper who didn’t get your products, so the reasons add up to every one you weren’t selected for. Rule exclusions can’t be changed.">
-          <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not fixable' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} test shoppers who didn’t get your products (matched to your need, not selected)`} />
+          {reasons.length === 1 ? <div className="ps-one-reason"><p className="ps-one-reason-h">{reasons[0].label}</p><p className="ps-small">This is the reason for all {totalLost} test shoppers who matched your need but got another product.{reasons[0].fix ? '' : ' Nothing on your listing changes it.'}</p></div> : <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not fixable' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} test shoppers who didn’t get your products (matched to your need, not selected)`} />}
         </Panel>
         <div className="b-5 ps-stack-col ps-col12">
           <Insights items={findings} />
@@ -695,6 +695,7 @@ export function Competitors({ b, data }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState(null);
   const [morePeers, setMorePeers] = useState(false);
+  const [onlyDiff, setOnlyDiff] = useState(false);
   const row = comps[i];
   if (!row) return <Empty title="No comparable products">No comparable products in the same category and benchmark.</Empty>;
   const chosen = (picked || row.peers.slice(0, 3).map((p) => p.sku)).filter((s) => row.peers.some((p) => p.sku === s));
@@ -719,6 +720,10 @@ export function Competitors({ b, data }) {
     ['Listing fields filled', (x) => (filled[x.sku] != null ? `${filled[x.sku]}%` : x.completeness == null ? '–' : `${x.completeness}%`)],
     ['Facts last confirmed', (x) => day(x.lastVerified)],
   ];
+  // Baymard: letting people hide rows that are the same for every product cuts comparison time.
+  const sameRow = ([label, fn]) => label !== 'Brand' && new Set(cols.map((x, k) => String(fn(x, k)))).size === 1;
+  const shownAttrs = onlyDiff ? attrs.filter((r) => !sameRow(r)) : attrs;
+  const hiddenSame = onlyDiff ? attrs.length - shownAttrs.length : 0;
   return (
     <>
       <section className="ps-card" aria-labelledby="co-h">
@@ -735,13 +740,14 @@ export function Competitors({ b, data }) {
           })}
           {row.peers.length - chosen.length > 6 ? <button type="button" className="ps-link" aria-expanded={morePeers} onClick={() => setMorePeers((v) => !v)}>{morePeers ? 'Show fewer' : `Show all ${row.peers.length}`}</button> : null}
         </div>
+        <label className="ps-check ps-cmp-diff"><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /> Only show differences</label>
         <div className="ps-table-wrap">
           <table className="ps-table">
             <thead><tr><th>Attribute</th>{cols.map((x, j) => <th key={x.sku} className={j === 0 ? 'is-you' : ''}>{x.name}</th>)}</tr></thead>
-            <tbody>{attrs.map(([label, fn]) => <tr key={label}><td><strong>{label}</strong></td>{cols.map((x, j) => <td key={x.sku} className={j === 0 ? 'is-you' : ''}>{String(fn(x, j))}</td>)}</tr>)}</tbody>
+            <tbody>{shownAttrs.map(([label, fn]) => { const vals = cols.map((x, j) => String(fn(x, j))); const diff = new Set(vals).size > 1; return <tr key={label} className={diff && label !== 'Brand' ? 'is-diff' : ''}><td><strong>{label}</strong></td>{vals.map((v, j) => <td key={cols[j].sku} className={j === 0 ? 'is-you' : ''}>{v}</td>)}</tr>; })}</tbody>
           </table>
         </div>
-        <p className="ps-small ps-muted">Public information only.</p>
+        <p className="ps-small ps-muted">Public information only.{hiddenSame ? ` ${hiddenSame} ${hiddenSame === 1 ? 'row is' : 'rows are'} the same for every product and hidden.` : ''}</p>
       </section>
     </>
   );
