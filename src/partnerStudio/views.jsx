@@ -28,11 +28,13 @@ const STATUS_NOTE = {
   experience_only: 'Only user experience or reviews were found.',
 };
 const STATUS_TONE = { direct: 'ps-chip--ink', indirect: 'ps-chip--blue', regulatory_only: 'ps-chip--blue', brand_reported: 'ps-chip--dash', experience_only: 'ps-chip--dash', not_located: 'ps-chip--dash' };
-export function OutOfScope({ b, outOfScope }) {
+export function OutOfScope({ b, go }) {
+  // Plain words for brands: what the test covers today, and what still works for them.
+  const name = b.displayName || b.brand;
   return (
-    <Empty title={`${b.displayName || b.brand} isn't in a Phase 1 category yet`}>
-      <p>Phase 1 benchmarks period care, intimate care, and bladder and pelvic floor. {outOfScope}</p>
-      <ul>{(b.skus || []).map((s) => <li key={s.id}><strong>{s.name}</strong>: {s.scopeNote}</li>)}</ul>
+    <Empty title={`Recommendation tests don’t cover ${name}’s products yet`}>
+      <p>They cover period care, intimate care, and bladder and pelvic floor today. Supplements, at-home tests, telehealth and medicines come next. Your shopper activity, products and competitor pages work now.</p>
+      {go ? <p className="ps-empty-act"><button type="button" className="ps-btn ps-btn--ink" onClick={() => go('products')}>See shopper activity</button> <button type="button" className="ps-btn" onClick={() => go('edit')}>Review your products</button></p> : null}
     </Empty>
   );
 }
