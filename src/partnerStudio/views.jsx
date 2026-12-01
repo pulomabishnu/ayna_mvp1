@@ -728,6 +728,7 @@ export function Competitors({ b, data }) {
     <>
       <section className="ps-card" aria-labelledby="co-h">
         <CardHead id="co-h" icon="competitors" title="Side-by-side with competitors" info="Products of the same type, closest in price first. Tap to pick up to three. Public information only." right={<ProductPicker items={comps} value={i} onChange={(k) => { setI(k); setPicked(null); }} />} />
+        <PriceStrip you={row} peers={row.peers} />
         <p className="ps-small ps-muted">{chosen.length >= 3 ? 'Comparing 3, the most at once. Remove one to pick another.' : `Pick up to ${3 - chosen.length} more to compare.`}</p>
         <div className="ps-pills ps-cmp-pills" role="group" aria-label="Competitors to compare">
           {[...row.peers.filter((p) => chosen.includes(p.sku)), ...row.peers.filter((p) => !chosen.includes(p.sku)).slice(0, morePeers ? undefined : 6)].map((p) => {
@@ -775,6 +776,29 @@ export function Feed({ b, ack, setAck }) {
         {!items.length ? <li className="ps-item">Nothing flagged on your products.</li> : null}
       </ul>
     </section>
+  );
+}
+
+/** Where your price sits among similar products (pricing tools such as Wiser and Dealavo lead with "how often you are higher or lower"). */
+function PriceStrip({ you, peers }) {
+  const ps = (peers || []).map((p) => p.price).filter((v) => typeof v === 'number');
+  if (typeof you?.price !== 'number' || ps.length < 2) return null;
+  const lo = Math.min(...ps, you.price); const hi = Math.max(...ps, you.price);
+  const at = (v) => (hi === lo ? 50 : ((v - lo) / (hi - lo)) * 100);
+  const tail = ps.length < (peers || []).length ? ' with a price' : '';
+  const above = ps.filter((v) => v < you.price).length; const below = ps.filter((v) => v > you.price).length;
+  const line = above && !below ? `Your ${money(you.price)} is the highest of ${ps.length + 1} similar products${tail}.`
+    : below && !above ? `Your ${money(you.price)} is the lowest of ${ps.length + 1} similar products${tail}.`
+      : `Your ${money(you.price)} is higher than ${above} and lower than ${below} of ${ps.length} similar products${tail}.`;
+  return (
+    <div className="ps-price-strip">
+      <p className="ps-small"><b>{line}</b></p>
+      <div className="ps-price-track" role="img" aria-label={line}>
+        {ps.map((v, k) => <span key={k} className="ps-price-dot" style={{ left: `${at(v)}%` }} />)}
+        <span className="ps-price-you" style={{ left: `${at(you.price)}%` }} />
+      </div>
+      <div className="ps-price-ends ps-small ps-muted"><span>{money(lo)}</span><span>{money(hi)}</span></div>
+    </div>
   );
 }
 
