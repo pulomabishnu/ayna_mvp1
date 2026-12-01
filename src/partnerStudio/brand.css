@@ -350,3 +350,5 @@
 /* Sortable headers: show the sort arrow on hover so people can tell the column sorts. */
 .ps .ps-table th[aria-sort="none"] > button::after { content: ' \2195'; opacity: 0; transition: opacity .15s ease; }
 .ps .ps-table th[aria-sort="none"] > button:hover::after, .ps .ps-table th[aria-sort="none"] > button:focus-visible::after { opacity: .55; }
+/* Leave room at the bottom so the floating Ask ayna button never covers the last link on a page. */
+.ps .ps-main { padding-bottom: 88px; }
