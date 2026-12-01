@@ -253,3 +253,30 @@
   .ps .ps-search-key { display: none; }
   .ps .ps-search-results { min-width: 0; }
 }
+
+/* Filter row: short choices as segmented buttons, long lists as menus. Same height for both. */
+.ps .ps-fbar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+.ps .ps-fbar-f { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: rgba(62, 39, 35, .8); }
+.ps .ps-fbar-f select { min-height: 38px; padding: 0 34px 0 12px; font-size: 14px; font-weight: 500; }
+.ps .ps-fbar-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(62, 39, 35, .06); min-height: 38px; box-sizing: border-box; }
+.ps .ps-fbar-seg .ps-seg-btn { border: 0; background: transparent; border-radius: 9px; padding: 0 12px; font: 600 13.5px/1 var(--ay-font-ui); color: rgba(62, 39, 35, .82); cursor: pointer; min-height: 32px; }
+.ps .ps-fbar-seg .ps-seg-btn[aria-checked="true"] { background: #fff8dc; color: #3e2723; box-shadow: 0 1px 2px rgba(62, 39, 35, .12); }
+.ps .ps-fbar-seg .ps-seg-btn:focus-visible { outline: 2px solid #769ebe; outline-offset: 1px; }
+.ps .ps-fbar-reset { align-self: center; background: none; border: 0; font: 600 13px var(--ay-font-ui); color: #3e2723; border-bottom: 1px solid rgba(62, 39, 35, .3); padding: 0; cursor: pointer; margin-bottom: 8px; }
+
+/* Audit round 1: one quiet disclosure style for every small fold (method notes, how-it-works, in-card details). */
+.ps .ps-method, .ps details.ps-how, .ps .ps-card details.ps-fold { background: transparent; border: 0; border-top: 1px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 0; margin: 0; }
+.ps .ps-method > summary, .ps details.ps-how > summary, .ps .ps-card details.ps-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 2px; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: 0; color: #3e2723; border: 0; margin: 0; }
+.ps .ps-method > summary::-webkit-details-marker, .ps details.ps-how > summary::-webkit-details-marker, .ps .ps-card details.ps-fold > summary::-webkit-details-marker { display: none; }
+.ps .ps-method > summary::after, .ps details.ps-how > summary::after, .ps .ps-card details.ps-fold > summary::after { content: '+'; margin-left: auto; font-size: 18px; font-weight: 600; }
+.ps .ps-method[open] > summary::after, .ps details.ps-how[open] > summary::after, .ps .ps-card details.ps-fold[open] > summary::after { content: '\2212'; }
+.ps .ps-method[open], .ps details.ps-how[open], .ps .ps-card details.ps-fold[open] { padding-bottom: 12px; }
+/* Definitions and other in-card lists: rows with dividers, not boxes inside boxes. */
+.ps .ps-card .ps-list > .ps-item { box-shadow: none; border-radius: 0; background: transparent; border-bottom: 1px solid rgba(62, 39, 35, .08); padding: 12px 0; }
+.ps .ps-card .ps-list > .ps-item:last-child { border-bottom: 0; }
+/* Compare products: selected competitors read as chosen (filled), with a remove mark. */
+.ps .ps-cmp-pills .ps-pill[aria-pressed="true"] { background: #3e2723; color: #ffedac; border-color: #3e2723; }
+.ps .ps-cmp-pills .ps-pill[aria-pressed="true"] .ps-pill-meta { color: rgba(255, 237, 172, .8); }
+.ps .ps-cmp-pills .ps-pill-meta { color: rgba(62, 39, 35, .7); }
+.ps .ps-cmp-pills .ps-pill-x { margin-left: 8px; font-weight: 700; }
+.ps .ps-cmp-pills .ps-pill:disabled { opacity: .5; cursor: not-allowed; }
