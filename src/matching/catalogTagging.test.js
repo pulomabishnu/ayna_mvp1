@@ -12,7 +12,20 @@ import { NEEDS } from './ontology.js';
 // doesn't score (homeopathic, "detox"); device = a device whose stated use is too general.
 // Nov 5 (founder: "all of them should have a match"): every live product is now mapped (NOV5_MAP in
 // productProfile.js, modest fit-by-use levels), so nothing is untagged on purpose.
+// Nov 16 (founder: tag everything it can manage, "but ofc staying honest"): the catalog research
+// pass found no symptom these credibly manage, so their old links were removed (needMap.nov16.js).
 const NOT_TAGGED_ON_PURPOSE = {
+  'p-sweetspot-buff-brighten': 'everyday: cosmetic brightening for the bikini area; no symptom claim with support',
+  'p-kiero-airy-sun-stick-spf50': 'everyday: sunscreen',
+  'p-kiero-prime-sun-gel-spf40': 'everyday: sunscreen',
+  'p-kiero-comfort-cleansing-balm': 'everyday: face cleanser',
+  'p-kiero-essential-boost-serum': 'everyday: face serum, no hormonal-skin claim',
+  'p-kiero-pure-radiant-eye-cream': 'everyday: eye cream',
+  'p-kiero-moisturizing-barrier-cream': 'everyday: moisturizer',
+  'p-momotaro-vaginal-suppository': 'claims: homeopathic; no evidence it treats yeast or BV',
+  'p-cbb-perfect-ph-probiotic-gummies': 'claims: gut strain (B. coagulans) with no vaginal-health evidence',
+  'p-estherformula-ceramide-strips': 'claims: oral ceramide strips; skin-hydration evidence too thin to match a need',
+  'p-queen-of-the-thrones-ritual-starter-liver-castor': 'claims: castor oil packs; no evidence for the marketed uses',
   // Founder decision (Ameera, Nov 15): 5,000 IU is above the NIH adult upper limit; never matched automatically.
   'p-natures-bounty-d3-125mcg': 'high_dose',
 };

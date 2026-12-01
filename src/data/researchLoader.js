@@ -4,13 +4,26 @@ import { withResearch } from './products';
 /* The gap-filling research (productResearch.js, about 700KB) is only needed on
    a product page, so it loads there on demand instead of with the site. It is
    page reading only: matching and scores never see it. */
+/** Later layers only add fields an earlier layer doesn't have for that product. */
+export function mergeResearchLayers(...layers) {
+  const out = {};
+  for (const layer of layers) {
+    for (const [id, entry] of Object.entries(layer || {})) {
+      const base = out[id] || {};
+      const add = Object.fromEntries(Object.entries(entry || {}).filter(([k]) => base[k] == null));
+      out[id] = { ...base, ...add };
+    }
+  }
+  return out;
+}
+
 let pending = null;
 let loaded = null;
 export function loadResearch() {
   if (loaded) return Promise.resolve(loaded);
   if (!pending) {
-    pending = import('./productResearch.js')
-      .then((m) => { loaded = m.PRODUCT_RESEARCH || {}; return loaded; })
+    pending = Promise.all([import('./productResearch.js'), import('./productResearchNov16.js')])
+      .then(([m, n]) => { loaded = mergeResearchLayers(m.PRODUCT_RESEARCH || {}, n.PRODUCT_RESEARCH_NOV16 || {}); return loaded; })
       .catch(() => { pending = null; return {}; });
   }
   return pending;

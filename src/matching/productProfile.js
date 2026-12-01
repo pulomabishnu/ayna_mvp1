@@ -20,6 +20,7 @@
 import { detectIngredientKeys } from './medications.js';
 import { getPassport, OFF_SHELF_STATUSES } from '../data/passport/index.js';
 import SAFETY_RESEARCH from '../data/matching/safety.research.js';
+import NEED_MAP_NOV16 from '../data/matching/needMap.nov16.js';
 
 // Pregnancy / breastfeeding status from the evidence research (credible
 // sources only, scripts/merge-research.mjs). Used to TIGHTEN only: 'avoid'
@@ -295,6 +296,31 @@ const NOV5_MAP = {
   'p-enzyme-science-pea-ultra-micronized-pea-with-meriva-curcumin': { 'pain.joint': ADJACENT },
   'p-poof-poofcorp-com-founder-named-only-as-annie-no-legal-entity-or-loc': { 'energy.fatigue': WEAK },
   'p-queen-of-the-thrones-pelvic-castor-oil-pack': { 'pain.pelvic': WEAK },
+  // Nov 8 (team list batch 4, not live yet): mapped by the brand's stated use.
+  'p-belly-bandit-c-section-underwear-and-panties-for-postpartum-recovery': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  'p-three-lollies-preggie-drops-plus': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-pink-stork-morning-sickness-tea-ginger-peach': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-earth-mama-organic-ginger-nausea-tea': { 'digestive.nausea': ctx(SECONDARY, 'pregnancy') },
+  'p-three-lollies-preggie-hydration': { 'digestive.nausea': ctx(ADJACENT, 'pregnancy') },
+  // Nov 9 (team list batch 5, not live yet).
+  'p-paula-s-choice-clinical-discoloration-repair-serum': { 'skin.hormonal': ADJACENT },
+  'p-hero-cosmetics-rescue-balm': { 'skin.acne': ADJACENT },
+  'p-peace-out-dark-spots-microneedling-dots': { 'skin.acne': ADJACENT, 'skin.hormonal': WEAK },
+  'p-tower-28-beauty-sos-rescue-spray': { 'skin.acne': ADJACENT },
+  'p-tower-28-beauty-sos-rescue-serum': { 'skin.acne': ADJACENT },
+  // Nov 12 (team list batch 6, not live yet).
+  'p-saje-natural-wellness-period-roll-on': { 'pain.menstrual_cramp': ADJACENT },
+  'p-frida-mom-c-section-recovery-band': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  'p-femiclear-vulva-itch-relief': { 'vaginal.irritation': SECONDARY },
+  // Nov 12 (team list batch 7, not live yet).
+  'p-this-works-sleep-plus-pillow-spray': { 'sleep.trouble': SECONDARY, 'menopause.body_changes': ctx(ADJACENT, 'menopause_transition') },
+  // Nov 16, brand partners from Ameera's email (AltroCare, LAVA).
+  // Binder: meta-analyses of C-section RCTs found less pain and distress in the first 24-48 h, no extra complications.
+  'p-altrocare-postpartum-and-post-surgical-abdominal-binder': { 'postpartum.recovery': STRONG, 'pain.postpartum': SECONDARY },
+  // Disposable postpartum underwear holds pads for lochia; the brand also sells it for bladder leaks.
+  'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear': { 'postpartum.recovery': STRONG, 'urinary.incontinence': SECONDARY },
+  // Pelvic/SI belt: NHS says a physio may recommend a support belt for pelvic girdle pain. "Hip shrinking" is unsupported.
+  'p-altrocare-3-in-1-hip-shrinker-postpartum-back-support-and-sacroiliac': { 'postpartum.recovery': SECONDARY, 'pain.postpartum': SECONDARY, 'pain.pelvic': ADJACENT },
 };
 // A founder's own story ("started after her own recurring BV") is not a claim about the product.
 // ayna's own note on what a health agency or study says ("nih says yoga can help stress") is not the brand's claim.
@@ -304,7 +330,13 @@ const AGENCY_VOICE = /\b(nih|nccih|acog|cdc|fda|who|nhs|mayo clinic|research|stu
 const HEDGED_SIDE = /\bmay (improve|help|support|reduce|ease)\b[^.]*\bwhen (combined|paired|taken|used) with\b/;
 const FOUNDER_STORY = /\b(started|founded|founder|co-founded|after (her|their|his) own|her own|launched)\b/;
 let RULES_CACHE = null;
-const rulesInOrder = () => (RULES_CACHE ||= [...RELEVANCE_RULES.filter((r) => !r.fillOnly), ...RELEVANCE_RULES.filter((r) => r.fillOnly)]);
+// `late` rules run after the fillOnly ones, so a modest research link (nov16_research) can only
+// raise a need, never block a fillOnly rule (e.g. marketed_for) from setting a higher level.
+const rulesInOrder = () => (RULES_CACHE ||= [
+  ...RELEVANCE_RULES.filter((r) => !r.fillOnly && !r.late),
+  ...RELEVANCE_RULES.filter((r) => r.fillOnly),
+  ...RELEVANCE_RULES.filter((r) => r.late),
+]);
 const MARKETED_VERB = /\b(for|relieve[sd]?|relief|reduce[sd]?|ease[sd]?|eases|support[sd]?|help(s|ed)?|control|targets?|soothe[sd]?|balance[sd]?|fights?|calms?|eliminate[sd]?|banish|manage[sd]?|formulated|designed|made|marketed|aimed)\b/;
 const INTIMATE = (f) => ['intimate-care', 'supplement', 'diagnostics', 'test'].includes(f.cat) || f.fn('vaginal-health');
 const INGESTIBLE_OR_DEVICE = (f) => !PERIOD_CATEGORIES.has(f.cat) && !['skincare', 'skin', 'body-care', 'hair'].includes(f.cat);
@@ -620,7 +652,8 @@ export const RELEVANCE_RULES = [
 
   // ── Urinary ────────────────────────────────────────────────────────────
   { id: 'uti_prevention', why: 'D-mannose and cranberry are used to help prevent recurrent UTIs, not to treat a current one.',
-    when: (f) => f.t(/d-mannose|cranberry/) && !f.t(/test strip|rapid test|\btest\b/),
+    // Nov 8: a lube 'flavored with cranberry extract' is not a UTI-prevention product.
+    when: (f) => f.t(/d-mannose|cranberry/) && !f.t(/test strip|rapid test|\btest\b/) && !f.isCat('sex-tech') && !f.t(/flavou?red with cranberry/),
     set: { 'urinary.recurrent_uti': STRONG, 'urinary.burning': WEAK, 'urinary.frequency': WEAK, 'urinary.urgency': WEAK }, roles: ['prevention'] },
   { id: 'uti_test', why: 'An at-home UTI test.',
     when: (f) => (f.has('uti') || f.fn('uti-prevention')) && f.t(/test strip|uti test|rapid test|\btest\b/),
@@ -702,10 +735,36 @@ export const RELEVANCE_RULES = [
   // percents stay low unless evidence lifts them.
   { id: 'nov5_by_id', why: 'Mapped by what the product is used for.',
     when: (f) => Boolean(NOV5_MAP[f.id]), set: (f) => NOV5_MAP[f.id] },
+  // Nov 16 catalog research pass: per-product needs with a per-need reason (needMap.nov16.js).
+  // Hot flashes, night sweats and menopause body changes count only with menopause context (as the
+  // other menopause rules do); pregnancy-category products count for other needs only when she is pregnant.
+  // REMOVE caps a wrong existing link to 0; `capTo` caps an over-strong rule-based link (e.g. ADJACENT).
+  { id: 'nov16_research', late: true, why: 'ayna research: what this product can help manage.',
+    when: (f) => Boolean(NEED_MAP_NOV16[f.id]),
+    set: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
+      .filter(([, e]) => e.level !== 'REMOVE')
+      .map(([need, e]) => {
+        const level = LEVEL[e.level];
+        if (e.context) return [need, ctx(level, e.context)];
+        if (/^(vasomotor|menopause)\./.test(need)) return [need, ctx(level, 'menopause_transition')];
+        return [need, f.cat === 'pregnancy' && !/^(pregnancy|fertility|postpartum)\./.test(need) ? ctx(level, 'pregnancy') : level];
+      })),
+    whyFor: (f, need) => NEED_MAP_NOV16[f.id]?.[need]?.why || null,
+    cap: (f) => Object.fromEntries(Object.entries(NEED_MAP_NOV16[f.id])
+      .filter(([, e]) => e.level === 'REMOVE' || e.capTo).map(([need, e]) => [need, e.level === 'REMOVE' ? 0 : LEVEL[e.capTo]])) },
+  { id: 'postpartum_underwear_not_pain', why: 'Postpartum underwear holds pads; it does not relieve pain.',
+    when: (f) => f.id === 'p-altrocare-5-pack-disposable-postpartum-and-incontinence-underwear',
+    set: {}, cap: { 'pain.postpartum': WEAK } },
   { id: 'sex_device', why: 'Sexual wellness device.',
     when: (f) => f.cat === 'sex-tech' && !f.t(/lubricant|\blube\b/),
     set: (f) => ({ 'sexual.wellness': DIRECT, 'sexual.libido': SECONDARY, 'pain.sexual': WEAK,
       ...(f.fn('perimenopause') ? { 'menopause.body_changes': ADJACENT } : {}) }) },
+  // Nov 12: a vibrator whose copy says "use with lube" is still a vibrator, not a lubricant.
+  { id: 'sex_device_mentions_lube', why: 'Sexual wellness device (it mentions lube, but is not one).',
+    when: (f) => f.cat === 'sex-tech' && f.t(/lubricant|\blube\b/) && !f.n(/lubricant|\blube\b|\bgel\b|\boil\b|melts?\b/)
+      && (f.n(/vibrat|\bwand\b|bullet|\bvibe\b/) || f.id === 'p-unbound-bean'),
+    set: { 'sexual.wellness': DIRECT, 'sexual.libido': SECONDARY },
+    cap: { 'vaginal.dryness': WEAK, 'pain.sexual': WEAK } },
   { id: 'libido_supplement', why: 'Marketed to support libido.',
     when: (f) => f.cat === 'supplement' && f.t(/libido/), set: { 'sexual.libido': STRONG, 'menopause.body_changes': ADJACENT } },
 
@@ -1626,12 +1685,12 @@ export function buildProductProfile(product) {
       const e = entryFor(need);
       if (value && typeof value === 'object') {
         const level = rule.broad ? Math.min(WEAK, value.level) : value.level;
-        e.contextual.push({ level, requires: value.requires, rule: rule.id, why: rule.why });
+        e.contextual.push({ level, requires: value.requires, rule: rule.id, why: (rule.whyFor && rule.whyFor(f, need)) || rule.why });
       } else {
         // nov5_by_id was a modest by-use placeholder (Nov 5), so a brand claim may raise it.
         if (rule.fillOnly && e.score > 0 && !MARKETED_MAY_LIFT.has(e.rule)) continue;
         const level = rule.broad ? Math.min(WEAK, value) : value;
-        if (e.score < level) { e.score = level; e.rule = rule.id; e.why = rule.why; e.broad = Boolean(rule.broad); }
+        if (e.score < level) { e.score = level; e.rule = rule.id; e.why = (rule.whyFor && rule.whyFor(f, need)) || rule.why; e.broad = Boolean(rule.broad); }
       }
     }
     const cap = typeof rule.cap === 'function' ? rule.cap(f) : rule.cap;

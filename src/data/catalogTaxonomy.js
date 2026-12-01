@@ -111,7 +111,7 @@ export const MACRO_GROUPS = [
     // ("pharmacy pickup"), and Apple Health ("built into iPhone") all satisfied it despite
     // having nothing to do with intimate care. Scoped to the actual phrasing real vaginal-pH
     // products use (see e.g. p-honeypot-wash, p-good-clean-love, p-v-wash) instead.
-    { id: 'intimate', label: 'Intimate Care', categories: ['intimate-care'], keywords: ['vaginal', 'vulva', 'intimate', 'moisturizer', 'ph balance', 'ph-balanced', 'ph balanced', 'ph level', 'ph support'] },
+    { id: 'intimate', label: 'Intimate Care', categories: ['intimate-care'], keywords: ['vaginal', 'vulva', 'intimate', 'moisturizer', 'ph balance', 'ph-balanced', 'ph balanced', 'ph level', 'ph support'], excludeCategories: ['skincare', 'hair'] },
     { id: 'sexual', label: 'Sexual Wellness', categories: ['sex-tech'], keywords: ['lubricant', 'lube', 'condom', 'sexual wellness', 'intimacy'] },
     // A bare 'barrier' keyword matched "skin barrier" and "moisture barrier" copy (kieró skincare,
     // Joylux vaginal gel) and never a real contraceptive, so only explicit barrier-contraception
@@ -120,8 +120,8 @@ export const MACRO_GROUPS = [
     { id: 'birth-control', label: 'Birth Control', categories: ['contraception'], keywords: ['contraception', 'contraceptive', 'emergency contraception', 'barrier method', 'barrier contraception'], excludeCategories: ['skin', 'skincare', 'body-care', 'hair', 'haircare'] },
     { id: 'fertility', label: 'Fertility', categories: ['fertility'], keywords: ['fertility', 'ovulation', 'conceive', 'conception'] },
     { id: 'pregnancy', label: 'Pregnancy', categories: ['pregnancy'], keywords: ['pregnancy', 'prenatal'] },
-    { id: 'postpartum', label: 'Postpartum', categories: ['postpartum'], keywords: ['postpartum', 'lactation', 'breastfeeding', 'perineal'] },
-    { id: 'breast', label: 'Breast Care', categories: ['breast-care', 'lactation'], keywords: ['breast', 'breastfeeding', 'nipple', 'pump', 'lactation'] },
+    { id: 'postpartum', label: 'Postpartum', categories: ['postpartum'], keywords: ['postpartum', 'lactation', 'breastfeeding', 'perineal'], excludeCategories: ['skincare', 'hair'] },
+    { id: 'breast', label: 'Breast Care', categories: ['breast-care', 'lactation'], keywords: ['breast', 'breastfeeding', 'nipple', 'pump', 'lactation'], excludeCategories: ['skincare', 'hair'] },
     { id: 'pelvic', label: 'Pelvic', categories: ['pelvic-floor', 'pelvic-floor-trainer', 'pelvic-floor-exerciser', 'pelvic-health', 'incontinence'], keywords: ['pelvic', 'kegel', 'bladder', 'incontinence', 'bladder leak'] },
     // A hot-flash claim can be made by a menopause product, but does not make
     // every cooling/vasomotor product a menopause product.
@@ -148,7 +148,7 @@ export const MACRO_GROUPS = [
     // and thinning" (a menopause GSM symptom, not hair thinning) and "ingrown hairs...on the
     // bikini line" (intimate-area exfoliation, not hair care). excludeCategories keeps those
     // out of the keyword scan.
-    { id: 'hair', label: 'Hair', categories: ['hair', 'haircare'], keywords: ['hair', 'scalp', 'shampoo', 'conditioner', 'thinning'], excludeCategories: ['intimate-care', 'menopause'] },
+    { id: 'hair', label: 'Hair', categories: ['hair', 'haircare'], keywords: ['hair', 'scalp', 'shampoo', 'conditioner', 'thinning'], excludeCategories: ['intimate-care', 'menopause', 'skincare'] },
     { id: 'gut', label: 'Gut', categories: ['gut-health'], keywords: ['gut', 'bloating', 'fiber', 'probiotic'] },
     // 'stress' alone matched incontinence products' clinical term "stress incontinence"/
     // "stress or urge bladder leaks" (a bladder-control classification, unrelated to mental
@@ -156,13 +156,14 @@ export const MACRO_GROUPS = [
     // keyword, since "stress" genuinely belongs here for its real (psychological) sense.
     // 'sleep' is a real distinct category value in the live catalog (e.g. Eight Sleep Pod)
     // alongside 'mental-health', both belong under this chip.
-    { id: 'sleep-stress', label: 'Sleep + Stress', categories: ['mental-health', 'sleep'], keywords: ['sleep', 'stress', 'relaxation'] },
+    // "Stress urinary incontinence" is a bladder term, not stress, so pelvic floor and bladder products skip the keyword scan.
+    { id: 'sleep-stress', label: 'Sleep + Stress', categories: ['mental-health', 'sleep'], keywords: ['sleep', 'stress', 'relaxation', 'anxiety'], excludeCategories: ['pelvic-floor', 'pelvic-floor-exerciser', 'pelvic-floor-trainer', 'incontinence'] },
     { id: 'pain-recovery', label: 'Pain + Recovery', categories: ['pain-relief', 'cramp-relief', 'recovery'], keywords: ['pain', 'cramp', 'heat therapy', 'recovery', 'muscle'] },
     // 'test' used to be a bare keyword and matched "clinically tested" (Honey Pot wash),
     // "gynecologist-tested" (Luna wash), and even "testosterone" (spearmint PCOS tea), none
     // of which are diagnostic tests/devices. Scoped to the phrasing real test products use
     // (p-azo-test's "test strips", p-winx-uti-test-treat's "rapid test").
-    { id: 'tests-devices', label: 'Tests + Devices', categories: ['tracker', 'diagnostics', 'hormone-monitoring'], keywords: ['test strip', 'test kit', 'rapid test', 'diagnostic test', 'lab test', 'tracker', 'wearable', 'monitor'] },
+    { id: 'tests-devices', label: 'Tests + Devices', categories: ['tracker', 'diagnostics', 'hormone-monitoring'], keywords: ['test strip', 'test kit', 'rapid test', 'diagnostic test', 'lab test', 'tracker', 'wearable', 'monitor'], excludeCategories: ['hair', 'skincare'] },
 ];
 
 // The Browse pills: a few BROAD groups that run in order through life, from
@@ -277,5 +278,13 @@ export function itemMatchesMacroGroup(item, groupId) {
     // surface under "Skin" just because its copy happens to say "skin."
     if (Array.isArray(group.excludeCategories) && group.excludeCategories.includes(item?.category)) return false;
     const text = productSearchText(item);
-    return group.keywords.some((keyword) => text.includes(keyword));
+    // Keywords match at the start of a word, so "stress" no longer matches "distress"
+    // ("sleep" still matches "sleepy").
+    return group.keywords.some((keyword) => keywordAtWordStart(text, keyword));
+}
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function keywordAtWordStart(text, keyword) {
+    if (!text.includes(keyword)) return false;
+    return new RegExp(`(^|[^a-z0-9])${escapeRe(keyword)}`, 'i').test(text);
 }
