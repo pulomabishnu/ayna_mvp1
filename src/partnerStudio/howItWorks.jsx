@@ -11,8 +11,8 @@ export function SimExplainer({ scenarios, category }) {
     <details className="ps-how" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>How recommendations work</summary>
       <ol>
-        <li><b>{scenarios ? `${scenarios} test shoppers` : 'Test shoppers'}</b>{category ? ` in ${category.toLowerCase()}` : ''}, each with a need, a budget, a product format and safety answers (like allergies or pregnancy). Each test shopper is a <b>scenario</b>.</li>
-        <li><b>ayna’s matching engine picks a top 3</b> for each one. It’s the same engine the app uses, and partner status never changes the result.</li>
+        <li><b>{scenarios ? `${scenarios} test shoppers` : 'Test shoppers'}</b>{category ? ` in ${category.toLowerCase()}` : ''}, each with a need, a budget, a product format and safety answers (like allergies or pregnancy).</li>
+        <li><b>ayna’s matching picks a top 3</b> for each one. It’s the same matching the app uses, and partner status never changes the result.</li>
         <li><b>These pages count how often your products make the top 3</b>, and the reason when they don’t.</li>
       </ol>
       <p>Simulated. Not real shoppers, sales or medical advice.</p>
