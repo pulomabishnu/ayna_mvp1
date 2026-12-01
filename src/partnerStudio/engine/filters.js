@@ -92,7 +92,7 @@ export function filterSummary(data) {
   return parts.join(' · ');
 }
 
-const MONTH_SHORT = { 8: 'Aug (from Aug 29)', 9: 'Sep', 10: 'Oct', 11: 'Nov' };
+export const MONTH_SHORT = { 8: 'Aug (from Aug 29)', 9: 'Sep', 10: 'Oct', 11: 'Nov' };
 /** The brand's own totals for the month before the selected one, or null (last-3-months view, or no earlier month). */
 export function previousMonth(data, products) {
   const id = data?.period?.id;
