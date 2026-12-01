@@ -13,8 +13,12 @@ const USERS = {
   'tok-member': { id: 'm1', email: 'member@example.com', email_confirmed_at: CONFIRMED },
   'tok-guest': { id: 'g1', email: 'admin@aynahealth.co', email_confirmed_at: CONFIRMED, is_anonymous: true },
 };
+const MEMBERS = { 'member@example.com': [{ brand: 'Demo Brand', revoked_at: null }, { brand: 'Out Of Scope Co', revoked_at: '2026-11-01T00:00:00Z' }] };
 vi.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({ auth: { getUser: vi.fn(async (t) => (USERS[t] ? { data: { user: USERS[t] }, error: null } : { data: null, error: { message: 'bad' } })) } }),
+  createClient: () => ({
+    auth: { getUser: vi.fn(async (t) => (USERS[t] ? { data: { user: USERS[t] }, error: null } : { data: null, error: { message: 'bad' } })) },
+    from: () => ({ select: () => ({ eq: async (_k, email) => ({ data: MEMBERS[email] || [], error: null }) }) }),
+  }),
 }));
 const holder = vi.hoisted(() => ({ snap: null }));
 vi.mock('./_partnerStudio/snapshot.js', () => ({ get default() { return holder.snap; } }));
@@ -144,5 +148,31 @@ describe('partner-studio route', () => {
     expect(body.products.map((p) => p.id)).toEqual(['x1', 'x2']);
     expect(body.products[0].active[0].recallNumber).toBe('Z-1');
     expect(body.products[1].status).toBe('failed');
+  });
+  it('a brand account sees only its own brand, always in the brand view, with listing text only for its own products', async () => {
+    vi.stubEnv('PARTNER_STUDIO_BRAND_ACCESS', '1');
+    holder.snap = { ...fixtureSnapshot(), catalog: [
+      { id: 'x1', name: 'Demo Pad', brand: 'Demo Brand', category: 'pad', facts: {}, listing: { summary: 'Ours.' }, eng: { seen: 5, opened: 9, detail: 1, buy: 2 } },
+      { id: 'x2', name: 'Other Pad', brand: 'Other Labs', category: 'pad', facts: {}, listing: { summary: 'Theirs.' }, eng: { seen: 3, opened: 4, detail: 0, buy: 1 } },
+    ] };
+    const res = await call({}, 'tok-member');
+    expect(res.statusCode).toBe(200);
+    expect(res.body.access).toBe('brand');
+    expect(res.body.privacy.view).toBe('brand');
+    expect(res.body.brands.map((b) => b.name)).toEqual(['Demo Brand']);
+    expect(res.body.brand.name).toBe('Demo Brand');
+    expect(res.body.catalog.find((p) => p.id === 'x1').listing).toEqual({ summary: 'Ours.' });
+    expect(res.body.catalog.find((p) => p.id === 'x2').listing).toBeUndefined();
+    // A revoked brand and any other brand stay closed, and asking for the team view changes nothing.
+    expect((await call({ brand: 'Out Of Scope Co' }, 'tok-member')).statusCode).toBe(404);
+    expect((await call({ brand: 'Other Labs' }, 'tok-member')).statusCode).toBe(404);
+    expect((await call({ brand: 'Demo Brand', as: 'team' }, 'tok-member')).body.privacy.view).toBe('brand');
+  });
+  it('a brand account with no brand gets a reason it can act on, and nothing else', async () => {
+    vi.stubEnv('PARTNER_STUDIO_BRAND_ACCESS', '1');
+    USERS['tok-stranger'] = { id: 's1', email: 'stranger@example.com', email_confirmed_at: CONFIRMED };
+    const res = await call({}, 'tok-stranger');
+    expect(res.statusCode).toBe(403);
+    expect(res.body).toEqual({ error: 'forbidden', reason: 'no_brand_access', email: 'stranger@example.com' });
   });
 });
