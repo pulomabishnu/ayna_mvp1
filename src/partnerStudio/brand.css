@@ -369,3 +369,11 @@
 .ps .ps-ed-hist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ps .ps-ed-hist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; }
 .ps .ps-ed-hist li small { display: block; color: rgba(62, 39, 35, .75); font-size: 12px; }
+/* Price strip: other products as small sky dots, you as an espresso marker. */
+.ps .ps-price-strip { margin: 2px 0 6px; max-width: 560px; }
+.ps .ps-price-strip p { margin: 0 0 8px; }
+.ps .ps-price-track { position: relative; height: 18px; }
+.ps .ps-price-track::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: rgba(62, 39, 35, .15); border-radius: 2px; }
+.ps .ps-price-dot { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 999px; background: #769ebe; opacity: .75; }
+.ps .ps-price-you { position: absolute; top: 0; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #3e2723; }
+.ps .ps-price-ends { display: flex; justify-content: space-between; margin-top: 2px; }
