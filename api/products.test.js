@@ -8,8 +8,13 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: () => ({
       select: () => ({
-        eq: () => ({
-          order: () => Promise.resolve(queryResult),
+        eq: (col, val) => ({
+          order: () => ({
+            // Pages like PostgREST: inactive-id reads get no rows in these tests.
+            range: (from, to) => Promise.resolve(
+              queryResult.error ? queryResult
+                : { data: val === false ? [] : (queryResult.data || []).slice(from, to + 1), error: null }),
+          }),
         }),
       }),
     }),
@@ -165,5 +170,18 @@ describe('products', () => {
     const p = res.body.products[0];
     expect(p.userRating ?? null).toBeNull();
     expect(p.communityReview ?? null).toBeNull();
+  });
+
+  it('reads past the 1,000-row page limit (Dec 1 2026: 1,207 active rows, the last 207 were missing)', async () => {
+    queryResult = {
+      data: Array.from({ length: 1207 }, (_, i) => ({ id: `p-${String(i).padStart(4, '0')}`, name: `P ${i}`, category: 'pad', product_type: 'physical', is_active: true, review_status: 'approved' })),
+      error: null,
+    };
+    const handler = await loadHandler();
+    const res = mockRes();
+    await handler({ method: 'GET' }, res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.products.map((p) => p.id)).toContain('p-1206');
+    expect(res.body.count).toBe(1207);
   });
 });
