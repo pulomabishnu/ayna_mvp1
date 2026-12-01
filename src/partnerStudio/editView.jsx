@@ -165,7 +165,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   // Text left exactly as it is on ayna is not a change.
   const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => typeof v !== 'string' || v.trim() !== now(k).trim()));
   const msg = editMessage(p, changed, { categories: chosen, current });
-  // Safety facts the matching engine held this product for, from the simulation (scenario counts).
+  // Safety facts the matching engine held this product for, from the simulation (test shopper counts).
   const held = {};
   for (const c of b.categories || []) for (const sk of c.skus || []) if (sk.sku === p.id) for (const [k, n] of Object.entries(sk.missing || {})) held[k] = (held[k] || 0) + n;
   const card = (b.competitors || []).find((x) => x.sku === p.id);
@@ -194,7 +194,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
   return (
     <div className="ps-bento">
-      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means the matching engine skips it until a safety fact is added.">
+      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
         {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
         <ul className="ps-ed-list">
           {mine.map((x) => {
@@ -243,7 +243,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
               <FactRow key={f.key} id={f.key} label={f.label} now={now(f.key)} hint={f.hint}
                 tag={held[f.key] ? <span className="ps-ed-status is-off">Needed</span> : null}
                 note={held[f.key] && now(f.key) ? 'Name the specific allergens it contains or is free from, as on the label.' : null}
-                flag={held[f.key] ? `${now(f.key) ? 'Not specific enough for matching. ' : ''}Held back in ${held[f.key]} simulated scenarios until this is added.` : null}
+                flag={held[f.key] ? `${now(f.key) ? 'Not specific enough for matching. ' : ''}Held back for ${held[f.key]} test shoppers until this is added.` : null}
                 {...row(f.key)} rows={2} />
             ))}
           </section>
