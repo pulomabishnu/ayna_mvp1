@@ -16,7 +16,7 @@ import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definition
 import { rangeOf, filterSummary } from './engine/filters.js';
 
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
-const pct = (v) => (v == null ? '–' : `${v}%`);
+const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
 const QUAD = {
@@ -139,7 +139,7 @@ export function Products({ data, b, go }) {
         <div className="b-12 ps-kpirow">
         <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={x.avg.opened == null ? '' : `Average competitor: ${x.avg.opened}`} cmp={few ? null : vsCmp(x.tot.opened, x.avg.opened)} info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${x.avg.ctr}%`} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+        <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${pct(x.avg.ctr)}`} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? 'Oct 28 to 31 only' : x.avg.seen == null ? '' : `Average competitor: ${x.avg.seen}`} info={DEF.seen} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
         </div>
