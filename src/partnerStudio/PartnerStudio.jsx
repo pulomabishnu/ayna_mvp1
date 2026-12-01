@@ -60,8 +60,8 @@ const SUBTITLE = {
   actions: 'What to fix next, most useful first.',
   evidence: 'What your listings include compared with similar products.',
   claims: 'What your product pages say compared with competitors. Quoted as written.',
-  share: 'How often ayna picks your products. Simulated.',
-  losses: 'Why your products weren’t selected, in a simulation with test shoppers.',
+  share: 'How often ayna selects your products for test shoppers.',
+  losses: 'Why your products weren’t selected for test shoppers.',
   competitors: 'Your product next to similar ones.',
   feed: 'Reviews, fact checks and changes on your products.',
   reports: 'Export your numbers and see how they’re calculated.',
@@ -75,7 +75,7 @@ const SUBTITLE = {
   advantage: 'Where your listings are ahead or behind.',
   retail: 'Where similar products are sold.',
   recalls: 'Your products checked against FDA recalls.',
-  needs: 'Who gets picked for each shopper need. Simulated.',
+  needs: 'Who gets selected for each shopper need.',
 };
 
 const DENIED = {
