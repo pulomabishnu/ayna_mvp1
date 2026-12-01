@@ -67,7 +67,7 @@ export function Needs({ data, b, go }) {
           <NextSteps actions={actions} onGo={go} />
         </div>
       </div>
-      <Method updated="the latest data refresh" scope={`${rows.length} shopper needs`} items={[
+      <Method updated="with the latest data" scope={`${rows.length} shopper needs`} items={[
         'Each shopper need has the same number of test shoppers (budgets, formats and other answers varied evenly). Share = a brand’s top-3 selections ÷ all filled top-3 spots for that need.',
         'Every brand in ayna’s catalog for the category is in the simulation, partner or not. Partner status never changes a selection.',
         'This describes how ayna’s matching reads product information. It is not real demand, sales or a clinical assessment.',
