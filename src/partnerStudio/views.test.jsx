@@ -35,7 +35,7 @@ describe('Partner Studio screens', () => {
       const b = { name, ...raw };
       const data = { run: snapshot.run, categories: snapshot.categories, brands: [], brand: b, outOfScope: snapshot.outOfScope };
       if (raw.empty || !inScope(b)) {
-        expect(renderToStaticMarkup(<OutOfScope b={b} outOfScope={snapshot.outOfScope} />)).toMatch(/Phase 1/);
+        expect(renderToStaticMarkup(<OutOfScope b={b} />)).toMatch(/don’t cover/);
         return;
       }
       const cat = b.categories[0]?.id;
