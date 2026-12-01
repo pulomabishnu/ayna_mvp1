@@ -13,7 +13,7 @@ describe('searchStudio', () => {
     const r = searchStudio('pad', { nav, catalog, brand: 'Tampon Tribe' });
     expect(r.map((x) => x.kind)).toEqual(['mine', 'other']);
     expect(r[0]).toMatchObject({ id: 'a', label: 'Organic Pads' });
-    expect(r[1].sub).toBe('Natracare · pad · $6.50');
+    expect(r[1].sub).toBe('Natracare · Pad · $6.50');
     expect(searchStudio('billing', { nav, catalog, brand: 'Tampon Tribe' })[0]).toMatchObject({ kind: 'page', id: 'billing' });
     expect(searchStudio('recall', { nav, catalog, brand: 'Tampon Tribe' })[0]).toMatchObject({ kind: 'page', id: 'recalls', sub: 'Products' });
     expect(searchStudio('cora', { nav, catalog, brand: 'Tampon Tribe' }).map((x) => x.kind)).toEqual(['brand', 'other']);
