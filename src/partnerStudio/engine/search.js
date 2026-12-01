@@ -1,7 +1,7 @@
 /* Studio search: pages, your products, other brands' products and brands. Pure, no requests. */
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-const cat = (c) => String(c || '').replace(/-/g, ' ');
+const cat = (c) => { const s = String(c || '').replace(/-/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 const short = (name, brand) => (norm(name).startsWith(`${norm(brand)} `) ? String(name).slice(String(brand).length + 1) : name);
 
 /** Grouped results for a query: up to 4 pages, 5 of your products, 3 brands, 5 other products. */
