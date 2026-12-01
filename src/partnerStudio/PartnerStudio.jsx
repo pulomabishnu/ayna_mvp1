@@ -261,7 +261,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const section = nav.find((n) => n.views.includes(view));
 
   let body;
-  if (!scoped && !OPEN_TO_ALL.includes(view)) body = <OutOfScope b={b} outOfScope={data.outOfScope} />;
+  if (!scoped && !OPEN_TO_ALL.includes(view)) body = <OutOfScope b={b} go={go} />;
   else if (view === 'overview') body = <Overview data={fdata} b={b} go={go} actionState={actionState} features={data.features} fetcher={fetcher} catalogAll={data.catalog} filterBar={<FilterBar view={view} value={filters} onChange={(f) => { setFilters(f); track('partner_studio_filter_changed', { period: f.period, compare: f.compare, category: Boolean(f.category), product: Boolean(f.product) }); }} catalog={data.catalog} brand={b.name} />} />;
   else if (view === 'products') body = <Products data={fdata} b={b} go={go} />;
   else if (view === 'discovery') body = <Discovery data={fdata} b={b} go={go} />;
