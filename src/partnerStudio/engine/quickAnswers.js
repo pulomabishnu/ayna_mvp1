@@ -6,7 +6,7 @@ import { marketRollup } from './market.js';
 import { groupActions } from './actionGroups.js';
 import { missingFact } from './definitions.js';
 
-const pct = (v) => (v == null ? 'N/A' : `${Math.round(v * 10) / 10}%`);
+const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const short = (name, brand) => (String(name).toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? String(name).slice(String(brand).length + 1) : String(name));
 const plural = (n, w) => `${n} ${n === 1 ? w : w.endsWith('y') ? `${w.slice(0, -1)}ies` : `${w}s`}`;
 const fmt = (head, bullets, next) => [`**${head}**`, ...bullets.filter(Boolean).map((x) => `- ${x}`), next ? `Do next: ${next}` : null].filter(Boolean).join('\n');
