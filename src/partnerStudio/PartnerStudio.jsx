@@ -30,6 +30,7 @@ import { brandWouldBeHidden, minPeople } from './engine/privacy.js';
 import { EditInfo } from './editView.jsx';
 import { FilterBar } from './filterBar.jsx';
 import { TrafficStrip } from './trafficView.jsx';
+import { SearchBox } from './searchBox.jsx';
 import { applyFilters, DEFAULT_FILTERS, filtersFor, filterSummary } from './engine/filters.js';
 import { ENG_RANGE } from './engine/engagement.js';
 import { AskAyna } from './askAyna.jsx';
@@ -305,6 +306,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
       </aside>
       <main className="ps-main" id="main">
         <div className="ps-toolbar">
+          <SearchBox nav={nav} catalog={data.catalog || []} brand={b.brand || b.name} go={go} ask={(question) => { setAiRequest({ question }); setAsking(true); track('partner_studio_ask_opened', { kind: 'search' }); }} />
           <div className="ps-top-actions">
             {team ? (
               <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' ps-btn--ink' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>
