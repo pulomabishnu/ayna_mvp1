@@ -58,18 +58,18 @@ export const PRODUCT_PACKAGING = {
     "imageReviewStatus": "verified-packaging"
   },
   "p-livlabs-pippa-starter-kit": {
-    "image": "/products/packaging/p-livlabs-pippa-starter-kit.png",
+    "image": "/products/livlabs/pippa-spring-in-hand.webp",
     "imageSourceUrl": "https://livlabsfitness.com/products/pippa-resistance-spring-starter-kit",
-    "imageOriginalUrl": "https://cdn.shopify.com/s/files/1/0771/1087/0265/files/Starter_Kit_Pouch_Square.png?v=1764544146",
-    "imageVerifiedAt": "2026-09-26",
-    "imageReviewStatus": "verified-packaging"
+    "imageOriginalUrl": "https://cdn.shopify.com/s/files/1/0771/1087/0265/files/Pippa_Glamour_Shot.png?v=1765043405",
+    "imageVerifiedAt": "2026-12-01",
+    "imageReviewStatus": "verified-product"
   },
   "p-livlabs-pippa-fit-kit": {
-    "image": "/products/packaging/p-livlabs-pippa-fit-kit.png",
+    "image": "/products/livlabs/pippa-two-sizes.webp",
     "imageSourceUrl": "https://livlabsfitness.com/products/pippa-fit-kit",
-    "imageOriginalUrl": "https://cdn.shopify.com/s/files/1/0771/1087/0265/files/Fit_Kit_Pouch_on_Square.png?v=1764545785",
-    "imageVerifiedAt": "2026-09-26",
-    "imageReviewStatus": "verified-packaging"
+    "imageOriginalUrl": "https://cdn.shopify.com/s/files/1/0771/1087/0265/files/Two_Sizes_Square.png?v=1765043405",
+    "imageVerifiedAt": "2026-12-01",
+    "imageReviewStatus": "verified-product"
   },
   "p-lim-method-kneeling-pad": {
     "image": "/products/packaging/p-lim-method-kneeling-pad.png",
