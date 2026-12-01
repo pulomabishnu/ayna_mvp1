@@ -236,7 +236,6 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
             </div>
             {overdue ? <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label> : null}
           </div>
-          {overdue ? <p className="ps-ed-hint">Due for its regular re-check. If nothing below has changed, tick the box and send.</p> : null}
 
           <section className="ps-ed-sec" aria-labelledby="ed-sec-safety">
             <header><h3 id="ed-sec-safety">Safety facts</h3><p>Used to match shoppers with allergies, pregnancy, breastfeeding or medicines.</p></header>
