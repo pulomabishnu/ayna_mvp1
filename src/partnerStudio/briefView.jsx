@@ -13,7 +13,7 @@ export function Brief({ data, b, actionState }) {
   const x = buildBrief(data, b, actionState);
   const privateNote = `Private until at least ${minPeople(data)} different people are behind these numbers. The rule is the same for every brand.`;
   if (!x.s.products.length) return <Empty title={`${x.name} has no products listed on ayna yet`}>The brief fills in once products are listed.</Empty>;
-  const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const download = () => {
     const blob = new Blob([briefCsv(x)], { type: 'text/csv' });
     const a = document.createElement('a');
@@ -29,7 +29,7 @@ export function Brief({ data, b, actionState }) {
     <>
       <div className="ps-brief-bar">
         <details className="ps-menu">
-          <summary className="ps-btn ps-btn--ink">Download</summary>
+          <summary className="ps-btn ps-btn--ink">Download brief</summary>
           <div className="ps-menu-pop">
             <button type="button" onClick={() => window.print()}>PDF (print)</button>
             <button type="button" onClick={download}>CSV</button>
@@ -74,7 +74,7 @@ export function Brief({ data, b, actionState }) {
         </section>
         <section className="ps-brief-sec ps-brief-sim">
           <h3>Product match simulation <span className="ps-sim-label">Simulation only</span></h3>
-          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {rc.share ?? 0}% of filled spots across {rc.shoppers} test shoppers.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
+          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {Math.round(rc.share ?? 0)}% of filled spots across {rc.shoppers} test shoppers.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
           <p className="ps-small ps-muted">Simulated. Not real shoppers, sales or clinical suitability.</p>
         </section>
         <footer className="ps-small ps-muted">Counts are different people per product, ayna team accounts and bots excluded. Small numbers: read them as direction, not proof. Partner status never changes rankings or recommendations.</footer>
