@@ -1,17 +1,18 @@
 /* Formatting helpers shared by Partner Studio screens. */
 export const SYNTHETIC = 'Synthetic benchmark: not real consumer demand or sales';
 
-export function fmtPct(v, digits = 1) {
-  if (v == null || Number.isNaN(v)) return 'N/A';
+export function fmtPct(v, digits = 0) {
+  if (v == null || Number.isNaN(v)) return '–';
+  if (v > 0 && v < 1 && digits === 0) return '<1%';
   const n = Math.round(v * 10 ** digits) / 10 ** digits;
   return `${n}%`;
 }
 export function ratePct(r) {
-  if (!r || r.value == null) return 'N/A';
+  if (!r || r.value == null) return '–';
   return fmtPct(r.value * 100);
 }
 export function money(v) {
-  if (v == null) return 'Unknown';
+  if (v == null) return '–';
   return `$${v >= 100 ? Math.round(v) : Number(v).toFixed(2)}`;
 }
 export function inScope(b) { return (b?.skus || []).some((s) => s.inScope); }
