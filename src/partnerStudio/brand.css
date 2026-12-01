@@ -229,3 +229,27 @@
 .ps .ps-fold[open] > summary::after { content: '\2212'; }
 .ps .ps-fold[open] > summary { margin-bottom: 12px; }
 .ps .ps-fold > summary:focus-visible { outline: 2px solid #769ebe; outline-offset: 2px; border-radius: 8px; }
+
+/* Search: one pill on the left of the toolbar; results grouped like a command menu. */
+.ps .ps-main > .ps-toolbar { justify-content: space-between; flex-wrap: nowrap; gap: 16px; }
+.ps .ps-toolbar .ps-search { flex: 1 1 420px; max-width: 520px; }
+.ps .ps-search { position: relative; display: flex; align-items: center; gap: 10px; background: #fff8dc; border: 0; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .14); border-radius: 999px; padding: 0 12px 0 16px; min-height: 42px; color: rgba(62, 39, 35, .7); }
+.ps .ps-search:focus-within { outline: 0; box-shadow: inset 0 0 0 1.5px #3e2723; }
+.ps .ps-search input { border: 0; background: transparent; outline: 0; font: inherit; font-size: 14px; color: #3e2723; width: 100%; min-height: 40px; }
+.ps .ps-search input::placeholder { color: rgba(62, 39, 35, .62); }
+.ps .ps-search input::-webkit-search-cancel-button { display: none; }
+.ps .ps-search-key { font: 600 11px/1 var(--ay-font-ui); color: rgba(62, 39, 35, .7); border: 1px solid rgba(62, 39, 35, .2); border-radius: 6px; padding: 3px 7px; flex: none; }
+.ps .ps-search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40; list-style: none; margin: 0; padding: 6px; background: #fff8dc; border-radius: 16px; box-shadow: 0 12px 32px rgba(62, 39, 35, .16), 0 0 0 1px rgba(62, 39, 35, .08); max-height: min(70vh, 520px); overflow: auto; min-width: 360px; }
+.ps .ps-search-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(62, 39, 35, .7); padding: 10px 10px 4px; }
+.ps .ps-search-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; cursor: pointer; color: #3e2723; }
+.ps .ps-search-item.is-on { background: rgba(255, 237, 172, .8); }
+.ps .ps-search-item.is-ask { margin-top: 4px; border-top: 1px solid rgba(62, 39, 35, .1); border-radius: 0 0 10px 10px; font-weight: 600; }
+.ps .ps-search-label { font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.ps .ps-search-item small { font-size: 12px; color: rgba(62, 39, 35, .75); }
+.ps .ps-search-empty { padding: 10px; font-size: 13px; color: rgba(62, 39, 35, .75); }
+@media (max-width: 760px) {
+  .ps .ps-main > .ps-toolbar { flex-wrap: wrap; }
+  .ps .ps-toolbar .ps-search { flex-basis: 100%; max-width: none; }
+  .ps .ps-search-key { display: none; }
+  .ps .ps-search-results { min-width: 0; }
+}
