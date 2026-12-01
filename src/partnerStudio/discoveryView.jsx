@@ -10,7 +10,7 @@ import { activityHidden } from './engine/privacy.js';
 import { CohortNotice } from './privacyView.jsx';
 
 const MIN = 10;
-const pct = (v) => (v == null ? '–' : `${v}%`);
+const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const KEYS = [
   { key: 'search', label: 'Search', color: C.you, dark: true },
