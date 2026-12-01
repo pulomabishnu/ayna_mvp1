@@ -10,7 +10,7 @@ const SUGGEST = {
   overview: ['How am I doing this period?', 'Who is beating me, and why?', 'What should I fix first?', 'Which product should I push?'],
   products: ['Which product has the best click-through rate, and why?', 'Which products get views but no clicks?', 'How do my products compare with the category average?', 'What would move my click-through rate?'],
   market: ['Which category should I grow in?', 'Who leads my categories and by how much?', 'Is there a category I should enter?', 'How does my share compare with the average competitor?'],
-  share: ['Why am I not in more top 3s?', 'Which shopper needs am I winning?', 'Would a lower price help?', 'Who wins the scenarios I lose?'],
+  share: ['Why am I not in more top 3s?', 'Which shopper needs am I winning?', 'Would a lower price help?', 'Who gets picked when I don’t?'],
   losses: ['What is the quickest fix?', 'Why is my match score too low?', 'What are shelf variety rules?', 'Which product loses the most?'],
   default: ['How am I doing overall?', 'What should I fix first?', 'Who is beating me?', 'Where am I strongest?'],
 };
