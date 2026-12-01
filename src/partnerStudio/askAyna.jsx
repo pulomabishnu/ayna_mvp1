@@ -81,7 +81,8 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
   // Analyze requests arrive from panels and the page header.
   useEffect(() => {
     if (!open || !request) return;
-    send({ mode: 'analyze', label: `Explain: ${request.title}`, context: { page: pageTitle, title: request.title, filters: filtersText, text: request.text } });
+    if (request.question) send({ mode: 'ask', question: request.question });
+    else send({ mode: 'analyze', label: `Explain: ${request.title}`, context: { page: pageTitle, title: request.title, filters: filtersText, text: request.text } });
     onRequestDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, request]);
