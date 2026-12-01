@@ -515,6 +515,7 @@ export function Share({ data, b, cat, setCat, go }) {
           {view === 'dist' ? <Stacked100 rows={[{ label: 'All slots', counts: distCounts }]} keys={distKeys} /> : null}
           {view === 'trend' ? <><TrendLine points={trendPoints} label={series.skipped ? `${series.skipped} older run${series.skipped === 1 ? '' : 's'} used a different engine or scenario set, so ${series.skipped === 1 ? 'it is' : 'they are'} left out.` : ''} />{filtered ? <p className="ps-small ps-muted">The trend covers all scenarios; filters don’t apply to it.</p> : null}</> : null}
         </Panel>
+      <details className="ps-fold b-12"><summary>Every product in the category</summary>
       <Panel className="b-12" id="sh-tbl" title="Product ranking" info="Every product in the category, sortable. Eligibility is shown for your products.">
         <SortTable rows={ex.products.map((p) => ({ ...p, eligible: p.you && skuInfo[p.name] ? skuInfo[p.name].selected + skuInfo[p.name].eligible_lost : null }))} rowClass={(p) => (p.you ? 'is-you' : '')} initial={{ key: 'slots', dir: 'desc' }} limit={8} columns={[
           { key: 'rank', label: '#', num: true, render: (p) => p.rank ?? '–' },
@@ -525,6 +526,7 @@ export function Share({ data, b, cat, setCat, go }) {
           { key: 'eligible', label: 'Your eligible scenarios', num: true, render: (p) => (p.eligible == null ? '' : p.eligible) },
         ]} />
       </Panel>
+      </details>
       </div>
       {why ? <NeedWhy meta={meta} b={b} c={c} need={why.need} col={why.col} budget={budget} format={format} onClose={() => setWhy(null)} /> : null}
       <Method updated={updatedOn(data)} scope={`engine ${data.run.adapterVersion}`} items={[
@@ -665,12 +667,14 @@ export function Losses({ data, b, cat, setCat, go }) {
           </div>
         </details>
       </Panel>
+        <details className="ps-fold b-12"><summary>Selection funnel and price test</summary>
         <Panel className="b-12" id="lo-alt" title={{ funnel: 'Selection funnel', pareto: 'Pareto of reasons', product: 'Reasons by product', sim: 'Price test' }[view]} right={<ViewSwitch views={[['funnel', 'Funnel'], ['sim', 'Price test']]} value={view} onChange={setView} />} info="Funnel stages follow the matching engine’s own order, all against the same denominator.">
           {view === 'funnel' ? <FunnelBars steps={steps} /> : null}
           {view === 'pareto' ? <Pareto rows={reasons.map((r) => ({ label: r.label, short: r.short, n: r.n, color: r.color }))} /> : null}
           {view === 'product' ? (skus.length ? <Matrix corner="Product" rows={skus.map((s) => ({ key: s.sku, label: shortName(s.name, b.displayName || b.brand) }))} cols={rcols} cell={(r, col) => { const s = skus.find((x) => x.sku === r.key); const v = skuVal(s, col.key); return v == null ? { text: '–', color: C.missing, title: 'Per-product reasons arrive with the next benchmark run' } : { text: String(v), color: v ? `rgba(62,39,35,${(0.08 + 0.6 * (v / maxCell)).toFixed(2)})` : undefined, dark: v / maxCell > 0.6 }; }} /> : <p className="ps-small">No products in this category.</p>) : null}
           {view === 'sim' ? (sims.length ? <><BeforeAfter rows={sims.map((s) => ({ label: `${shortName(s.name, b.displayName || b.brand)} at ${String(s.changeLabel).split(' ')[0]}`, before: s.before.inclusion.num, after: s.after.inclusion.num }))} unit=" scenarios" /><p className="ps-small ps-muted">Hypothetical: same engine, competitors and scenarios, only the price changes. Product rules still applied in every run. Not a forecast.</p></> : <p className="ps-small">No priced product to simulate.</p>) : null}
         </Panel>
+        </details>
       </div>
       <Method updated={updatedOn(data)} scope={`engine ${data.run.adapterVersion}`} items={[
         'Each unselected scenario gets one primary reason, so reasons are mutually exclusive and sum to need-matched scenarios minus selected.',
