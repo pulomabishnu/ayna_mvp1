@@ -65,7 +65,7 @@ export function Advantage({ data, b, go }) {
           <NextSteps actions={actions} onGo={go} />
         </div>
       </div>
-      <Method updated="the latest data refresh" scope={`${cards.length} of your products`} items={[
+      <Method updated="with the latest data" scope={`${cards.length} of your products`} items={[
         'Similar products: the closest products on ayna by category and price, from any brand, partner or not. Partner status never changes the comparison.',
         'Listing fields filled counts the same 9 fields as Listing fields (price, ingredients, how to use, warnings, who it’s for, description, photo, buy link, where to buy). Ingredients, how to use and facts confirmed come from ayna’s product records. Price is the listed price ayna has on file.',
         'Simulated selections: how often ayna’s matching put the product in a top 3 across the test shoppers in its category. Not real activity, sales or clinical suitability.',
