@@ -185,7 +185,7 @@ export function Products({ data, b, go }) {
           ]} />
         </Panel>
         <NextSteps className="b-7" title="Next steps" actions={steps} onGo={go} />
-        <Panel className="b-12" id="pp-all" title="Every product compared" info="All products with at least one product view in this view, every brand by name. Your products are highlighted; ayna partners are tagged. Partnering never changes rankings." right={<>
+        <Panel className="b-12" id="pp-all" title="Every product compared" info="Every product with at least one view for the filters above, named by brand. Your products are highlighted; ayna partners are tagged. Partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search product or brand" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
