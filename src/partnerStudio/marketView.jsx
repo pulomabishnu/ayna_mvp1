@@ -73,7 +73,7 @@ export function Market({ data, b, go }) {
               { key: 'opened', label: NAME.opened, num: true },
               { key: 'leader', label: 'Leader' },
               { key: 'myShare', label: 'Your share', num: true, sortValue: (r) => (r.mine ? r.myShare || 0 : -1), render: (r) => (r.mine ? pct(r.myShare ?? 0) : '–') },
-              { key: 'compAvg', label: 'Avg competitor', num: true, sortValue: (r) => r.compAvg ?? -1, render: (r) => (r.mine && r.compAvg != null ? `${Math.round(r.compAvg)}%` : '–') },
+              { key: 'compAvg', label: 'Average competitor', num: true, sortValue: (r) => r.compAvg ?? -1, render: (r) => (r.mine && r.compAvg != null ? `${Math.round(r.compAvg)}%` : '–') },
               { key: 'vs', label: 'You vs avg', sortValue: (r) => (r.mine ? (r.myShare || 0) - (r.compAvg || 0) : -999), render: (r) => (r.vs ? <span className={`ps-vs is-${r.vs}`}>{VS_LABEL[r.vs]}</span> : '–') },
             ]} />
           )}
