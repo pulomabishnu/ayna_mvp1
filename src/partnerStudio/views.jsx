@@ -649,7 +649,7 @@ export function Losses({ data, b, cat, setCat, go }) {
           <NextSteps actions={actions.length ? actions : [{ text: 'Nothing to fix here.' }]} onGo={go} />
         </div>
       <Panel className="b-12" id="lo-tbl" title="By product" info="Exact counts per product. Each test shopper counts once per product.">
-        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
+        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null, fixable: Boolean(s.insufficient_info || (r && LOSS[r[0]]?.fix && r[0] !== 'budget')) }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
           { key: 'name', label: 'Product' },
           { key: 'selected', label: 'Selected', num: true },
           { key: 'eligible_lost', label: 'Matched, not selected', num: true },
@@ -657,6 +657,8 @@ export function Losses({ data, b, cat, setCat, go }) {
           { key: 'fact', label: 'Fact missing', render: (r) => r.fact || '\u2013' },
           ...(skus.some((s) => s.excluded) ? [{ key: 'excluded', label: 'Rule exclusions', num: true }] : []),
           { key: 'top', label: 'Top reason', render: (r) => r.top || '–' },
+          // Diagnostics pattern (Merchant Center style): every fixable row links straight to the fix.
+          ...(go ? [{ key: 'fix', label: 'Fix', sortValue: (r) => (r.fixable ? 1 : 0), render: (r) => (r.fixable ? <button type="button" className="ps-link" onClick={() => go('edit', { sku: r.id })}>Fix listing</button> : null) }] : []),
         ]} />
         {skus.length > 1 ? <p className="ps-small ps-muted">Each row counts every test shopper that product was considered for, so its top reason can differ from the brand total above. The brand total only counts test shoppers where none of your products made the top 3.</p> : null}
         <details className="ps-method" open={allEx} onToggle={(e) => setAllEx(e.currentTarget.open)}>
