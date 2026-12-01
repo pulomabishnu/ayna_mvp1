@@ -2,7 +2,7 @@
 import { engagementOf } from './engagement.js';
 
 export const rate = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : null);
-export const pct = (v) => (v == null ? 'N/A' : `${v}%`);
+export const pct = (v) => (v == null ? '–' : `${v}%`);
 export const nice = (slug) => {
   const s = String(slug || 'other').replace(/-/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
