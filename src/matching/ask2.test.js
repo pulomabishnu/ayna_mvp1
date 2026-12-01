@@ -453,8 +453,8 @@ describe('B. shelves: diversity, roles, explainability and "do we have a good re
     expect(s.picks).toHaveLength(0);
     expect(s.quality).toBe('none');
     expect(s.qualityNote).toMatch(/backed well enough|stand behind|safety details/);
-    // Joint aches: only the sourced pack, no filler, never a pain medicine.
-    expect(shelfIds(user({ supportSelections: ['Joint aches'] }), 'pain.joint')).toEqual(['p-upup-hot-cold-reusable-pack']);
+    // Joint aches: the sourced pack and Voltaren gel (a Puloma-approved topical, Dec 1); never a pain pill.
+    expect(shelfIds(user({ supportSelections: ['Joint aches'] }), 'pain.joint').sort()).toEqual(['p-upup-hot-cold-reusable-pack', 'p-voltaren-arthritis-pain-gel']);
   });
 
   it('only explainable products (at least a secondary relationship) can rank as matches', () => {
