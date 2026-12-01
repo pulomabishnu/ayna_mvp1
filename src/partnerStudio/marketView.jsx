@@ -56,7 +56,7 @@ export function Market({ data, b, go }) {
         <div className="b-kpi"><Kpi label="Average competitor share" value={compAvg == null ? '–' : `${Math.round(compAvg)}%`} den={vs ? `You are ${VS_LABEL[vs].toLowerCase()}` : 'No other brand in your categories'} info="(100% minus your share) ÷ the number of other brands in each of your categories, weighted by how many product views each category gets." /></div>
         <div className="b-kpi"><Kpi label="Rank in your categories" value={inMine.rank ? `#${inMine.rank}` : 'Not ranked'} den={inMine.rank ? `of ${inMine.activeBrands} brands with views` : 'No product views yet'} info={DEF.rank} /></div>
         <div className="b-kpi"><Kpi label="Categories with views" value={`${active.length} of ${rows.length}`} den={active[0] ? `Most viewed: ${active[0].label} (${Math.round(rate(active[0].opened, totalViews))}%)` : ''} /></div>
-        <div className="b-kpi"><Kpi label="Open categories" value={String(gaps.length)} den="Above-median views per product, none of yours" info="Categories with above-median product views per product and at least two products listed, where you have nothing listed." /></div>
+        <div className="b-kpi"><Kpi label="Open categories" value={String(gaps.length)} den="Above-median views per product, none of yours" info="Busy categories (more views per product than most, at least two products) where you have nothing listed." /></div>
         </div>
         <Panel className="b-12" id="mk-cats" title="Categories" info="Product views by category, added up across products (a person who views two products in a category counts twice). Click a category for every brand in it." right={<>
           <ViewSwitch label="Categories" views={[['all', 'All categories'], ['mine', 'Yours only']]} value={catShow} onChange={setCatShow} />
@@ -78,7 +78,7 @@ export function Market({ data, b, go }) {
             ]} />
           )}
         </Panel>
-        <Panel className="b-12" id="mk-brands" title="Brands" info="Every brand with product views in this view, by name. ayna partners are tagged; partnering never changes rankings." right={<>
+        <Panel className="b-12" id="mk-brands" title="Brands" info="Every brand with product views for the filters above. ayna partners are tagged; partnering never changes rankings." right={<>
           <input className="ps-input ps-input--sm" type="search" placeholder="Search brand" aria-label="Search brands" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
