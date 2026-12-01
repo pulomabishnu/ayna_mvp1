@@ -363,3 +363,9 @@
 .ps .ps-plan-list li { border-bottom: 0; padding-left: 26px; position: relative; }
 .ps .ps-plan-list li::before { content: '\2713'; position: absolute; left: 0; top: 10px; width: 18px; height: 18px; border-radius: 999px; background: #e9f0f6; color: #3e2723; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .ps .ps-plan-next { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(62, 39, 35, .1); font-size: 13.5px; }
+/* Products: history of changes the brand sent, each with its review status. */
+.ps .ps-ed-hist { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: #e9f0f6; }
+.ps .ps-ed-hist h3 { margin: 0 0 6px; font-size: 14px; }
+.ps .ps-ed-hist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-ed-hist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; }
+.ps .ps-ed-hist li small { display: block; color: rgba(62, 39, 35, .75); font-size: 12px; }
