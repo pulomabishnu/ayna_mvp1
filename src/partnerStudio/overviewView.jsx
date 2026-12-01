@@ -19,7 +19,7 @@ import { alertsFor } from './engine/history.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const METRIC = { opened: NAME.opened, buy: NAME.buy, ctr: NAME.ctr };
-const vsText = (mine, avg, unit = '') => (avg == null ? 'No other brand to compare with' : `Average competitor: ${avg}${unit}`);
+const vsText = (mine, avg, unit = '') => (avg == null ? 'No other brand to compare with' : `Average competitor: ${unit === '%' ? Math.round(avg) : avg}${unit}`);
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 
 const REVIEW = { new: 'Submitted', in_review: 'In review', done: 'Verified' };
@@ -194,7 +194,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
         'Every brand and product in the catalog is compared by name, partner or not. ayna partners are tagged; partnering never changes rankings.',
         `${NAME.seen} are recorded on the Explore page only, since Oct 28. ${NAME.detail} are website-only. Saves and sales are not tracked yet.`,
         'A month filter counts people within that month, so a person active in two months counts in both.',
-        'ayna site traffic is platform-wide and not split by brand. The recommendation simulation uses synthetic shopping scenarios and is never mixed into activity numbers.',
+        'ayna site traffic is platform-wide and not split by brand. The recommendation simulation uses test shoppers and is never mixed into activity numbers.',
       ]} />
     </>
   );
