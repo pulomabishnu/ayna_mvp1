@@ -28,7 +28,7 @@ export function matchQuestion(text) {
   return best;
 }
 
-const pct = (v) => (v == null ? '–' : `${v}%`);
+const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /**
