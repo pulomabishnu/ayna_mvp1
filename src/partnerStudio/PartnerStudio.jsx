@@ -43,7 +43,7 @@ const NAV = [
   { id: 'products', label: 'Products', icon: 'box', views: ['edit', 'readiness', 'recalls'], tabs: [['edit', 'Your products'], ['recalls', 'FDA recall check']] },
   { id: 'activity', label: 'Shopper activity', icon: 'reports', views: ['products', 'discovery'], tabs: [['products', 'By product'], ['discovery', 'How shoppers find you']] },
   { id: 'market', label: 'Competitors', icon: 'competitors', views: ['competitors', 'advantage', 'infogaps', 'retail', 'market'], tabs: [['competitors', 'Compare products'], ['advantage', 'Strengths and gaps'], ['retail', 'Where they sell'], ['market', 'Category opportunities']] },
-  { id: 'share', label: 'Recommendations', icon: 'share', views: ['losses', 'share', 'needs'], tabs: [['losses', 'Why products were skipped'], ['share', 'Selection share'], ['needs', 'By shopper need']] },
+  { id: 'share', label: 'Recommendations', icon: 'share', views: ['losses', 'share', 'needs'], tabs: [['losses', 'Why not selected'], ['share', 'Selection share'], ['needs', 'By shopper need']] },
   { id: 'brief', label: 'Reports', icon: 'doc', views: ['brief', 'reports'], tabs: [['brief', 'Product brief'], ['reports', 'Data and methods']] },
   { id: 'billing', label: 'Plan and billing', icon: 'tag', views: ['billing'] },
 ];
@@ -61,7 +61,7 @@ const SUBTITLE = {
   evidence: 'What your listings include compared with similar products.',
   claims: 'What your product pages say compared with competitors. Quoted as written.',
   share: 'How often ayna picks your products. Simulated.',
-  losses: 'Why your products weren’t picked. Simulated.',
+  losses: 'Why your products weren’t selected, in a simulation with test shoppers.',
   competitors: 'Your product next to similar ones.',
   feed: 'Reviews, fact checks and changes on your products.',
   reports: 'Export your numbers and see how they’re calculated.',
@@ -281,7 +281,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'losses') body = <Losses data={data} b={b} cat={catEff} setCat={setCat} go={go} />;
   else if (view === 'competitors') body = <Competitors b={b} data={data} />;
   else if (view === 'feed') body = <Feed b={b} ack={ack} setAck={setAck} />;
-  else body = <><Reports data={data} b={b} onExport={onExport} /><h2 className="ps-section-h ps-gap-top">ayna site traffic</h2><div className="ps-bento"><TrafficStrip traffic={fdata.traffic} period={fdata.period} /></div></>;
+  else body = <><Reports data={data} b={b} onExport={onExport} /><div className="ps-bento ps-gap-top"><TrafficStrip traffic={fdata.traffic} period={fdata.period} /></div></>;
 
   return (
     <AnalyzeContext.Provider value={analyze}>
