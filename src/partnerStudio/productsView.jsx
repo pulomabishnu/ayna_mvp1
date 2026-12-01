@@ -16,7 +16,7 @@ import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definition
 import { rangeOf, filterSummary } from './engine/filters.js';
 
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
-const pct = (v) => (v == null ? 'N/A' : `${v}%`);
+const pct = (v) => (v == null ? '–' : `${v}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
 const QUAD = {
@@ -217,7 +217,7 @@ export function Products({ data, b, go }) {
             <h3 className="ps-why-h">Listing facts</h3>
             <ul className="ps-why-list">
               <li><span>Price on ayna</span><b>{sel.facts?.price != null ? money(sel.facts.price) : facts[sel.id]?.price != null ? money(facts[sel.id].price) : 'Not on file'}</b></li>
-              <li><span>Product facts complete</span><b>{facts[sel.id]?.completeness != null ? `${facts[sel.id].completeness}%` : 'N/A'}</b></li>
+              <li><span>Product facts complete</span><b>{facts[sel.id]?.completeness != null ? `${facts[sel.id].completeness}%` : '–'}</b></li>
               <li><span>Claims on the product page</span><b>{page[sel.id] ? page[sel.id].claims.length : 'Not researched yet'}</b></li>
             </ul>
           </section>
