@@ -37,11 +37,11 @@ export function Recalls({ b, fetcher = fetch }) {
   const historical = d.products.filter((p) => p.historical.length);
   // Every lookup failed: one calm message instead of a red card per product.
   if (!checked.length && !active.length && failed.length === d.products.length) {
-    return <div className="ps-bento"><Panel className="b-12" id="rc-err" analyze={false} title="Recall check didn’t run"><p className="ps-small" role="status">The FDA database (openFDA) didn’t answer for any of {name}’s {d.products.length} products just now. This says nothing about your products either way. <button type="button" className="ps-link" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button></p></Panel></div>;
+    return <div className="ps-bento"><Panel className="b-12" id="rc-err" analyze={false} title="Recall check didn’t run"><p className="ps-small" role="status">The FDA database didn’t answer for any of {name}’s {d.products.length} products just now. This says nothing about your products either way. <button type="button" className="ps-link" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button></p></Panel></div>;
   }
   return (
     <>
-      <p className="ps-context">FDA recall records (openFDA) · checked {new Date(d.checkedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · matched by name, so open each record to confirm</p>
+      <p className="ps-context">FDA recall records · checked {new Date(d.checkedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · matched by name, so open each record to confirm</p>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="alert" label="Active recall matches" value={checked.length || active.length ? String(active.length) : 'Unknown'} den={checked.length || active.length ? `among ${checked.length + failed.filter((p) => p.active.length).length} products with an answer` : 'the FDA lookups didn’t answer'} info="Products with an ongoing or recent FDA recall record. Matched by name, so read the record to confirm it is your product." /></div>
         <div className="b-4"><Kpi tone="pink" icon="doc" label="Fully checked" value={`${checked.length} of ${d.products.length}`} den={failed.length ? `${failed.length} couldn’t be fully checked` : 'every lookup answered'} /></div>
