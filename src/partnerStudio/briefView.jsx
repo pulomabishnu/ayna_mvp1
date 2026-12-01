@@ -41,6 +41,12 @@ export function Brief({ data, b, actionState }) {
         <header className="ps-brief-head">
           <div><span className="ps-small">ayna Partner Studio</span><h2>{x.name} product brief</h2><span className="ps-small ps-muted">{rangeOf(data)} · prepared {today}</span></div>
         </header>
+        {x.summary?.length ? (
+          <section className="ps-brief-sec ps-brief-sum">
+            <h3>In short</h3>
+            <ul>{x.summary.map((t) => <li key={t}>{t}</li>)}</ul>
+          </section>
+        ) : null}
         <section className="ps-brief-sec">
           <h3>Next action</h3>
           {x.actions.length ? <ol>{x.actions.map((a) => <li key={a.id}><b>{a.title}</b><span className="ps-small"> {a.action}</span></li>)}</ol> : <p>Nothing needs attention right now.</p>}
