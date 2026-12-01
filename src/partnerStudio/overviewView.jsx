@@ -1,8 +1,8 @@
 /* Overview: headline numbers with a comparison each, then your products, site
    traffic, category share and next steps. Real activity uses the filter row; the
    simulation summary at the bottom is labelled and never mixed in. */
-import React, { useEffect, useState } from 'react';
-import { accessTokenFromBrowser } from './auth.js';
+import React, { useState } from 'react';
+import { useSubmissions } from './useSubmissions.js';
 import { Empty, Drawer } from './ui.jsx';
 import { KpiCard as Kpi } from './kpiCard.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
@@ -42,20 +42,6 @@ function NextAction({ a, count, go }) {
 }
 
 /** Updates the brand sent to ayna, with their review status. */
-function useSubmissions(brand, fetcher, on) {
-  const [rows, setRows] = useState(null);
-  useEffect(() => {
-    if (!on) return undefined;
-    let live = true;
-    const t = accessTokenFromBrowser();
-    fetcher(`/api/partner-submissions?brand=${encodeURIComponent(brand)}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
-      .then((r) => (r.ok ? r.json() : { submissions: [] }))
-      .then((j) => { if (live) setRows(j.submissions || []); })
-      .catch(() => { if (live) setRows([]); });
-    return () => { live = false; };
-  }, [brand, fetcher, on]);
-  return rows;
-}
 
 /** Product health at a glance: how many products are ready, what is holding the rest, and what is with ayna. */
 function ProductHealth({ r, rows, go, listed = 0 }) {
