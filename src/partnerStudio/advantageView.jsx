@@ -43,7 +43,7 @@ export function Advantage({ data, b, go }) {
         <span className="ps-small ps-muted">vs the {a.rows.length - 1} most similar products</span>
       </div>
       <div className="ps-bento">
-        <Panel className="b-8" id="adv-matrix" title="Strengths vs similar products" info="Each row is a product, each column something shoppers or the matching engine look at. The best value in each column is marked. Simulated selections come from synthetic shopping scenarios, not real activity.">
+        <Panel className="b-8" id="adv-matrix" title="Strengths vs similar products" info="Each row is a product, each column something shoppers or ayna’s matching look at. The best value in each column is marked. Simulated selections come from test shoppers, not real activity.">
           <div className="ps-table-wrap">
             <table className="ps-table ps-rd-table ps-adv">
               <thead><tr><th>Product</th>{cols.map((c) => <th key={c.key}>{c.label}{c.key === 'selections' ? <span className="ps-sim-mini">Simulation</span> : null}</th>)}</tr></thead>
@@ -54,7 +54,7 @@ export function Advantage({ data, b, go }) {
                     {cols.map((c) => <td key={c.key} className={isBest(r, c) ? 'is-best' : ''}>{c.fmt(r[c.key])}</td>)}
                   </tr>
                 ))}
-                <tr className="ps-ig-peer"><td><b>Middle of similar products</b></td>{cols.map((c) => <td key={c.key}>{c.better === 'yes' ? '' : a.medians[c.key] == null ? 'N/A' : c.fmt(a.medians[c.key])}</td>)}</tr>
+                <tr className="ps-ig-peer"><td><b>Middle of similar products</b></td>{cols.map((c) => <td key={c.key}>{c.better === 'yes' ? '' : a.medians[c.key] == null ? '–' : c.fmt(a.medians[c.key])}</td>)}</tr>
               </tbody>
             </table>
           </div>
@@ -65,10 +65,10 @@ export function Advantage({ data, b, go }) {
           <NextSteps actions={actions} onGo={go} />
         </div>
       </div>
-      <Method updated="this benchmark run" scope={`${cards.length} of your products`} items={[
+      <Method updated="the latest data refresh" scope={`${cards.length} of your products`} items={[
         'Similar products: the closest products on ayna by category and price, from any brand, partner or not. Partner status never changes the comparison.',
         'Listing fields filled counts the same 9 fields as Listing fields (price, ingredients, how to use, warnings, who it’s for, description, photo, buy link, where to buy). Ingredients, how to use and facts confirmed come from ayna’s product records. Price is the listed price ayna has on file.',
-        'Simulated selections: how often the matching engine put the product in a top 3 across the synthetic shopping scenarios in its category. Not real activity, sales or clinical suitability.',
+        'Simulated selections: how often ayna’s matching put the product in a top 3 across the test shoppers in its category. Not real activity, sales or clinical suitability.',
       ]} />
     </>
   );
