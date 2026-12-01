@@ -13,7 +13,7 @@ import { productsOf as crProductsOf } from './engine/claimsResearch.js';
 import { activityHidden } from './engine/privacy.js';
 import { CohortNotice } from './privacyView.jsx';
 import { DEF, NAME, noun, vsAverage, VS_LABEL, SMALL } from './engine/definitions.js';
-import { rangeOf, filterSummary } from './engine/filters.js';
+import { rangeOf, filterSummary, MONTH_SHORT } from './engine/filters.js';
 
 const vsCmp = (mine, avg) => { if (mine == null) return null; const v = vsAverage(mine, avg); return v ? { text: VS_LABEL[v], dir: v === 'above' ? 'up' : v === 'below' ? 'down' : 'flat' } : null; };
 const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
@@ -120,7 +120,10 @@ export function Products({ data, b, go }) {
     const o = ps.reduce((a, p) => a + p.opened, 0);
     catAvg[c] = { ctr: o ? Math.round((ps.reduce((a, p) => a + p.buy, 0) / o) * 1000) / 10 : null, views: ps.filter((p) => p.opened).length ? Math.round((o / ps.filter((p) => p.opened).length) * 10) / 10 : null };
   }
-  const rows = x.mine.map((p) => ({ ...p, label: short(p.name, name), quad: quadOf(p), catCtr: catAvg[p.category]?.ctr, catViews: catAvg[p.category]?.views }));
+  // With one month picked, each product shows its change in views vs the month before (explicit comparison window).
+  const prevId = data.period?.id && data.period.id !== 'all' ? String(Number(data.period.id) - 1) : null;
+  const prevLabel = prevId && MONTH_SHORT[prevId] ? MONTH_SHORT[prevId].split(' ')[0] : null;
+  const rows = x.mine.map((p) => ({ ...p, label: short(p.name, name), quad: quadOf(p), catCtr: catAvg[p.category]?.ctr, catViews: catAvg[p.category]?.views, dViews: prevLabel ? p.opened - (p.months?.[prevId]?.opened || 0) : null }));
   const look = rows.filter((p) => p.quad === 'look');
   const brandsInChart = [...new Set(chartPool.filter((p) => !p.you && p.opened).map((p) => p.brand))].sort();
   const steps = [
@@ -172,6 +175,7 @@ export function Products({ data, b, go }) {
           <SortTable rows={rows} initial={{ key: 'opened', dir: 'desc' }} columns={[
             { key: 'label', label: 'Product', render: (p) => <><button type="button" className="ps-link" onClick={() => setPick(p)}>{p.label}</button><small className="ps-cell-sub">{nice(p.category)}</small></> },
             { key: 'opened', label: NAME.opened, num: true },
+            ...(prevLabel ? [{ key: 'dViews', label: `Views vs ${prevLabel}`, num: true, render: (p) => (p.dViews > 0 ? `+${p.dViews}` : p.dViews < 0 ? `\u2212${Math.abs(p.dViews)}` : 'Same') }] : []),
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
             { key: 'catCtr', label: 'Category average', num: true, render: (p) => pct(p.catCtr) },
