@@ -43,7 +43,7 @@ export function briefText(x) {
     x.r.score != null ? `- Checks passed: ${x.r.score}%` : '- Not checked yet',
     ...x.r.gaps.slice(0, 3).map((g) => `- ${g.label}: ${g.products.map((n) => short(n, x.name)).join(', ')}`),
     '',
-    'Product match simulation (synthetic shopping scenarios, not actual activity)',
+    'Product match simulation (test shoppers, not actual activity)',
     ...(x.recs.length ? x.recs.map((rc) => `- ${rc.label}: ${rc.mine} selections, ${rc.share ?? 0}% of filled spots`) : ['- Not in the simulation yet']),
     '',
     'Recommended actions',
