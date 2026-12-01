@@ -1104,26 +1104,6 @@
   "reviewed": "2026-10-17"
  },
  {
-  "product": "p-livlabs-pippa-fit-kit",
-  "need": "fitness.strength",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "Internal pelvic floor resistance spring; no evidence for general strength or fitness, and no trial of the device found.",
-  "source_url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
- },
- {
-  "product": "p-livlabs-pippa-starter-kit",
-  "need": "fitness.strength",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "Internal pelvic floor resistance spring; no evidence for general strength or fitness, and no trial of the device found.",
-  "source_url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
- },
- {
   "product": "p-love-wellness-bloat",
   "need": "bloating.unspecified",
   "strength": "secondary",
@@ -5859,20 +5839,20 @@
   "need": "urinary.incontinence",
   "strength": "secondary",
   "grade": "C",
-  "rationale": "No credible evidence found for an intravaginal resistance spring; proven benefit is for structured pelvic floor training.",
+  "rationale": "Only Liv Labs has tested it for bladder leaks so far: in its own small study, 3 of the 4 women who finished leaked more than 50% less. For bladder leaks in general, NIH lists pelvic floor muscle exercises among the treatments.",
   "source_url": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment",
   "reviewer": "research",
-  "reviewed": "2026-10-17"
+  "reviewed": "2026-12-01"
  },
  {
   "product": "p-livlabs-pippa-starter-kit",
   "need": "urinary.incontinence",
   "strength": "secondary",
   "grade": "C",
-  "rationale": "No credible evidence found for an intravaginal resistance spring; proven benefit is for structured pelvic floor training.",
+  "rationale": "Only Liv Labs has tested it for bladder leaks so far: in its own small study, 3 of the 4 women who finished leaked more than 50% less. For bladder leaks in general, NIH lists pelvic floor muscle exercises among the treatments.",
   "source_url": "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/treatment",
   "reviewer": "research",
-  "reviewed": "2026-10-17"
+  "reviewed": "2026-12-01"
  },
  {
   "product": "p-mypelvicbra-classic",

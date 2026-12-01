@@ -153,8 +153,10 @@ export const PRODUCT_IMAGE_OVERRIDES = Object.freeze({
   'p-lim-method-bundle': '/products/catalog/p-lim-method-bundle.webp',
   'p-lim-method-kneeling-pad': '/products/catalog/p-lim-method-kneeling-pad.webp',
   'p-lim-method-shoe-covers': '/products/catalog/p-lim-method-shoe-covers.webp',
-  'p-livlabs-pippa-fit-kit': '/products/catalog/p-livlabs-pippa-fit-kit.webp',
-  'p-livlabs-pippa-starter-kit': '/products/catalog/p-livlabs-pippa-starter-kit.webp',
+  // Liv Labs asked for product photos, not the pouch (2026-12-01); from livlabsfitness.com.
+  'p-livlabs-pippa-fit-kit': { cover: '/products/livlabs/pippa-two-sizes.webp', gallery: ['/products/livlabs/pippa-spring-in-hand.webp', '/products/livlabs/pippa-spring-squished.webp', '/products/livlabs/pippa-spring-stretch.webp', '/products/livlabs/pippa-applicator.webp'] },
+  // Liv Labs asked for product photos, not the pouch (2026-12-01); from livlabsfitness.com.
+  'p-livlabs-pippa-starter-kit': { cover: '/products/livlabs/pippa-spring-in-hand.webp', gallery: ['/products/livlabs/pippa-spring-squished.webp', '/products/livlabs/pippa-spring-stretch.webp', '/products/livlabs/pippa-applicator.webp'] },
   'p-lola-pad': '/products/catalog/p-lola-pad.webp',
   'p-lola-tampon': '/products/catalog/p-lola-tampon.webp',
   'p-love-wellness-bloat': '/products/catalog/p-love-wellness-bloat.webp',
