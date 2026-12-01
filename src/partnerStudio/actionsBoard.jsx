@@ -137,7 +137,7 @@ function ActionRow({ a, lane, setAction, go, brand, saved, onSaved, server, fetc
         <span className={`ps-ab-tier ${tier.cls}`}>{tier.label}</span>
         <span className="ps-row-title">{a.title}</span>
         <span className="ps-row-meta">
-          {a.affected ? <span><b>{a.affected}</b> {a.affected === 1 ? 'scenario' : 'scenarios'}</span> : null}
+          {a.affected ? <span><b>{a.affected}</b> {a.affected === 1 ? 'test shopper' : 'test shoppers'}</span> : null}
           <span>{EFFORT[a.effort] || 'Some work'}</span>
           {saved ? <span className="ps-row-flag">{saved.sentAt ? 'Response sent' : 'Response saved'}</span> : null}
         </span>
@@ -192,7 +192,7 @@ export function Actions({ b, actionState, setAction, go, features, fetcher }) {
     <>
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="actions" label="Open actions" value={String(open.length)} den={`${done} done so far`} meter={list.length ? (done / list.length) * 100 : 0} /></div>
-        <div className="b-4"><Kpi tone="pink" icon="target" label="Scenarios affected" value={String(stake)} den="simulated scenarios your open actions affect" /></div>
+        <div className="b-4"><Kpi tone="pink" icon="target" label="Test shoppers affected" value={String(stake)} den="test shoppers your open actions affect" /></div>
         <div className="b-4"><Kpi tone="deep" icon="doc" label="Quick fixes" value={String(quick)} den="small changes, like adding a fact" /></div>
       </div>
       <section className="ps-card ps-panel">
