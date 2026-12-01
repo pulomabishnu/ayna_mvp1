@@ -1,6 +1,6 @@
 /* Studio search: pages, your products, other brands' products and brands. Pure, no requests. */
 
-const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 const cat = (c) => String(c || '').replace(/-/g, ' ');
 const short = (name, brand) => (norm(name).startsWith(`${norm(brand)} `) ? String(name).slice(String(brand).length + 1) : name);
 
@@ -30,3 +30,4 @@ export function searchStudio(query, { nav = [], catalog = [], brand = '' }) {
     ...others.sort(by).slice(0, 5),
   ];
 }
+
