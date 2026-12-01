@@ -7,6 +7,7 @@ import { EDIT_FIELDS, SAFETY_FIELDS, categoryOptions, editMessage } from './engi
 import { listingString } from './engine/listingText.js';
 import { accessTokenFromBrowser } from './auth.js';
 import { ConfirmAll } from './readinessView.jsx';
+import { useSubmissions, REVIEW_LABEL } from './useSubmissions.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
@@ -154,6 +155,8 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const [pane, setPane] = useState('details');
   const [cats, setCats] = useState(null);
   const [state, setState] = useState('');
+  const [sentCount, setSentCount] = useState(0);
+  const subs = useSubmissions(brand, fetcher, Boolean(data.features?.submissions), sentCount);
   if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
   const p = mine.find((x) => x.id === id) || mine[0];
   const facts = p.facts || {};
@@ -193,6 +196,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
       const res = await fetcher('/api/partner-submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ brand, ...msg }) });
       if (!res.ok) throw new Error(String(res.status));
       setState('sent');
+      setSentCount((n) => n + 1);
     } catch { setState('error'); }
   };
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
@@ -206,7 +210,8 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
             const miss = EDIT_FIELDS.filter((e) => !e.has(f)).length;
             const hf = heldFor(x.id);
             const due = (b.competitors || []).find((c) => c.sku === x.id)?.freshness;
-            const pill = hf.length ? ['is-warn', 'Held back'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
+            const inReview = (subs || []).some((r) => r.actionId === `edit-${x.id}` && r.status !== 'done');
+            const pill = hf.length ? ['is-warn', 'Held back'] : inReview ? ['is-due', 'In review'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
             const img = x.listing?.image;
             return (
               <li key={x.id}>
@@ -240,6 +245,15 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
             </div>
             {overdue ? <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label> : null}
           </div>
+          {/* Change history with status (seller-portal pattern: every edit shows Sent, In review or Done). */}
+          {(subs || []).filter((r) => r.actionId === `edit-${p.id}` || r.actionId === `research-${p.id}`).length ? (
+            <section className="ps-ed-hist" aria-label="Changes you sent">
+              <h3>Changes you sent</h3>
+              <ul>{subs.filter((r) => r.actionId === `edit-${p.id}` || r.actionId === `research-${p.id}`).slice(0, 5).map((r) => (
+                <li key={r.id}><span>{r.actionId.startsWith('research-') ? 'Research summary request' : 'Product update'}<small>{new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</small></span><b className={`ps-ed-tag ${r.status === 'done' ? 'is-ok' : 'is-due'}`}>{REVIEW_LABEL[r.status] || 'Sent'}</b></li>
+              ))}</ul>
+            </section>
+          ) : null}
 
           <section className="ps-ed-sec" aria-labelledby="ed-sec-safety">
             <header><h3 id="ed-sec-safety">Safety facts</h3><p>Used to match shoppers with allergies, pregnancy, breastfeeding or medicines.</p></header>
