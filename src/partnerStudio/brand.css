@@ -279,5 +279,31 @@
 .ps .ps-cmp-pills .ps-pill[aria-pressed="true"] .ps-pill-meta { color: rgba(255, 237, 172, .8); }
 .ps .ps-cmp-pills .ps-pill-meta { color: rgba(62, 39, 35, .7); }
 .ps .ps-cmp-pills .ps-pill-x { margin-left: 8px; font-weight: 700; }
-.ps .ps-cmp-pills .ps-pill:disabled { opacity: .5; cursor: not-allowed; }
 .ps .ps-key.is-you { background: #3e2723; }
+
+/* Audit round 3: phone layout. A compact top bar replaces the tall sidebar; nav and actions scroll sideways in one row. */
+@media (max-width: 760px) {
+  .ps .ps-side { position: static; height: auto; padding: 14px 14px 10px; gap: 10px; border-radius: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .ps .ps-side .ps-logo { grid-column: 1; }
+  .ps .ps-side .ps-brandpick { grid-column: 2; }
+  .ps .ps-side .ps-brandpick label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ps .ps-side .ps-brandpick select { min-height: 38px; padding-top: 0; padding-bottom: 0; }
+  .ps .ps-side .ps-navgroup { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ps .ps-side .ps-navgroup::-webkit-scrollbar { display: none; }
+  .ps .ps-side .ps-nav { flex: none; width: auto; white-space: nowrap; padding: 8px 12px; }
+  .ps .ps-side .ps-side-foot { display: none; }
+  .ps .ps-top-actions { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; padding-bottom: 2px; }
+  .ps .ps-top-actions::-webkit-scrollbar { display: none; }
+  .ps .ps-top-actions > * { flex: none; }
+  .ps .ps-seg--sm { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .ps .ps-seg--sm::-webkit-scrollbar { display: none; }
+  .ps .ps-seg--sm > * { flex: none; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .ps .ps-top-actions > .ps-btn--ink:last-child { order: -1; }
+  .ps .ps-ov-top, .ps .ps-card, .ps .ps-panel { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .ps .ps-panel-right { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .ps .ps-panel-right > .ps-seg { max-width: 100%; }
+}
