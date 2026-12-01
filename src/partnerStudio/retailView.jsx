@@ -41,7 +41,7 @@ export function Retail({ data, b }) {
                   {r.rows.map((x) => (
                     <tr key={x.id}>
                       <td>{short(x.name, name)}</td>
-                      {r.cols.map((c) => <td key={c}>{x.has[c] ? <span className="ps-rd is-ok">Yes</span> : <span className="ps-rd is-na">No</span>}</td>)}
+                      {r.cols.map((c) => <td key={c}>{x.has[c] ? <span className="ps-rd is-ok">Yes</span> : <span className="ps-muted ps-small">No</span>}</td>)}
                     </tr>
                   ))}
                   <tr className="ps-ig-peer"><td><b>Similar products</b></td>{r.cols.map((c) => <td key={c}><b>{pct(r.peerRate[c])}</b></td>)}</tr>
@@ -55,7 +55,7 @@ export function Retail({ data, b }) {
         <Insights className="b-6" items={findings} />
         <NextSteps className="b-6" actions={actions.length ? actions : [{ text: 'Keep store lists current', note: 'Tell ayna when you add or leave a retailer.' }]} />
       </div>
-      <Method updated="the latest data refresh" scope={`${r.rows.length} of your products, ${r.peerCount} similar products`} items={[
+      <Method updated="with the latest data" scope={`${r.rows.length} of your products, ${r.peerCount} similar products`} items={[
         'Source: the “where to buy” stores in ayna’s product catalog. These are listings ayna has on file, not live stock, prices or sales.',
         'Store names are grouped: any store that isn’t a known retailer counts as the brand’s own site.',
         'History over time needs regular checks of each listing; that collection hasn’t started yet.',
