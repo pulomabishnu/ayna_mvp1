@@ -74,7 +74,7 @@ export function Brief({ data, b, actionState }) {
         </section>
         <section className="ps-brief-sec ps-brief-sim">
           <h3>Product match simulation <span className="ps-sim-label">Simulation only</span></h3>
-          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {rc.share ?? 0}% of filled spots across {rc.shoppers} simulated scenarios.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
+          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {rc.share ?? 0}% of filled spots across {rc.shoppers} test shoppers.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
           <p className="ps-small ps-muted">Simulated. Not real shoppers, sales or clinical suitability.</p>
         </section>
         <footer className="ps-small ps-muted">Counts are different people per product, ayna team accounts and bots excluded. Small numbers: read them as direction, not proof. Partner status never changes rankings or recommendations.</footer>
