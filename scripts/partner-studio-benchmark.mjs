@@ -176,7 +176,7 @@ const snapshot = {
     engine: 'matching v2 (buildEcosystemV2)',
     gitSha,
     k: K,
-    weights: 'equal (1 per scenario)',
+    weights: 'equal (1 per test shopper)',
     deterministic: runs.every((r) => r.deterministic),
     seconds: Math.round((Date.now() - t0) / 1000),
   },
