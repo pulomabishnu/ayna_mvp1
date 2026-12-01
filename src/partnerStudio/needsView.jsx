@@ -13,7 +13,7 @@ export function Needs({ data, b, go }) {
   const brand = b.brand || b.name;
   const name = b.displayName || brand;
   const rows = needOwnership(data.categories, brand);
-  if (!rows.length) return <Empty title="Selections by shopper need covers simulated categories">It shows which brands the matching engine selects most for each shopper need. {name}’s products aren’t in a simulated category yet.</Empty>;
+  if (!rows.length) return <Empty title="Selections by shopper need covers simulated categories">It shows which brands ayna’s matching selects most for each shopper need. {name}’s products aren’t in a simulated category yet.</Empty>;
   const owned = rows.filter((r) => r.leader?.brand === brand);
   const zero = rows.filter((r) => !r.mine);
   const best = [...rows].filter((r) => r.mine).sort((x, y) => (y.share || 0) - (x.share || 0))[0];
@@ -34,9 +34,9 @@ export function Needs({ data, b, go }) {
       <SimExplainer scenarios={(b.categories || []).reduce((n, c) => n + (c.scenarios || 0), 0)} />
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="crown" label="Needs you lead" value={`${owned.length} of ${rows.length}`} den="most selections in the simulation" /></div>
-        <div className="b-4"><Kpi tone="pink" icon="target" label="Strongest need" calc={best ? { num: best.mine, den: best.slots, unit: 'filled top-3 spots', source: 'ayna matching engine, synthetic shopping scenarios' } : undefined} value={best ? `${pct(best.share)}` : 'None yet'} den={best ? best.need : 'no selections yet'} /></div>
+        <div className="b-4"><Kpi tone="pink" icon="target" label="Strongest need" calc={best ? { num: best.mine, den: best.slots, unit: 'filled top-3 spots', source: 'ayna matching, test shoppers' } : undefined} value={best ? `${pct(best.share)}` : 'None yet'} den={best ? best.need : 'no selections yet'} /></div>
         <div className="b-4"><Kpi tone="butter" icon="alert" label="Needs with no selections" value={String(zero.length)} den={`of ${rows.length} needs in your categories`} /></div>
-        <Panel className="b-8" id="nd-own" title="Who is selected for each need" info="For each shopper need, the share of top-3 selections each brand gets across the synthetic scenarios for that need." right={<ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} />}>
+        <Panel className="b-8" id="nd-own" title="Who is selected for each need" info="For each shopper need, the share of top-3 selections each brand gets across the test shoppers with that need." right={<ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} />}>
           {mode === 'chart' ? (<>
             <ul className="ps-need-list">
               {rows.map((r) => (
@@ -67,10 +67,10 @@ export function Needs({ data, b, go }) {
           <NextSteps actions={actions} onGo={go} />
         </div>
       </div>
-      <Method updated="this benchmark run" scope={`${rows.length} shopper needs`} items={[
-        'Each shopper need has the same number of synthetic scenarios (budgets, formats and other answers varied evenly). Share = a brand’s top-3 selections ÷ all filled top-3 spots for that need.',
+      <Method updated="the latest data refresh" scope={`${rows.length} shopper needs`} items={[
+        'Each shopper need has the same number of test shoppers (budgets, formats and other answers varied evenly). Share = a brand’s top-3 selections ÷ all filled top-3 spots for that need.',
         'Every brand in ayna’s catalog for the category is in the simulation, partner or not. Partner status never changes a selection.',
-        'This describes how ayna’s matching engine reads product information. It is not real demand, sales or a clinical assessment.',
+        'This describes how ayna’s matching reads product information. It is not real demand, sales or a clinical assessment.',
       ]} />
     </>
   );
