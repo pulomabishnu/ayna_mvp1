@@ -25,7 +25,7 @@ export function InfoGaps({ data, b, go, embedded = false }) {
   const rd = readinessFor(b, data.catalog);
   const rdGaps = (rd.gaps || []).filter((x) => x.products.length);
   const findings = [
-    `Your listings fill ${g.score}% of ${FIELDS.length} fields on average; other brands in your categories fill ${g.peerScore ?? 'N/A'}%.`,
+    `Your listings fill ${g.score}% of ${FIELDS.length} fields on average; other brands in your categories fill ${g.peerScore == null ? '–' : `${g.peerScore}%`}.`,
     top ? `Biggest gap: ${top.label.toLowerCase()} is missing on ${top.missing.length} of your products${(top.peerRate ?? 0) >= 50 ? `, while ${pct(top.peerRate)} of similar products have it` : ''}.` : 'Every field ayna tracks is filled on every product.',
     full ? `${full} of ${g.rows.length} ${g.rows.length === 1 ? 'product has' : 'products have'} every field filled.` : null,
   ];
@@ -35,7 +35,7 @@ export function InfoGaps({ data, b, go, embedded = false }) {
       {rdGaps.length ? <p className="ps-context ps-inline-note">Listing fields are one part of being ready. Still open: {rdGaps.map((x) => `${GAP_NAME[x.key].toLowerCase()} (${x.products.length})`).join(', ')}. <button type="button" className="ps-link" onClick={() => go?.('readiness')}>See your products</button></p> : null}
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="doc" label="Fields filled" value={`${g.score}%`} den={`average across ${g.rows.length} products`} meter={g.score} info={`Share of the ${FIELDS.length} listing fields ayna tracks that are filled, averaged across your products.`} /></div>
-        <div className="b-4"><Kpi tone="pink" icon="competitors" label="Similar products" value={g.peerScore == null ? 'N/A' : `${g.peerScore}%`} den={`fields filled, ${g.peerCount} products from other brands`} /></div>
+        <div className="b-4"><Kpi tone="pink" icon="competitors" label="Similar products" value={g.peerScore == null ? '–' : `${g.peerScore}%`} den={`fields filled, ${g.peerCount} products from other brands`} /></div>
         <div className="b-4"><Kpi tone="butter" icon="alert" label="Biggest gap" value={top ? top.label : 'None'} den={top ? `missing on ${top.missing.length} ${top.missing.length === 1 ? 'product' : 'products'}` : 'all fields filled'} /></div>
         <Panel className="b-12" id="ig-matrix" title="Fields by product" info="Each row is one of your products, each column a listing field. The bottom row shows how often similar products from other brands fill that field. Tap a product for fixes." right={<><ViewSwitch label="Show as" views={[['matrix', 'Matrix'], ['bars', 'You vs others']]} value={mode} onChange={setMode} /><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update this product</button></>}>
           {mode === 'matrix' ? (
@@ -53,7 +53,7 @@ export function InfoGaps({ data, b, go, embedded = false }) {
                   <tr className="ps-ig-peer">
                     <td><b>Similar products</b><br /><span className="ps-small ps-muted">{g.peerCount} from other brands</span></td>
                     {FIELDS.map((f) => <td key={f.key}><b>{pct(g.peerRate[f.key])}</b></td>)}
-                    <td className="ps-r"><b>{g.peerScore ?? 'N/A'}%</b></td>
+                    <td className="ps-r"><b>{g.peerScore == null ? '–' : `${g.peerScore}%`}</b></td>
                   </tr>
                 </tbody>
               </table>
@@ -74,7 +74,7 @@ export function InfoGaps({ data, b, go, embedded = false }) {
           <div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => { setPick(null); go?.('edit'); }}>Update this product</button></div>
         </Drawer>
       ) : null}
-      {embedded ? null : <Method updated="this benchmark run" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
+      {embedded ? null : <Method updated="the latest data refresh" scope={`${g.rows.length} of your products, ${g.peerCount} similar products`} items={[
         'Source: ayna’s product catalog. A field counts as filled when ayna has it on file for the product; it does not judge whether the text is good.',
         'Similar products are products from other brands in the same catalog categories as yours.',
         'Fields: price, ingredients or materials, how to use, warnings, who it’s for, description, photo, buy link and where to buy.',
