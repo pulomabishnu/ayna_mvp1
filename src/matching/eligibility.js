@@ -37,7 +37,20 @@ const hasText = (v) => typeof v === 'string' ? v.trim().length > 0 : v != null;
  * @returns {{ eligible: boolean, code: string|null, reason: string|null }}
  */
 const PAINKILLER_RE = /\b(ibuprofen|naproxen|acetaminophen|paracetamol|aspirin|phenazopyridine|sodium salicylate|ketoprofen|diclofenac)\b/i;
+// Topical pain relievers Puloma approved on Nov 12-13 2026 (team sheet: "Topical pain relief, approved by
+// Puloma Nov 12 (not an NSAID pill)"; Voltaren "Added Nov 13 at Puloma's request (joint aches)"). Ameera,
+// Dec 1: "if puloma said to keep it keep it". These rub-on products are recommendable; pills stay out.
+export const APPROVED_TOPICAL_PAIN_IDS = new Set([
+  'p-voltaren-arthritis-pain-gel',
+  'p-tiger-balm-red-extra-strength-ointment',
+  'p-biofreeze-pain-relief-roll-on',
+  'p-biofreeze-pain-relief-cream',
+  'p-aspercreme-lidocaine-odor-free-roll-on',
+  'p-salonpas-lidocaine-4-pain-relieving-gel-patch',
+  'p-absorbine-jr-pro-lidocaine-phenol-roll-on',
+]);
 export function isPainkiller(product) {
+  if (APPROVED_TOPICAL_PAIN_IDS.has(product?.id)) return false;
   return PAINKILLER_RE.test(`${product?.name || ''} ${product?.ingredients || ''}`);
 }
 export function recommendationEligibility(product, pp = null) {
