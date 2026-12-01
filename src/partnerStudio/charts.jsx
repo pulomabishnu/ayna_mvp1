@@ -12,7 +12,7 @@ import { InfoTip } from './ui.jsx';
 
 import { C } from './chartColors.js';
 
-const fmtNum = (v, unit = '') => (v == null ? '–' : `${Math.round(v * 10) / 10}${unit}`);
+const fmtNum = (v, unit = '') => (v == null ? '–' : `${unit === '%' ? Math.round(v) : Math.round(v * 10) / 10}${unit}`);
 
 /** Small segmented control for switching between alternative views of the same data. */
 export function ViewSwitch({ views, value, onChange, label = 'View' }) {
