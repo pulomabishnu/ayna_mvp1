@@ -85,8 +85,8 @@ export function Heatmap({ grid }) {
             const v = c.slotShare;
             const a = v == null ? 0 : 0.08 + 0.92 * (v / hi);
             return (
-              <span key={c.key} className={`ps-heat-cell${v == null ? ' ps-hatch' : ''}`} style={v == null ? undefined : { background: `rgba(62,39,35,${a.toFixed(2)})`, color: a > 0.5 ? '#ffedac' : '#3e2723' }} title={`${r.need}, ${c.key}: ${c.brandSlots} of ${c.slots} slots in ${c.scenarios} scenarios`}>
-                <b>{v == null ? 'N/A' : `${v}%`}</b>
+              <span key={c.key} className={`ps-heat-cell${v == null ? ' ps-hatch' : ''}`} style={v == null ? undefined : { background: `rgba(62,39,35,${a.toFixed(2)})`, color: a > 0.5 ? '#ffedac' : '#3e2723' }} title={`${r.need}, ${c.key}: ${c.brandSlots} of ${c.slots} slots for ${c.scenarios} test shoppers`}>
+                <b>{v == null ? '–' : `${v}%`}</b>
                 <small>{v == null ? 'no slots' : `${c.brandSlots}/${c.slots}`}</small>
               </span>
             );
@@ -148,12 +148,12 @@ export function Donut({ value, label, size = 168, center, sub }) {
   const c = 2 * Math.PI * r;
   return (
     <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-      <svg width={size} height={size} viewBox="0 0 160 160" role="img" aria-label={`${label}: ${value == null ? 'N/A' : fmtPct(v * 100)}`}>
+      <svg width={size} height={size} viewBox="0 0 160 160" role="img" aria-label={`${label}: ${value == null ? '–' : fmtPct(v * 100)}`}>
         <circle cx="80" cy="80" r={r} fill="none" stroke="#f6e3a1" strokeWidth="20" />
         <circle cx="80" cy="80" r={r} fill="none" stroke="#3e2723" strokeWidth="20" strokeDasharray={`${v * c} ${c}`} strokeLinecap="butt" transform="rotate(-90 80 80)" />
         <circle cx="80" cy="80" r={r + 11} fill="none" stroke="#3e2723" strokeWidth="1.5" />
         <circle cx="80" cy="80" r={r - 11} fill="none" stroke="#3e2723" strokeWidth="1.5" />
-        <text x="80" y="82" textAnchor="middle" fontFamily="'ayna Display','Bricolage Grotesque',sans-serif" fontWeight="700" fontSize="26" fill="#3e2723">{center ?? (value == null ? 'N/A' : fmtPct(v * 100))}</text>
+        <text x="80" y="82" textAnchor="middle" fontFamily="'ayna Display','Bricolage Grotesque',sans-serif" fontWeight="700" fontSize="26" fill="#3e2723">{center ?? (value == null ? '–' : fmtPct(v * 100))}</text>
         {sub ? <text x="80" y="102" textAnchor="middle" fontFamily="Figtree,sans-serif" fontSize="11" fill="#3e2723">{sub}</text> : null}
       </svg>
       <figcaption className="ps-small" style={{ fontWeight: 700 }}>{label}</figcaption>
