@@ -20,7 +20,17 @@ export function buildBrief(data, b, actionState = {}) {
   const actions = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none').slice(0, 3);
   const top = s.products.find((p) => p.opened) || null;
   const bestCat = [...s.categories].sort((x, y) => (y.myShare || 0) - (x.myShare || 0))[0] || null;
-  return { name, brand, s, d, r, recs, actions, top, bestCat, hidden: activityHidden(data), range: rangeOf(data) };
+  // Bottom line up front: three plain sentences a busy reader can stop after.
+  const checked = (r.products || []).filter((p) => p.score != null);
+  const ready = checked.filter((p) => Object.entries(p.checks || {}).every(([k, v]) => k === 'fresh' || v !== false)).length;
+  const hidden = activityHidden(data);
+  const bestRec = [...recs].sort((x, y) => (y.share || 0) - (x.share || 0))[0];
+  const summary = [
+    hidden ? null : `${s.tot.opened} product views and ${s.tot.buy} clicks to retailer, ${rangeOf(data)}.`,
+    checked.length ? `${ready} of ${checked.length} products are ready to be recommended.` : null,
+    bestRec ? `In the recommendation test, you fill ${Math.round(bestRec.share || 0)}% of top-3 spots in ${String(bestRec.label).toLowerCase()}.` : null,
+  ].filter(Boolean);
+  return { name, brand, s, d, r, recs, actions, top, bestCat, hidden, range: rangeOf(data), summary };
 }
 
 export function briefText(x) {
@@ -38,6 +48,7 @@ export function briefText(x) {
   const lines = [
     `${x.name}: ayna Partner Studio brief (${x.range})`,
     '',
+    ...(x.summary?.length ? ['In short', ...x.summary.map((t) => `- ${t}`), ''] : []),
     ...activity,
     'Product information',
     x.r.score != null ? `- Checks passed: ${x.r.score}%` : '- Not checked yet',
