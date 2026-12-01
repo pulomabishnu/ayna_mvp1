@@ -19,8 +19,12 @@
 
 import { detectIngredientKeys } from './medications.js';
 import { getPassport, OFF_SHELF_STATUSES } from '../data/passport/index.js';
-import SAFETY_RESEARCH from '../data/matching/safety.research.js';
-import NEED_MAP_NOV16 from '../data/matching/needMap.nov16.js';
+import SAFETY_RESEARCH_BASE from '../data/matching/safety.research.js';
+import NEED_MAP_NOV16_BASE from '../data/matching/needMap.nov16.js';
+import { NEED_MAP_DEC1, SAFETY_DEC1 } from '../data/matching/topicalPainDec1.js';
+// Dec 1: Puloma-approved topical pain relievers (topicalPainDec1.js) join the Nov 16 research layers.
+const NEED_MAP_NOV16 = { ...NEED_MAP_NOV16_BASE, ...NEED_MAP_DEC1 };
+const SAFETY_RESEARCH = [...SAFETY_RESEARCH_BASE, ...SAFETY_DEC1];
 
 // Pregnancy / breastfeeding status from the evidence research (credible
 // sources only, scripts/merge-research.mjs). Used to TIGHTEN only: 'avoid'
@@ -952,7 +956,7 @@ function formatsFor(f) {
   if (f.n(/\btea\b/) || (f.cat === 'supplement' && f.t(/\btea\b/) && !f.t(/tea tree/))) out.add('drink_tea');
   // Nov 14: boric acid and DHEA "vaginal inserts" are suppositories too (interaction and pregnancy checks apply).
   if (f.t(/suppositor/) || f.fmt(/suppositor|vaginal inserts?|\bovules?\b/)) out.add('suppository');
-  if (f.t(/lotion|cream|\bgel\b|balm|moisturiz|lubricant|\blube\b|\boil\b|spray|wash|wipes|exfoliating pads|glides?\b/) && !f.t(/gel pad/) && !out.has('suppository')) out.add('topical');
+  if (f.t(/lotion|cream|\bgel\b|balm|moisturiz|lubricant|\blube\b|\boil\b|spray|wash|wipes|exfoliating pads|glides?\b|roll-?on|ointment/) && !f.t(/gel pad/) && !out.has('suppository')) out.add('topical');
   if (f.n(/heat wrap|patch/) || (f.cat === 'cramp-relief' && f.t(/adhesive/))) out.add('patch');
   if (['sex-tech', 'sleep', 'tracker', 'cramp-relief', 'pelvic-floor', 'incontinence'].includes(f.cat) && f.type !== 'digital'
     && !out.has('topical') && !out.has('patch') && !f.n(/\bliners?\b|underwear|\bbra\b|shoe|kneeling|extender/)
