@@ -95,8 +95,8 @@ export function selectionsByProduct(categories) {
 }
 
 export const ADV_COLS = [
-  { key: 'price', label: 'Price', better: 'low', fmt: (v) => (v == null ? 'N/A' : `$${Number(v).toFixed(2)}`) },
-  { key: 'completeness', label: 'Listing fields filled', better: 'high', fmt: (v) => (v == null ? 'N/A' : `${v}%`) },
+  { key: 'price', label: 'Price', better: 'low', fmt: (v) => (v == null ? '–' : `$${Number(v).toFixed(2)}`) },
+  { key: 'completeness', label: 'Listing fields filled', better: 'high', fmt: (v) => (v == null ? '–' : `${v}%`) },
   { key: 'materials', label: 'Ingredients', better: 'yes', fmt: (v) => (v ? 'Listed' : 'Missing') },
   { key: 'instructions', label: 'How to use', better: 'yes', fmt: (v) => (v ? 'Listed' : 'Missing') },
   { key: 'fresh', label: 'Facts confirmed', better: 'yes', fmt: (v) => (v ? 'Recently' : 'Overdue') },
