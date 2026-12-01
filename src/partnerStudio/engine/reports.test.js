@@ -111,7 +111,7 @@ describe('monthly brief', () => {
     const text = briefText(x);
     expect(text).toContain('Product views: 15');
     expect(text).toContain('Clicks to retailer: 4 (clicks, not purchases)');
-    expect(text).toContain('Product match simulation (synthetic shopping scenarios, not actual activity)');
+    expect(text).toContain('Product match simulation (test shoppers, not actual activity)');
     expect(text).toContain('1. Send ingredients');
     const csv = briefCsv(x).split('\n');
     expect(csv[0]).toBe('"section","metric","value"');
