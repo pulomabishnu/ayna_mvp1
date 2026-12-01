@@ -129,11 +129,11 @@ function SignIn({ onDone, switching }) {
 function Gate({ status, denied, onSignedIn }) {
   const copy = {
     401: ['Sign in to Partner Studio', 'Use the email ayna invited you with.'],
-    403: ['No access yet', 'This account isn’t set up for Partner Studio yet.'],
-    404: ['Not available yet', 'Partner Studio is switched off here.'],
-    503: ['No benchmark yet', 'The first benchmark run hasn’t been built for this deploy. It runs during the build when Partner Studio is switched on.'],
-    error: ['Couldn’t load', 'Something went wrong loading the benchmark. Try again in a minute.'],
-  }[status] || ['Loading', 'Loading the latest benchmark…'];
+    403: ['No access yet', 'This account isn’t set up for Partner Studio yet. Ask your ayna contact to add this email.'],
+    404: ['Not available yet', 'Partner Studio isn’t open on this site yet.'],
+    503: ['Data is on its way', 'Your first data refresh isn’t ready yet. Check back soon.'],
+    error: ['Couldn’t load your data', 'Something went wrong on our side. Refresh the page in a minute.'],
+  }[status] || ['Loading', 'Getting your latest numbers…'];
   const switching = status === 403 && denied?.reason === 'not_team_domain';
   return (
     <main className="ps-gate">
