@@ -28,7 +28,7 @@ export function matchQuestion(text) {
   return best;
 }
 
-const pct = (v) => (v == null ? 'N/A' : `${v}%`);
+const pct = (v) => (v == null ? '–' : `${v}%`);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /**
@@ -91,7 +91,7 @@ export function answer(id, data, b) {
   if (id === 'price') {
     const sims = (b.simulations || []).filter((s) => s.after.inclusion.num !== s.before.inclusion.num);
     if (!sims.length) return { title: 'Price isn’t the blocker', lines: ['A 20% lower price wouldn’t change how often any of your products are recommended.'], go: 'losses' };
-    return { title: 'What a 20% lower price would do', lines: sims.map((s) => `${s.name}: recommended to ${s.before.inclusion.num} → ${s.after.inclusion.num} of ${s.scenarios} simulated scenarios at ${s.changeLabel}.`), go: 'losses' };
+    return { title: 'What a 20% lower price would do', lines: sims.map((s) => `${s.name}: recommended to ${s.before.inclusion.num} → ${s.after.inclusion.num} of ${s.scenarios} test shoppers at ${s.changeLabel}.`), go: 'losses' };
   }
 
   if (id === 'evidence') {
@@ -99,7 +99,7 @@ export function answer(id, data, b) {
     const claims = (b.evidence?.skus || []).reduce((n, r) => n + r.claims.length, 0);
     const direct = (b.evidence?.skus || []).reduce((n, r) => n + r.claims.filter((c) => c.status === 'direct').length, 0);
     const lines = [claims ? `ayna has ${plural(claims, 'claim')} on file for you; ${direct} ${direct === 1 ? 'is' : 'are'} backed by a study of the product itself (draft).` : 'ayna has no claim wording on file for your products yet. Sending your current claims and studies is the first step.'];
-    if (m?.completeness?.mine != null) lines.push(`Your product info is ${m.completeness.mine}% complete vs a ${m.completeness.peerMedian ?? 'N/A'}% median for similar products.`);
+    if (m?.completeness?.mine != null) lines.push(`Your product info is ${m.completeness.mine}% complete vs a ${m.completeness.peerMedian ?? '–'}% median for similar products.`);
     lines.push('All evidence statuses are drafts until a reviewer signs them off.');
     return { title: 'Your evidence', lines, go: 'evidence' };
   }
