@@ -280,3 +280,4 @@
 .ps .ps-cmp-pills .ps-pill-meta { color: rgba(62, 39, 35, .7); }
 .ps .ps-cmp-pills .ps-pill-x { margin-left: 8px; font-weight: 700; }
 .ps .ps-cmp-pills .ps-pill:disabled { opacity: .5; cursor: not-allowed; }
+.ps .ps-key.is-you { background: #3e2723; }
