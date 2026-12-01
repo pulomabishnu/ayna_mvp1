@@ -12,7 +12,7 @@ import { InfoTip } from './ui.jsx';
 
 import { C } from './chartColors.js';
 
-const fmtNum = (v, unit = '') => (v == null ? 'N/A' : `${Math.round(v * 10) / 10}${unit}`);
+const fmtNum = (v, unit = '') => (v == null ? '–' : `${Math.round(v * 10) / 10}${unit}`);
 
 /** Small segmented control for switching between alternative views of the same data. */
 export function ViewSwitch({ views, value, onChange, label = 'View' }) {
@@ -116,7 +116,7 @@ export function Dumbbell({ rows, youLabel = 'You', benchLabel = 'Competitor medi
             </span>
             <span className="ps-db-val">
               <b>{fmtNum(r.you, r.unit)}</b> vs {fmtNum(r.bench, r.unit)}
-              {has ? <em className={diff >= 0 ? 'is-up' : 'is-down'}>{diff >= 0 ? '+' : ''}{diff}{r.unit === '%' ? ' pp' : r.unit}</em> : <em>N/A</em>}
+              {has ? <em className={diff >= 0 ? 'is-up' : 'is-down'}>{diff >= 0 ? '+' : ''}{diff}{r.unit === '%' ? ' pp' : r.unit}</em> : <em>–</em>}
             </span>
           </div>
         );
@@ -236,7 +236,7 @@ export function GroupedBars({ groups, unit = '', max }) {
             <div key={it.name} className="ps-gb-row">
               <span className="ps-gb-name">{it.name}</span>
               <span className="ps-bars-track"><span className="ps-bars-fill" style={{ width: `${((it.value || 0) / hi) * 100}%`, background: colorOf(it) }} /></span>
-              <span className="ps-bars-val">{it.value == null ? 'N/A' : `${it.value}${unit}`}</span>
+              <span className="ps-bars-val">{it.value == null ? '–' : `${it.value}${unit}`}</span>
             </div>
           ))}
         </div>
