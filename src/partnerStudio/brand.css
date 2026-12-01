@@ -307,3 +307,32 @@
   .ps .ps-panel-right { flex-wrap: wrap; max-width: 100%; min-width: 0; }
   .ps .ps-panel-right > .ps-seg { max-width: 100%; }
 }
+/* The filter row stays pinned while you scroll, so it needs a solid page-colored backing; otherwise numbers show through it. */
+.ps .ps-fbar { position: sticky; top: 0; z-index: 6; background: #fdf0c7; padding: 10px 0; margin-top: -10px; box-shadow: 0 8px 8px -8px rgba(62, 39, 35, .18); }
+
+/* Audit round 4: color by meaning, not decoration (60-30-10; NN/g and dataviz guidance: color should communicate).
+   60  warm neutral page (#f6e8c0) so cards clearly separate from it.
+   30  cards in cornsilk (#fff8dc) with a soft shadow, sidebar and key numbers in espresso.
+   10  accents with one job each:
+       pink  = needs your action (next action, held back, below average)
+       sky   = information and benchmarks (product health, other brands, above average)
+       butter = selected or highlighted (your rows, active filters). */
+.ps { background: #f6e8c0; }
+.ps .ps-fbar { background: #f6e8c0; }
+.ps .ps-card, .ps .ps-panel, .ps .ps-next, .ps .ps-health, .ps .ps-changes { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .08); box-shadow: 0 1px 2px rgba(62, 39, 35, .06), 0 8px 20px -12px rgba(62, 39, 35, .22); }
+.ps .ps-kpirow .ps-kpi, .ps .ps-bento .ps-kpi { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .08); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 1px 2px rgba(62, 39, 35, .05); }
+.ps .ps-bento .b-hero .ps-kpi, .ps .ps-kpi.ps-kpi--ink { background: #3e2723; color: #ffedac; border-color: #3e2723; }
+.ps .ps-bento .b-hero .ps-kpi .ps-kpi-label, .ps .ps-bento .b-hero .ps-kpi .ps-kpi-den, .ps .ps-kpi--ink .ps-kpi-label, .ps .ps-kpi--ink .ps-kpi-den { color: rgba(255, 237, 172, .9); }
+.ps .ps-bento .b-hero .ps-kpi .ps-num, .ps .ps-kpi--ink .ps-num { color: #ffedac; }
+.ps .ps-kpi--ink .ps-kpi-meter { background: rgba(255, 237, 172, .2); }
+.ps .ps-kpi--ink .ps-kpi-meter > span { background: #f7badd; }
+.ps .ps-kpi--ink .ps-tip-btn { color: #ffedac; border-color: rgba(255, 237, 172, .6); }
+.ps .ps-kpi .ps-cmp { display: inline-block; align-self: flex-start; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #3e2723; }
+.ps .ps-kpi .ps-cmp--up { background: #dbe6f0; }
+.ps .ps-kpi .ps-cmp--down { background: #fbd5ea; }
+.ps .ps-kpi .ps-cmp--flat { background: rgba(62, 39, 35, .07); }
+.ps .ps-next { background: #fde6f2; border-color: rgba(247, 186, 221, .9); }
+.ps .ps-health { background: #e9f0f6; border-color: rgba(118, 158, 190, .35); }
+.ps .ps-table thead th { background: rgba(62, 39, 35, .045); }
+.ps .ps-table thead th:first-child { border-top-left-radius: 10px; }
+.ps .ps-table thead th:last-child { border-top-right-radius: 10px; }
