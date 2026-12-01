@@ -62,7 +62,7 @@ function PartnerTag() {
 }
 
 function RankKey() {
-  return <p className="ps-small ps-muted"><span className="ps-key is-pink" /> Your brand <span className="ps-tag">ayna partner</span> Brands that partner with ayna. Partnering never changes where a product ranks.</p>;
+  return <p className="ps-small ps-muted"><span className="ps-key is-you" /> Your brand <span className="ps-tag">ayna partner</span> Brands that partner with ayna. Partnering never changes where a product ranks.</p>;
 }
 
 const shortName = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
@@ -496,9 +496,9 @@ export function Share({ data, b, cat, setCat, go }) {
       </div>
       <SimExplainer scenarios={c.scenarios} category={c.label} />
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? '–' : `${ex.slotShare.pct}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the test shoppers. Test shoppers with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${ex.brands[0].share}%` } : null} /></div>
-        <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible in simulation" value={eligRate == null ? '–' : `${eligRate}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} test shoppers`} info="Test shoppers where at least one of your products met ayna’s matching rules." /></div>
-        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when eligible" calc={{ num: ex.eligibleToPlaced.num, den: ex.eligibleToPlaced.den, unit: 'eligible test shoppers', source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.eligibleToPlaced.pct == null ? '–' : `${ex.eligibleToPlaced.pct}%`} den={`${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected ÷ eligible test shoppers. A dash when none of your products were eligible." /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? '–' : `${Math.round(ex.slotShare.pct)}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the test shoppers. Test shoppers with fewer than 3 eligible products fill fewer spots." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${Math.round(ex.brands[0].share)}%` } : null} /></div>
+        <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible in simulation" value={eligRate == null ? '–' : `${Math.round(eligRate)}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} test shoppers`} info="Test shoppers where at least one of your products met ayna’s matching rules." /></div>
+        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when eligible" calc={{ num: ex.eligibleToPlaced.num, den: ex.eligibleToPlaced.den, unit: 'eligible test shoppers', source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.eligibleToPlaced.pct == null ? '–' : `${Math.round(ex.eligibleToPlaced.pct)}%`} den={`${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected ÷ eligible test shoppers. A dash when none of your products were eligible." /></div>
         <div className="b-2"><Kpi tone="butter" icon="trophy" label="Simulated rank" value={me.slots ? `#${me.rank}` : 'None yet'} den={me.slots ? `of ${ex.brands.filter((x) => x.slots).length} brands with a selection` : '0 selections in this simulation'} /></div>
         <div className="b-2"><Kpi tone="plain" icon="hash" label="Test shoppers" value={String(ex.scenarios)} den={`${ex.slots} of ${ex.scenarios * (meta.k || 3)} possible spots filled`} info="Made-up shopping profiles run through ayna’s matching. Each has up to 3 spots, and fewer are filled when fewer products meet the rules." /></div>
         <Panel className="b-7 b-tall" id="sh-rank" title="Simulated selection share by brand" info={`Every brand in ayna’s ${c.label.toLowerCase()} catalog is in the simulation (${meta.brands} brands, ${meta.universe} products). Top 10 shown plus you.`}>
@@ -522,7 +522,7 @@ export function Share({ data, b, cat, setCat, go }) {
           { key: 'name', label: 'Product', render: (p) => <>{p.name}{p.partner && !p.you ? <PartnerTag /> : null}</> },
           { key: 'brand', label: 'Brand' },
           { key: 'slots', label: 'Selections', num: true },
-          { key: 'share', label: 'Share', num: true, render: (p) => (p.share == null ? '–' : `${p.share}%`) },
+          { key: 'share', label: 'Share', num: true, render: (p) => (p.share == null ? '–' : `${Math.round(p.share)}%`) },
           { key: 'eligible', label: 'Your eligible test shoppers', num: true, render: (p) => (p.eligible == null ? '' : p.eligible) },
         ]} />
       </Panel>
