@@ -353,3 +353,9 @@
 /* Leave room at the bottom so the floating Ask ayna button never covers the last link on a page. */
 .ps .ps-main { padding-bottom: 88px; }
 .ps .ps-kpicard { height: 100%; } .ps .ps-kpicard > .ps-kpi { flex: 1; padding-bottom: 44px; } .ps .ps-kpicard > .ps-kpi-open { z-index: 1; }
+/* Compare products: rows where products differ get a soft butter mark; a toggle hides identical rows (Baymard). */
+.ps .ps-table tr.is-diff > td:first-child { box-shadow: inset 3px 0 0 #f7badd; }
+.ps .ps-cmp-diff { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin: 4px 0 2px; cursor: pointer; }
+.ps .ps-cmp-diff input { width: 16px; height: 16px; accent-color: #3e2723; }
+.ps .ps-one-reason { padding: 6px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-one-reason-h { margin: 0; font-family: var(--ay-font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: #3e2723; }
