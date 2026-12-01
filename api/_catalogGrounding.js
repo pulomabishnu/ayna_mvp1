@@ -12,7 +12,7 @@ import { isListedProduct } from '../src/data/hiddenProducts.js';
  */
 import { createClient } from '@supabase/supabase-js';
 import { ALL_PRODUCTS } from '../src/data/products.js';
-import { isPublishable, toClientProduct } from './products.js';
+import { isPublishable, readAllRows, toClientProduct } from './products.js';
 
 const DB_CACHE_MS = 5 * 60 * 1000;
 let dbCache = { at: 0, rows: null };
@@ -29,11 +29,12 @@ async function loadPublishedDbProducts() {
   const client = anonClient();
   if (!client) return [];
   try {
-    const { data, error } = await client
+    // Paged: one Supabase read stops at 1,000 rows and the catalog is past that (Dec 1 2026).
+    const { data, error } = await readAllRows(() => client
       .from('product_catalog')
       .select('*')
       .eq('is_active', true)
-      .order('id', { ascending: true });
+      .order('id', { ascending: true }));
     if (error) throw new Error(error.message);
     // The same listing rules as Shop and /api/products (hidden, duplicates, prescription, CBD).
     const rows = (data || []).filter(isPublishable).map(toClientProduct).filter(isListedProduct);
