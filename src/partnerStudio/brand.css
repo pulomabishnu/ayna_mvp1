@@ -336,3 +336,17 @@
 .ps .ps-table thead th { background: rgba(62, 39, 35, .045); }
 .ps .ps-table thead th:first-child { border-top-left-radius: 10px; }
 .ps .ps-table thead th:last-child { border-top-right-radius: 10px; }
+
+/* Audit round 7: print and PDF. Only the content prints: no filters, tabs, buttons, previews or shadows. */
+@media print {
+  .ps, .ps .ps-fbar { background: #fff8dc !important; }
+  .ps .ps-side, .ps .ps-toolbar, .ps .ps-fbar, .ps .ps-subtabs, .ps .ps-preview-note, .ps .ps-brief-bar, .ps .ps-ai-fab, .ps .ps-analyze, .ps .ps-tip-btn, .ps button.ps-btn { display: none !important; }
+  .ps .ps-card, .ps .ps-panel, .ps .ps-kpi, .ps .ps-next, .ps .ps-health { box-shadow: none !important; break-inside: avoid; }
+  .ps .ps-page { animation: none; }
+  .ps details:not([open]) > :not(summary) { display: none; }
+  .ps a { color: #3e2723; }
+}
+@media print { .ps .ps-main:has(.ps-brief) .ps-top { display: none !important; } }
+/* Sortable headers: show the sort arrow on hover so people can tell the column sorts. */
+.ps .ps-table th[aria-sort="none"] > button::after { content: ' \2195'; opacity: 0; transition: opacity .15s ease; }
+.ps .ps-table th[aria-sort="none"] > button:hover::after, .ps .ps-table th[aria-sort="none"] > button:focus-visible::after { opacity: .55; }
