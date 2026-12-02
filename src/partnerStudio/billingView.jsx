@@ -36,7 +36,7 @@ export function Billing({ data, b, team = false }) {
         {/* Billing research (SaaSFrame, saasui): show what the plan includes and what you pay next before anything else. */}
         <Panel className="b-12" id="bl-plan" analyze={false} title="What your plan includes">
           <ul className="ps-why-list ps-plan-list">
-            {PLAN.map(([t, d]) => <li key={t}><span>{t}<small>{d}</small></span></li>)}
+            {PLAN.map(([t, d]) => <li key={t}><span><b className="ps-plan-t">{t}</b><small>{d}</small></span></li>)}
           </ul>
           <p className="ps-plan-next"><b>Next payment: not scheduled.</b> Billing starts once your agreement is signed. You’ll see the date and amount here first.</p>
         </Panel>
