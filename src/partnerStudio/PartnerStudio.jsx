@@ -292,11 +292,20 @@ export default function PartnerStudio({ fetcher = fetch }) {
       <aside className="ps-side" aria-label="Partner Studio">
         <div className="ps-logo"><b>ayna</b><span>Partner Studio</span></div>
         <div className="ps-brandpick">
+          {data.brands.length === 1 ? (
+            <>
+              <span className="ps-brandpick-k">Brand</span>
+              <b className="ps-brandpick-one">{b.displayName || b.name}</b>
+            </>
+          ) : (
+            <>
           <label htmlFor="ps-brand">Brand</label>
           <select id="ps-brand" value={b.name} onChange={(e) => { setBrand(e.target.value); setFilters((f) => ({ ...f, product: '' })); track('partner_studio_brand_switched', { brand: e.target.value }); }}>
             <optgroup label="Brand partners">{data.brands.filter((x) => x.partner !== false).map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>
             <optgroup label="All brands on ayna">{data.brands.filter((x) => x.partner === false).map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>
           </select>
+            </>
+          )}
         </div>
         <nav aria-label="Sections" className="ps-navgroup">
           {nav.map((n) => (
