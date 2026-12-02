@@ -88,7 +88,13 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
   }, [open, request]);
 
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }); }, [msgs, busy]);
-  useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 50); }, [open]);
+  // Focus moves into the panel on open and back to the button that opened it on close.
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.activeElement;
+    setTimeout(() => inputRef.current?.focus(), 50);
+    return () => { prev?.focus?.(); };
+  }, [open]);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
