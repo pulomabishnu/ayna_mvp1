@@ -401,3 +401,12 @@
 .ps .ps-table-wrap .ps-table thead th:first-child { background: #f3e9cc; }
 .ps .ps-table-wrap .ps-table tr.is-you td:first-child { background: #fff1bf; }
 .ps .ps-not-list { margin: 6px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ps .ps-ed-send .ps-ab-row { margin-top: 12px; }
+.ps .ps-ed-text a { color: #3e2723; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+/* Touch targets at least 24px (WCAG 2.5.8) without making the icons bigger. */
+.ps .ps-tip-btn, .ps .ps-bars-open { position: relative; }
+.ps .ps-tip-btn::after, .ps .ps-bars-open::after { content: ''; position: absolute; inset: -4px; }
+.ps button.ps-link { min-height: 24px; }
+/* A brand account with one brand sees its name, not a one-option menu. */
+.ps .ps-brandpick-k { display: block; font-size: 12.5px; font-weight: 600; color: rgba(255, 237, 172, .8); margin-bottom: 6px; }
+.ps .ps-brandpick-one { display: block; padding: 10px 14px; border-radius: 12px; background: #ffedac; color: #3e2723; font-size: 15px; }
