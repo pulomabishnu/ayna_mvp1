@@ -73,7 +73,7 @@ export function Discovery({ data, b, go }) {
           <NextSteps actions={actions} onGo={go} />
         </div>
         <details className="ps-fold b-12"><summary>By product</summary>
-        <Panel className="b-12" id="ds-products" title="By product" info="Website product views per product, split by where the shopper was." right={<button type="button" className="ps-link" onClick={() => go('products')}>View product performance ›</button>}>
+        <Panel className="b-12" id="ds-products" title="By product" info="Website product views per product, split by where the shopper was." right={<button type="button" className="ps-link" onClick={() => go('products')}>Product performance report →</button>}>
           <Stacked100 rows={d.products.filter((p) => p.total).slice(0, 10).map((p) => ({ label: short(p.name, name), counts: p }))} keys={KEYS} />
           {unseen.length ? <p className="ps-small ps-muted">No website product views yet: {unseen.map((p) => short(p.name, name)).join(', ')}.</p> : null}
         </Panel>
