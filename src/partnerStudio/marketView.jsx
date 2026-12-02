@@ -53,7 +53,7 @@ export function Market({ data, b, go }) {
       <div className="ps-bento">
         <div className="b-12 ps-kpirow">
         <div className="b-kpi"><Kpi label="Share in your categories" value={pct(myShareAll)} den={`in the ${mineCats.length} ${mineCats.length === 1 ? 'category' : 'categories'} you sell in`} info={DEF.share} calc={{ num: myViews, den: mineCats.reduce((a, r) => a + r.opened, 0), unit: 'product views in your categories', period: range }} /></div>
-        <div className="b-kpi"><Kpi label="Average competitor share" value={compAvg == null ? '–' : `${Math.round(compAvg)}%`} den={vs ? `You are ${VS_LABEL[vs].toLowerCase()}` : 'No other brand in your categories'} info="(100% minus your share) ÷ the number of other brands in each of your categories, weighted by how many product views each category gets." /></div>
+        <div className="b-kpi"><Kpi label="Average competitor share" value={compAvg == null ? '–' : `${Math.round(compAvg)}%`} den={vs ? `you are ${VS_LABEL[vs].toLowerCase()}` : 'No other brand in your categories'} info="(100% minus your share) ÷ the number of other brands in each of your categories, weighted by how many product views each category gets." /></div>
         <div className="b-kpi"><Kpi label="Rank in your categories" value={inMine.rank ? `#${inMine.rank}` : 'Not ranked'} den={inMine.rank ? `of ${inMine.activeBrands} brands with views` : 'No product views yet'} info={DEF.rank} /></div>
         <div className="b-kpi"><Kpi label="Categories with views" value={`${active.length} of ${rows.length}`} den={active[0] ? `Most viewed: ${active[0].label} (${Math.round(rate(active[0].opened, totalViews))}%)` : ''} /></div>
         <div className="b-kpi"><Kpi label="Open categories" value={String(gaps.length)} den="Busy categories where you have no products" info="Busy categories (more views per product than most, at least two products) where you have nothing listed." /></div>
@@ -74,7 +74,7 @@ export function Market({ data, b, go }) {
               { key: 'leader', label: 'Leader' },
               { key: 'myShare', label: 'Your share', num: true, sortValue: (r) => (r.mine ? r.myShare || 0 : -1), render: (r) => (r.mine ? pct(r.myShare ?? 0) : '–') },
               { key: 'compAvg', label: 'Average competitor', num: true, sortValue: (r) => r.compAvg ?? -1, render: (r) => (r.mine && r.compAvg != null ? `${Math.round(r.compAvg)}%` : '–') },
-              { key: 'vs', label: 'You vs avg', sortValue: (r) => (r.mine ? (r.myShare || 0) - (r.compAvg || 0) : -999), render: (r) => (r.vs ? <span className={`ps-vs is-${r.vs}`}>{VS_LABEL[r.vs]}</span> : '–') },
+              { key: 'vs', label: 'You vs avg', sortValue: (r) => (r.mine ? (r.myShare || 0) - (r.compAvg || 0) : -999), render: (r) => (r.vs ? <span className={`ps-vs is-${r.vs}`}>{VS_LABEL[r.vs]}</span> : <span className="ps-muted">{r.mine ? '–' : 'No products here'}</span>) },
             ]} />
           )}
         </Panel>
