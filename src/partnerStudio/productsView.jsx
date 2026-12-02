@@ -81,7 +81,7 @@ function Scatter({ points, xMid, yMid, highlight, onPick }) {
       {hl.map((p) => <circle key={p.id} cx={X(p.opened)} cy={Y(p.ctr || 0)} r="7" fill={C.skyText} stroke="#3e2723" strokeWidth="1.5"><title>{`${p.name} (${p.brand}): ${noun('opened', p.opened)}, ${pct(p.ctr)} click-through`}</title></circle>)}
       {mine.map((p) => (
         <g key={p.id} className="ps-quad-me" onClick={() => onPick(p)} role="button" tabIndex={0} aria-label={`${p.label}: ${noun('opened', p.opened)}, ${pct(p.ctr)} click-through`} onKeyDown={(e) => { if (e.key === 'Enter') onPick(p); }}>
-          <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="8" fill={C.you} stroke="#fff8dc" strokeWidth="2.5"><title>{`${p.name}: ${noun('opened', p.opened)}, ${pct(p.ctr)} click-through. Click for details.`}</title></circle>
+          <circle cx={X(p.opened)} cy={Y(p.ctr || 0)} r="8" fill={C.you} stroke="#fff8dc" strokeWidth="2.5"><title>{`${p.name}: ${noun('opened', p.opened)}, ${pct(p.ctr)} click-through. Select for details.`}</title></circle>
         </g>
       ))}
       {[...mine, ...hl].map((p) => { const l = labels.get(p.id); return l ? <line key={`c${p.id}`} x1={l.lx} y1={l.ly} x2={X(p.opened)} y2={Y(p.ctr || 0)} stroke="rgba(62,39,35,.45)" strokeWidth="1" /> : null; })}
@@ -144,7 +144,7 @@ export function Products({ data, b, go }) {
         <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={x.avg.buy == null ? '' : `Average competitor: ${x.avg.buy}`} cmp={few ? null : vsCmp(x.tot.buy, x.avg.buy)} info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={x.avg.ctr == null ? '' : `Average competitor: ${pct(x.avg.ctr)}`} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
         <div className="b-kpi"><Kpi label={NAME.seen} value={['8', '9'].includes(data.period?.id) ? 'Not tracked' : String(x.tot.seen)} den={['8', '9'].includes(data.period?.id) ? 'tracked from Oct 28' : data.period?.id === '10' ? 'Oct 28 to 31 only' : x.avg.seen == null ? '' : `Average competitor: ${x.avg.seen}`} info={DEF.seen} calc={{ period: range }} /></div>
-        <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="your products in this view" /></div>
+        <div className="b-kpi"><Kpi label="Products with views" value={`${x.mine.filter((p) => p.opened).length} of ${x.mine.length}`} den="of your products, for the filters above" /></div>
         </div>
         {small ? <p className="ps-note b-12">Fewer than {SMALL} product views in this period, so comparisons with other brands and the product chart are hidden. One shopper could swing them. Every number is in the table below.</p> : null}
         {x.tot.opened < SMALL ? null : (<>
@@ -171,7 +171,7 @@ export function Products({ data, b, go }) {
           {x.tot.opened < SMALL ? <p className="ps-small ps-muted">Your products have {x.tot.opened} product views in this period, too few to place them in a group yet.</p> : null}
         </Panel>
         </>)}
-        <Panel className="b-12" id="pp-tbl" title="Your products" info="Each of your products against the other products in its own category. Click a product for details.">
+        <Panel className="b-12" id="pp-tbl" title="Your products" info="Each of your products against the other products in its own category. Select a product for details.">
           <SortTable rows={rows} initial={{ key: 'opened', dir: 'desc' }} columns={[
             { key: 'label', label: 'Product', render: (p) => <><button type="button" className="ps-link" onClick={() => setPick(p)}>{p.label}</button><small className="ps-cell-sub">{nice(p.category)}</small></> },
             { key: 'opened', label: NAME.opened, num: true },
@@ -182,7 +182,7 @@ export function Products({ data, b, go }) {
             ...(x.tot.opened < SMALL ? [] : [{ key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> }]),
           ]} />
         </Panel>
-        <Panel className="b-5" id="pp-fun" title="Product views to retailer clicks" info="Different people at each step, for your products in this view.">
+        <Panel className="b-5" id="pp-fun" title="Product views to retailer clicks" info="Different people at each step, for your products and the filters above.">
           <FunnelBars steps={[
             { label: NAME.opened, n: x.tot.opened },
             { label: NAME.buy, n: x.tot.buy },
@@ -193,7 +193,7 @@ export function Products({ data, b, go }) {
           <input className="ps-input ps-input--sm" type="search" placeholder="Search product or brand" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
-          <SortTable key={`${topN}-${q}`} rows={all} rowClass={(p) => (p.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
+          <SortTable noun="products" key={`${topN}-${q}`} rows={all} rowClass={(p) => (p.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
             { key: 'label', label: 'Product', render: (p) => <>{p.name}{p.partner && !p.you ? <span className="ps-tag">ayna partner</span> : null}</> },
             { key: 'brand', label: 'Brand', render: (p) => (p.you ? `${p.brand} (you)` : p.brand) },
             { key: 'category', label: 'Category', render: (p) => nice(p.category) },
