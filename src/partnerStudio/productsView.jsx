@@ -23,7 +23,7 @@ const QUAD = {
   win: { label: 'Strong', tip: 'More product views than average and an above-average click-through rate.', move: 'Use this listing as the model for your others.' },
   look: { label: 'Views, few clicks', tip: 'More product views than average, but a below-average click-through rate.', move: 'Check price, photos and the first lines of the description against the products that get clicks.' },
   hidden: { label: 'Clicks, few views', tip: 'Fewer product views than average, but people who view it click through.', move: 'Say plainly which need it is for and complete its facts, so it is matched to more shoppers.' },
-  low: { label: 'Few views, few clicks', tip: 'Fewer product views than average and few clicks to retailer.', move: 'Complete the product facts and the need it is for, so it qualifies for more matches.' },
+  low: { label: 'Few views, few clicks', tip: 'Fewer product views than average and few clicks to retailer.', move: 'Name the need it is for and its key ingredient in plain words, so ayna can match it more often.' },
 };
 
 /* Product views are skewed (most products have a handful, a few have dozens), so the x axis is
@@ -127,9 +127,9 @@ export function Products({ data, b, go }) {
   const look = rows.filter((p) => p.quad === 'look');
   const brandsInChart = [...new Set(chartPool.filter((p) => !p.you && p.opened).map((p) => p.brand))].sort();
   const steps = [
-    ...(look.length ? [{ text: `Review ${look[0].label}’s price, photos and opening lines`, note: QUAD.look.move }] : []),
-    ...rows.filter((p) => p.quad === 'low').slice(0, 1).map((p) => ({ text: `Help shoppers find ${p.label}`, note: QUAD.low.move })),
-    ...rows.filter((p) => p.quad === 'hidden').slice(0, 1).map((p) => ({ text: `Get ${p.label} in front of more shoppers`, note: QUAD.hidden.move })),
+    ...(look.length ? [{ text: `Review ${look[0].label}’s price, photos and opening lines`, note: QUAD.look.move, go: 'edit', sku: look[0].id }] : []),
+    ...rows.filter((p) => p.quad === 'low').slice(0, 1).map((p) => ({ text: `Help shoppers find ${p.label}`, note: QUAD.low.move, go: 'edit', sku: p.id })),
+    ...rows.filter((p) => p.quad === 'hidden').slice(0, 1).map((p) => ({ text: `Get ${p.label} in front of more shoppers`, note: QUAD.hidden.move, go: 'edit', sku: p.id })),
     { text: 'Update your products', note: 'ayna checks each change.', go: 'edit' },
   ];
   const all = x.products.filter((p) => p.opened || p.you).map((p) => ({ ...p, label: p.name }))
@@ -178,7 +178,7 @@ export function Products({ data, b, go }) {
             ...(prevLabel ? [{ key: 'dViews', label: `Views vs ${prevLabel}`, num: true, render: (p) => (p.dViews > 0 ? `+${p.dViews}` : p.dViews < 0 ? `\u2212${Math.abs(p.dViews)}` : 'Same') }] : []),
             { key: 'buy', label: NAME.buy, num: true },
             { key: 'ctr', label: NAME.ctr, num: true, render: (p) => pct(p.ctr) },
-            { key: 'catCtr', label: 'Category average', num: true, render: (p) => pct(p.catCtr) },
+            { key: 'catCtr', label: 'Category click-through', num: true, render: (p) => pct(p.catCtr) },
             ...(x.tot.opened < SMALL ? [] : [{ key: 'quad', label: 'Group', sortValue: (p) => p.quad, render: (p) => <span className={`ps-qpill is-${p.quad}`}>{QUAD[p.quad].label}</span> }]),
           ]} />
         </Panel>
@@ -222,7 +222,7 @@ export function Products({ data, b, go }) {
             <ul className="ps-why-list">
               <li><span>Price on ayna</span><b>{sel.facts?.price != null ? money(sel.facts.price) : facts[sel.id]?.price != null ? money(facts[sel.id].price) : 'Not on file'}</b></li>
               <li><span>Product facts complete</span><b>{facts[sel.id]?.completeness != null ? `${facts[sel.id].completeness}%` : '–'}</b></li>
-              <li><span>Claims on the product page</span><b>{page[sel.id] ? page[sel.id].claims.length : 'Not researched yet'}</b></li>
+              <li><span>Claims on the product page</span><b>{page[sel.id] ? (page[sel.id].claims.length ? `${page[sel.id].claims.length} ${page[sel.id].claims.length === 1 ? 'claim' : 'claims'}` : 'None') : 'Not checked yet'}</b></li>
             </ul>
           </section>
           <div className="ps-ab-row">
