@@ -1,5 +1,5 @@
 /* You vs one competitor, topic by topic: one dot per claim, colored by what the page cites.
-   Tap a topic to read the exact wording. */
+   Select a topic to read the exact wording. */
 import React, { useState } from 'react';
 import { inkOn } from './chartColors.js';
 
