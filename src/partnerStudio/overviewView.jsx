@@ -157,7 +157,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
               {mode === 'chart' ? (
                 <RankedBars unit={metric === 'ctr' ? '%' : ''} max={metric === 'ctr' ? 100 : undefined} bench={metric === 'ctr' ? x.avg.ctr : undefined} benchLabel="Other brands" rows={[...x.mine].sort((a, c) => (c[metric] || 0) - (a[metric] || 0)).slice(0, allRows ? 10 : 5).map((p) => ({ label: short(p.name, name), onOpen: () => setOpenId(p.id), value: p[metric] || 0, you: true, sub: metric === 'opened' ? noun('buy', p.buy) : noun('opened', p.opened) }))} />
               ) : (
-                <SortTable rows={x.mine.map((p) => ({ ...p, label: short(p.name, name) }))} initial={{ key: metric, dir: 'desc' }} limit={10} columns={[
+                <SortTable noun="products" rows={x.mine.map((p) => ({ ...p, label: short(p.name, name) }))} initial={{ key: metric, dir: 'desc' }} limit={10} columns={[
                   { key: 'label', label: 'Product', render: (p) => <button type="button" className="ps-link" onClick={() => setOpenId(p.id)}>{p.label}</button> },
                   { key: 'seen', label: NAME.seen, num: true },
                   { key: 'opened', label: NAME.opened, num: true },
@@ -166,7 +166,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
                 ]} />
               )}
               <div className="ps-more-row">
-                {mode === 'chart' && x.mine.length > 5 ? <button type="button" className="ps-link" aria-expanded={allRows} onClick={() => setAllRows(!allRows)}>{allRows ? 'Show top 5' : `Show all ${Math.min(10, x.mine.length)}`}</button> : <span />}
+                {mode === 'chart' && x.mine.length > 5 ? <button type="button" className="ps-link" aria-expanded={allRows} onClick={() => setAllRows(!allRows)}>{allRows ? 'Show top 5' : (x.mine.length > 10 ? 'Show top 10 products' : `Show all ${x.mine.length} products`)}</button> : <span />}
                 <button type="button" className="ps-link" onClick={() => go('products')}>Product performance report</button>
               </div>
             </Panel>
