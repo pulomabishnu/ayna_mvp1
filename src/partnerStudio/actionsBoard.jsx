@@ -152,7 +152,7 @@ function ActionRow({ a, lane, setAction, go, brand, saved, onSaved, server, fetc
           <div className="ps-ab-row">
             {idx > 0 ? <button type="button" className="ps-btn ps-btn--sm" onClick={() => setAction(a.id, LANES[idx - 1].id)}>Move back</button> : null}
             {idx < LANES.length - 1 ? <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => setAction(a.id, LANES[idx + 1].id)}>{idx === 0 ? 'Start working on it' : 'Mark done'}</button> : null}
-            {go ? <button type="button" className="ps-link ps-ab-go" onClick={() => go(page)}>{pageLabel} ›</button> : null}
+            {go ? <button type="button" className="ps-link ps-ab-go" onClick={() => go(page)}>{pageLabel} →</button> : null}
           </div>
           {onSaved ? <Respond key={saved?.updatedAt || 'new'} a={a} brand={brand} saved={saved} onSaved={onSaved} server={server} fetcher={fetcher} /> : null}
         </div>
@@ -200,7 +200,7 @@ export function Actions({ b, actionState, setAction, go, features, fetcher }) {
           <h2>Your actions</h2>
           <div className="ps-panel-right"><ViewSwitch label="Status" views={LANES.map((l) => [l.id, `${l.label} (${list.filter((a) => laneOf(a) === l.id).length})`])} value={lane} onChange={setLane} /></div>
         </div>
-        <p className="ps-small ps-muted">Tap an action to see why it matters and to reply with a note, links, screenshots or documents.</p>
+        <p className="ps-small ps-muted">Select an action to see why it matters and to reply with a note, links, screenshots or documents.</p>
         {rows.length ? (
           <ul className="ps-rows">
             {rows.map((a, k) => <ActionRow key={a.id} a={a} lane={lane} setAction={setAction} go={go} brand={b.brand} saved={saved[a.id]} onSaved={(rec) => setSaved((s) => ({ ...s, [a.id]: rec }))} server={Boolean(features?.submissions)} fetcher={fetcher} defaultOpen={k === 0 && lane === 'open'} />)}
