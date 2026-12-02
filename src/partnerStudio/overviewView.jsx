@@ -8,7 +8,8 @@ import { KpiCard as Kpi } from './kpiCard.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
 import { ActionPreview } from './actionsBoard.jsx';
 import { NextSteps } from './tiles.jsx';
-import { pct } from './engine/market.js';
+import { pct, rate, marketRollup } from './engine/market.js';
+import { discoveryFor } from './engine/discovery.js';
 import { compareSet } from './engine/compare.js';
 import { groupActions } from './engine/actionGroups.js';
 import { activityHidden } from './engine/privacy.js';
@@ -93,6 +94,120 @@ function Changes({ items }) {
   );
 }
 
+
+const ctaFor = (a, go) => ({
+  label: a.sku ? 'Review product' : ({ edit: 'Update products', competitors: 'Compare products', products: 'See activity', losses: 'See why', share: 'See selection share', market: 'See categories', retail: 'See stores', readiness: 'Review products' }[a.go] || 'See details'),
+  run: () => (a.sku ? go('edit', { sku: a.sku, field: a.field }) : go(a.go || 'actions')),
+});
+
+/** One slim banner: the single most useful fix, plus how many products are ready.
+    Research: lead with what needs attention, but keep it short so the numbers stay above the fold. */
+function AttentionBanner({ a, count, r, go }) {
+  const checked = r.products.filter((p) => p.score != null);
+  const ready = checked.filter((p) => Object.entries(p.checks).every(([k, v]) => k === 'fresh' || v !== false)).length;
+  const due = r.products.filter((p) => p.checks.fresh === false).length;
+  const clear = !a;
+  const cta = a ? ctaFor(a, go) : null;
+  return (
+    <section className={`ps-attn${clear ? ' is-clear' : ''}`} aria-label={clear ? 'Nothing needs attention' : 'Needs attention'}>
+      <span className="ps-attn-ic" aria-hidden="true">{clear ? '✓' : '!'}</span>
+      <div className="ps-attn-t">
+        <span className="ps-attn-k">{clear ? 'All clear' : `Needs attention${count > 1 ? ` · 1 of ${count}` : ''}`}</span>
+        <h2>{clear ? 'Nothing needs attention right now' : a.title}</h2>
+        {clear ? <p>ayna re-checks your product facts on a schedule. New issues show up here first.</p> : a.issue ? <p>{a.issue}</p> : null}
+      </div>
+      {checked.length ? (
+        <button type="button" className="ps-attn-ready" onClick={() => go('readiness')} aria-label={`${ready} of ${checked.length} products ready to be recommended${due ? `, ${due} due for a re-check` : ''}. Review products`}>
+          <span><b>{ready} of {checked.length}</b> products ready</span>
+          <i className="ps-attn-bar" aria-hidden="true"><i style={{ width: `${(ready / checked.length) * 100}%` }} /></i>
+          {due ? <small>{due} due for a re-check</small> : null}
+        </button>
+      ) : null}
+      {cta ? <div className="ps-attn-btns"><button type="button" className="ps-btn ps-btn--ink" onClick={cta.run}>{cta.label}</button>{count > 1 ? <button type="button" className="ps-btn ps-btn--ghost" onClick={() => go('actions')}>All {count} actions</button> : null}</div> : null}
+    </section>
+  );
+}
+
+/** Shown in Explore, then opened, then clicked through to a store: where shoppers drop off.
+    Research: Amazon Brand Analytics shows the same funnel so brands can see which step to fix. */
+function Funnel({ x, go }) {
+  const { seen, opened, buy } = x.tot;
+  const max = Math.max(seen, opened, buy, 1);
+  const belowAvg = x.avg.ctr != null && opened > 0 && (x.ctr || 0) < x.avg.ctr;
+  const stages = [
+    { k: NAME.seen, v: seen, note: seen ? 'times your products appeared' : 'Explore page only, since Oct 28' },
+    { k: NAME.opened, v: opened, note: seen && opened <= seen ? `${pct(rate(opened, seen))} of times shown` : 'app and website, every route' },
+    { k: NAME.buy, v: buy, note: opened ? `${pct(x.ctr)} of product views${x.avg.ctr != null ? ` · average competitor ${pct(x.avg.ctr)}` : ''}` : 'no product views yet', warn: belowAvg },
+  ];
+  const tip = !opened ? 'No product views yet. Listings that name the need they are for get matched more often.'
+    : !buy ? 'Shoppers open your products but none have clicked through to a store yet. Check price, photos and the opening lines of each listing.'
+      : belowAvg ? 'Fewer shoppers click through than for other brands. Price, photos and the opening lines are the usual reasons.'
+        : 'Shoppers who open your products click through at least as often as for other brands.';
+  return (
+    <section className="ps-card ps-panel ps-funnel b-8" aria-labelledby="ov-funnel">
+      <div className="ps-panel-head"><h2 id="ov-funnel">Where do shoppers drop off?</h2></div>
+      <ol className="ps-funnel-steps">
+        {stages.map((st) => (
+          <li key={st.k} className={st.warn ? 'is-warn' : ''}>
+            <span className="ps-funnel-k">{st.k}</span>
+            <b className="ps-funnel-v">{st.v.toLocaleString('en-US')}</b>
+            <i className="ps-funnel-bar" aria-hidden="true"><i style={{ width: `${(st.v / max) * 100}%` }} /></i>
+            <small>{st.note}</small>
+          </li>
+        ))}
+      </ol>
+      <p className="ps-small ps-muted">{tip} <button type="button" className="ps-link" onClick={() => go('products')}>By product</button></p>
+    </section>
+  );
+}
+
+/** Where website shoppers came from. Research: Etsy Stats leads with traffic sources. */
+function Sources({ d, go }) {
+  const me = d.me;
+  const rows = [['Browsing', me.browse], ['Search', me.search], ['Elsewhere', me.other]];
+  const used = rows.filter(([, n]) => n > 0);
+  const sentence = !me.total ? 'No website views with a known source yet.'
+    : used.length === 1 ? `All ${me.total === 1 ? '' : `${me.total} `}website ${me.total === 1 ? 'view' : 'views'} came from ${used[0][0].toLowerCase()}.`
+      : `${me.search} of ${me.total} website views came from search.`;
+  return (
+    <section className="ps-card ps-panel ps-sources b-4" aria-labelledby="ov-src">
+      <div className="ps-panel-head"><h2 id="ov-src">How did shoppers find you?</h2></div>
+      <ul className="ps-src-list">
+        {rows.map(([k, n]) => (
+          <li key={k}><span>{k}</span><i aria-hidden="true"><i style={{ width: `${me.total ? (n / me.total) * 100 : 0}%` }} /></i><b>{n}</b></li>
+        ))}
+      </ul>
+      <p className="ps-small ps-muted">{sentence} Website only; the app doesn’t record a source yet. <button type="button" className="ps-link" onClick={() => go('discovery')}>More</button></p>
+    </section>
+  );
+}
+
+/** Your share of each category's product views next to the average competing brand. Research: Amazon Brand Analytics "brand share". */
+function CategoryShare({ data, brand, go }) {
+  const rows = marketRollup(data.catalog, brand).filter((r) => r.mine > 0 && r.opened > 0).sort((a, c) => c.opened - a.opened).slice(0, 3);
+  if (!rows.length) return null;
+  const compAvgOf = (r) => (r.brandCount > 1 ? Math.round(((100 - (r.myShare || 0)) / (r.brandCount - 1)) * 10) / 10 : null);
+  return (
+    <section className="ps-card ps-panel ps-catshare b-12" aria-labelledby="ov-cat">
+      <div className="ps-panel-head"><h2 id="ov-cat">What share of each category’s views do you get?</h2><div className="ps-panel-right ps-legend-inline"><span><i className="is-you" />You</span><span><i className="is-avg" />Average competitor</span></div></div>
+      <div className="ps-catshare-grid">
+        {rows.map((r) => {
+          const avg = compAvgOf(r); const v = vsAverage(r.myShare || 0, avg);
+          const scale = Math.max(r.myShare || 0, avg || 0, 1);
+          return (
+            <button type="button" key={r.id} className="ps-catshare-c" onClick={() => go('market')}>
+              <span className="ps-catshare-h"><b>{r.label}</b>{v ? <span className={`ps-vs is-${v}`}>{VS_LABEL[v]}</span> : null}</span>
+              <span className="ps-catshare-r"><span>You</span><i aria-hidden="true"><i className="is-you" style={{ width: `${((r.myShare || 0) / scale) * 100}%` }} /></i><b>{pct(r.myShare || 0)}</b></span>
+              <span className="ps-catshare-r"><span>Avg competitor</span><i aria-hidden="true"><i className="is-avg" style={{ width: `${((avg || 0) / scale) * 100}%` }} /></i><b>{avg == null ? '–' : pct(avg)}</b></span>
+              <small>{r.opened.toLocaleString('en-US')} product views in {r.label.toLowerCase()}</small>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function Overview({ data, b, go, actionState = {}, features, fetcher = (...x) => fetch(...x), catalogAll, filterBar = null }) {
   const [metric, setMetric] = useState('opened');
   const [mode, setMode] = useState('chart');
@@ -119,9 +234,6 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
   }
   const small = x.tot.opened < SMALL;
   const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
-  const ctrGap = x.ctr != null && x.avg.ctr != null && !few ? (x.ctr > x.avg.ctr + 2 ? 'above' : x.ctr < x.avg.ctr - 2 ? 'below' : 'about') : null;
-  const headline = !x.tot.opened ? 'No product views yet in this period. Start by naming the need each product is for.'
-    : `${x.tot.opened} product views${x.rank ? `, #${x.rank} of ${x.activeBrands} brands` : ''}. ${few ? '' : ctrGap ? `Click-through rate is ${ctrGap} average (${pct(x.ctr)} vs ${pct(x.avg.ctr)})${ctrGap === 'below' && lowCtr ? `: start with ${short(lowCtr.name, name)}.` : '.'}` : ''}`;
   const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
@@ -130,30 +242,39 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
     { text: 'Update your product information', note: 'ayna reviews each change.', go: 'edit' },
     { text: 'Compare your listings with similar products', note: 'Price and facts side by side.', go: 'competitors' },
   ];
+  const disc = discoveryFor(data.catalog, brand);
+  const srcUsed = [['browsing', disc.me.browse], ['search', disc.me.search], ['other routes', disc.me.other]].filter(([, n]) => n > 0);
+  const heldN = health.products.filter((p) => p.checks.engine === false).length;
+  const summary = [
+    `${noun('opened', x.tot.opened)} and ${noun('buy', x.tot.buy)} in this period${srcUsed.length === 1 && disc.me.total === x.tot.opened ? `, all from ${srcUsed[0][0]}` : ''}.`,
+    heldN ? `${heldN} ${heldN === 1 ? 'product is' : 'products are'} held back by a missing safety fact, so that is the quickest fix.` : (x.rank ? `You rank #${x.rank} of ${x.activeBrands} brands by product views.` : ''),
+  ].join(' ');
+  const changes = alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] });
   const sel = openId ? x.mine.find((p) => p.id === openId) : null;
   return (
     <>
-      <div className="ps-ov-top">
-        <NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} go={go} />
-        <ProductHealth r={health} rows={subs} go={go} listed={x.mine.length} />
-      </div>
-      <Changes items={alertsFor(data.history, brand, { categories: [...new Set((catalogAll || data.catalog || []).filter((p) => p.brand === brand).map((p) => p.category))] })} />
+      {!hidden ? <p className="ps-ov-sum"><span className="ps-ov-spark" aria-hidden="true" /><span><b>In short:</b> {summary}</span></p> : null}
+      {health.products.some((p) => p.score != null)
+        ? <AttentionBanner a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} r={health} go={go} />
+        : <div className="ps-ov-top"><NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} go={go} /><ProductHealth r={health} rows={subs} go={go} listed={x.mine.length} /></div>}
       <div className="ps-sec-head">
         <h2 className="ps-section-h">Shopper activity</h2>
         <p className="ps-small ps-muted">{filterSummary(data)} · ayna app and website</p>
       </div>
       {filterBar}
-      {!hidden ? <p className="ps-headline">{headline}{small && x.tot.opened ? <small>Small numbers, so read comparisons as direction.</small> : null}</p> : null}
+      {!hidden && small && x.tot.opened ? <p className="ps-ov-note">Small numbers, so read comparisons as direction, not proof.</p> : null}
       <div className="ps-bento">
         {hidden ? <CohortNotice data={data} name={name} go={go} /> : (
           <>
             <div className="b-12 ps-kpirow">
-            <div className="b-kpi"><Kpi label={NAME.opened} value={String(x.tot.opened)} den={vsText(x.tot.opened, x.avg.opened)} cmp={vsPrev('opened') || (few ? null : vsCmp(x.tot.opened, x.avg.opened))} onOpen={() => go('products')} openText="By product" info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
+            <div className="b-kpi"><Kpi tone="ink" label={NAME.opened} value={String(x.tot.opened)} den={vsText(x.tot.opened, x.avg.opened)} cmp={vsPrev('opened') || (few ? null : vsCmp(x.tot.opened, x.avg.opened))} onOpen={() => go('products')} openText="By product" info={`${DEF.opened} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
             <div className="b-kpi"><Kpi label={NAME.buy} value={String(x.tot.buy)} den={vsText(x.tot.buy, x.avg.buy)} cmp={vsPrev('buy') || (few ? null : vsCmp(x.tot.buy, x.avg.buy))} onOpen={() => go('products')} openText="By product" info={`${DEF.buy} ${DEF.avgBrand}`} calc={{ period: range, source: 'ayna app and website (PostHog)' }} /></div>
-            <div className="b-kpi"><Kpi label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} onOpen={() => go('discovery')} openText="How shoppers find you" info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
+            <div className="b-kpi"><Kpi tone={x.avg.ctr != null && x.tot.opened > 0 && (x.ctr || 0) < x.avg.ctr ? 'pink' : undefined} label={NAME.ctr} value={pct(x.ctr)} den={vsText(x.ctr, x.avg.ctr, '%')} cmp={few ? null : vsCmp(x.ctr, x.avg.ctr)} onOpen={() => go('discovery')} openText="Traffic sources" info={DEF.ctr} calc={{ num: x.tot.buy, den: x.tot.opened, unit: 'product views', period: range }} /></div>
             <div className="b-kpi"><Kpi label="Rank by product views" value={x.rank ? `#${x.rank}` : 'Not ranked'} den={x.rank ? `of ${x.activeBrands} brands with views` : 'No product views in this period'} info={DEF.rank} onOpen={() => go('market')} openText="All brands" /></div>
             </div>
-            <Panel className="b-12" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
+            <Funnel x={x} go={go} />
+            <Sources d={disc} go={go} />
+            <Panel className="b-8" id="ov-products" title="Your products" info="Real activity per product for the filters above. Switch the measure, or show exact numbers as a table." right={<><ViewSwitch label="Measure" views={Object.entries(METRIC)} value={metric} onChange={setMetric} /><ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} /></>}>
               {mode === 'chart' ? (
                 <RankedBars unit={metric === 'ctr' ? '%' : ''} max={metric === 'ctr' ? 100 : undefined} bench={metric === 'ctr' ? x.avg.ctr : undefined} benchLabel="Other brands" rows={[...x.mine].sort((a, c) => (c[metric] || 0) - (a[metric] || 0)).slice(0, allRows ? 10 : 5).map((p) => ({ label: short(p.name, name), onOpen: () => setOpenId(p.id), value: p[metric] || 0, you: true, sub: metric === 'opened' ? noun('buy', p.buy) : noun('opened', p.opened) }))} />
               ) : (
@@ -170,6 +291,11 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
                 <button type="button" className="ps-link" onClick={() => go('products')}>Product performance report</button>
               </div>
             </Panel>
+            <div className="b-4 ps-stack-col">
+              <NextSteps actions={steps} onGo={go} />
+              <Changes items={changes} />
+            </div>
+            <CategoryShare data={data} brand={brand} go={go} />
           </>
         )}
       </div>
