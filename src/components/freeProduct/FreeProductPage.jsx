@@ -36,6 +36,7 @@ const Icon = {
   copy: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 012-2h9" /></svg>,
   share: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4" /></svg>,
   x: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>,
+  chev: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>,
 };
 
 const draftKey = (uid, key) => `ayna_fp_draft_v1:${uid}:${key}`;
@@ -60,18 +61,12 @@ function useToast() {
 
 /* ------------------------------- Small pieces ------------------------------- */
 
-/* The 3 + 3 = 1 equation inside one card, the result as a round seal (#28 Blush). */
-function Equation({ compact = false }) {
-  return (
-    <ol className={`fp-eq${compact ? ' is-compact' : ''}`} aria-label="3 thoughtful answers plus 3 friends who join ayna equals 1 free product you pick">
-      <li className="fp-eq__tile"><b>3</b><span>thoughtful answers</span></li>
-      <li className="fp-eq__op" aria-hidden="true">+</li>
-      <li className="fp-eq__tile"><b>3</b><span>friends who join</span></li>
-      <li className="fp-eq__op" aria-hidden="true">=</li>
-      <li className="fp-eq__tile fp-eq__seal"><b>1</b><span>free product, your pick</span></li>
-    </ol>
-  );
-}
+/* The three steps, in order (Dec 2 redesign: one list instead of the 3 + 3 = 1 equation). */
+const STEPS = [
+  { n: 1, title: 'Answer 3 short questions', body: 'A couple of real sentences about ayna each. We read every one.' },
+  { n: 2, title: 'Bring 3 friends', body: 'Send your link. A friend counts once they make an ayna account and verify it.' },
+  { n: 3, title: 'Spin and pick a free product', body: 'Spin as often as you like, then claim the one you want.' },
+];
 
 /**
  * The campaign rules, said plainly so nobody feels misled (info-pages audit
@@ -82,7 +77,7 @@ function Equation({ compact = false }) {
 function Rules({ minChars = FEEDBACK_MIN_CHARS }) {
   return (
     <section className="fp-rules" aria-labelledby="fp-rules-h">
-      <h2 id="fp-rules-h">How it works</h2>
+      <h2 id="fp-rules-h">The rules</h2>
       {/* Glance first: the six rules by name; the full wording is one tap away. */}
       <ul className="fp-rules__glance">
         {['Substantial feedback', '3 verified friends', 'A limited pool', 'Respin until you claim', 'Claiming is final', 'One per person'].map((t) => <li key={t}>{t}</li>)}
@@ -103,29 +98,21 @@ function Rules({ minChars = FEEDBACK_MIN_CHARS }) {
 }
 
 /** Page header: the shared InfoHero (butter, breadcrumb, H1 36px). No colour bands, no eyebrow labels. */
-function PageHead({ title, lead, center = false, headingRef, children }) {
+function PageHead({ title, lead, center = false, headingRef, children, photo = '/landing/bag-tubes.webp' }) {
   // Same InfoHero as the other info pages, photo on the white scalloped plate included (loop A).
   return (
-    <InfoHero className={`fp-head${center ? ' is-center' : ''}`} title={title} lede={lead} crumb="Free product" headingRef={headingRef} photo={center ? null : '/landing/bag-tubes.webp'}>
+    <InfoHero className={`fp-head${center ? ' is-center' : ''}`} title={title} lede={lead} crumb="Free product" headingRef={headingRef} photo={center ? null : photo}>
       {children}
     </InfoHero>
-  );
-}
-
-function StatusLine({ done, partial, children }) {
-  return (
-    <p className={`fp-statusline${done ? ' is-done' : partial ? ' is-partial' : ''}`}>
-      <i>{done ? Icon.check : partial ? Icon.half : Icon.dot}</i>
-      <span>{children}</span>
-    </p>
   );
 }
 
 function Cta({ children, onClick, disabled, type = 'button', busy }) {
   return (
     <button type={type} className="fp-cta" onClick={onClick} disabled={disabled} aria-busy={busy || undefined}>
-      <span>{children}</span>
-      <span className="fp-cta__arrow" aria-hidden="true">{Icon.arrow}</span>
+      {/* b and i, not span: the page-head colour rule targets spans and hid the label in the hero. */}
+      <b className="fp-cta__label">{children}</b>
+      <i className="fp-cta__arrow" aria-hidden="true">{Icon.arrow}</i>
     </button>
   );
 }
@@ -141,7 +128,7 @@ function Notice({ tone = 'butter', children, action }) {
 
 /* --------------------------------- Feedback --------------------------------- */
 
-function FeedbackCard({ index, q, saved, minChars, userId, allSaved, onSaved, locked }) {
+function FeedbackCard({ index, q, saved, minChars, userId, allSaved, onSaved, locked, open, onOpen }) {
   const [value, setValue] = useState(() => readDraft(userId, q.key) || saved?.response || '');
   const [editing, setEditing] = useState(!saved?.complete);
   const [error, setError] = useState('');
@@ -172,7 +159,7 @@ function FeedbackCard({ index, q, saved, minChars, userId, allSaved, onSaved, lo
       clearDraft(userId, q.key);
       setEditing(false);
       api.track('campaign_feedback_piece_completed', { question: q.key, charCount: len });
-      onSaved(res.status);
+      onSaved(res.status, q.key);
     } catch (err) {
       setError(err.body?.message || (err.code === 'network' ? "Couldn't reach ayna. Your answer is saved on this device, try again." : err.code === 'already_claimed' ? 'Your reward is claimed, so answers are locked.' : 'That did not save. Try again in a moment.'));
     } finally {
@@ -180,42 +167,58 @@ function FeedbackCard({ index, q, saved, minChars, userId, allSaved, onSaved, lo
     }
   };
 
-  return (
-    <form className={`fp-fb${done ? ' is-done' : ''}`} onSubmit={submit} noValidate>
-      <div className="fp-fb__head">
-        <span className="fp-fb__num" aria-hidden="true">{index + 1}</span>
-        <h3>{q.title}</h3>
-        {done && <span className="fp-pill tone-sky"><i>{Icon.check}</i>Done</span>}
+  // Closed: one row with the question's name and where it stands (Dec 2: three open boxes side by side read as a wall).
+  if (!open) {
+    return (
+      <div className={`fp-q${saved?.complete ? ' is-done' : ''}`}>
+        <button type="button" className="fp-q__row" onClick={onOpen} aria-expanded="false" aria-controls={`${id}-panel`}>
+          <span className="fp-q__n" aria-hidden="true">{saved?.complete ? Icon.check : index + 1}</span>
+          <span className="fp-q__title">{q.title}</span>
+          <span className="fp-q__state">{saved?.complete ? 'Saved' : readDraft(userId, q.key) ? 'Draft' : 'Answer'}</span>
+          <span className="fp-q__chev" aria-hidden="true">{Icon.chev}</span>
+        </button>
       </div>
-      <label htmlFor={id} className="fp-fb__q">{q.question}</label>
-      {done ? (
-        <>
-          <p className="fp-fb__saved">{saved.response}</p>
-          {!locked && <button type="button" className="fp-link" onClick={() => { setValue(saved.response); setEditing(true); }}>Edit answer</button>}
-        </>
-      ) : (
-        <>
-          <textarea
-            id={id}
-            rows={4}
-            value={value}
-            onChange={onChange}
-            placeholder={q.placeholder}
-            aria-describedby={`${id}-count ${id}-err`}
-            aria-invalid={error ? 'true' : undefined}
-            maxLength={1500}
-            disabled={locked}
-          />
-          <div className="fp-fb__foot">
-            <span id={`${id}-count`} className={`fp-count${len >= minChars ? ' is-met' : ''}`}>
-              {len >= minChars && <i>{Icon.check}</i>}
-              {len} / {minChars} minimum characters
-            </span>
-            <button type="submit" className="fp-btn" disabled={busy || locked}>{busy ? 'Saving…' : saved ? 'Save changes' : 'Save answer'}</button>
-          </div>
-          <p id={`${id}-err`} className="fp-fb__err" role={error ? 'alert' : undefined}>{error}</p>
-        </>
-      )}
+    );
+  }
+
+  return (
+    <form className={`fp-q is-open${done ? ' is-done' : ''}`} onSubmit={submit} noValidate id={`${id}-panel`}>
+      <div className="fp-q__row is-static">
+        <span className="fp-q__n" aria-hidden="true">{done ? Icon.check : index + 1}</span>
+        <span className="fp-q__title">{q.title}</span>
+        {done && <span className="fp-q__state">Saved</span>}
+      </div>
+      <div className="fp-q__body">
+        <label htmlFor={id} className="fp-q__ask">{q.question}</label>
+        {done ? (
+          <>
+            <p className="fp-q__saved">{saved.response}</p>
+            {!locked && <button type="button" className="fp-link" onClick={() => { setValue(saved.response); setEditing(true); }}>Edit answer</button>}
+          </>
+        ) : (
+          <>
+            <textarea
+              id={id}
+              rows={4}
+              value={value}
+              onChange={onChange}
+              placeholder={q.placeholder}
+              aria-describedby={`${id}-count ${id}-err`}
+              aria-invalid={error ? 'true' : undefined}
+              maxLength={1500}
+              disabled={locked}
+            />
+            <div className="fp-q__foot">
+              <span id={`${id}-count`} className={`fp-count${len >= minChars ? ' is-met' : ''}`}>
+                {len >= minChars && <i>{Icon.check}</i>}
+                {len >= minChars ? 'Long enough' : `${minChars - len} more characters`}
+              </span>
+              <button type="submit" className="fp-btn is-ink" disabled={busy || locked}>{busy ? 'Saving…' : saved ? 'Save changes' : 'Save answer'}</button>
+            </div>
+            <p id={`${id}-err`} className="fp-fb__err" role={error ? 'alert' : undefined}>{error}</p>
+          </>
+        )}
+      </div>
     </form>
   );
 }
@@ -253,18 +256,15 @@ function Friends({ status, user, toast }) {
       <div className="fp-link-row">
         <label htmlFor="fp-ref-link" className="fp-sr">Your invite link</label>
         <input id="fp-ref-link" readOnly value={link || ''} onFocus={(e) => e.target.select()} />
-        <button type="button" className="fp-btn" onClick={copy}><i>{Icon.copy}</i>Copy</button>
-        {canShare && <button type="button" className="fp-btn is-ghost" onClick={share}><i>{Icon.share}</i>Share</button>}
+        <button type="button" className="fp-btn is-ink" onClick={copy}><i>{Icon.copy}</i>Copy link</button>
+        {canShare && <button type="button" className="fp-btn" onClick={share}><i>{Icon.share}</i>Share</button>}
       </div>
-      <p className="fp-muted">A friend counts once they make a new ayna account with your link and verify it. Clicks and invites alone don't count.</p>
-      <p className="fp-friends__count"><b>{Math.min(counted.length, required)} of {required}</b> friends verified</p>
-      <ol className="fp-friends">
+      <ol className="fp-slots" aria-label={`${Math.min(counted.length, required)} of ${required} friends verified`}>
         {slots.map((r, i) => (
           <li key={i} className={r ? `is-${r.status}` : 'is-waiting'}>
-            <span className="fp-friends__who">{r?.label ? `Friend ${i + 1} · ${r.label}` : `Friend ${i + 1}`}</span>
-            <StatusLine done={r?.counts} partial={r?.status === 'unverified'}>
-              {r ? REFERRAL_STATUS_LABELS[r.status] : 'Waiting'}
-            </StatusLine>
+            <span className="fp-slots__n" aria-hidden="true">{r?.counts ? Icon.check : i + 1}</span>
+            <span className="fp-slots__who">{r?.label || `Friend ${i + 1}`}</span>
+            <span className="fp-slots__state">{r ? (r.status === 'unverified' ? 'Joined, needs to verify' : REFERRAL_STATUS_LABELS[r.status]) : 'Waiting'}</span>
           </li>
         ))}
       </ol>
@@ -284,62 +284,81 @@ function ProgressView({ status, user, onUnlock, onRefresh, toast }) {
   const c = status.campaign;
   const feedbackRef = useRef(null);
   const friendsRef = useRef(null);
-  const accountRef = useRef(null);
-  const fbDone = status.feedbackComplete >= c.feedbackRequired;
-  const frDone = status.referralsVerified >= c.referralsRequired;
+  const fbCount = Math.min(status.feedbackComplete, c.feedbackRequired);
+  const frCount = Math.min(status.referralsVerified, c.referralsRequired);
+  const fbDone = fbCount >= c.feedbackRequired;
+  const frDone = frCount >= c.referralsRequired;
   const remaining = remainingLabel(status);
+  const savedKey = (k) => status.feedback.find((f) => f.key === k && f.complete);
+  const firstOpen = FEEDBACK_QUESTIONS.find((q) => !savedKey(q.key))?.key || null;
+  const [openKey, setOpenKey] = useState(firstOpen);
+  const total = c.feedbackRequired + c.referralsRequired;
+  const pct = Math.round(((fbCount + frCount) / total) * 100);
 
+  const scrollTo = (ref) => {
+    ref.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    ref.current?.querySelector('textarea, input')?.focus({ preventScroll: true });
+  };
   const next = () => {
-    const target = !status.verified ? accountRef : !fbDone ? feedbackRef : friendsRef;
-    target.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    target.current?.querySelector('textarea, input, button')?.focus({ preventScroll: true });
+    if (!fbDone) { setOpenKey(openKey && !savedKey(openKey) ? openKey : firstOpen); setTimeout(() => scrollTo(feedbackRef), 0); return; }
+    scrollTo(friendsRef);
+  };
+  // Saved one: open the next unanswered question.
+  const onSaved = (s2, key) => {
+    onRefresh?.(s2);
+    const after = FEEDBACK_QUESTIONS.slice(FEEDBACK_QUESTIONS.findIndex((q) => q.key === key) + 1).concat(FEEDBACK_QUESTIONS)
+      .find((q) => q.key !== key && !savedKey(q.key));
+    setOpenKey(after?.key || null);
   };
 
+  const stepState = (done, now) => (done ? 'is-done' : now ? 'is-now' : '');
   return (
     <>
-      <ul className="fp-steps" aria-label="What you need to do">
-        <li className={`fp-step${status.verified ? ' is-done' : ''}`} ref={accountRef}>
-          <span className="fp-step__n" aria-hidden="true">{status.verified ? Icon.check : 1}</span>
-          <h2>Your account</h2>
-          <p className="fp-step__big">{status.verified ? 'Verified' : 'Not verified'}</p>
-          <StatusLine done={status.verified}>{status.verified ? 'All set' : 'Confirm your email or phone'}</StatusLine>
-          {!status.verified && <p className="fp-muted">Sign out, then sign back in with your email or phone. We'll send a code to confirm it's you.</p>}
-        </li>
-        <li className={`fp-step${fbDone ? ' is-done' : ''}`}>
-          <span className="fp-step__n" aria-hidden="true">{fbDone ? Icon.check : 2}</span>
-          <h2>Your feedback</h2>
-          <p className="fp-step__big">{status.feedbackComplete} of {c.feedbackRequired} <small>answers saved</small></p>
-          <StatusLine done={fbDone} partial={status.feedbackComplete > 0}>{fbDone ? 'Thank you' : `${c.feedbackRequired - status.feedbackComplete} to go`}</StatusLine>
-        </li>
-        <li className={`fp-step${frDone ? ' is-done' : ''}`}>
-          <span className="fp-step__n" aria-hidden="true">{frDone ? Icon.check : 3}</span>
-          <h2>Your referrals</h2>
-          <p className="fp-step__big">{Math.min(status.referralsVerified, c.referralsRequired)} of {c.referralsRequired} <small>verified friends</small></p>
-          <StatusLine done={frDone} partial={status.referralsVerified > 0}>{frDone ? 'All in' : `${c.referralsRequired - status.referralsVerified} to go`}</StatusLine>
-        </li>
-      </ul>
-
-      <div className="fp-ctabar">
-        {status.eligible ? (
-          status.inventoryAvailable ? (
-            <Cta onClick={onUnlock}>Spin for my free product</Cta>
-          ) : (
-            <Notice tone="soft"><b>You did it, and every product has been claimed for now.</b> You're still eligible. We'll email you as soon as we add more.</Notice>
-          )
-        ) : (
-          <>
-            <Cta onClick={next}>{remaining || 'Keep going'}</Cta>
-            {(status.feedbackComplete > 0 || status.referralsVerified > 0) && <p className="fp-muted">You're getting there.</p>}
-          </>
-        )}
-      </div>
-
-      <section className="fp-section" ref={feedbackRef} aria-labelledby="fp-fb-title">
-        <div className="fp-section__head">
-          <h2 id="fp-fb-title">Tell us what you really think</h2>
-          <p>Three short answers, a couple of real sentences each. We read every one.</p>
+      <section className="fp-track" aria-label="Your progress">
+        <div className="fp-track__top">
+          <p className="fp-track__label">{status.eligible ? 'All done' : `${fbCount + frCount} of ${total} done`}</p>
+          <div className="fp-track__bar" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${Math.max(pct, 3)}%` }} /></div>
         </div>
-        <div className="fp-fb-grid">
+        <ol className="fp-track__steps">
+          <li className={stepState(fbDone, !fbDone)}>
+            <span className="fp-track__n" aria-hidden="true">{fbDone ? Icon.check : 1}</span>
+            <span><b>Answer 3 questions</b><small>{fbCount} of {c.feedbackRequired} saved</small></span>
+          </li>
+          <li className={stepState(frDone, fbDone && !frDone)}>
+            <span className="fp-track__n" aria-hidden="true">{frDone ? Icon.check : 2}</span>
+            <span><b>Bring 3 friends</b><small>{frCount} of {c.referralsRequired} verified</small></span>
+          </li>
+          <li className={stepState(false, status.eligible)}>
+            <span className="fp-track__n" aria-hidden="true">3</span>
+            <span><b>Spin for your free product</b><small>{status.eligible ? 'Ready' : 'Unlocks when both are done'}</small></span>
+          </li>
+        </ol>
+        <div className="fp-track__cta">
+          {status.eligible ? (
+            status.inventoryAvailable ? (
+              <Cta onClick={onUnlock}>Spin for my free product</Cta>
+            ) : (
+              <Notice tone="soft"><b>You did it, and every product has been claimed for now.</b> You're still eligible. We'll email you as soon as we add more.</Notice>
+            )
+          ) : (
+            <Cta onClick={next} disabled={!status.verified}>{fbDone ? 'Invite friends' : fbCount ? 'Answer the next question' : 'Start with question 1'}</Cta>
+          )}
+          {!status.eligible && remaining && status.verified && <p className="fp-muted">{remaining}</p>}
+        </div>
+        {!status.verified && (
+          <Notice tone="alert"><b>Confirm your email or phone first.</b> Sign out, then sign back in with your email or phone. We'll send a code to confirm it's you.</Notice>
+        )}
+      </section>
+
+      <section className="fp-block" ref={feedbackRef} aria-labelledby="fp-fb-title">
+        <header className="fp-block__head">
+          <span className="fp-block__n" aria-hidden="true">{fbDone ? Icon.check : 1}</span>
+          <div>
+            <h2 id="fp-fb-title">Tell us what you really think</h2>
+            <p>{fbDone ? 'All three saved. Thank you.' : `A couple of real sentences each, at least ${c.feedbackMinChars} characters.`}</p>
+          </div>
+        </header>
+        <div className="fp-qs">
           {FEEDBACK_QUESTIONS.map((q, i) => (
             <FeedbackCard
               key={q.key}
@@ -350,20 +369,23 @@ function ProgressView({ status, user, onUnlock, onRefresh, toast }) {
               userId={user.id}
               allSaved={status.feedback}
               locked={Boolean(status.claim)}
-              onSaved={onRefresh}
+              onSaved={onSaved}
+              open={openKey === q.key}
+              onOpen={() => setOpenKey(q.key)}
             />
           ))}
         </div>
       </section>
 
-      <section className="fp-section" ref={friendsRef} aria-labelledby="fp-fr-title">
-        <div className="fp-section__head">
-          <h2 id="fp-fr-title">Bring three friends</h2>
-          <p>Send them your link. They need to be new to ayna.</p>
-        </div>
-        <div className="fp-panel">
-          <Friends status={status} user={user} toast={toast} />
-        </div>
+      <section className="fp-block" ref={friendsRef} aria-labelledby="fp-fr-title">
+        <header className="fp-block__head">
+          <span className="fp-block__n" aria-hidden="true">{frDone ? Icon.check : 2}</span>
+          <div>
+            <h2 id="fp-fr-title">Bring three friends</h2>
+            <p>Send your link to friends who are new to ayna. They count once they make an account and verify it.</p>
+          </div>
+        </header>
+        <Friends status={status} user={user} toast={toast} />
       </section>
 
       <Rules minChars={c.feedbackMinChars || FEEDBACK_MIN_CHARS} />
@@ -808,15 +830,21 @@ export default function FreeProductPage({ user, authLoading, stage = 'progress',
   } else if (!user) {
     content = (
       <div className="fp-intro">
-        <PageHead title="Give us your thoughts. Get something on us." lead="Tell us what you really think of ayna, bring three friends, and pick a free product." />
-        {/* Uniqueness pass A: the equation and the start sit on the page's pink band. */}
-        <div className="uq-bleed is-pink uq-band fp-band">
-          <Equation />
+        <PageHead title="Give us your thoughts. Get something on us." lead="Tell us what you really think of ayna, bring three friends, and pick a free product.">
           <div className="fp-intro__actions">
             <Cta onClick={onSignIn}>Sign in to start</Cta>
-            <button type="button" className="fp-link" onClick={onStartQuiz}>New to ayna? Start with a few short questions</button>
+            <button type="button" className="fp-link" onClick={onStartQuiz}>New to ayna? Take the 1-minute quiz first</button>
           </div>
-        </div>
+        </PageHead>
+        <ol className="fp-how" aria-label="How it works">
+          {STEPS.map((st) => (
+            <li key={st.n}>
+              <span className="fp-how__n" aria-hidden="true">{st.n}</span>
+              <h2>{st.title}</h2>
+              <p>{st.body}</p>
+            </li>
+          ))}
+        </ol>
         <Rules />
       </div>
     );
@@ -859,9 +887,7 @@ export default function FreeProductPage({ user, authLoading, stage = 'progress',
   } else {
     content = (
       <>
-        <PageHead title="Your free product progress" lead={status.eligible ? 'You’ve earned it. Spin to pick your free product.' : 'Three thoughtful answers and three friends who join ayna. Then you pick something free.'}>
-          <Equation compact />
-        </PageHead>
+        <PageHead photo={null} title="Your free product" lead={status.eligible ? 'You’ve earned it. Spin to pick your free product.' : 'Answer 3 questions and bring 3 friends to ayna. Then spin and pick something free.'} />
         <ProgressView status={status} user={user} onUnlock={() => go('free-product-reward')} onRefresh={load} toast={toast} />
       </>
     );
