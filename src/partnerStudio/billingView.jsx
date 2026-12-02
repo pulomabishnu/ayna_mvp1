@@ -30,9 +30,9 @@ export function Billing({ data, b, team = false }) {
     <>
       {team ? <p className="ps-context">Team view · pricing and commission are proposed and not in effect · nothing here charges anyone</p> : null}
       <div className="ps-bento">
-        <div className="b-4 b-hero"><Kpi tone="ink" icon="tag" label="Partner Studio" value="$39/month" den={team ? 'or $390 a year, proposed; no checkout yet' : 'your subscription'} info="The subscription for Partner Studio. It is separate from any commission on sales." /></div>
+        <div className="b-4 b-hero"><Kpi tone="ink" icon="tag" label="Partner Studio" value="$39/month" den={team ? 'or $390 a year, proposed; no checkout yet' : 'your plan · billing not started yet'} info="The subscription for Partner Studio. It is separate from any commission on sales." /></div>
         <div className="b-4"><Kpi tone="pink" icon="share" label="Clicks to retailer" value={activityHidden(data) ? 'Private' : String(s.tot.buy)} den={activityHidden(data) ? `shown once ${minPeople(data)} people are behind it` : `${rangeOf(data)}, the signal before a sale`} info="Different people who pressed a buy or retailer button on one of your products. A click is not a purchase and is never billed." /></div>
-        <div className="b-4"><Kpi tone="butter" icon="doc" label="Verified sales" value="Not connected" den="appear here once orders are confirmed" /></div>
+        <div className="b-4"><Kpi tone="butter" icon="doc" label="Verified sales" value="Not connected" den="shown once orders are confirmed" /></div>
         {/* Billing research (SaaSFrame, saasui): show what the plan includes and what you pay next before anything else. */}
         <Panel className="b-12" id="bl-plan" analyze={false} title="What your plan includes">
           <ul className="ps-why-list ps-plan-list">
