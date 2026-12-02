@@ -23,7 +23,7 @@ export function Needs({ data, b, go }) {
     zero.length ? `No selections yet for ${zero.length} ${zero.length === 1 ? 'need' : 'needs'}: ${zero.slice(0, 3).map((r) => r.need.toLowerCase()).join(', ')}${zero.length > 3 ? ` and ${zero.length - 3} more` : ''}.` : null,
   ];
   const actions = [
-    ...(zero.length ? [{ text: 'Made for one of these needs? Say so in the listing.', note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
+    ...(zero.length ? [{ text: 'Made for one of these needs? Add it to your listing', note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
     { text: 'See why products weren’t selected', note: 'Every miss, by reason.', go: 'losses' },
   ];
   return (
@@ -34,7 +34,7 @@ export function Needs({ data, b, go }) {
       <SimExplainer scenarios={(b.categories || []).reduce((n, c) => n + (c.scenarios || 0), 0)} />
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="crown" label="Needs you lead" value={`${owned.length} of ${rows.length}`} den="most selections in the simulation" /></div>
-        <div className="b-4"><Kpi tone="pink" icon="target" label="Strongest need" calc={best ? { num: best.mine, den: best.slots, unit: 'filled top-3 spots', source: 'ayna matching, test shoppers' } : undefined} value={best ? `${pct(best.share)}` : 'None yet'} den={best ? best.need : 'no selections yet'} /></div>
+        <div className="b-4"><Kpi tone="pink" icon="target" label="Strongest need" calc={best ? { num: best.mine, den: best.slots, unit: 'filled top-3 spots', source: 'ayna matching, test shoppers' } : undefined} value={best ? `${pct(best.share)}` : 'None yet'} den={best ? `of top-3 spots in ${best.need.toLowerCase()}` : 'no selections yet'} /></div>
         <div className="b-4"><Kpi tone="butter" icon="alert" label="Needs with no selections" value={String(zero.length)} den={`of ${rows.length} needs in your categories`} /></div>
         <Panel className="b-8" id="nd-own" title="Who is selected for each need" info="For each shopper need, the share of top-3 selections each brand gets across the test shoppers with that need." right={<ViewSwitch label="Show as" views={[['chart', 'Chart'], ['table', 'Table']]} value={mode} onChange={setMode} />}>
           {mode === 'chart' ? (<>
