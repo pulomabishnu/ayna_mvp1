@@ -6,7 +6,7 @@ export function KpiCard({ onOpen, openText = 'View breakdown', ...kpi }) {
   return (
     <div className="ps-kpicard">
       <Kpi {...kpi} />
-      {onOpen ? <button type="button" className={`ps-kpi-open${kpi.tone === 'ink' ? ' is-ink' : ''}`} onClick={onOpen}>{openText} <span aria-hidden="true">›</span></button> : null}
+      {onOpen ? <button type="button" className={`ps-kpi-open${kpi.tone === 'ink' ? ' is-ink' : ''}`} onClick={onOpen}>{openText} <span aria-hidden="true">→</span></button> : null}
     </div>
   );
 }
