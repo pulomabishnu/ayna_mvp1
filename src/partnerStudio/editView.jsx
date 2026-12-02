@@ -219,7 +219,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
           <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => { const sec = document.getElementById('ed-sec-send')?.closest('section'); sec?.scrollIntoView({ behavior: 'smooth', block: 'center' }); sec?.querySelector('textarea')?.focus({ preventScroll: true }); }}>Review and send</button>
         </div>
       ) : null}
-      <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
+      <Panel className="b-4 ps-ed-pickpanel" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
         {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
         <ul className="ps-ed-list">
           {mine.map((x) => {
@@ -260,7 +260,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
                 {overdue ? <span className="ps-ed-tag is-due">Re-check due</span> : null}
               </div>
             </div>
-            {overdue ? <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Nothing has changed</label> : null}
+            {overdue ? <label className="ps-ed-confirm"><input type="checkbox" checked={Boolean(values.confirm)} onChange={(e) => set('confirm', e.target.checked)} /> Confirm nothing has changed</label> : null}
           </div>
           {/* Change history with status (seller-portal pattern: every edit shows Sent, In review or Done). */}
           {(subs || []).filter((r) => r.actionId === `edit-${p.id}` || r.actionId === `research-${p.id}`).length ? (
