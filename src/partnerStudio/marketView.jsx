@@ -38,7 +38,7 @@ export function Market({ data, b, go }) {
   const gaps = active.filter((r) => !r.mine && r.perProduct >= medPer && r.products >= 2);
   const myWeak = mineCats.filter((r) => r.opened >= 5).sort((a, c) => (a.myShare || 0) - (c.myShare || 0))[0];
   const steps = [
-    ...(myWeak ? [{ text: `Grow your share in ${myWeak.label.toLowerCase()}`, note: `You have ${pct(myWeak.myShare)} of its product views.${myWeak.leaders[0] && myWeak.leaders[0].brand !== brand ? ` ${myWeak.leaders[0].brand} leads.` : ' You lead.'} Compare listings side by side.`, go: 'competitors' }] : []),
+    ...(myWeak ? [{ text: `Grow your share of ${myWeak.label.toLowerCase()} views`, note: `You have ${pct(myWeak.myShare)} of its product views.${myWeak.leaders[0] && myWeak.leaders[0].brand !== brand ? ` ${myWeak.leaders[0].brand} leads.` : ' You lead.'} Compare listings side by side.`, go: 'competitors' }] : []),
     ...(gaps[0] ? [{ text: `Open category: ${gaps[0].label.toLowerCase()}`, note: `${gaps[0].perProduct} views per product. You have no products there.` }] : []),
     { text: 'Check where competitors sell', note: 'Retailers that carry similar products.', go: 'retail' },
   ];
@@ -58,7 +58,7 @@ export function Market({ data, b, go }) {
         <div className="b-kpi"><Kpi label="Categories with views" value={`${active.length} of ${rows.length}`} den={active[0] ? `Most viewed: ${active[0].label} (${Math.round(rate(active[0].opened, totalViews))}%)` : ''} /></div>
         <div className="b-kpi"><Kpi label="Open categories" value={String(gaps.length)} den="Busy categories where you have no products" info="Busy categories (more views per product than most, at least two products) where you have nothing listed." /></div>
         </div>
-        <Panel className="b-12" id="mk-cats" title="Categories" info="Product views by category, added up across products (a person who views two products in a category counts twice). Click a category for every brand in it." right={<>
+        <Panel className="b-12" id="mk-cats" title="Categories" info="Product views by category, added up across products (a person who views two products in a category counts twice). Select a category to see every brand in it." right={<>
           <ViewSwitch label="Categories" views={[['all', 'All categories'], ['mine', 'Yours only']]} value={catShow} onChange={setCatShow} />
           <ViewSwitch label="Show as" views={[['table', 'Table'], ['chart', 'Chart']]} value={mode} onChange={setMode} />
         </>}>
@@ -68,7 +68,7 @@ export function Market({ data, b, go }) {
               <div className="ps-legend"><span><i style={{ background: C.you }} />You sell in this category</span><span><i style={{ background: C.rival }} />You don’t</span></div>
             </>
           ) : (
-            <SortTable limit={8} rows={catRows} rowClass={(r) => (r.mine ? 'is-you' : '')} initial={{ key: 'myShare', dir: 'desc' }} columns={[
+            <SortTable noun="categories" limit={8} rows={catRows} rowClass={(r) => (r.mine ? 'is-you' : '')} initial={{ key: 'myShare', dir: 'desc' }} columns={[
               { key: 'label', label: 'Category', render: (r) => <button type="button" className="ps-link" onClick={() => setPick(r.id)}>{r.label}</button> },
               { key: 'opened', label: NAME.opened, num: true },
               { key: 'leader', label: 'Leader' },
@@ -82,7 +82,7 @@ export function Market({ data, b, go }) {
           <input className="ps-input ps-input--sm" type="search" placeholder="Search brand" aria-label="Search brands" value={q} onChange={(e) => setQ(e.target.value)} />
           <ViewSwitch label="Rows" views={[['8', 'Top 8'], ['50', 'Top 50'], ['9999', 'All']]} value={String(topN)} onChange={(v) => setTopN(Number(v))} />
         </>}>
-          <SortTable key={`${topN}-${q}`} rows={brands.map((r) => ({ ...r, id: r.brand }))} rowClass={(r) => (r.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
+          <SortTable noun="brands" key={`${topN}-${q}`} rows={brands.map((r) => ({ ...r, id: r.brand }))} rowClass={(r) => (r.you ? 'is-you' : '')} initial={{ key: 'opened', dir: 'desc' }} limit={topN} columns={[
             { key: 'rank', label: '#', num: true, render: (r) => r.rank ?? '–' },
             { key: 'brand', label: 'Brand', render: (r) => <>{r.brand}{r.you ? ' (you)' : ''}{r.partner && !r.you ? <span className="ps-tag">ayna partner</span> : null}</> },
             { key: 'products', label: 'Products', num: true },
