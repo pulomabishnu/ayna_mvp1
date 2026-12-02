@@ -28,7 +28,7 @@ export function Recalls({ b, fetcher = fetch }) {
     return () => { live = false; };
   }, [brand, fetcher, tick]);
   if (state.loading) return <div className="ps-bento"><Panel className="b-12" id="rc-load" title="Checking FDA recall records"><p className="ps-small" role="status">Looking up each of {name}’s products in openFDA. This takes a few seconds.</p></Panel></div>;
-  if (state.error) return <div className="ps-bento"><Panel className="b-12" id="rc-err" title="Recall check unavailable"><p className="ps-small" role="alert">{state.error} This is not the same as “no recalls”.</p><button type="button" className="ps-btn ps-btn--sm" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button></Panel></div>;
+  if (state.error) return <div className="ps-bento"><Panel className="b-12" id="rc-err" title="Recall check unavailable"><p className="ps-small" role="alert">{state.error} This is not the same as “no recalls”.</p><div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button><a className="ps-btn ps-btn--sm" href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener noreferrer">Search FDA recalls yourself</a></div></Panel></div>;
   const d = state.data;
   if (!d?.products?.length) return <Empty title={`${name} has no products listed on ayna yet`}>Once products are listed, this page checks them against FDA recall records.</Empty>;
   const active = d.products.filter((p) => p.active.length);
@@ -37,7 +37,7 @@ export function Recalls({ b, fetcher = fetch }) {
   const historical = d.products.filter((p) => p.historical.length);
   // Every lookup failed: one calm message instead of a red card per product.
   if (!checked.length && !active.length && failed.length === d.products.length) {
-    return <div className="ps-bento"><Panel className="b-12" id="rc-err" analyze={false} title="Recall check didn’t run"><p className="ps-small" role="status">The FDA database didn’t answer for any of {name}’s {d.products.length} products just now. This says nothing about your products either way. <button type="button" className="ps-link" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button></p></Panel></div>;
+    return <div className="ps-bento"><Panel className="b-12" id="rc-err" analyze={false} title="Recall check didn’t run"><p className="ps-small" role="status">The FDA database didn’t answer for any of {name}’s {d.products.length} products just now. This says nothing about your products either way.</p><div className="ps-ab-row"><button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => { setState({ loading: true, data: null, error: '' }); setTick((n) => n + 1); }}>Try again</button><a className="ps-btn ps-btn--sm" href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener noreferrer">Search FDA recalls yourself</a></div></Panel></div>;
   }
   return (
     <>
