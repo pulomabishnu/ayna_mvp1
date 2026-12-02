@@ -157,6 +157,14 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const [state, setState] = useState('');
   const [sentCount, setSentCount] = useState(0);
   const subs = useSubmissions(brand, fetcher, Boolean(data.features?.submissions), sentCount);
+  // Warn before leaving the page with changes that haven't been sent.
+  const dirty = state !== 'sent' && (Boolean(cats) || Object.keys(values).some((k) => k !== 'note' && k !== 'confirm'));
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
   if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
   const p = mine.find((x) => x.id === id) || mine[0];
   const facts = p.facts || {};
@@ -175,6 +183,8 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const overdue = card && card.freshness && card.freshness !== 'current';
   const canSend = Boolean(data.features?.submissions);
   const pick = (next) => {
+    // Don't throw away unsent edits silently when switching products.
+    if (next !== id && dirty && typeof window !== 'undefined' && !window.confirm('You have changes you haven’t sent. Switch products and discard them?')) return;
     setId(next); setValues({}); setCats(null); setState(''); setOpenRow(null); setCatsOpen(false);
     // On a phone the details sit below the list, so bring them into view after picking.
     if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches) requestAnimationFrame(() => document.getElementById('ed-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -202,6 +212,13 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
   return (
     <div className="ps-bento">
+      {edits && state !== 'sent' ? (
+        // Contextual save bar (Shopify admin pattern): unsent changes stay visible wherever you scroll.
+        <div className="ps-savebar" role="status">
+          <span><b>{edits} {edits === 1 ? 'change' : 'changes'}</b> not sent yet</span>
+          <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => document.getElementById('ed-sec-send')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Review and send</button>
+        </div>
+      ) : null}
       <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
         {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
         <ul className="ps-ed-list">
@@ -317,10 +334,10 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
             </label>
           <div className="ps-ab-row">
             {canSend
-              ? <button type="submit" className="ps-btn ps-btn--ink" disabled={!msg || state === 'sending'}>{state === 'sending' ? 'Sending...' : 'Send changes for review'}</button>
+              ? <button type="submit" className="ps-btn ps-btn--ink" disabled={!msg || state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send changes for review'}</button>
               : (mail ? <a className="ps-btn ps-btn--ink" href={mail}>Email changes to ayna</a> : <button type="button" className="ps-btn ps-btn--ink" disabled>Send changes for review</button>)}
             <span className="ps-small ps-muted" role="status">
-              {state === 'sent' ? 'Sent. The ayna team will check it and update your listing.' : state === 'error' ? 'We couldn’t send this. Please try again, or email team@aynahealth.co.' : ''}
+              {state === 'sent' ? 'Sent. The ayna team will check it and update your listing.' : state === 'error' ? 'We couldn’t send this. Please try again, or email team@aynahealth.co.' : !msg ? 'Change something above, then send it here.' : ''}
             </span>
           </div>
           </section>
