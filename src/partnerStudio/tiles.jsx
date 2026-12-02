@@ -28,7 +28,7 @@ export function NextSteps({ actions, title = 'Next steps', className = '', onGo 
           <li key={a.text}>
             <span className="ps-steps-n">{k + 1}</span>
             <span className="ps-steps-t">
-              {a.go && onGo ? <button type="button" className="ps-link" onClick={() => onGo(a.go)}><b>{a.text}</b></button> : <b>{a.text}</b>}
+              {a.go && onGo ? <button type="button" className="ps-link" onClick={() => (a.sku ? onGo(a.go, { sku: a.sku }) : onGo(a.go))}><b>{a.text}</b></button> : <b>{a.text}</b>}
               {a.note ? <small>{a.note}</small> : null}
             </span>
           </li>
