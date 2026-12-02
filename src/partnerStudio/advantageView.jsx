@@ -54,7 +54,7 @@ export function Advantage({ data, b, go }) {
                     {cols.map((c) => <td key={c.key} className={isBest(r, c) ? 'is-best' : ''}>{c.fmt(r[c.key])}</td>)}
                   </tr>
                 ))}
-                <tr className="ps-ig-peer"><td><b>Middle of similar products</b></td>{cols.map((c) => <td key={c.key}>{c.better === 'yes' ? '' : a.medians[c.key] == null ? '–' : c.fmt(a.medians[c.key])}</td>)}</tr>
+                <tr className="ps-ig-peer"><td><b>Middle of similar products</b></td>{cols.map((c) => <td key={c.key}>{c.better === 'yes' ? '\u2013' : a.medians[c.key] == null ? '–' : c.fmt(a.medians[c.key])}</td>)}</tr>
               </tbody>
             </table>
           </div>
