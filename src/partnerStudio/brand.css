@@ -429,3 +429,59 @@
   .ps .ps-ed-pickpanel { align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
 }
 .ps .ps-you-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #3e2723; color: #ffedac; font-size: 11px; font-weight: 700; vertical-align: 1px; }
+/* ===== Overview redesign (Figma: ayna Partner Studio Design / Overview redesign) =====
+   Research: lead with what needs attention in one slim banner, then the numbers (Shopify, Subi),
+   a shown > viewed > clicked funnel (Amazon Brand Analytics), traffic sources (Etsy), and brand share by category. */
+.ps .ps-ov-sum { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 16px; font-size: 15px; line-height: 1.5; color: #3e2723; max-width: 880px; }
+.ps .ps-ov-spark { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; background: #3e2723 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 7.5l1.6 4.4 4.4 1.6-4.4 1.6L14 19.5l-1.6-4.4L8 13.5l4.4-1.6L14 7.5Z' fill='%23FFEDAC'/%3E%3C/svg%3E") center/100% no-repeat; }
+.ps .ps-ov-note { margin: 0 0 12px; display: block; width: fit-content; padding: 4px 12px; border-radius: 999px; background: #e9f0f6; color: #3f6683; font-size: 12.5px; font-weight: 600; }
+.ps .ps-attn { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: 18px; background: #fde6f2; margin-bottom: 26px; }
+.ps .ps-attn.is-clear { background: #e9f0f6; }
+.ps .ps-attn-ic { flex: none; width: 36px; height: 36px; border-radius: 999px; background: #3e2723; color: #ffedac; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.ps .ps-attn-t { flex: 1 1 auto; min-width: 0; }
+.ps .ps-attn-k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a3b62; margin-bottom: 2px; }
+.ps .ps-attn.is-clear .ps-attn-k { color: #3f6683; }
+.ps .ps-attn h2 { margin: 0; font-family: var(--ay-font-ui, 'Figtree', sans-serif); font-size: 16px; line-height: 1.35; font-weight: 700; color: #3e2723; letter-spacing: 0; }
+.ps .ps-attn p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: #3e2723; }
+.ps .ps-attn-ready { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 2px 0 2px 20px; border: 0; border-left: 1px solid rgba(62, 39, 35, .15); background: none; text-align: left; cursor: pointer; font: inherit; color: #3e2723; }
+.ps .ps-attn-ready span { font-size: 12.5px; color: #7a625c; }
+.ps .ps-attn-ready b { font-family: var(--ay-font-display); font-size: 20px; font-weight: 800; color: #3e2723; margin-right: 4px; }
+.ps .ps-attn-ready small { font-size: 12px; color: #7a625c; }
+.ps .ps-attn-bar { display: block; width: 150px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .65); overflow: hidden; }
+.ps .ps-attn-bar > i { display: block; height: 100%; background: #3e2723; border-radius: 3px; }
+.ps .ps-attn-btns { flex: none; display: flex; gap: 8px; align-items: center; }
+.ps .ps-btn--ghost { background: transparent !important; border-color: transparent !important; }
+.ps .ps-funnel-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ps .ps-funnel-steps li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #fff1c1; border: 0; }
+.ps .ps-funnel-k { font-size: 13.5px; font-weight: 600; color: #7a625c; }
+.ps .ps-funnel-v { font-family: var(--ay-font-display); font-size: 32px; line-height: 1.1; font-weight: 800; color: #3e2723; font-variant-numeric: tabular-nums; }
+.ps .ps-funnel-bar, .ps .ps-src-list li > i, .ps .ps-catshare-r > i { display: block; height: 8px; border-radius: 4px; background: #f6e8c0; overflow: hidden; }
+.ps .ps-funnel-bar > i, .ps .ps-src-list li > i > i, .ps .ps-catshare-r > i > i { display: block; height: 100%; border-radius: 4px; background: #3e2723; }
+.ps .ps-funnel-steps li:first-child .ps-funnel-bar > i, .ps .ps-src-list li > i > i, .ps .ps-catshare-r > i > i.is-avg { background: #769ebe; }
+.ps .ps-funnel-steps small { font-size: 12.5px; line-height: 1.4; color: #7a625c; }
+.ps .ps-funnel-steps li.is-warn small { color: #8a3b62; font-weight: 600; }
+.ps .ps-src-list { list-style: none; margin: 4px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ps .ps-src-list li { display: grid; grid-template-columns: 84px 1fr 32px; align-items: center; gap: 12px; padding: 0; border: 0; font-size: 14px; font-weight: 600; color: #3e2723; }
+.ps .ps-src-list li b { text-align: right; font-variant-numeric: tabular-nums; }
+.ps .ps-catshare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ps .ps-catshare-c { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: #fff1c1; border: 0; text-align: left; font: inherit; color: #3e2723; cursor: pointer; }
+.ps .ps-catshare-c:hover { background: #ffedac; }
+.ps .ps-catshare-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
+.ps .ps-catshare-r { display: grid; grid-template-columns: 104px 1fr 40px; align-items: center; gap: 8px; font-size: 12.5px; color: #7a625c; }
+.ps .ps-catshare-r b { text-align: right; color: #3e2723; font-variant-numeric: tabular-nums; }
+.ps .ps-catshare-c small { font-size: 12.5px; color: #7a625c; }
+.ps .ps-legend-inline { display: flex; gap: 16px; font-size: 12.5px; color: #7a625c; }
+.ps .ps-legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+.ps .ps-legend-inline i { width: 10px; height: 10px; border-radius: 999px; background: #3e2723; }
+.ps .ps-legend-inline i.is-avg { background: #769ebe; }
+@media (max-width: 900px) {
+  .ps .ps-attn { flex-wrap: wrap; }
+  .ps .ps-attn-t { flex-basis: calc(100% - 56px); }
+  .ps .ps-attn-ready { border-left: 0; padding-left: 0; }
+  .ps .ps-funnel-steps { grid-template-columns: 1fr; }
+}
+/* KPI tones by meaning: ink = the headline number, pink = a number that needs action. */
+.ps .ps-kpicard .ps-kpi.ps-kpi--ink .ps-kpi-den { color: rgba(255, 237, 172, .85); }
+.ps .ps-kpicard .ps-kpi.ps-kpi--pink { background: #fde6f2; }
+.ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-label, .ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-den { color: #8a3b62; }
+.ps .ps-kpicard > .ps-kpi-open { white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
