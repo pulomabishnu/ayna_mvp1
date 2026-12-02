@@ -341,7 +341,7 @@ export function Findings({ findings, actions }) {
 export function Method({ items, updated, scope }) {
   return (
     <details className="ps-method">
-      <summary>Data sources, methodology and dates <span className="ps-muted">· Updated {updated}{scope ? ` · ${scope}` : ''}</span></summary>
+      <summary>Data sources, methodology and dates <span className="ps-muted ps-method-meta">Updated {updated}{scope ? ` · ${scope}` : ''}</span></summary>
       <ul>{items.map((t, i) => <li key={i}>{t}</li>)}</ul>
     </details>
   );
