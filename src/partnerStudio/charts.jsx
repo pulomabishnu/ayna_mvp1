@@ -283,7 +283,7 @@ export function TrendLine({ points, unit = '%', label }) {
 }
 
 /** Sortable table. columns: [{ key, label, num, render }]. */
-export function SortTable({ columns, rows, initial, rowClass, limit = 0 }) {
+export function SortTable({ columns, rows, initial, rowClass, limit = 0, noun = '' }) {
   const [sort, setSort] = useState(initial || { key: columns[0].key, dir: columns[0].num ? 'desc' : 'asc' });
   const [all, setAll] = useState(false);
   const sorted = useMemo(() => {
@@ -316,7 +316,7 @@ export function SortTable({ columns, rows, initial, rowClass, limit = 0 }) {
           </tbody>
         </table>
       </div>
-      {limit && rows.length > limit ? <button type="button" className="ps-link" onClick={() => setAll((v) => !v)}>{all ? 'Show fewer' : `Show all ${rows.length}`}</button> : null}
+      {limit && rows.length > limit ? <button type="button" className="ps-link" onClick={() => setAll((v) => !v)}>{all ? 'Show fewer' : `Show all ${rows.length}${noun ? ` ${noun}` : ''}`}</button> : null}
     </>
   );
 }
