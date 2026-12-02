@@ -410,3 +410,22 @@
 /* A brand account with one brand sees its name, not a one-option menu. */
 .ps .ps-brandpick-k { display: block; font-size: 12.5px; font-weight: 600; color: rgba(255, 237, 172, .8); margin-bottom: 6px; }
 .ps .ps-brandpick-one { display: block; padding: 10px 14px; border-radius: 12px; background: #ffedac; color: #3e2723; font-size: 15px; }
+/* The dot before the data note's date is drawn here so the phone layout can drop it. */
+.ps .ps-method-meta::before { content: '· '; }
+/* Phone: filters fill the width so they line up, and the data note's date sits on its own line. */
+@media (max-width: 640px) {
+  .ps .ps-filters > .ps-field-label { flex: 1 1 100%; }
+  .ps .ps-filters > .ps-field-label .ps-select { width: 100%; max-width: none; }
+  .ps .ps-method > summary { flex-wrap: wrap; }
+  .ps .ps-method > summary > span { order: 3; flex-basis: 100%; font-weight: 500; }
+  .ps .ps-method-meta::before { content: none; }
+}
+.ps .ps-ds-sum { margin: 14px 0 0; }
+.ps td.is-gap { color: #8a3b62; font-style: italic; }
+.ps .ps-plan-list li { align-self: start; justify-content: flex-start; align-items: flex-start; }
+.ps .ps-plan-t { display: block; font-weight: 700; }
+/* Desktop: the product list stays in view while the long detail panel scrolls. */
+@media (min-width: 1024px) {
+  .ps .ps-ed-pickpanel { align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+.ps .ps-you-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #3e2723; color: #ffedac; font-size: 11px; font-weight: 700; vertical-align: 1px; }
