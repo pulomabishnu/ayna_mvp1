@@ -28,6 +28,9 @@ const STATUS_NOTE = {
   experience_only: 'Only user experience or reviews were found.',
 };
 const STATUS_TONE = { direct: 'ps-chip--ink', indirect: 'ps-chip--blue', regulatory_only: 'ps-chip--blue', brand_reported: 'ps-chip--dash', experience_only: 'ps-chip--dash', not_located: 'ps-chip--dash' };
+// Values that mean information is absent. Shown in a softer tone so gaps stand out from facts.
+const GAP_VALUES = new Set(['Missing', 'None on file', 'Not yet confirmed', 'Not checked yet', 'Unknown', 'None']);
+
 export function OutOfScope({ b, go }) {
   // Plain words for brands: what the test covers today, and what still works for them.
   const name = b.displayName || b.brand;
@@ -392,7 +395,7 @@ function NeedWhy({ meta, b, c, need, col, budget, format, onClose }) {
       <div className="ps-why-kpis">
         <div><span className="ps-num">{row.share ?? 0}%</span><small>of top-3 spots</small></div>
         <div><span className="ps-num">{e.scenarios}</span><small>scenarios with this need</small></div>
-        {isYou ? <div><span className="ps-num">{fit}</span><small>eligible test shoppers</small></div> : <div><span className="ps-num">{row.slots}</span><small>times selected</small></div>}
+        {isYou ? <div><span className="ps-num">{fit}</span><small>matched test shoppers</small></div> : <div><span className="ps-num">{row.slots}</span><small>times selected</small></div>}
       </div>
       <section>
         <h3 className="ps-why-h">By budget</h3>
@@ -471,7 +474,7 @@ export function Share({ data, b, cat, setCat, go }) {
   ];
   const actions = [
     { text: 'See why you weren’t selected', note: 'Every miss, by reason.', go: 'losses' },
-    ...(absent.length ? [{ text: `Made for ${absent[0].toLowerCase()}? Say so in the listing.`, note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
+    ...(absent.length ? [{ text: `Made for ${absent[0].toLowerCase()}? Add it to your listing`, note: 'Listings that name the need get matched to it.', go: 'edit' }] : []),
   ];
   return (
     <>
@@ -485,7 +488,7 @@ export function Share({ data, b, cat, setCat, go }) {
         </label>
         <label className="ps-field-label">Format
           <select className="ps-select" value={format} onChange={(e) => setFormat(e.target.value)}>
-            <option value="">Any</option><option value="any">No preference</option><option value="pref">Prefers {String(meta.format || 'this format').toLowerCase()}</option>
+            <option value="">All formats</option><option value="any">No format preference</option><option value="pref">Prefers {String(meta.format || 'this format').toLowerCase()}</option>
           </select>
         </label>
         <label className="ps-field-label">Budget
@@ -499,8 +502,8 @@ export function Share({ data, b, cat, setCat, go }) {
       <SimExplainer scenarios={c.scenarios} category={c.label} />
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="share" label="Simulated selection share" calc={{ num: ex.slotShare.num, den: ex.slotShare.den, unit: 'filled top-3 spots', period: updatedOn(data), source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.slotShare.pct == null ? '–' : `${Math.round(ex.slotShare.pct)}%`} den={`${ex.slotShare.num} of ${ex.slotShare.den} filled spots`} info="Top-3 spots your products filled divided by all filled spots across the test shoppers. Some test shoppers have fewer than 3 products that fit, so fewer spots fill." meter={ex.brands[0]?.share ? ((ex.slotShare.pct || 0) / ex.brands[0].share) * 100 : 0} cmp={ex.brands[0] && !ex.brands[0].you ? { text: `Leader ${ex.brands[0].brand}: ${Math.round(ex.brands[0].share)}%` } : null} /></div>
-        <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible in simulation" value={eligRate == null ? '–' : `${Math.round(eligRate)}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} test shoppers`} info="Test shoppers where at least one of your products met ayna’s matching rules." /></div>
-        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when eligible" calc={{ num: ex.eligibleToPlaced.num, den: ex.eligibleToPlaced.den, unit: 'eligible test shoppers', source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.eligibleToPlaced.pct == null ? '–' : `${Math.round(ex.eligibleToPlaced.pct)}%`} den={`selected for ${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected ÷ eligible test shoppers. A dash when none of your products were eligible." /></div>
+        <div className="b-2"><Kpi tone="pink" icon="target" label="Matched in simulation" value={eligRate == null ? '–' : `${Math.round(eligRate)}%`} den={`${ex.eligibleToPlaced.den} of ${ex.scenarios} test shoppers`} info="Test shoppers where at least one of your products met ayna’s matching rules." /></div>
+        <div className="b-2"><Kpi tone="deep" icon="swap" label="Selected when matched" calc={{ num: ex.eligibleToPlaced.num, den: ex.eligibleToPlaced.den, unit: 'matched test shoppers', source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={ex.eligibleToPlaced.pct == null ? '–' : `${Math.round(ex.eligibleToPlaced.pct)}%`} den={`selected for ${ex.eligibleToPlaced.num} of ${ex.eligibleToPlaced.den}`} info="Selected ÷ matched test shoppers. A dash when none of your products matched." /></div>
         <div className="b-2"><Kpi tone="butter" icon="trophy" label="Simulated rank" value={me.slots ? `#${me.rank}` : 'None yet'} den={me.slots ? `of ${ex.brands.filter((x) => x.slots).length} brands with a selection` : '0 selections in this simulation'} /></div>
         <div className="b-2"><Kpi tone="plain" icon="hash" label="Test shoppers" value={String(ex.scenarios)} den={`${ex.slots} of ${ex.scenarios * (meta.k || 3)} possible spots filled`} info="Made-up shopping profiles run through ayna’s matching. Each has up to 3 spots, and fewer are filled when fewer products meet the rules." /></div>
         <Panel className="b-7 b-tall" id="sh-rank" title="Simulated selection share by brand" info={`Every brand in ayna’s ${c.label.toLowerCase()} catalog is in the simulation (${meta.brands} brands, ${meta.universe} products). Top 10 shown plus you.`}>
@@ -511,10 +514,10 @@ export function Share({ data, b, cat, setCat, go }) {
           <Insights items={findings} />
           <NextSteps actions={actions} onGo={go} />
         </div>
-        <Panel className="b-12" id="sh-alt" title={{ need: 'Share by health need', heat: 'Need × budget', dist: 'Distribution of slots', trend: 'Over time' }[view]} right={<ViewSwitch views={[['need', 'By need'], ['heat', 'Heatmap'], ['dist', 'Distribution'], ['trend', 'Trend']]} value={view} onChange={setView} />} info="Select any cell to see why.">
-          {view === 'need' ? <Matrix corner="Health need" rows={needGroups.map((g) => ({ key: g.label, label: g.label }))} cols={needGroups[0]?.items.map((it) => ({ key: it.name, label: it.name, sub: it.you ? 'You' : '', you: it.you })) || []} cell={(r, col) => { const it = needGroups.find((g) => g.label === r.key).items.find((x) => x.name === col.key); const open = () => setWhy({ need: r.key, col: col.key }); if (it.value == null) return { text: '–', color: C.missing, title: 'No product was recommended for this need', onClick: open }; const v = it.value; return { onClick: open, text: `${Math.round(v)}%`, color: v ? `rgba(62,39,35,${(0.06 + 0.3 * (v / 100)).toFixed(2)})` : C.missing, title: `${col.key}: ${v}% of slots for ${r.key}. Select to see why.` }; }} legend={[{ key: 'd', label: 'Darker = bigger share of the need’s top-3 spots. Your column is outlined.', color: 'rgba(62,39,35,.4)' }]} /> : null}
-          {view === 'heat' ? <><Heatmap grid={c.grid} /><p className="ps-small ps-muted">Your share of slots per need and budget, all formats. Hatched: no product was eligible.</p></> : null}
-          {view === 'dist' ? <Stacked100 rows={[{ label: 'All slots', counts: distCounts }]} keys={distKeys} /> : null}
+        <Panel className="b-12" id="sh-alt" title={{ need: 'Share by health need', heat: 'Your share by need and budget', dist: 'Who fills the top-3 spots', trend: 'Over time' }[view]} right={<ViewSwitch views={[['need', 'By need'], ['heat', 'Need and budget'], ['dist', 'By brand'], ['trend', 'Over time']]} value={view} onChange={setView} />} info="Each test shopper gets a top 3. These views show who fills those spots. In the need view, select any cell to see why.">
+          {view === 'need' ? <Matrix corner="Health need" rows={needGroups.map((g) => ({ key: g.label, label: g.label }))} cols={needGroups[0]?.items.map((it) => ({ key: it.name, label: it.name, sub: it.you ? 'You' : '', you: it.you })) || []} cell={(r, col) => { const it = needGroups.find((g) => g.label === r.key).items.find((x) => x.name === col.key); const open = () => setWhy({ need: r.key, col: col.key }); if (it.value == null) return { text: '–', color: C.missing, title: 'No product was recommended for this need', onClick: open }; const v = it.value; return { onClick: open, text: `${Math.round(v)}%`, color: v ? `rgba(62,39,35,${(0.06 + 0.3 * (v / 100)).toFixed(2)})` : C.missing, title: `${col.key}: ${v}% of top-3 spots for ${r.key}. Select to see why.` }; }} legend={[{ key: 'd', label: 'Darker = bigger share of the need’s top-3 spots. Your column is outlined. Select a cell to see why.', color: 'rgba(62,39,35,.4)' }]} /> : null}
+          {view === 'heat' ? <><Heatmap grid={c.grid} /><p className="ps-small ps-muted">Your share of picks per need and budget, all formats. Hatched: no product matched.</p></> : null}
+          {view === 'dist' ? <Stacked100 rows={[{ label: 'All spots', counts: distCounts }]} keys={distKeys} /> : null}
           {view === 'trend' ? <><TrendLine points={trendPoints} label={series.skipped ? `${series.skipped} older run${series.skipped === 1 ? '' : 's'} used a different matching version or set of test shoppers, so ${series.skipped === 1 ? 'it is' : 'they are'} left out.` : ''} />{filtered ? <p className="ps-small ps-muted">The trend covers all test shoppers. Filters don’t apply to it.</p> : null}</> : null}
         </Panel>
       <details className="ps-fold b-12"><summary>Every product in the category</summary>
@@ -525,7 +528,7 @@ export function Share({ data, b, cat, setCat, go }) {
           { key: 'brand', label: 'Brand' },
           { key: 'slots', label: 'Selections', num: true },
           { key: 'share', label: 'Share', num: true, render: (p) => (p.share == null ? '–' : `${Math.round(p.share)}%`) },
-          { key: 'eligible', label: 'Your eligible test shoppers', num: true, render: (p) => (p.eligible == null ? '\u2013' : p.eligible) },
+          { key: 'eligible', label: 'Your matched test shoppers', num: true, render: (p) => (p.eligible == null ? '\u2013' : p.eligible) },
         ]} />
       </Panel>
       </details>
@@ -594,7 +597,7 @@ export function Losses({ data, b, cat, setCat, go }) {
     { label: 'Test shoppers', n: c.scenarios, note: 'Test shoppers in this category' },
     { label: 'Need matches your listing', n: f.in_scope, note: 'One of your products is listed for the shopper’s need' },
     { label: 'Passed configured product rules', n: f.in_scope - f.excluded, note: `${f.excluded} excluded by configured product rules` },
-    { label: 'Eligible with complete information', n: f.eligible, note: `${f.insufficient_info} on hold: ${missingText} missing` },
+    { label: 'Matched, information complete', n: f.eligible, note: `${f.insufficient_info} on hold: ${missingText} missing` },
     { label: 'Selected', n: f.placed, note: 'In the shopper’s top 3' },
   ].filter((st, i, all) => i === 0 || i === all.length - 1 || st.n !== all[i - 1].n); // steps that lose nobody add nothing
   const skus = c.skus || [];
@@ -636,20 +639,20 @@ export function Losses({ data, b, cat, setCat, go }) {
       </div>
       <SimExplainer scenarios={c.scenarios} category={c.label} />
       <div className="ps-bento">
-        <div className={f.excluded ? 'b-4 b-hero' : 'b-6 b-hero'}><Kpi tone="ink" icon="share" label="Selected when eligible" calc={{ num: f.placed, den: f.eligible, unit: 'eligible test shoppers', period: updatedOn(data), source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? '–' : `${pctOf(f.placed, f.eligible)}%`} den={`selected for ${f.placed} of ${f.eligible} eligible test shoppers`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
-        <div className="b-2"><Kpi tone="pink" icon="target" label="Eligible test shoppers" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} test shoppers`} /></div>
-        <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? `${top.n} of ${totalLost} not selected` : ''} info={top?.label} calc={top ? { num: top.n, den: totalLost, unit: 'unselected or held test shoppers', source: f.sources ? `${f.sources.engine} reasons logged by ayna’s matching, ${f.sources.score} from score comparison` : 'ayna matching' } : undefined} /></div>
+        <div className={f.excluded ? 'b-4 b-hero' : 'b-6 b-hero'}><Kpi tone="ink" icon="share" label="Selected when matched" calc={{ num: f.placed, den: f.eligible, unit: 'matched test shoppers', period: updatedOn(data), source: 'ayna matching, test shoppers', version: `${data.run.adapterVersion}, ${data.run.scenarioSetVersion}` }} value={pctOf(f.placed, f.eligible) == null ? '–' : `${pctOf(f.placed, f.eligible)}%`} den={`selected for ${f.placed} of ${f.eligible} matched test shoppers`} meter={pctOf(f.placed, f.eligible) || 0} /></div>
+        <div className="b-2"><Kpi tone="pink" icon="target" label="Matched test shoppers" value={String(f.eligible)} den={`${pctOf(f.eligible, c.scenarios)}% of ${c.scenarios} test shoppers`} /></div>
+        <div className="b-2"><Kpi tone="deep" icon="losses" label="Top reason" value={top ? top.short : '–'} den={top ? (top.n === totalLost ? `all ${totalLost} times you weren’t selected` : `${top.n} of ${totalLost} times you weren’t selected`) : ''} info={top?.label} calc={top ? { num: top.n, den: totalLost, unit: 'unselected or held test shoppers', source: f.sources ? `${f.sources.engine} reasons logged by ayna’s matching, ${f.sources.score} from score comparison` : 'ayna matching' } : undefined} /></div>
         <div className="b-2"><Kpi tone="butter" icon="doc" label="On hold" value={String(f.insufficient_info)} den={f.insufficient_info ? `test shoppers with none of your products eligible` : 'no test shoppers on hold'} /></div>
         {f.excluded ? <div className="b-2"><Kpi tone="plain" icon="alert" label="Rule exclusions" value={String(f.excluded)} den="excluded by product rules" /></div> : null}
         <Panel className="b-7" id="lo-rank" title="Why your products weren’t selected" info="One primary reason per test shopper who didn’t get your products, so the reasons add up to every one you weren’t selected for. Rule exclusions can’t be changed.">
-          {reasons.length === 1 ? <div className="ps-one-reason"><p className="ps-one-reason-h">{reasons[0].label}</p><p className="ps-small">This is the reason for all {totalLost} test shoppers who matched your need but got another product.{reasons[0].fix ? '' : ' Nothing on your listing changes it.'}</p></div> : <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not fixable' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} test shoppers who didn’t get your products (matched to your need, not selected)`} />}
+          {reasons.length === 1 ? <div className="ps-one-reason"><p className="ps-one-reason-h">{reasons[0].label}</p><p className="ps-small">This is the reason for all {totalLost} test shoppers who matched your need but got another product.{reasons[0].fix ? '' : ' Nothing on your listing changes it.'}</p><p className="ps-small ps-muted">Product by product the reasons differ. See By product below for what you can fix.</p></div> : <RankedBars unit="" rows={reasons.map((r) => ({ label: r.label, value: r.n, color: r.color, sub: r.fix ? null : 'Not fixable' }))} valueText={(r) => `${r.value} · ${pctOf(r.value, totalLost)}%`} total={`${totalLost} test shoppers who didn’t get your products (matched to your need, not selected)`} />}
         </Panel>
         <div className="b-5 ps-stack-col ps-col12">
           <Insights items={findings} />
           <NextSteps actions={actions.length ? actions : [{ text: 'Nothing to fix here.' }]} onGo={go} />
         </div>
       <Panel className="b-12" id="lo-tbl" title="By product" info="Exact counts per product. Each test shopper counts once per product.">
-        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : null, fixable: Boolean(s.insufficient_info || (r && LOSS[r[0]]?.fix && r[0] !== 'budget')) }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
+        <SortTable rows={skus.map((s) => { const r = Object.entries(s.reasons || {}).sort((x, y) => y[1] - x[1])[0]; return { id: s.sku, name: shortName(s.name, b.displayName || b.brand), selected: s.selected, eligible_lost: s.eligible_lost, insufficient_info: s.insufficient_info, fact: Object.keys(s.missing || {}).map(missingFact).join(', '), excluded: s.excluded, top: r ? (LOSS[r[0]]?.short || r[0]) : (s.excluded ? 'Excluded by rule' : null), fixable: Boolean(s.insufficient_info || (r && LOSS[r[0]]?.fix && r[0] !== 'budget')) }; })} initial={{ key: 'eligible_lost', dir: 'desc' }} columns={[
           { key: 'name', label: 'Product' },
           { key: 'selected', label: 'Selected', num: true },
           { key: 'eligible_lost', label: 'Matched, not selected', num: true },
@@ -717,8 +720,8 @@ export function Competitors({ b, data }) {
     ['Ingredients or materials', (x) => { const f = facts[x.sku]; const v = typeof f?.ingredients === 'boolean' ? f.ingredients : x.materials === 'complete'; return v ? 'Listed' : 'Missing'; }],
     ['How to use', (x) => { const f = facts[x.sku]; const v = typeof f?.howToUse === 'boolean' ? f.howToUse : x.instructions === 'present'; return v ? 'Listed' : 'Missing'; }],
     ['Regulatory record', (x) => x.regulatory || 'Unknown'],
-    ['Claims on the product page', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.length : x.claims || 'Not checked yet'; }],
-    ['Claims backed by a product study', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); return pg ? pg.claims.filter((c) => c.backing === 'product_study').length : x.direct; }],
+    ['Claims on the product page', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); const n = pg ? pg.claims.length : x.claims; return n ? `${n} ${n === 1 ? 'claim' : 'claims'}` : (pg ? 'None' : 'Not checked yet'); }],
+    ['Claims backed by a product study', (x) => { const pg = CR_PRODUCTS.find((p) => p.sku === x.sku); const n = pg ? pg.claims.filter((c) => c.backing === 'product_study').length : x.direct; return n ? `${n} ${n === 1 ? 'claim' : 'claims'}` : 'None'; }],
     ['Listing fields filled', (x) => (filled[x.sku] != null ? `${filled[x.sku]}%` : x.completeness == null ? '–' : `${x.completeness}%`)],
     ['Facts last confirmed', (x) => day(x.lastVerified)],
   ];
@@ -746,8 +749,8 @@ export function Competitors({ b, data }) {
         <label className="ps-check ps-cmp-diff"><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /> Only show differences</label>
         <div className="ps-table-wrap">
           <table className="ps-table">
-            <thead><tr><th>Attribute</th>{cols.map((x, j) => <th key={x.sku} className={j === 0 ? 'is-you' : ''}>{x.name}</th>)}</tr></thead>
-            <tbody>{shownAttrs.map(([label, fn]) => { const vals = cols.map((x, j) => String(fn(x, j))); const diff = new Set(vals).size > 1; return <tr key={label} className={diff && label !== 'Brand' ? 'is-diff' : ''}><td><strong>{label}</strong></td>{vals.map((v, j) => <td key={cols[j].sku} className={j === 0 ? 'is-you' : ''}>{v}</td>)}</tr>; })}</tbody>
+            <thead><tr><th>Attribute</th>{cols.map((x, j) => <th key={x.sku} className={j === 0 ? 'is-you' : ''} scope="col">{x.name}{j === 0 ? <span className="ps-you-tag">You</span> : null}</th>)}</tr></thead>
+            <tbody>{shownAttrs.map(([label, fn]) => { const vals = cols.map((x, j) => String(fn(x, j))); const diff = new Set(vals).size > 1; return <tr key={label} className={diff && label !== 'Brand' ? 'is-diff' : ''}><td><strong>{label}</strong></td>{vals.map((v, j) => <td key={cols[j].sku} className={`${j === 0 ? 'is-you' : ''}${GAP_VALUES.has(v) ? ' is-gap' : ''}`}>{v}</td>)}</tr>; })}</tbody>
           </table>
         </div>
         <p className="ps-small ps-muted">Public information only.{hiddenSame ? ` ${hiddenSame} ${hiddenSame === 1 ? 'row is' : 'rows are'} the same for every product and hidden.` : ''}</p>
@@ -840,7 +843,7 @@ export function Reports({ data, b, onExport }) {
           <ul className="ps-list">
             <li className="ps-item"><strong>Share of top-3 picks</strong><span className="ps-small">Your placements across final top-{r.k} lists ÷ all placements in those lists, counting every brand in ayna’s catalog for the category.</span></li>
             <li className="ps-item"><strong>Test shoppers with a selection</strong><span className="ps-small">Test shoppers who got at least one of your products in their top 3 ÷ all test shoppers, including those with no result.</span></li>
-            <li className="ps-item"><strong>Selected when eligible</strong><span className="ps-small">Test shoppers who got your product ÷ test shoppers at least one of your products qualified for. Shown as a dash when none qualified.</span></li>
+            <li className="ps-item"><strong>Selected when matched</strong><span className="ps-small">Test shoppers who got your product ÷ test shoppers at least one of your products qualified for. Shown as a dash when none qualified.</span></li>
             <li className="ps-item"><strong>Claims checked by a person (review coverage)</strong><span className="ps-small">Claims reviewed by a person ÷ all inventoried claims. Pending claims stay in the denominator.</span></li>
             <li className="ps-item"><strong>Test shoppers</strong><span className="ps-small">Made-up shopping profiles in a fixed design (need, life stage, budget, format, fragrance sensitivity), weighted equally. Not real people and not a population estimate.</span></li>
             <li className="ps-item"><strong>Matching</strong><span className="ps-small">ayna’s production matching code, run read-only on a frozen catalog. Partner status, affiliate links and payments are not inputs; a test proves changing them leaves placements unchanged.</span></li>
