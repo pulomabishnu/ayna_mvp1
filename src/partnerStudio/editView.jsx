@@ -219,7 +219,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
                   {img ? <img src={img} alt="" width="40" height="40" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
                   <span className="ps-ed-item-t">
                     <span>{short(x.name, brand)}</span>
-                    <small>{hf.length ? `Missing: ${hf.map((k) => SAFETY_FIELDS.find((s2) => s2.key === k)?.label || k).join(', ').toLowerCase()}` : `${EDIT_FIELDS.length - miss} of ${EDIT_FIELDS.length} fields on ayna`}</small>
+                    <small>{hf.length ? `Missing: ${hf.map((k) => SAFETY_FIELDS.find((s2) => s2.key === k)?.label || k).join(', ').toLowerCase()}` : (miss ? `${EDIT_FIELDS.length - miss} of ${EDIT_FIELDS.length} fields on ayna` : `All ${EDIT_FIELDS.length} fields on ayna`)}</small>
                   </span>
                   <span className={`ps-ed-tag ${pill[0]}`}>{pill[1]}</span>
                 </button>
@@ -228,7 +228,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
           })}
         </ul>
       </Panel>
-      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Press Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it." right={<ViewSwitch label="Show" views={[['details', 'Details'], ['preview', 'Shopper view']]} value={pane} onChange={setPane} />}>
+      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Select Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it." right={<ViewSwitch label="Show" views={[['details', 'Details'], ['preview', 'Shopper view']]} value={pane} onChange={setPane} />}>
         {pane === 'preview' ? <ShopperPreview p={p} brand={brand} text={now} changed={changed} /> : null}
         <form className="ps-ed-form" hidden={pane === 'preview'} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <div className="ps-ed-card">
