@@ -10,6 +10,13 @@ import { activityHidden } from './engine/privacy.js';
 import { CohortNotice } from './privacyView.jsx';
 
 const MIN = 10;
+
+// One plain sentence under the bar, naming only the routes that brought views.
+function mixSentence(me) {
+  const parts = [['search', me.search], ['browsing', me.browse], ['somewhere else on the site', me.other]].filter(([, n]) => n > 0);
+  if (parts.length === 1) return `${me.total === 1 ? 'Your 1 website view' : `All ${me.total} of your website views`} came from ${parts[0][0]}.`;
+  return `Of your ${me.total} website views, ${parts.map(([t, n]) => `${n} came from ${t}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+}
 const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 const KEYS = [
@@ -58,7 +65,9 @@ export function Discovery({ data, b, go }) {
               { label: 'Other brands in your categories', counts: d.peers },
               { label: 'Everyone on ayna', counts: d.everyone },
             ].filter((r) => r.you || r.counts.total)} keys={KEYS} />
-          ) : (
+          ) : null}
+          {mode === 'chart' && d.me.total ? <p className="ps-small ps-ds-sum">{mixSentence(d.me)}</p> : null}
+          {mode !== 'chart' ? (
             <SortTable rows={d.products.map((p) => ({ ...p, label: short(p.name, name) }))} initial={{ key: 'total', dir: 'desc' }} columns={[
               { key: 'label', label: 'Product' },
               { key: 'search', label: 'Search', num: true },
@@ -66,7 +75,7 @@ export function Discovery({ data, b, go }) {
               { key: 'other', label: 'Elsewhere', num: true },
               { key: 'searchShare', label: 'From search', num: true, render: (p) => pct(p.searchShare) },
             ]} />
-          )}
+          ) : null}
         </Panel>
         <div className="b-4 ps-stack-col ps-col12">
           <Insights items={findings} />
