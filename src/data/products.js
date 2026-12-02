@@ -919,7 +919,10 @@ export const CATALOG_PRODUCTS = [
     .filter((p) => !isRxOnlyProduct(p) && !TEMPORARILY_HIDDEN_IDS.has(p.id) && !DUPLICATE_OF[p.id])
     .map(withImageOverride);
 
-const BUNDLED_PRODUCTS = CATALOG_PRODUCTS.filter((p) => !p.hidden && !isCbdProduct(p) && !PERIOD_TRACKER_APP_IDS.has(p.id));
+// Local preview of hidden products (e.g. a brand reviewing its cards before going live):
+// `VITE_PREVIEW_HIDDEN=1 npm run dev`. Dev server only: production builds never show them.
+const PREVIEW_HIDDEN = (() => { try { return Boolean(import.meta.env?.DEV) && import.meta.env?.VITE_PREVIEW_HIDDEN === '1'; } catch { return false; } })();
+const BUNDLED_PRODUCTS = CATALOG_PRODUCTS.filter((p) => (!p.hidden || PREVIEW_HIDDEN) && !isCbdProduct(p) && !PERIOD_TRACKER_APP_IDS.has(p.id));
 export let ALL_PRODUCTS = BUNDLED_PRODUCTS;
 
 const LINK_FIELDS = ['affiliateUrl', 'productUrl', 'buyUrl', 'whereToBuyLinks'];
@@ -938,7 +941,7 @@ export function adoptLiveCatalog(products, inactiveIds = []) {
         byId.set(p.id, Object.keys(links).length ? { ...p, ...links } : p);
     }
     // Switched off in Supabase: gone from the app without a new build (bundled copy included).
-    for (const id of inactiveIds || []) byId.delete(id);
+    for (const id of inactiveIds || []) if (!(PREVIEW_HIDDEN && CATALOG_PRODUCTS.some((p) => p.id === id && p.hidden))) byId.delete(id);
     ALL_PRODUCTS = [...byId.values()];
     productByIdIndex = null;
     productByRouteIndex = null;
