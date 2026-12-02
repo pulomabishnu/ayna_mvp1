@@ -8,6 +8,15 @@ import { buildBrief, briefText, briefCsv, short } from './engine/brief.js';
 import { minPeople } from './engine/privacy.js';
 import { GAP_NAME } from './engine/readiness.js';
 
+// Names only the routes that brought someone, so the sentence never lists zeros.
+function foundText(me) {
+  const parts = [['through search', me.search], ['by browsing', me.browse], ['some other way', me.other]].filter(([, n]) => n > 0);
+  if (!parts.length) return 'No one found your products on the website in this period.';
+  const who = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
+  if (parts.length === 1) return `On the website, ${parts[0][1] > 1 ? 'all ' : ''}${who(parts[0][1])} found your products ${parts[0][0]}.`;
+  return `On the website, ${parts.map(([t, n]) => `${who(n)} ${t}`).join(', ').replace(/, ([^,]*)$/, ' and $1')} found your products.`;
+}
+
 export function Brief({ data, b, actionState }) {
   const [copied, setCopied] = useState(false);
   const x = buildBrief(data, b, actionState);
@@ -64,23 +73,23 @@ export function Brief({ data, b, actionState }) {
             <div><b>{x.s.tot.opened}</b><span>product views</span></div>
             <div><b>{x.s.tot.buy}</b><span>clicks to retailer</span></div>
             <div><b>{x.s.tot.detail}</b><span>website page views</span></div>
-            <div><b>{x.s.tot.seen}</b><span>product appearances (Explore only)</span></div>
+            <div><b>{x.s.tot.seen}</b><span>times shown in the app’s Explore tab</span></div>
           </div>
           <p>{x.top ? `${short(x.top.name, x.name)} was viewed most (${x.top.opened}).` : 'No product views yet.'} {x.bestCat && x.bestCat.myOpened ? `You have ${pct(x.bestCat.myShare)} of product views in ${x.bestCat.label.toLowerCase()}.` : ''}</p>
         </section>
         <section className="ps-brief-sec">
           <h3>How shoppers found you</h3>
-          <p>On the website, {x.d.me.search} {x.d.me.search === 1 ? 'person' : 'people'} found your products through search, {x.d.me.browse} by browsing and {x.d.me.other} elsewhere. {x.d.peers.searchShare != null && x.d.me.total >= 10 ? `Other brands in your categories get ${pct(x.d.peers.searchShare)} of views from search.` : ''}</p>
+          <p>{foundText(x.d.me)} {x.d.peers.searchShare != null && x.d.me.total >= 10 ? `Other brands in your categories get ${pct(x.d.peers.searchShare)} of views from search.` : ''}</p>
         </section>
           </>
         )}
         <section className="ps-brief-sec">
           <h3>Product status</h3>
-          <p>{x.r.score != null ? `Checks passed: ${x.r.score}%.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${(GAP_NAME[g.key] || g.label).toLowerCase()} (${g.products.length} ${g.products.length === 1 ? 'product' : 'products'})`).join(', ')}.` : 'No open gaps.'}</p>
+          <p>{x.r.score != null ? `${x.r.score}% of listing checks passed.` : 'Not checked yet.'} {x.r.gaps.length ? `To fix: ${x.r.gaps.slice(0, 3).map((g) => `${(GAP_NAME[g.key] || g.label).toLowerCase()} (${g.products.length} ${g.products.length === 1 ? 'product' : 'products'})`).join(', ')}.` : 'No open gaps.'}</p>
         </section>
         <section className="ps-brief-sec ps-brief-sim">
           <h3>Product match simulation <span className="ps-sim-label">Simulation only</span></h3>
-          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {Math.round(rc.share ?? 0)}% of filled spots across {rc.shoppers} test shoppers.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
+          {x.recs.length ? <ul>{x.recs.map((rc) => <li key={rc.id}>{rc.label}: {rc.mine} selections, {Math.round(rc.share ?? 0)}% of top-3 spots across {rc.shoppers} test shoppers.</li>)}</ul> : <p>Your products aren’t in the simulation yet.</p>}
           <p className="ps-small ps-muted">Simulated. Not real shoppers, sales or clinical suitability.</p>
         </section>
         <footer className="ps-small ps-muted">Counts are different people per product, ayna team accounts and bots excluded. Small numbers: read them as direction, not proof. Partner status never changes rankings or recommendations.</footer>
