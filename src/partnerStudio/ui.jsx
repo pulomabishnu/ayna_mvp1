@@ -31,7 +31,9 @@ export function InfoTip({ text, label = 'What this means', calc }) {
 }
 
 /** KPI tile. `cmp` is the one comparison every number needs (peer median, rank). */
-export function Kpi({ tone = 'plain', label, value, den, badge, cmp, meter, icon, info, calc, spark }) {
+export function Kpi({ tone = 'plain', label, value: raw, den, badge, cmp, meter, icon, info, calc, spark }) {
+  // Big whole numbers get thousands separators (1,234), everywhere a tile shows one.
+  const value = typeof raw === 'string' && /^\d{4,}$/.test(raw) ? Number(raw).toLocaleString('en-US') : raw;
   return (
     <div className={`ps-kpi ps-kpi--${tone}`}>
       <div className="ps-kpi-label">{icon ? <span className="ps-kpi-icon"><Icon name={icon} /></span> : null}<span className="ps-kpi-text">{label}</span>{badge}<InfoTip text={info} calc={calc} /></div>
