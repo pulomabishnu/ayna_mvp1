@@ -42,7 +42,7 @@ function FactRow({ id, label, tag, now, value, open, onOpen, onClose, onChange, 
           <p className="ps-ed-text"><span className="ps-ed-new">New</span>{value || 'Remove this text'}</p>
         ) : now ? (
           <>
-            <p className={`ps-ed-text${long && !all ? ' is-clamp' : ''}`}>{now}</p>
+            <p className={`ps-ed-text${long && !all ? ' is-clamp' : ''}`}>{/^https?:\/\/\S+$/.test(now.trim()) ? <a href={now.trim()} target="_blank" rel="noopener noreferrer">{now.trim()}</a> : now}</p>
             {long ? <button type="button" className="ps-link ps-ed-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show all'}</button> : null}
           </>
         ) : <p className="ps-ed-text ps-ed-empty">Not on ayna yet</p>}
@@ -216,7 +216,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
         // Contextual save bar (Shopify admin pattern): unsent changes stay visible wherever you scroll.
         <div className="ps-savebar" role="status">
           <span><b>{edits} {edits === 1 ? 'change' : 'changes'}</b> not sent yet</span>
-          <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => document.getElementById('ed-sec-send')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Review and send</button>
+          <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => { const sec = document.getElementById('ed-sec-send')?.closest('section'); sec?.scrollIntoView({ behavior: 'smooth', block: 'center' }); sec?.querySelector('textarea')?.focus({ preventScroll: true }); }}>Review and send</button>
         </div>
       ) : null}
       <Panel className="b-4" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
