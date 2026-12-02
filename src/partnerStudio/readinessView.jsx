@@ -55,14 +55,14 @@ export function Readiness({ data, b, go, fetcher = (...x) => fetch(...x) }) {
   const actions = r.gaps.slice(0, 3).map((g) => ({ text: g.fix.replace(/\.$/, ''), note: `${GAP_NAME[g.key]}: ${g.products.map((n) => short(n, name)).join(', ')}.`, go: 'edit' }));
   return (
     <>
-      <p className="ps-context">Click Missing or Overdue on a product to see exactly what to add.</p>
+      <p className="ps-context">Select Missing or Overdue on a product to see exactly what to add.</p>
       {data?.features?.submissions ? <ConfirmAll brand={b.brand || b.name} products={r.products.filter((p) => p.checks.fresh === false).map((p) => p.name)} fetcher={fetcher} /> : null}
       <div className="ps-bento">
         <div className="b-4 b-hero"><Kpi tone="ink" icon="box" label="Ready to be recommended" calc={{ num: full, den: checked.length, unit: 'products', source: 'ayna product records and the matching simulation' }} value={`${full} of ${checked.length}`} den={full === checked.length ? 'every product passes every check' : `${checked.length - full} ${checked.length - full === 1 ? 'product is' : 'products are'} missing something`} meter={checked.length ? (full / checked.length) * 100 : 0} info="A product is ready when it passes every check below: price, ingredients, instructions, facts confirmed recently, safety facts and a matched need." /></div>
         <div className="b-3"><Kpi tone="pink" icon="doc" label="Checks passed" value={r.score == null ? '–' : `${r.score}%`} den="average across your products" /></div>
         <div className="b-2"><Kpi tone="butter" icon="alert" label="Open gaps" value={String(missing)} den="to fix on the Products page" /></div>
         <div className="b-3"><Kpi tone="plain" icon="target" label="Most common gap" value={top ? GAP_NAME[top.key] : 'None'} den={top ? `${top.products.length} ${top.products.length === 1 ? 'product' : 'products'}` : 'all checks pass'} /></div>
-        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Tap a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update product information</button>}>
+        <Panel className="b-8" id="rd-matrix" title="Readiness by product" info={`Each row is a product, each column a check. Select a product to see how to fix its gaps. ${DEF.fresh}`} right={<button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => go?.('edit')}>Update product information</button>}>
           <div className="ps-table-wrap">
             <table className="ps-table ps-rd-table">
               <thead><tr><th>Product</th>{CHECKS.map((c) => <th key={c.key} title={c.label}>{c.short}</th>)}<th className="ps-r">Ready</th></tr></thead>
