@@ -104,7 +104,7 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
       <div className="ps-scrim" onClick={onClose} aria-hidden="true" />
       <aside className="ps-ai" role="dialog" aria-modal="true" aria-label="Ask ayna">
         <header className="ps-ai-head">
-          <div><h2>Ask ayna</h2><p>About {name}’s numbers on this dashboard{filtersText ? `, ${filtersText}` : ''}.</p></div>
+          <div><h2>Ask ayna</h2><p>About {name}’s numbers{filtersText ? ` · ${filtersText}` : ''}</p></div>
           <div className="ps-ai-head-actions">
             {msgs.length ? <button type="button" className="ps-ai-ghost" onClick={() => setMsgs([])}>New chat</button> : null}
             <button type="button" className="ps-ai-ghost" onClick={onClose} aria-label="Close Ask ayna">Close</button>
@@ -140,7 +140,8 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
           <textarea ref={inputRef} rows={2} value={text} placeholder="Ask about your products, competitors or recommendations" aria-label="Your question" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) submit(e); }} maxLength={600} />
           <button type="submit" className="ps-btn ps-btn--ink" disabled={busy || !text.trim()}>Ask</button>
         </form>
-        <p className="ps-ai-foot">ayna AI reads the aggregate numbers on this dashboard only, never individual shoppers. Check important numbers on the page.</p>
+        <p className="ps-ai-hint">Enter to ask, Shift+Enter for a new line{text.length > 480 ? ` · ${600 - text.length} characters left` : ''}</p>
+        <p className="ps-ai-foot">ayna reads only the totals on this dashboard, never individual shoppers. Double-check important numbers on the page.</p>
       </aside>
     </>
   );
