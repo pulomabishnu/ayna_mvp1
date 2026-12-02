@@ -380,3 +380,8 @@
 /* Brief: bottom line up front. */
 .ps .ps-brief-sum { background: #e9f0f6; border-radius: 12px; padding: 12px 16px; border: 0; }
 .ps .ps-brief-sum ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+/* Accessibility: skip link (WCAG 2.4.1), visible only when focused. */
+.ps .ps-skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: #3e2723; color: #ffedac; padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.ps .ps-skip:focus { top: 12px; }
+/* Numbers line up in columns (tabular figures). */
+.ps .ps-table td, .ps .ps-num, .ps .ps-bars-val, .ps .ps-hbar-val, .ps .ps-kpi-den { font-variant-numeric: tabular-nums; }
