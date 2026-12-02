@@ -849,7 +849,13 @@ export function Reports({ data, b, onExport }) {
       </div>
       <section className="ps-card ps-card--pink" aria-labelledby="rp-limits">
         <CardHead id="rp-limits" icon="alert" title="What this is not" />
-        <p>Not market share, demand, sales, clinical superiority or legal certification, and not a promise of placement. No consumer health data, answers, conversations or wearable data feed this page. The one real-world signal is anonymous product activity from the ayna app (how many people saw, opened or clicked each product), shown separately and never used in rankings. Every conclusion shows its scope and date.</p>
+        <ul className="ps-not-list">
+          <li>Not market share, demand or sales.</li>
+          <li>Not a clinical claim, a legal certification or a promise of placement.</li>
+          <li>No shopper’s health answers, conversations or wearable data are used here.</li>
+          <li>Real activity is anonymous counts of people who saw, opened or clicked each product. It is shown on its own and never used in rankings.</li>
+          <li>Every number shows its scope and date.</li>
+        </ul>
         <p className="ps-small">Viewing {b.displayName || b.brand}. Evidence statuses are drafts from an AI-assisted research pass until a reviewer signs them off.</p>
       </section>
     </>
