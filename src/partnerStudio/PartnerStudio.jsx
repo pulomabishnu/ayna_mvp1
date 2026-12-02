@@ -219,6 +219,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
     }
     window.history.replaceState(null, '', url);
   }, [brand, view, asBrand, filters]);
+  // Each page gets its own browser tab title (WCAG 2.4.2), so tabs and history say where you are.
+  useEffect(() => { document.title = `${TITLE_OF[view] || 'Partner Studio'}${brand ? ` · ${brand}` : ''} · ayna Partner Studio`; }, [view, brand]);
 
   const [editFocus, setEditFocus] = useState(null);
   const go = useCallback((v0, opts) => { const v = ALIAS[v0] || v0; setEditFocus(v === 'edit' && opts?.sku ? opts : null); setView(v); track('partner_studio_module_viewed', { module: v }); window.scrollTo?.(0, 0); }, []);
@@ -286,6 +288,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   return (
     <AnalyzeContext.Provider value={analyze}>
     <div className="ps">
+      <a className="ps-skip" href="#main">Skip to main content</a>
       <aside className="ps-side" aria-label="Partner Studio">
         <div className="ps-logo"><b>ayna</b><span>Partner Studio</span></div>
         <div className="ps-brandpick">
