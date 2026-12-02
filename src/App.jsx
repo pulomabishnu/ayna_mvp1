@@ -188,7 +188,8 @@ import { webHomeView } from './mobile/utils/navTab.js';
 // Keep the ?homestyle=a|b preview pick before the router rewrites the address (Today loads lazily).
 readHomeLook();
 import NewAccountStart from './components/NewAccountStart';
-import { markOAuthSource, takeOAuthSource, shouldOfferEcosystemStart } from './utils/oauthNewAccount';
+import { markOAuthSource, takeOAuthSource, peekOAuthSource, isUnknownOAuthSignIn, shouldOfferEcosystemStart } from './utils/oauthNewAccount';
+import { rememberAuthReturnPath, takeAuthReturnPath } from './utils/authReturnPath';
 import EcosystemViewTabs from './components/EcosystemViewTabs';
 import { clearPersonalStorage } from './utils/clearPersonalStorage';
 import { syncUserData } from './health/userDataSync.js';
@@ -889,6 +890,12 @@ function App() {
   const [pendingAction, setPendingAction] = useState(null);
   // Ref mirrors pendingAction so onAuthStateChange (async callback) can read it synchronously
   const pendingActionRef = useRef(null);
+  // The page a Google/Apple sign-in started from (src/utils/authReturnPath.js).
+  const authReturnPathRef = useRef(null);
+  // Open a page by its path, the same way the back button does (the popstate handler maps path to view).
+  const goToPath = (path) => {
+    try { window.history.replaceState(null, '', path); window.dispatchEvent(new PopStateEvent('popstate', { state: null })); } catch { setCurrentView('welcome', { replace: true }); }
+  };
   const [pendingQuizResults, setPendingQuizResults] = useState(null);
   const [showHealthProfileUpdateNotice, setShowHealthProfileUpdateNotice] = useState(false);
 
@@ -1021,6 +1028,8 @@ function App() {
 
       sessionStorage.removeItem('ayna_pending_auth_action');
     } catch { /* ignore */ }
+    // The page she signed in from (Google/Apple leave the site). Only the callback uses it.
+    if (window.location.pathname === '/auth/callback') { const back = takeAuthReturnPath(); if (back) authReturnPathRef.current = back; }
   }, []);
 
   React.useEffect(() => {
@@ -1078,6 +1087,9 @@ function App() {
       if (rawSession && !session) { setShowAuthModal(true); return; }
       // A different account (or none) must never reuse the previous account's cached intake.
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') forgetSharedIntake();
+      // Dec 2: an unknown Google/Apple account from a Sign in form is not let in. The
+      // callback page removes it and says so; nothing here runs for it meanwhile.
+      if (session?.user && window.location.pathname === '/auth/callback' && isUnknownOAuthSignIn({ user: session.user, source: peekOAuthSource() })) return;
       if (session) {
         setUser(session.user);
         setUserSession(session);
@@ -1372,7 +1384,13 @@ function App() {
           if (result?.synced === false) reportSaveFailure('Could not save your ecosystem', new Error('The server did not accept the product update.'));
         }).catch(e => reportSaveFailure('Could not save your ecosystem', e));
       }
-      setCurrentView('ecosystem');
+      // Nov 9: she just watched her Wrapped before making the account (quiz > See my results >
+      // Wrapped > Save), so don't play it again; open her matches. The flag survives Google/Apple
+      // sign-in leaving the page.
+      let watched = false;
+      try { watched = window.sessionStorage.getItem('ayna_guest_wrapped_watched') === '1'; window.sessionStorage.removeItem('ayna_guest_wrapped_watched'); } catch { /* storage blocked */ }
+      // Started from /free-product: back there (closing Wrapped does the same when it plays).
+      setCurrentView(watched && takeReturnToFreeProduct() ? 'free-product' : 'ecosystem');
       // Persist the RAW intake, not the legacy wrapper. `pendingQuizResults` is
       // already the output of mapIntakeToLegacyQuizProfile(), so saving it stored
       // the wrong shape in health_intakes.profile, and on the next load
@@ -1384,11 +1402,6 @@ function App() {
       const rawIntake = pendingQuizResults?.fullHealthIntake || pendingQuizResults;
       saveHealthIntakeForCurrentUser(rawIntake).catch(e => reportSaveFailure('Could not save your health profile', e));
       setPendingQuizResults(null);
-      // Nov 9: she just watched her Wrapped before making the account (quiz > See my results >
-      // Wrapped > Save), so don't play it again; open her matches. The flag survives Google/Apple
-      // sign-in leaving the page.
-      let watched = false;
-      try { watched = window.sessionStorage.getItem('ayna_guest_wrapped_watched') === '1'; window.sessionStorage.removeItem('ayna_guest_wrapped_watched'); } catch { /* storage blocked */ }
       if (!watched) setShowWrapped(true);
     } else if (pendingAction === 'browse' || pendingAction === 'personalize') {
       handleViewDiscovery('');
@@ -3183,12 +3196,36 @@ function App() {
           </Suspense>
         )}
         {currentView === 'auth-callback' && (
-          <AuthCallback onAuthenticated={(user) => {
-            // Navigation is handled by the restored pendingAction effect so
-            // Google OAuth follows the same post-login path as email/password.
-            setUser(user);
-            if (!pendingActionRef.current) setCurrentView('welcome', { replace: true });
-          }} />
+          <AuthCallback
+            onAuthenticated={(user) => {
+              // Navigation is handled by the restored pendingAction effect so
+              // Google OAuth follows the same post-login path as email/password.
+              setUser(user);
+              identifyAccount(posthog, getSupabaseClient(), user).catch(() => {}).finally(() => tagInternalUserIfNeeded(posthog));
+              // The sign-in event usually lands first and the pending action has already opened her page
+              // (e.g. /free-product). Don't send her anywhere else then: this used to replace it with Home
+              // (Dec 2: "it takes me to the home page").
+              if (currentViewRef.current !== 'auth-callback') { authReturnPathRef.current = null; return; }
+              // No page-specific action (header Log in, a gated page): back to the page she was on.
+              const back = authReturnPathRef.current; authReturnPathRef.current = null;
+              const action = pendingActionRef.current;
+              if (!action || action === 'stay' || action === 'login') {
+                if (back && action !== 'login') goToPath(back);
+                else setCurrentView('welcome', { replace: true });
+              }
+            }}
+            onStartQuiz={() => {
+              const action = pendingActionRef.current;
+              if (action === 'free-product' || action === 'free-product-reward') markReturnToFreeProduct();
+              setPendingAction(null); pendingActionRef.current = null; authReturnPathRef.current = null;
+              setQuizResume(false); setQuizRun((n) => n + 1); setCurrentView('quiz', { replace: true });
+            }}
+            onSignInAgain={() => {
+              const back = authReturnPathRef.current;
+              if (back) goToPath(back); else setCurrentView('welcome', { replace: true });
+              setShowAuthModal(true);
+            }}
+          />
         )}
         {currentView === 'auth-confirm' && (
           <AuthConfirm onAuthenticated={(user) => {
@@ -3382,7 +3419,7 @@ function App() {
             view={currentView}
             onAuthenticated={(authenticatedUser, session) => { if (!authenticatedUser) return; setUser(authenticatedUser); if (session) setUserSession(session); setAuthLoading(false); }}
             onStartEcosystem={() => { setQuizResume(false); setQuizRun((n) => n + 1); setCurrentView('quiz'); }}
-            onBeforeOAuthRedirect={() => { markOAuthSource('signin'); }}
+            onBeforeOAuthRedirect={(opts) => { markOAuthSource(opts?.signup ? 'save' : 'signin'); rememberAuthReturnPath(); }}
           />
         )}
         {currentView === 'screenings' && !gatedPreview && (
@@ -3689,11 +3726,14 @@ function App() {
             firstName={pendingQuizResults?.firstName || guestPreview?.results?.firstName || quizResults?.firstName || ''}
             title={pendingAction === 'share-friend' ? 'Create your account' : ''}
             initialMode={pendingAction === 'share-friend' ? shareAuthMode : undefined}
-            onStartEcosystem={() => { setShowAuthModal(false); setPendingAction(null); pendingActionRef.current = null; setQuizResume(false); setQuizRun((n) => n + 1); setCurrentView('quiz'); }}
+            onStartEcosystem={() => { if (pendingAction === 'free-product' || pendingAction === 'free-product-reward') markReturnToFreeProduct(); setShowAuthModal(false); setPendingAction(null); pendingActionRef.current = null; setQuizResume(false); setQuizRun((n) => n + 1); setCurrentView('quiz'); }}
             context={pendingAction === 'quiz-complete' ? 'quiz' : pendingAction === 'browse' ? 'browse' : pendingAction === 'personalize' ? 'personalize' : pendingAction === 'login' || pendingAction === 'free-product' ? 'login' : pendingAction === 'saved' ? 'saved' : pendingAction === 'save-item' ? 'save-item' : pendingAction === 'ecosystem' ? 'ecosystem' : pendingAction === 'feature' ? 'feature' : undefined}
             feature={authFeature}
-            onBeforeOAuthRedirect={() => {
-              markOAuthSource(pendingAction === 'quiz-complete' ? 'save' : pendingAction === 'free-product' ? 'free-product' : 'signin');
+            onBeforeOAuthRedirect={(opts) => {
+              // A sign-up form (after the quiz, or Create account on a shared answer) may make an account;
+              // every other form is sign-in only (Dec 2: an unknown Google account is not created).
+              markOAuthSource(opts?.signup || pendingAction === 'quiz-complete' ? 'save' : pendingAction === 'free-product' || pendingAction === 'free-product-reward' ? 'free-product' : 'signin');
+              rememberAuthReturnPath();
               try {
                 if (pendingAction) sessionStorage.setItem('ayna_pending_auth_action', pendingAction);
                 if (pendingQuizResults) {

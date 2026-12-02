@@ -5,8 +5,8 @@
  *
  *  - right before the OAuth redirect, remember where it started:
  *      'save'   = the post-quiz save flow (expected to create an account)
- *      'free-product' = the free product page (a new account is expected:
- *                       she goes straight back to the campaign, not the quiz)
+ *      'free-product' = the free product page's sign-in (Dec 2: sign-in only,
+ *                       like any other form; new people start with the quiz)
  *      'signin' = any other sign-in form
  *  - after the return trip, once her saved data has loaded, a 'signin' that
  *    produced a brand-new, empty account gets a friendly
@@ -34,6 +34,30 @@ export function takeOAuthSource(now = Date.now()) {
     if (!parsed?.source || !(now - parsed.at < MAX_AGE_MS)) return null;
     return parsed.source;
   } catch { return null; }
+}
+
+/** Read without clearing (the auth callback checks it; App takes it later). */
+export function peekOAuthSource(now = Date.now()) {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+    if (!parsed?.source || !(now - parsed.at < MAX_AGE_MS)) return null;
+    return parsed.source;
+  } catch { return null; }
+}
+
+/**
+ * Dec 2 (founder): "Sign in with Google" must not make an account. A sign-in form
+ * (not the post-quiz save) that comes back with an account created by this very
+ * sign-in is an unknown account: the callback removes it and says so.
+ */
+export function isUnknownOAuthSignIn({ user, source, now = Date.now() } = {}) {
+  if (source !== 'signin' && source !== 'free-product') return false;
+  if (!user?.id || !isBrandNewAccount(user, now)) return false;
+  const created = Date.parse(user.created_at || '');
+  const lastIn = Date.parse(user.last_sign_in_at || user.created_at || '');
+  if (Number.isFinite(lastIn) && lastIn - created > 2 * 60 * 1000) return false;
+  const ids = Array.isArray(user.identities) ? user.identities : [];
+  return ids.length > 0 && ids.every((i) => i?.provider === 'google' || i?.provider === 'apple');
 }
 
 export function isBrandNewAccount(user, now = Date.now()) {
