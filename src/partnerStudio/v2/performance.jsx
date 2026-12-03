@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
 import { useSort } from './useSort.jsx';
 import { SearchReport } from './searchReport.jsx';
+import { chartNotes } from '../engine/benchmarks.js';
 import { DEF } from '../engine/definitions.js';
 import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
 import { PRESETS, rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE, isIsoDate } from '../engine/period.js';
@@ -34,7 +35,7 @@ function usePerf(fetcher, brand, range, on, ids = '') {
 
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };
 
-export function PerformancePage({ data, intel, fetcher, liveOn, onRange }) {
+export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }) {
   const [preset, setPreset] = useState('90d');
   const [custom, setCustom] = useState({ from: '', to: '' });
   const [compare, setCompare] = useState(false);
@@ -50,7 +51,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange }) {
   const rows = live ? own.map((p) => ({ id: p.id, name: p.name, saw: byId[p.id]?.saw ?? 0, opened: byId[p.id]?.opened ?? 0, store: byId[p.id]?.store ?? 0 })) : exportRows;
   const sorted = useSort(rows.map((r) => ({ ...r, short: shortName(r.name, brand), rate: safeRate(r.opened, r.saw).ok ? safeRate(r.opened, r.saw).value : null })), 'saw');
   const fmtWeek = (s) => { const d = new Date(`${s}T00:00:00Z`); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
-  const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ label: live.trend.unit === 'week' ? `Wk of ${fmtWeek(p.start)}` : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
+  const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ start: p.start, label: live.trend.unit === 'week' ? `Wk of ${fmtWeek(p.start)}` : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
   const t = live?.totals;
   const pt = before.data?.available ? before.data.totals : null;
   const change = (k) => { if (!compare || !t || !pt) return null; const c = safeChange(t[k], pt[k]); return c.ok ? `${c.pct > 0 ? '+' : ''}${c.pct}% vs previous period` : 'Too few shoppers to compare periods'; };
@@ -89,7 +90,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange }) {
 
       {trend.length ? (
         <Card title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
-          <TrendBars label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Saw your products', tone: 'sky' }, { key: 'opened', label: 'Opened one', tone: 'ink' }, { key: 'store', label: 'Went to your store', tone: 'pink' }]} />
+          <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Saw your products', tone: 'sky' }, { key: 'opened', label: 'Opened one', tone: 'ink' }, { key: 'store', label: 'Went to your store', tone: 'pink' }]} />
           <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
         </Card>
       ) : null}
