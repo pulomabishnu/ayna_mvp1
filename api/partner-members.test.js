@@ -25,7 +25,7 @@ vi.mock('@supabase/supabase-js', () => ({
         is: () => chain,
         insert: (row) => { inserted.push(row); return { select: async () => ({ data: [{ id: 'new', ...row }], error: null }) }; },
         update: (row) => { updated.push(row); return { eq: () => ({ is: async () => ({ error: null }) }) }; },
-        then: (resolve) => resolve({ data: ROWS.filter((r) => (!f.email || r.email === f.email) && (!f.brand || r.brand === f.brand)), error: null }),
+        then: (resolve) => { const data = ROWS.filter((r) => (!f.email || r.email === f.email) && (!f.brand || r.brand === f.brand)); return resolve({ data, count: data.length, error: null }); },
       };
       return chain;
     },
@@ -89,5 +89,19 @@ describe('partner members access', () => {
     const res = await call('PATCH', { body: { id: 'r1' } });
     expect(res.statusCode).toBe(200);
     expect(updated[0].revoked_at).toBeTruthy();
+  });
+});
+
+describe('3-person plan limit', () => {
+  it('refuses a fourth person on one brand and saves nothing', async () => {
+    ROWS.push({ id: 'r2', email: 'b@example.com', brand: 'Demo Brand', role: 'member', revoked_at: null }, { id: 'r3', email: 'c@example.com', brand: 'Demo Brand', role: 'member', revoked_at: null });
+    try {
+      const res = await call('POST', { body: { email: 'd@example.com', brand: 'Demo Brand', role: 'member' } });
+      expect(res.statusCode).toBe(409);
+      expect(res.body).toEqual({ error: 'seat_limit', limit: 3 });
+      expect(inserted).toEqual([]);
+      const ok = await call('POST', { body: { email: 'd@example.com', brand: 'Lava', role: 'member' } });
+      expect(ok.statusCode).toBe(201);
+    } finally { ROWS.splice(1); }
   });
 });
