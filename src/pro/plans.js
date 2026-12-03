@@ -1,30 +1,31 @@
 import { PRO_FEATURES } from './features.js';
 import { FEATURE_ALIAS } from './paywall.js';
 
-// Early Access prices: the same values as api/_pro.js PRO_PLANS (499/899 and 4500/9000 cents).
-const MONTHLY_PRICE = '$4.99';
-const MONTHLY_REGULAR = '$8.99';
-const ANNUAL_PRICE = '$45';
-const ANNUAL_REGULAR = '$90';
-const ANNUAL_PER_MONTH = '$3.75'; // $45 / 12
-export const PAID_TERM_STARTS = 'Feb 1, 2027';
+// Nov 28 (founder: "keep pricing exact same as app"): the website sells the app's plans and trial.
+// The same values as api/_pro.js PRO_PRICES (8999 and 899 cents) and the App Store prices.
+export const TRIAL_DAYS = 14;
+const YEAR = 89.99, MONTH = 8.99;
+// Same rounding as the app's "Save N%" (src/pro/appleIap.js yearlySaving): $89.99 vs 12 x $8.99 = $107.88.
+export const YEARLY_SAVING = Math.floor((1 - YEAR / (MONTH * 12)) * 100);
 
-// Founder clarification (Nov 6): full launch in January 2027; Early Access is included through January 31.
-// The purchased subscription term starts February 1, 2027, after launch month.
-export const EARLY_ACCESS_LINE = 'Subscribe now and Pro unlocks immediately. ayna fully launches in January 2027, and your Early Access continues through January 31. Your purchased month or year begins February 1, 2027. After that paid term, your plan renews at the regular rate unless you cancel.';
-
-// Yearly is chosen first and marked: $45 today vs $4.99 + 11 x $8.99 = $103.88 for a
-// first year paid monthly, and $90/year regular vs 12 x $8.99 = $107.88. 50% off is $45 of $90.
 export const PLANS = [
-  { id: 'year', label: 'Yearly', price: ANNUAL_PRICE, regular: ANNUAL_REGULAR, per: 'year', best: true,
-    badge: '50% off', sub: `${ANNUAL_PER_MONTH}/month`,
-    renew: `First renewal February 1, 2028 at ${ANNUAL_REGULAR}/year, then yearly. Cancel before renewal.`,
-    terms: `Your purchased year begins February 1, 2027, and renews February 1, 2028 at ${ANNUAL_REGULAR}/year unless canceled.` },
-  { id: 'month', label: 'Monthly', price: MONTHLY_PRICE, regular: MONTHLY_REGULAR, per: 'month',
-    sub: 'first month',
-    renew: `First renewal March 1, 2027 at ${MONTHLY_REGULAR}/month, then monthly. Cancel before renewal.`,
-    terms: `Your purchased month begins February 1, 2027, and renews March 1, 2027 at ${MONTHLY_REGULAR}/month unless canceled.` },
+  { id: 'year', label: 'Yearly', price: '$89.99', per: 'year', best: true,
+    badge: `Save ${YEARLY_SAVING}%`, sub: `$${(YEAR / 12).toFixed(2)}/month`,
+    renew: 'Then $89.99 every year until you cancel.',
+    terms: `${TRIAL_DAYS} days free, then $89.99/year. Renews automatically unless you cancel before the trial ends.` },
+  { id: 'month', label: 'Monthly', price: '$8.99', per: 'month',
+    sub: 'billed monthly',
+    renew: 'Then $8.99 every month until you cancel.',
+    terms: `${TRIAL_DAYS} days free, then $8.99/month. Renews automatically unless you cancel before the trial ends.` },
 ];
+
+/** What she's charged, in the words on the button and under it. `trial` = her free trial is still unused. */
+export function planCopy(plan, trial) {
+  const p = PLANS.find((x) => x.id === plan) || PLANS[0];
+  return trial
+    ? { cta: `Start ${TRIAL_DAYS}-day free trial`, fine: `${TRIAL_DAYS} days free, then ${p.price}/${p.per}. Renews automatically unless you cancel before the trial ends. Cancel anytime on your ayna Pro page.` }
+    : { cta: `Subscribe · ${p.price}/${p.per}`, fine: `${p.price}/${p.per}, renews automatically. Cancel anytime on your ayna Pro page.` };
+}
 
 /** Short chip words for each Pro feature, in the founder's wording. */
 export const PRO_SHORT = {

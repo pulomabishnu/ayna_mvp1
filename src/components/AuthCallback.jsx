@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { getSupabaseClient, getWebGoogleOAuthClient } from '../utils/supabaseClient';
 import { flushPendingConsent } from '../utils/pendingConsent.js';
 import { restoreAfterSignIn, takeReturnTo } from '../utils/authReturn.js';
+import { peekOAuthSource, takeOAuthSource, isUnknownOAuthSignIn } from '../utils/oauthNewAccount.js';
 import { EdState } from './editorial/EdPage';
 
-export default function AuthCallback({ onAuthenticated }) {
+export default function AuthCallback({ onAuthenticated, onStartQuiz, onSignInAgain }) {
   const [status, setStatus] = useState('loading');
   const [errorMsg, setErrorMsg] = useState('');
+  const [unknownEmail, setUnknownEmail] = useState('');
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -79,10 +81,31 @@ export default function AuthCallback({ onAuthenticated }) {
         window.location.replace(mobileUrl.toString());
         return;
       }
+      // Dec 2 (founder): Sign in with Google/Apple never makes an account. If this sign-in
+      // just created one, remove it, sign out and say we couldn't find her account.
+      if (isUnknownOAuthSignIn({ user, source: peekOAuthSource() })) {
+        rejectUnknownAccount(user);
+        return;
+      }
       // Back to the page she signed in from, if the app would otherwise land on "/".
       const back = takeReturnTo();
       onAuthenticated(user);
       restoreAfterSignIn(back);
+    }
+
+    async function rejectUnknownAccount(user) {
+      let deleted = false;
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data?.session?.access_token;
+        const r = await fetch('/api/auth-unknown-account', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' });
+        deleted = r.ok && (await r.json())?.deleted === true;
+      } catch { /* fall through: she stays signed in, as before */ }
+      if (!deleted) { onAuthenticated(user); return; }
+      takeOAuthSource();
+      try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is gone either way */ }
+      setUnknownEmail(user.email || '');
+      setStatus('unknown');
     }
 
     // Web Google OAuth now uses an isolated PKCE client. Supabase returns a
@@ -200,6 +223,24 @@ export default function AuthCallback({ onAuthenticated }) {
     return (
       <EdState title="Your email is confirmed.">
         <p className="ed-lead">Your email has been confirmed. You can close this tab and sign in to ayna.</p>
+      </EdState>
+    );
+  }
+
+  if (status === 'unknown') {
+    return (
+      <EdState
+        title="We couldn't find your ayna account"
+        actions={<>
+          {onStartQuiz && <button type="button" className="ay-btn ay-btn--primary" onClick={onStartQuiz}>Take the quiz</button>}
+          {onSignInAgain && <button type="button" className="ay-btn ay-btn--secondary" onClick={onSignInAgain}>Try a different account</button>}
+        </>}
+      >
+        <p className="ed-lead">
+          {unknownEmail ? <>There's no ayna account for <b>{unknownEmail}</b>. </> : 'There\'s no ayna account for that Google account. '}
+          New to ayna? Take the free 1-minute quiz. You'll make your account when you save your matches.
+        </p>
+        <p className="ed-lead">Already have an account? Sign in with the email or Google account you used before.</p>
       </EdState>
     );
   }

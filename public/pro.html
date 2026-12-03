@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex,nofollow" />
   <meta name="color-scheme" content="light dark" />
-  <title>ayna Pro Early Access</title>
+  <title>ayna Pro</title>
   <link rel="preload" href="/fonts/ayna-display-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/pro-pay.css" />
   <link rel="stylesheet" href="/pro-density.css" />
@@ -23,11 +23,11 @@
   <main class="pro-page pro-wrap" aria-labelledby="pro-title">
     <section class="pro-hero">
       <div class="pro-pitch">
-        <span class="pro-sticker">Early Access · up to 50% off</span>
+        <span class="pro-sticker" data-trial-only>14 days free</span>
         <h1 id="pro-title">Get ayna <em>Pro</em></h1>
         <p class="pro-tagline">Free helps you find what fits. Pro learns with you.</p>
         <p class="pro-lede">Deeper personalization, connected health data, advanced insights and tracking, with fewer limits.</p>
-        <p class="pro-early">Subscribe now and Pro unlocks immediately. ayna fully launches in January 2027. Your Early Access continues through January 31, and your purchased subscription term begins February 1, 2027.</p>
+        <p class="pro-early">Try every Pro feature free for 14 days. Cancel before your trial ends and you pay nothing.</p>
       </div>
 
       <aside class="pro-buy" aria-label="Choose your plan">
@@ -40,23 +40,23 @@
             <section id="pro-plans" class="pro-plans">
               <div class="pro-plan-grid" role="radiogroup" aria-label="Choose a plan">
                 <button id="pro-year" class="pro-plan is-on" type="button" role="radio" aria-checked="true" data-plan="year">
-                  <span class="pro-best">50% off</span>
+                  <span class="pro-best">Save 16%</span>
                   <span class="pro-plan-top"><span class="pro-dot" aria-hidden="true"></span><span class="pro-plan-label">Yearly</span></span>
-                  <span class="pro-amount"><strong data-price="year">$45</strong><del><span class="pro-sr">Regular price </span>$90</del></span>
-                  <span class="pro-plan-sub">$3.75/month</span>
+                  <span class="pro-amount"><strong data-price="year">$89.99</strong></span>
+                  <span class="pro-plan-sub">$7.50/month</span>
                 </button>
                 <button id="pro-month" class="pro-plan" type="button" role="radio" aria-checked="false" data-plan="month">
                   <span class="pro-plan-top"><span class="pro-dot" aria-hidden="true"></span><span class="pro-plan-label">Monthly</span></span>
-                  <span class="pro-amount"><strong data-price="month">$4.99</strong><del><span class="pro-sr">Regular price </span>$8.99</del></span>
-                  <span class="pro-plan-sub">first month</span>
+                  <span class="pro-amount"><strong data-price="month">$8.99</strong></span>
+                  <span class="pro-plan-sub">billed monthly</span>
                 </button>
               </div>
-              <button id="pro-continue" class="pro-cta" type="button">Get ayna Pro · $45</button>
+              <button id="pro-continue" class="pro-cta" type="button">Start 14-day free trial</button>
               <p class="pro-trust"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6ZM9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Secure checkout with Stripe. Cancel anytime.</p>
-              <ol class="pro-when" aria-label="How Early Access works">
-                <li><b>Today</b><span id="pro-when-today">Pay $45. Pro unlocks right away.</span></li>
-                <li><b>Feb 1, 2027</b><span id="pro-when-start">Your purchased year starts. Early Access through January is included.</span></li>
-                <li><b>After that</b><span id="pro-renew" data-month="First renewal March 1, 2027 at $8.99/month, then monthly. Cancel before renewal." data-year="First renewal February 1, 2028 at $90/year, then yearly. Cancel before renewal.">First renewal February 1, 2028 at $90/year, then yearly. Cancel before renewal.</span></li>
+              <ol class="pro-when" aria-label="How the free trial works">
+                <li><b>Today</b><span id="pro-when-today">Pro unlocks. $0 today.</span></li>
+                <li><b>Day 14</b><span id="pro-when-start">Your trial ends and $89.99/year starts. Cancel before then and you pay nothing.</span></li>
+                <li><b>After that</b><span id="pro-renew" data-month="Renews at $8.99 every month until you cancel." data-year="Renews at $89.99 every year until you cancel.">Renews at $89.99 every year until you cancel.</span></li>
               </ol>
             </section>
           </div>
@@ -150,27 +150,26 @@
       </details>
 
       <details class="pro-more pro-more--major">
-        <summary><span><b>How billing works</b><small>Early Access, renewal and cancellation</small></span></summary>
+        <summary><span><b>How billing works</b><small>Free trial, renewal and cancellation</small></span></summary>
         <div class="pro-more-body">
-          <p>Subscribe now and Pro unlocks immediately. ayna launches fully in January 2027, and Early Access continues through January 31. Your purchased subscription term begins February 1, 2027, so January does not use up the month or year you bought.</p>
-          <p>Early Access is up to 50% off: $4.99 for your first month instead of $8.99, or $45 for your first year instead of $90.</p>
-          <p><b>Monthly.</b> Your purchased month runs February 1 through February 28, 2027; the first automatic renewal is March 1, 2027 at $8.99/month unless canceled before renewal.</p>
-          <p><b>Yearly.</b> Your purchased year starts February 1, 2027; the first automatic renewal is February 1, 2028 at $90/year unless canceled before renewal.</p>
+          <p>ayna Pro is $89.99 a year or $8.99 a month, the same as in the iPhone app.</p>
+          <p><b>Free trial.</b> New members get 14 days free. You add a card at checkout, but nothing is charged today. When the trial ends, your plan starts and is charged to that card unless you cancel before then. One free trial per account.</p>
+          <p><b>Renewal.</b> Your plan renews automatically every month or every year at the same price until you cancel.</p>
         </div>
       </details>
 
       <details class="pro-more pro-more--major">
         <summary><span><b>Can I cancel?</b><small>Yes, anytime</small></span></summary>
         <div class="pro-more-body">
-          <p>Yes. You can cancel automatic renewal anytime on this page. If you cancel, any access you already paid for remains through the end of that purchased period.</p>
+          <p>Yes, anytime on this page. Cancel during your free trial and you won't be charged. Cancel after that and you keep Pro through the end of the month or year you already paid for.</p>
         </div>
       </details>
     </section>
 
     <section id="pro-end" class="pro-end" aria-labelledby="pro-end-title">
       <h2 id="pro-end-title">Ready for more of <em>ayna</em>?</h2>
-      <p class="pro-trust">Early Access price today. Cancel anytime.</p>
-      <button id="pro-end-cta" class="pro-cta" type="button">Get ayna Pro · $45</button>
+      <p class="pro-trust">14 days free, then $89.99/year or $8.99/month. Cancel anytime.</p>
+      <button id="pro-end-cta" class="pro-cta" type="button">Start 14-day free trial</button>
     </section>
 
     <section id="pro-admin" class="pro-admin" hidden>

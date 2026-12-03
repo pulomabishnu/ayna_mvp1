@@ -135,8 +135,10 @@ export const VERIFIED_NOV14_PRODUCTS = [
     ],
     url: 'https://www.target.com/p/voltaren-diclofenac-sodium-topical-arthritis-pain-relief-gel-tube/-/A-82551487',
     image: 'https://target.scene7.com/is/image/Target/GUEST_ce75fc63-f284-46ac-aed6-0636f45f8360',
-    whereToBuy: ['Target'],
-    whereToBuyLinks: { Target: 'https://www.target.com/p/voltaren-diclofenac-sodium-topical-arthritis-pain-relief-gel-tube/-/A-82551487' },
+    whereToBuy: ['Target', 'Amazon'],
+    // Amazon added Dec 1 2026 (Ameera: Amazon link with ayna's affiliate tag). Listing matched by search title:
+    // "Voltaren Arthritis Pain Gel, Diclofenac Pain Relief Cream, 100 g" (single tube; the team sheet's ASIN was a 2-pack).
+    whereToBuyLinks: { Target: 'https://www.target.com/p/voltaren-diclofenac-sodium-topical-arthritis-pain-relief-gel-tube/-/A-82551487', Amazon: 'https://www.amazon.com/dp/B08H4KGW26?tag=aynahealth-20' },
     researchSources: [
       { url: 'https://ndclist.com/ndc/0067-8152/label', what: 'Drug Facts: active ingredient, uses, warnings and directions' },
       { url: 'https://www.target.com/p/voltaren-diclofenac-sodium-topical-arthritis-pain-relief-gel-tube/-/A-82551487', what: 'Price range by size ($15.69–$26.49) and FSA/HSA eligible, Nov 14 2026' },

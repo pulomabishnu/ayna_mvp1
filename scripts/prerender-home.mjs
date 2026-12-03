@@ -60,7 +60,10 @@ let page = fs.readFileSync(file, 'utf8');
 if (!page.includes('<div id="root">') || page.includes('data-ay-pre')) { console.warn('prerender-home: skipped (no #root, or already prerendered).'); process.exit(0); }
 // Before the loading dots (#ay-boot), which a guest on / no longer needs to see.
 page = page.replace('<div id="root">', () => `<div id="root"><div data-ay-pre>${html}</div>`);
-page = page.replace('</head>', () => '  <style>html:not(.ay-pre) [data-ay-pre]{display:none}html.ay-pre #ay-boot{display:none}</style>\n</head>');
+// Dec 1 (founder: "the website is still glitching while it loads"): the critical CSS doesn't cover the hero's
+// product rain, so on a slow connection it first drew as cream stripes with blank cards, then snapped into place
+// when the full stylesheet arrived. The rain now stays invisible until then (boot.js adds ay-css) and fades in.
+page = page.replace('</head>', () => '  <style>html:not(.ay-pre) [data-ay-pre]{display:none}html.ay-pre #ay-boot{display:none}html.ay-pre .wl-rain{transition:opacity .35s ease}html.ay-pre:not(.ay-css) .wl-rain{opacity:0}</style>\n</head>');
 
 // Critical CSS (beasties): the rules this landing uses go inline, before the stylesheet link so
 // the full stylesheet still wins in its own order. The full stylesheet (2 MB) then loads without

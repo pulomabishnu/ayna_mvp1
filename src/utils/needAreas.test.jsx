@@ -22,6 +22,6 @@ describe('Save sheet areas', () => {
   it('app sign-up shows no picks summary and no categories', () => {
     const html = renderToStaticMarkup(<SigninScreen mode="signup" myProducts={[{ id: 'd-visana', name: 'Visana Health', category: 'telehealth', type: 'digital' }]} saveAreas={needAreaLabels(PERSONA, getSelectedNeeds)} />);
     expect(html).not.toMatch(/pick ·|Virtual care/);
-    expect(html).toContain('Start my free 14-day ayna Pro trial');
+    expect(html).toContain('Show me ayna Pro.');
   });
 });

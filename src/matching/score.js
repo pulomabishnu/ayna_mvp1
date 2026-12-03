@@ -234,6 +234,9 @@ const HERB_SENSITIVE = new Set(['ssri', 'snri', 'ndri', 'antidepressant', 'benzo
 export const OTC_LABEL_ASK_PHARMACIST = {
   'p-advil-ibuprofen-200': 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89',
   'p-aleve-naproxen-220': 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=46e7b298-9e19-49b6-be71-e4fdcb09a5d4',
+  // Voltaren Arthritis Pain gel label (openFDA set 30a94282, read Dec 1 2026): "Ask a doctor or pharmacist
+  // before use if you are ... taking any other drug".
+  'p-voltaren-arthritis-pain-gel': 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30a94282-0892-442a-aa10-6525cbd4fe88',
 };
 // Routes where a medicine interaction matters (swallowed, absorbed inside).
 function systemicRoute(pp, hormoneActive) {

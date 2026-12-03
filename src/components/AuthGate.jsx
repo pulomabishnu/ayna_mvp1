@@ -460,7 +460,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
       } else {
         stashPendingSignupMeta(null);
       }
-      if (onBeforeOAuthRedirect) onBeforeOAuthRedirect();
+      if (onBeforeOAuthRedirect) onBeforeOAuthRedirect({ signup: isSignup });
       trackAuth(isSignup ? AUTH_EVENTS.SIGNUP_STARTED : AUTH_EVENTS.LOGIN_STARTED, { method: 'google', surface: 'web', mode: isSignup ? 'signup' : 'signin' });
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -498,7 +498,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
       } else {
         stashPendingSignupMeta(null);
       }
-      if (onBeforeOAuthRedirect) onBeforeOAuthRedirect();
+      if (onBeforeOAuthRedirect) onBeforeOAuthRedirect({ signup: isSignup });
       trackAuth(isSignup ? AUTH_EVENTS.SIGNUP_STARTED : AUTH_EVENTS.LOGIN_STARTED, { method: 'apple', surface: 'web', mode: isSignup ? 'signup' : 'signin' });
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'apple',

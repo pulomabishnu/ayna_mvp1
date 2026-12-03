@@ -117,7 +117,8 @@ window.setTimeout(function ayBootSlow() {
 (function () {
   var l = document.querySelector('link[data-ay-css]');
   if (!l) return;
-  var on = function () { l.media = 'all'; };
+  // ay-css: the full stylesheet is in, so the hero's product rain can show (prerender-home.mjs hides it until then).
+  var on = function () { l.media = 'all'; document.documentElement.className += ' ay-css'; };
   if (!/\bay-pre\b/.test(document.documentElement.className)) { on(); return; }
   if (l.sheet) on(); else { l.addEventListener('load', on); l.addEventListener('error', on); }
 })();

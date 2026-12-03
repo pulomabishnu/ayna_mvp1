@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { FREE_FEATURES, PRO_FEATURES } from './features.js';
 import { RESUME_KEY, RESUME_MAX_AGE_MS, marqueeLength, peekProResume, roundedPerimeter, proFeatureName, proLimitFeature, registerProPaywallHost, resumeStep, saveProResume } from './paywall.js';
 import ProLock from '../components/ProLock.jsx';
-import { PLANS, PRO_GROUPS, proGroups, PAID_TERM_STARTS, EARLY_ACCESS_LINE } from './plans.js';
+import { PLANS, PRO_GROUPS, proGroups } from './plans.js';
 
 const proPage = readFileSync(new URL('../../public/pro.html', import.meta.url), 'utf8');
 const proApi = readFileSync(new URL('../../api/pro.js', import.meta.url), 'utf8');
@@ -67,9 +67,9 @@ describe('limits reach the paywall instead of a dead end', () => {
 });
 
 describe('the sheet and /pro only promise what is real', () => {
-  it('keeps Early Access prices and picks Yearly first', () => {
-    expect(PLANS[0]).toMatchObject({ id: 'year', price: '$45', regular: '$90' });
-    expect(PLANS[1]).toMatchObject({ id: 'month', price: '$4.99', regular: '$8.99' });
+  it('uses the app\'s prices and picks Yearly first (Nov 28)', () => {
+    expect(PLANS[0]).toMatchObject({ id: 'year', price: '$89.99', badge: 'Save 16%' });
+    expect(PLANS[1]).toMatchObject({ id: 'month', price: '$8.99' });
   });
   it('groups every Pro feature once, marks the tapped one, and tags evolving ones as growing', () => {
     const ids = PRO_GROUPS.flatMap((g) => g.items).sort();
@@ -84,18 +84,13 @@ describe('the sheet and /pro only promise what is real', () => {
       'Deeper, more detailed personalized insights', 'Advanced tracking + trend insights', 'No connected health data', 'Recommendation explanations']) expect(proPage).toContain(row);
     for (const free of FREE_FEATURES) expect(proPage).toContain(free);
     expect(proPage).toContain('Free helps you find what fits. Pro learns with you.');
-    expect(proPage).toContain('February 1, 2027');
-    expect(proPage).toContain('January 31');
-    expect(proPage).not.toContain('December 31, 2026');
-    expect(proPage).not.toContain('January 2027, then renews');
-    expect(PAID_TERM_STARTS).toBe('Feb 1, 2027');
-    expect(EARLY_ACCESS_LINE).toContain('January 31');
-    expect(proPage).toContain('$45');
-    expect(proPage).toContain('$4.99');
+    expect(proPage).toContain('$89.99');
+    expect(proPage).toContain('$8.99');
+    expect(proPage).toContain('14 days free');
     expect(proPage).not.toMatch(/\u2014/);
   });
   it('keeps the purchase decision visible and secondary detail behind disclosures', () => {
-    expect(proPage).toContain('Get ayna Pro · $45');
+    expect(proPage).toContain('Start 14-day free trial');
     expect(proPage).toContain('<summary>See everything included</summary>');
     expect(proPage).toContain('Compare Free and Pro');
     expect(proPage).toContain('What stays free');

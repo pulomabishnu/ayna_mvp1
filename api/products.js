@@ -88,6 +88,20 @@ export function isPublishable(row) {
   return Boolean(row.discovery_meta?.humanReviewedAt);
 }
 
+// Supabase (PostgREST) returns at most 1,000 rows per request. The catalog passed 1,000 active
+// rows on Dec 1 2026 (1,207), and everything after id ~p-sl... silently dropped off the site and
+// the app, so read it in pages. The inactive-id list (1,279 rows) had the same cut-off.
+export const PAGE_SIZE = 1000;
+export async function readAllRows(buildQuery) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await buildQuery().range(from, from + PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE_SIZE) return { data: rows, error: null };
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   // Nov 14: the iPhone app (origin capacitor://localhost) reads the public catalog too, like /api/pro.
@@ -103,11 +117,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { data, error } = await client
+    const { data, error } = await readAllRows(() => client
       .from('product_catalog')
       .select('*')
       .eq('is_active', true)
-      .order('id', { ascending: true });
+      .order('id', { ascending: true }));
 
     if (error) throw new Error(error.message);
 
@@ -116,7 +130,7 @@ export default async function handler(req, res) {
     // bundled entry keeps showing. Ids only; a failure here never blocks the catalog.
     let inactiveIds = [];
     try {
-      const off = await client.from('product_catalog').select('id').eq('is_active', false);
+      const off = await readAllRows(() => client.from('product_catalog').select('id').eq('is_active', false).order('id', { ascending: true }));
       inactiveIds = (off.data || []).map((r) => r.id).filter(Boolean);
     } catch { /* ids are optional */ }
 

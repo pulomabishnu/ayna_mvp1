@@ -3,6 +3,16 @@ import Stripe from 'stripe';
 import { getServiceClient } from './_usageLimit.js';
 
 export const PRO_FLOW = 'ayna_pro_early_access_v1';
+// Nov 28 (founder: "keep pricing exact same as app"): the website sells the app's plans and trial.
+// $89.99/year or $8.99/month, a 14-day free trial with a card on file that renews unless canceled.
+// Early Access buyers (PRO_FLOW) keep their prepaid terms and renewal prices.
+export const PRO_FLOW_V2 = 'ayna_pro_v2';
+export const PRO_FLOWS = [PRO_FLOW, PRO_FLOW_V2];
+export const PRO_TRIAL_DAYS = 14;
+export const PRO_PRICES = {
+  month: { amount: 899, interval: 'month' },
+  year: { amount: 8999, interval: 'year' },
+};
 // The January 2027 FULL LAUNCH is separate from the prepaid subscription term.
 // The database field is historically called pro_launch.launch_at but functions
 // as the paid-term start in checkout. Fail closed if those drift apart.
@@ -38,8 +48,8 @@ export function proConfig() {
   const origin = new URL(process.env.SITE_URL || 'https://www.aynahealth.co');
   if (!['http:', 'https:'].includes(origin.protocol) || (origin.protocol !== 'https:' && origin.hostname !== 'localhost')) throw new Error('Invalid SITE_URL');
   const enabled = process.env.PRO_BILLING_ENABLED === '1' && process.env.PRO_CHECKOUT_ENABLED === '1';
+  // The Early Access coupon and renewal-price IDs are only needed for its legacy renewals, not to sell Pro.
   if (!key || !process.env.STRIPE_PRO_WEBHOOK_SECRET || !process.env.STRIPE_PRO_PRODUCT_ID ||
-      !Object.values(PRO_PLANS).every(p => process.env[p.couponEnv] && process.env[p.recurringEnv]) ||
       !['true', 'false'].includes(mode)) throw new Error('Pro billing is not configured');
   return { enabled, livemode: mode === 'true', key, origin: origin.origin,
     product: process.env.STRIPE_PRO_PRODUCT_ID, webhookSecret: process.env.STRIPE_PRO_WEBHOOK_SECRET };
@@ -111,7 +121,7 @@ async function invoiceIntent(stripe, invoiceId) {
 }
 export async function syncProSubscription(stripe, admin, subscriptionId) {
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
-  if (sub.metadata?.flow !== PRO_FLOW) return null;
+  if (!PRO_FLOWS.includes(sub.metadata?.flow)) return null;
   const userId = sub.metadata.user_id, plan = sub.metadata.plan;
   if (!uuid.test(userId || '') || !Object.hasOwn(PRO_PLANS, plan) || sub.livemode !== proConfig().livemode) throw new Error('Invalid Pro subscription');
   if (!await accountExists(admin, userId)) {
@@ -128,6 +138,15 @@ export async function syncProSubscription(stripe, admin, subscriptionId) {
 export async function fulfillProSession(stripe, admin, sessionId, paidAt) {
   const config = proConfig();
   const session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ['line_items.data.price'] });
+  if (session.metadata?.flow === PRO_FLOW_V2) {
+    // The app's plans: access comes from the subscription's invoices (fulfillProInvoice). Save the subscription now
+    // so the account shows it the moment she's back from checkout.
+    if (session.status === 'complete' && session.mode === 'subscription' && session.livemode === config.livemode &&
+        uuid.test(session.client_reference_id || '') && session.metadata.user_id === session.client_reference_id && session.subscription) {
+      await syncProSubscription(stripe, admin, objectId(session.subscription));
+    }
+    return;
+  }
   if (session.metadata?.flow !== PRO_FLOW) return;
   const plan = session.metadata.plan, userId = session.client_reference_id;
   if (session.mode !== 'subscription' || session.livemode !== config.livemode || !uuid.test(userId || '') ||
@@ -158,13 +177,47 @@ export async function fulfillProSession(stripe, admin, sessionId, paidAt) {
     price_id: upfront.price.id, livemode: config.livemode, subscription_id: sub.id,
     term_starts_at: session.metadata.launch_at, term_ends_at: new Date(Number(session.metadata.renew_at) * 1000).toISOString() });
 }
+/**
+ * The app's plans on the website (PRO_FLOW_V2). Every paid invoice grants its billing period: the $0 first invoice
+ * grants the 14-day trial, and each charge after it grants the month or year it paid for. Refunds and disputes
+ * revoke a period by its payment intent (pro_payment_revocations), the same as Early Access.
+ */
+async function fulfillV2Invoice(stripe, admin, invoice, sub, paidAt) {
+  const plan = sub.metadata.plan, price = PRO_PRICES[plan], config = proConfig();
+  if (!price) throw new Error('Invalid Pro plan');
+  const lines = await stripe.invoices.listLineItems(invoice.id, { limit: 100 });
+  const items = lines.data.filter(l => !l.parent?.subscription_item_details?.proration);
+  if (items.length !== 1) throw new Error('Invalid Pro invoice');
+  const line = items[0];
+  const priceId = line.pricing?.price_details?.price;
+  const bought = priceId ? await stripe.prices.retrieve(priceId) : null;
+  if (!bought || bought.product !== config.product || bought.currency !== 'usd' || bought.unit_amount !== price.amount ||
+      bought.recurring?.interval !== price.interval || bought.recurring?.interval_count !== 1 || bought.livemode !== config.livemode ||
+      line.quantity !== 1 || invoice.currency !== 'usd' || !line.period?.start || !line.period?.end) throw new Error('Invalid Pro invoice');
+  const trial = invoice.amount_paid === 0;
+  if (trial) {
+    // Only the first invoice of a subscription that really has a trial may be free.
+    if (invoice.billing_reason !== 'subscription_create' || !sub.trial_end || line.period.end > sub.trial_end + 60) throw new Error('Invalid Pro trial');
+    const { error } = await admin.from('pro_trials').upsert({ user_id: sub.metadata.user_id }, { onConflict: 'user_id', ignoreDuplicates: true });
+    if (error) throw new Error('Pro trial could not be saved');
+  } else if (line.amount !== price.amount) throw new Error('Invalid Pro invoice amount');
+  const intent = trial ? null : await invoiceIntent(stripe, invoice.id);
+  if (!trial && (intent?.latest_charge?.refunded || intent?.latest_charge?.disputed)) await revokeProPayment(admin, intent.id, 'refund', paidAt);
+  await saveGrant(admin, { session_id: invoice.id, payment_intent_id: intent?.id || `invoice_${invoice.id}`, user_id: sub.metadata.user_id,
+    subscription_id: sub.id, plan, paid_at: paidAt, price_id: bought.id, livemode: invoice.livemode,
+    term_starts_at: new Date(line.period.start * 1000).toISOString(), term_ends_at: new Date(line.period.end * 1000).toISOString() });
+}
+
 export async function fulfillProInvoice(stripe, admin, invoiceId, paidAt) {
   const invoice = await stripe.invoices.retrieve(invoiceId);
-  if (invoice.billing_reason !== 'subscription_cycle' || invoice.status !== 'paid' || invoice.livemode !== proConfig().livemode) return;
+  if (!['subscription_cycle', 'subscription_create'].includes(invoice.billing_reason) || invoice.status !== 'paid' || invoice.livemode !== proConfig().livemode) return;
   const subId = objectId(invoice.parent?.subscription_details?.subscription);
   if (!subId) return;
   const sub = await syncProSubscription(stripe, admin, subId);
   if (!sub) return;
+  if (sub.metadata.flow === PRO_FLOW_V2) return fulfillV2Invoice(stripe, admin, invoice, sub, paidAt);
+  // Early Access: its first invoice is granted from the checkout session (fulfillProSession).
+  if (invoice.billing_reason !== 'subscription_cycle') return;
   const plan = sub.metadata.plan, offer = PRO_PLANS[plan];
   const lines = await stripe.invoices.listLineItems(invoiceId, { limit: 100 });
   const line = lines.data.find(l => l.pricing?.price_details?.price === process.env[offer.recurringEnv] && !l.parent?.subscription_item_details?.proration);
