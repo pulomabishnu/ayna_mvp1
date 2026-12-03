@@ -10,6 +10,7 @@ import './disclosure.css';
 import './reports.css';
 import './clean.css';
 import './brand.css';
+import './v2.css';
 import PartnerStudio from './PartnerStudio.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><PartnerStudio /></React.StrictMode>);
