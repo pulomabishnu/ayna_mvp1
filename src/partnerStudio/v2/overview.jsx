@@ -1,0 +1,117 @@
+/* Overview: the brand's most important opportunities first, then edits, safety and what changed.
+   Valuable with zero traffic: everything above the activity strip comes from listings, product
+   pages and ayna's matching rules. Figma: "Brand Studio v2 (Dec 3)" / Overview. */
+import React, { useState } from 'react';
+import { PageHead, Fresh, Card, Stat, Opportunity, Note, EmptyState, InsightStrip, Journey, Insight } from './ui.jsx';
+import { overviewInsights, journey, journeyInsight, categoryStanding } from '../engine/benchmarks.js';
+import { DEF } from '../engine/definitions.js';
+import { milestones } from '../engine/milestones.js';
+import { REVIEW_LABEL } from '../useSubmissions.js';
+import { alertsFor } from '../engine/history.js';
+import { shortName, niceDate } from '../engine/intel.js';
+import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
+import { rangeLabel } from '../engine/period.js';
+
+const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
+const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 86400000); return Number.isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+
+export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, lastMsg, team, openProduct, onInterest, coverage }) {
+  const [interest, setInterest] = useState('');
+  const { own, headline, opportunities, evidence } = intel;
+  const brand = intel.brand;
+  const cats = [...new Set(own.map((p) => p.category))];
+  const alerts = alertsFor(data.history || [], brand, { categories: cats }).slice(0, 4);
+  const act = (o) => { onOpportunity?.(o); if (o.action?.view) go(o.action.view, { sku: o.action.sku, section: o.action.section }); };
+  const names = Object.fromEntries(own.map((p) => [p.id, shortName(p.name, brand)]));
+  const fallbackEng = own.reduce((a, p) => ({ seen: a.seen + (p.eng?.seen || 0), opened: a.opened + (p.eng?.opened || 0), detail: a.detail + (p.eng?.detail || 0), buy: a.buy + (p.eng?.buy || 0) }), { seen: 0, opened: 0, detail: 0, buy: 0 });
+  const insights = overviewInsights({ intel, catalog: data.catalog || [], brand });
+  const openInsight = (it) => { if (it.action?.product) openProduct?.(it.action.product); else if (it.action?.view) go(it.action.view, { sku: it.action.sku, section: it.action.section }); };
+  // The export counts list appearances only from Oct 28 (opens from Aug 29), so no rate between them.
+  const steps = journey(perf?.available ? { seen: perf.totals.saw, opened: perf.totals.opened, detail: 0, buy: perf.totals.store } : fallbackEng, { seenSince: perf?.available ? null : 'Oct 28' });
+  const standing = categoryStanding(data.catalog || [], brand)[0];
+  const traffic = data.traffic;
+  const ms = milestones({ intel, catalog: data.catalog || [], edits: edits || [] });
+
+  if (!own.length) return <EmptyState title="No products listed yet">When your products are on ayna, this page shows how ayna sees them and what to fix first.</EmptyState>;
+
+  return (
+    <div className="bs-page">
+      <PageHead title="Overview" sub={`Your top fixes and how your ${own.length === 1 ? 'product is' : `${own.length} products are`} doing.`} right={<Fresh tone="static">Listings and rules checked {data.run?.createdAt ? niceDate(data.run.createdAt) : 'recently'}</Fresh>} />
+
+      <InsightStrip items={insights.map((it) => ({ ...it, action: it.action ? { ...it.action, label: it.id === 'fix' ? 'Fix it' : it.id === 'lead' ? 'Open product' : it.id === 'quality' ? 'See listing quality' : 'See why' } : null }))} onOpen={openInsight} />
+
+      <div className="bs-row3">
+        <Stat label="Can be recommended to every shopper" value={`${headline.fullReach} of ${headline.products}`} caption={headline.fullReach === headline.products ? 'Nothing is holding any product back.' : `${headline.products - headline.fullReach} ${headline.products - headline.fullReach === 1 ? 'has' : 'have'} limited reach. See Matching for why.`} tone={headline.fullReach < headline.products ? 'attn' : undefined} onClick={() => go('matching', { section: 'fixes' })} cta="See what holds them back" def="Products ayna's matching rules can show to every shopper, out of your products listed on ayna. A product loses reach when a safety rule (an allergy, pregnancy, a missing fact) keeps it from some shoppers. Checked against today's listings." />
+        {evidence.researched ? (
+          <Stat label="Claims citing a study of the product" value={`${headline.productStudy} of ${headline.claims}`} caption={headline.ingredientStudy ? `${headline.ingredientStudy} cite ingredient research. The rest cite nothing or an unnamed source.` : 'None cite ingredient research either.'} onClick={() => go('evidence', { section: 'documents' })} cta="See every claim" def="Claims on your product pages that cite a published study of that exact product, out of every claim ayna found on those pages. Ingredient research and unnamed sources are counted separately." />
+        ) : (
+          <Stat label="Claim research" value="Not yet" caption="Your product pages are queued for research. It appears on Evidence & claims." onClick={() => go('evidence', { section: 'documents' })} />
+        )}
+        <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence', { section: 'documents' })} cta="Compare with your pages" def="Facts where your product page and ayna's listing say different things (for example, fragrance or latex). ayna's listing is what matching uses, so a disagreement can hide a product from shoppers." />
+      </div>
+
+      <div className="bs-split">
+        <section className="bs-col" aria-labelledby="ops-h">
+          <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
+          {opportunities.length ? opportunities.map((o, i) => <Opportunity key={o.id} o={o} names={names} open={i === 0} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
+        </section>
+        <aside className="bs-side" aria-label="Updates">
+          {lastMsg !== undefined ? (
+            <Card className="bs-msgcard" title={team ? 'Latest message' : 'Messages with ayna'} right={<button type="button" className="bs-link" onClick={() => go('messages')}>{lastMsg?.count ? 'Open thread' : 'Start'}</button>}>
+              {lastMsg == null ? <p className="bs-muted">Loading…</p> : lastMsg.count ? (
+                <blockquote>{String(lastMsg.body).slice(0, 160)}{String(lastMsg.body).length > 160 ? '…' : ''}<cite>{lastMsg.side === 'ayna' ? 'ayna team' : lastMsg.author} · {TOPIC_LABEL[lastMsg.topic] || 'Question'} · {ago(lastMsg.at)}</cite></blockquote>
+              ) : <p className="bs-muted">Message the ayna team: a question, feedback or a product update.</p>}
+            </Card>
+          ) : null}
+          {onInterest && !team ? (
+            <Card title="Coming soon: checkout on ayna" className="bs-soon">
+              <p className="bs-small">Shoppers buy your products without leaving ayna.</p>
+              {interest === 'sent' ? <p className="bs-small" role="status"><b>Thanks. The ayna team will be in touch.</b></p> : (
+                <button type="button" className="bs-btn is-ink" disabled={interest === 'busy'} onClick={async () => { setInterest('busy'); setInterest((await onInterest()) ? 'sent' : 'error'); }}>{interest === 'busy' ? 'Sending…' : 'I’m interested'}</button>
+              )}
+              {interest === 'error' ? <p className="bs-small" role="alert">Not sent. Try again.</p> : null}
+            </Card>
+          ) : null}
+          <Card title="Milestones" className="bs-ms">
+            {ms.next[0] ? (
+              <div className="bs-ms-next">
+                <p className="bs-small">Next: <b>{ms.next[0].title}</b></p>
+                <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ms.next[0].need} aria-valuenow={ms.next[0].have} aria-label={`${ms.next[0].have} of ${ms.next[0].need} ${ms.next[0].unit}`}><i style={{ width: `${Math.min(100, Math.round((ms.next[0].have / ms.next[0].need) * 100))}%` }} /></div>
+                <p className="bs-small">{ms.next[0].have} of {ms.next[0].need} {ms.next[0].unit}</p>
+              </div>
+            ) : null}
+            {ms.reached.length ? <ul className="bs-list is-plain">{ms.reached.slice(0, 3).map((m) => <li key={m.key}><span className="bs-ms-tick" aria-hidden="true">✓</span>{m.title}</li>)}</ul> : <p className="bs-muted">Your first milestone is {ms.next[0]?.title.toLowerCase() || 'on its way'}.</p>}
+          </Card>
+          <Card title="Your edits" right={<button type="button" className="bs-link" onClick={() => go('edit')}>Your products</button>}>
+            {edits == null ? <p className="bs-muted">Loading…</p> : edits.length ? (
+              <ul className="bs-list">{edits.slice(0, 4).map((e) => <li key={e.id}><span>{String(e.actionTitle || '').replace(/^(Product information update|Research summary request): /, '')}</span><span className={`bs-tag is-${e.status === 'done' ? 'sky' : e.status === 'in_review' ? 'butter' : 'neutral'}`}>{REVIEW_LABEL[e.status] || e.status}</span></li>)}</ul>
+            ) : <p className="bs-muted">No edits yet. Sent edits show here until they go live.</p>}
+          </Card>
+          <Card title="Safety and recalls" right={<button type="button" className="bs-link" onClick={() => go('recalls')}>Check now</button>}>
+            <p className="bs-muted">FDA recalls are checked live on Your products.</p>
+          </Card>
+          <Card title="What changed">
+            {alerts.length ? <ul className="bs-list is-plain">{alerts.map((a, i) => <li key={i}>{a.text}</li>)}</ul> : null}
+            {evidence.checked ? <p className="bs-small">{niceDate(evidence.checked)} · Claim research added for {evidence.researched} {evidence.researched === 1 ? 'product' : 'products'} ({evidence.review === 'reviewed' ? 'reviewed' : 'draft'}).</p> : null}
+            {!alerts.length ? <p className="bs-muted">Competitor price changes and new products show here.</p> : null}
+          </Card>
+        </aside>
+      </div>
+
+      <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>}>
+        {coverage?.kind === 'none' ? <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div> : <>
+          <Journey steps={steps} label="How shoppers moved from seeing your products to your store" />
+          <Insight>{journeyInsight(steps)}</Insight>
+        </>}
+        <div className="bs-standing-row">
+          {traffic ? <div className="bs-mini" title={DEF.traffic}><span>Everyone on ayna</span><b>{Number(traffic.people).toLocaleString('en-US')}</b><small className="bs-muted">visitors, {rangeLabel({ from: traffic.from, to: traffic.to })}</small></div> : null}
+          {standing ? <div className="bs-mini"><span>{standing.label}: your rank</span><b>{standing.rank ? `#${standing.rank} of ${standing.activeBrands}` : '–'}</b><small className="bs-muted">brands with product views</small></div> : null}
+          {standing ? <div className="bs-mini"><span>Your share of views</span><b>{standing.share != null ? `${Math.round(standing.share)}%` : '–'}</b><small className="bs-muted">of {standing.label.toLowerCase()}</small></div> : null}
+          {standing ? <div className="bs-mini"><span>Average competitor, {standing.label.toLowerCase()}</span><b>{standing.avg ?? '–'}</b><small className="bs-muted">product views vs your {standing.mine}</small></div> : null}
+        </div>
+        <p className="bs-small">Each count is different people, ayna team and bots excluded. Clicks to a store are not purchases. <button type="button" className="bs-link" onClick={() => go('performance', { section: 'trend' })}>See Performance</button> · <button type="button" className="bs-link" onClick={() => go('competitors')}>See your category</button></p>
+      </Card>
+      <Note>Real data only. No individual shopper is ever shown.</Note>
+    </div>
+  );
+}

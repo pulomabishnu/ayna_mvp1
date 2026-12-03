@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getSupabaseClient, getWebGoogleOAuthClient } from '../utils/supabaseClient';
 import { flushPendingConsent } from '../utils/pendingConsent.js';
+import { restoreAfterSignIn, takeReturnTo } from '../utils/authReturn.js';
 import { peekOAuthSource, takeOAuthSource, isUnknownOAuthSignIn } from '../utils/oauthNewAccount.js';
 import { EdState } from './editorial/EdPage';
 
@@ -86,7 +87,10 @@ export default function AuthCallback({ onAuthenticated, onStartQuiz, onSignInAga
         rejectUnknownAccount(user);
         return;
       }
+      // Back to the page she signed in from, if the app would otherwise land on "/".
+      const back = takeReturnTo();
       onAuthenticated(user);
+      restoreAfterSignIn(back);
     }
 
     async function rejectUnknownAccount(user) {

@@ -16,7 +16,7 @@ const PROCESSORS = [
 
 export default function PrivacyPolicy({ onBack, backLabel }) {
   return (
-    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 3, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           This policy explains how ayna handles personal information when you use www.aynahealth.co and related ayna services. ayna is a wellness, educational and product-discovery service, not a healthcare provider or emergency service. ayna accounts and account-only health features are for adults age 18 and older.
         </p>
@@ -97,6 +97,9 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
           <h2>7. Affiliate links and commercial relationships</h2>
           <p>
             Some Buy links are affiliate links. ayna may earn a commission when you make a qualifying purchase, at no additional cost to you. As an Amazon Associate, ayna earns from qualifying purchases. Clicking a retailer link takes you to that retailer, whose privacy practices and purchase terms then apply.
+          </p>
+          <p>
+            Brands listed on ayna can subscribe to Brand Studio, which shows them how ayna's matching rules treat their own listings and aggregate counts of shopper activity on their products (for example, how many people opened a product) and how many people searched each product type, never what anyone typed. Brands never see who you are, your answers or your health information. If you type an allergy or medicine ayna does not recognize, ayna counts only that word, without linking it to you; brands may see a reviewed word and its count only once at least 10 people typed it. See the <a href="/consumer-health-data">Consumer health data privacy notice</a>. A brand's subscription never changes your matches or their order.
           </p>
         </section>
 

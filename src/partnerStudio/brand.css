@@ -1,0 +1,588 @@
+/* Brand layer: matches aynahealth.co type and buttons, toned down for a work tool.
+   A soft butter page, cream cards, ayna Display headings (800, tight tracking), espresso
+   pill buttons with the pink offset, quiet tabs. Color is used for status, not decoration.
+   Loaded last. */
+
+.ps { background: #fbf1cf; }
+.ps-main { --ps-butter: #fff8dc; }
+
+/* Type: same heading family, weight and tracking as the website. */
+.ps .ps-top h1 { font-family: var(--ay-font-display); font-weight: 800; font-size: 40px; letter-spacing: -.03em; line-height: 1.05; }
+.ps .ps-top .ps-muted { font-size: 15px; }
+.ps .ps-section-h { font-family: var(--ay-font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+.ps .ps-panel-head h2, .ps .ps-tile-title { font-family: var(--ay-font-display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.ps .ps-kpi .ps-num, .ps .ps-bento .b-2 .ps-kpi .ps-num, .ps .ps-bento .b-hero .ps-num { font-family: var(--ay-font-display); font-weight: 800; letter-spacing: -.03em; }
+.ps .ps-next h2 { font-family: var(--ay-font-display); font-weight: 800; letter-spacing: -.02em; font-size: 24px; }
+
+/* Cards: cream on butter, soft edge, no heavy shadow (like the site's product tiles). */
+.ps .ps-card, .ps .ps-card--plain, .ps .ps-panel, .ps .ps-tile, .ps .ps-kpi { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); box-shadow: none; border-radius: 18px; }
+.ps .ps-filters, .ps .ps-main > .ps-filters { background: transparent; border: 0; box-shadow: none; padding: 0; }
+
+/* Buttons: espresso pill with the pink offset; secondary is an outlined pill. */
+.ps .ps-btn { border-radius: 999px; font-weight: 700; box-shadow: inset 0 0 0 1.5px #3e2723; border: 0; background: transparent; color: #3e2723; transition: transform .12s ease, box-shadow .12s ease; }
+.ps .ps-btn--ink { background: #3e2723; color: #ffedac; box-shadow: 0 3px 0 #f7badd; }
+.ps .ps-btn--ink:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 #f7badd; }
+.ps .ps-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.ps .ps-btn:focus-visible { outline: 2px solid #769ebe; outline-offset: 2px; }
+
+/* Section tabs: pills, selected is espresso (like the site's chips). */
+.ps .ps-subtabs { border-bottom: 0; gap: 6px; margin: 4px 0 18px; flex-wrap: wrap; }
+.ps .ps-subtab { border: 0; margin: 0; border-radius: 999px; padding: 7px 14px; box-shadow: none; color: rgba(62, 39, 35, .8); }
+.ps .ps-subtab:hover { background: rgba(62, 39, 35, .06); color: #3e2723; }
+.ps .ps-subtab[aria-selected="true"] { background: #3e2723; color: #ffedac; box-shadow: none; }
+
+/* Links that move to another page get the site's arrow. */
+.ps .ps-more-row .ps-link::after, .ps .ps-health .ps-link::after, .ps .ps-more::after { content: ' \2192'; }
+.ps .ps-more-row .ps-link[aria-expanded]::after { content: none; }
+
+/* Overview accents: a soft pink edge on the next action; product health stays a cream card. */
+.ps .ps-next { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); box-shadow: inset 4px 0 0 #f7badd; }
+.ps .ps-next.is-clear { box-shadow: inset 4px 0 0 #769ebe; }
+.ps .ps-next p { color: rgba(62, 39, 35, .85); }
+.ps .ps-health-bar { background: rgba(62, 39, 35, .1); }
+.ps .ps-health-bar i { background: #3e2723; }
+
+/* Brand preview note reads as a quiet tag, not a full-width box. */
+.ps .ps-preview-note.ps-callout { display: block; width: fit-content; background: rgba(62, 39, 35, .07); color: #3e2723; border: 0; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600; }
+
+@media (max-width: 700px) {
+  .ps .ps-top h1 { font-size: 30px; }
+}
+
+/* Compare products: products you can't add yet (3 already shown) stay readable. */
+.ps .ps-pill:disabled { opacity: 1; color: rgba(62, 39, 35, .72); cursor: not-allowed; }
+.ps .ps-pill:disabled .ps-muted { color: rgba(62, 39, 35, .6); }
+
+/* Page changes: a short fade so moving between pages feels continuous, not a hard cut. */
+@keyframes ps-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ps-page { display: flex; flex-direction: column; gap: 18px; min-width: 0; animation: ps-page-in .22s ease-out both; }
+.ps .ps-nav, .ps .ps-subtab, .ps .ps-seg-btn, .ps .ps-btn, .ps .ps-link { transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .ps-page { animation: none; }
+  .ps .ps-nav, .ps .ps-subtab, .ps .ps-seg-btn, .ps .ps-btn, .ps .ps-link { transition: none; }
+}
+
+/* Overview: since the last update. */
+.ps .ps-changes { padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.ps-changes-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ps-changes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.ps-changes li { display: flex; gap: 10px; align-items: center; }
+.ps-changes li i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: rgba(62, 39, 35, .08); color: #3e2723; }
+.ps-changes li i.is-new { background: rgba(118, 158, 190, .3); }
+.ps-changes li i.is-price { background: #ffedac; }
+.ps-changes li i.is-gone { background: #f7badd; }
+
+/* ---------------------------------------------------------------------------
+   Calm pass (Nov 30): fewer boxes, fewer colors, more space. One light surface,
+   espresso text, color only where it means something (status, "you").
+   --------------------------------------------------------------------------- */
+.ps { background: #fff8dc; }
+.ps .ps-card, .ps .ps-card--plain, .ps .ps-panel, .ps .ps-tile, .ps .ps-kpi, .ps .ps-next, .ps .ps-health, .ps .ps-changes { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .09); box-shadow: none; }
+.ps .ps-next { box-shadow: inset 3px 0 0 #f7badd; }
+.ps .ps-panel, .ps .ps-card { padding: 22px; }
+.ps .ps-bento { gap: 18px; }
+.ps-main, .ps-page { gap: 24px; }
+
+/* Sidebar: light, quiet; the current page is the one dark item. */
+.ps .ps-side { background: #fbf1cf; color: #3e2723; border: 1px solid rgba(62, 39, 35, .08); }
+.ps .ps-logo b { color: #3e2723; }
+.ps .ps-logo span { color: rgba(62, 39, 35, .78); }
+.ps .ps-brandpick label { color: rgba(62, 39, 35, .7); font-weight: 600; }
+.ps .ps-brandpick select { background: #fff8dc; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .15); }
+.ps .ps-nav { color: rgba(62, 39, 35, .82); font-weight: 500; }
+.ps .ps-nav:hover { background: rgba(62, 39, 35, .06); color: #3e2723; }
+.ps .ps-nav[aria-current='page'] { background: #3e2723; color: #ffedac; font-weight: 600; }
+.ps .ps-side-foot { color: rgba(62, 39, 35, .75); }
+
+/* Toolbar: one dark button (Ask ayna); the rest are quiet. */
+.ps .ps-top-actions .ps-btn:not(.ps-btn--ink) { box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .2); font-weight: 600; }
+.ps .ps-top-actions .ps-btn--ink[aria-pressed] { background: transparent; color: #3e2723; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .2); }
+.ps .ps-btn--ink { box-shadow: none; }
+.ps .ps-btn--ink:hover:not(:disabled) { transform: none; box-shadow: none; background: #2c1b18; }
+
+/* Text links: no underline until hover; arrows stay for links that leave the page. */
+.ps .ps-link { text-decoration: none; font-weight: 600; color: #3e2723; border-bottom: 1px solid rgba(62, 39, 35, .25); }
+.ps .ps-link:hover { border-bottom-color: #3e2723; }
+
+/* Info icons and tags fade back until needed. */
+.ps .ps-tip-btn { opacity: .4; }
+.ps .ps-panel:hover .ps-tip-btn, .ps .ps-kpi:hover .ps-tip-btn { opacity: .75; }
+.ps .ps-sim-label, .ps .ps-synth, .ps [class*="ps-badge"] { background: transparent; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .18); font-weight: 600; }
+
+/* Uppercase labels are smaller and lighter. */
+.ps .ps-next-k { font-size: 11px; letter-spacing: .06em; color: rgba(62, 39, 35, .74); font-weight: 700; }
+
+/* "You" highlights: a soft tint instead of solid pink. */
+.ps .ps-table tr.is-you td, .ps .ps-table th.is-you, .ps .ps-table td.is-you { background: rgba(255, 237, 172, .55); }
+.ps .ps-rank-row.is-you, .ps .ps-why-list li.is-you { background: rgba(255, 237, 172, .55); }
+
+/* KPI tiles: no box, just a hairline above, so a row of numbers reads as one strip. */
+.ps .ps-kpirow .ps-kpi { background: transparent; border: 0; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 12px 4px 4px; }
+.ps .ps-kpi .ps-num { font-size: 30px; }
+
+/* Segment switches: quiet. */
+.ps .ps-seg { background: rgba(62, 39, 35, .05); box-shadow: none; }
+.ps .ps-seg-btn[aria-selected="true"] { background: #fff8dc; box-shadow: 0 0 0 1px rgba(62, 39, 35, .12); }
+
+/* Product health card and pills in the product list: softer. */
+.ps .ps-ed-item { border-color: rgba(62, 39, 35, .1); }
+.ps .ps-ed-item.is-on { background: #3e2723; }
+.ps .ps-ed-tag.is-due { background: transparent; border-color: rgba(62, 39, 35, .25); }
+
+/* Filters bar: no card, just the controls. */
+.ps .ps-filterbar, .ps .ps-filters { background: transparent; border: 0; padding: 0; }
+.ps .ps-fbar { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.ps .ps-ed-card { background: transparent; border: 1px solid rgba(62, 39, 35, .1); }
+.ps .ps-confirm-all { background: transparent; border: 1px solid rgba(62, 39, 35, .12); }
+.ps .ps-note { background: rgba(62, 39, 35, .04); border: 0; border-left: 3px solid rgba(62, 39, 35, .2); color: rgba(62, 39, 35, .85); }
+.ps .ps-callout { background: rgba(62, 39, 35, .04); border: 0; }
+.ps .ps-ed-row.is-open { background: rgba(62, 39, 35, .04); }
+.ps .ps-how, .ps details.ps-how { background: transparent; }
+.ps .ps-pill[aria-pressed='true'] { background: rgba(255, 237, 172, .7); color: #3e2723; box-shadow: inset 0 0 0 1.5px #3e2723; }
+.ps .ps-pill[aria-pressed='true'] .ps-muted { color: rgba(62, 39, 35, .8); }
+.ps .ps-brief { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .1); }
+.ps .ps-brief-nums > div { background: transparent; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 10px 2px; }
+.ps .ps-brief-sim { background: rgba(62, 39, 35, .04); }
+@media print { .ps .ps-brief { border: 0; } }
+
+/* ---------------------------------------------------------------------------
+   Consistency pass: one type scale, one set of corners, one set of fills.
+   Type: 11.5 labels · 12.5 small · 14 body · 17 card titles · 22 sections · 30 numbers · 40 page
+   Corners: 999 pills · 18 cards · 12 controls and inner blocks · 4 bars
+   Fills: cream #fff8dc surface · butter tint for "you" · espresso tints for tracks · sky for data only
+   --------------------------------------------------------------------------- */
+.ps .ps-card.ps-panel, .ps .ps-card, .ps .ps-panel, .ps .ps-method, .ps .ps-brief, .ps .ps-ed-card, .ps .ps-health, .ps .ps-next, .ps .ps-changes { border-radius: 18px; }
+.ps .ps-table-wrap, .ps .ps-item, .ps .ps-fbar, .ps .ps-row, .ps .ps-ed-item, .ps .ps-brief-sim, .ps .ps-confirm-all { border-radius: 12px; }
+.ps select, .ps .ps-select, .ps .ps-input, .ps .ps-seg { border-radius: 12px; }
+.ps .ps-bars-track, .ps .ps-bars-fill, .ps .ps-fun-track, .ps .ps-fun-track > span { border-radius: 4px; }
+
+/* Controls: one quiet look for every select and input. */
+.ps select, .ps .ps-select, .ps .ps-input { background: #fff8dc; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .18); border: 0; color: #3e2723; }
+.ps select:focus-visible, .ps .ps-input:focus-visible { outline: 2px solid #769ebe; outline-offset: 1px; }
+
+/* Tracks behind bars: one espresso tint. */
+.ps .ps-fun-track, .ps .ps-bars-track, .ps .ps-need-bar { background: rgba(62, 39, 35, .07); }
+.ps .ps-item, .ps .ps-row { background: transparent; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .09); }
+
+/* "Yes" cells in field tables: a check, not a blue pill. */
+.ps .ps-rd.is-ok { background: transparent; box-shadow: none; color: #3e2723; font-weight: 600; }
+
+/* Best-value cells and the "you" column: the same butter tint as other "you" rows. */
+.ps td[style*="rgb(239, 220, 160)"], .ps .ps-cmp td.is-you { background: rgba(255, 237, 172, .55) !important; }
+
+/* Type scale. */
+.ps .ps-tag, .ps .ps-tip-btn, .ps .ps-ed-tag { font-size: 11.5px; }
+.ps .ps-muted { font-size: inherit; }
+.ps .ps-top > div > .ps-muted { font-size: 15px; }
+.ps h3 { font-size: 15px; }
+.ps .ps-panel-head h2 { font-size: 17px; }
+.ps b, .ps strong { font-weight: 700; }
+.ps .ps-num, .ps .ps-health-n b { font-weight: 800; }
+.ps .ps-num:not(.is-text) { font-size: 30px; }
+.ps .ps-num.is-text { font-size: 20px; }
+
+/* Every number tile looks the same on every page: a hairline above, no box. */
+.ps .ps-kpi, .ps .ps-bento .ps-kpi, .ps .ps-kpi--ink, .ps .ps-kpi--pink, .ps .ps-kpi--deep, .ps .ps-kpi--butter, .ps .ps-kpi--plain { background: transparent; color: #3e2723; border: 0; border-top: 2px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 12px 4px 4px; box-shadow: none; }
+.ps .ps-kpi .ps-kpi-icon { display: none; }
+.ps .ps-kpi .ps-kpi-den, .ps .ps-kpi .ps-kpi-label { color: rgba(62, 39, 35, .84); }
+.ps #lo-rank { align-self: start; }
+
+/* Sign-in page: same fonts and controls as the studio. */
+.ps-gate, .ps-gate button, .ps-gate input { font-family: var(--ay-font-ui, 'Figtree', sans-serif); }
+.ps-gate { background: #fff8dc; }
+.ps-gate .ps-card { background: transparent; border: 0; box-shadow: none; gap: 14px; }
+.ps-gate .ps-btn { border-radius: 999px; min-height: 44px; height: 44px; box-sizing: border-box; padding: 0 18px; align-items: center; justify-content: center; width: 100%; font-weight: 700; border: 0; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .2); background: transparent; color: #3e2723; }
+.ps-gate .ps-btn--ink { background: #3e2723; color: #ffedac; box-shadow: none; }
+.ps-gate input { border-radius: 12px; }
+.ps-gate .ps-callout { background: rgba(62, 39, 35, .05); border: 0; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+
+/* ---------------------------------------------------------------------------
+   Mood and layout (Nov 30, round 3). Like aynahealth.co: espresso frame, warm butter
+   page, cream cards. One accent (pink) for the next action and status. Content has a
+   max width so lines and tables never stretch across a wide screen.
+   --------------------------------------------------------------------------- */
+.ps { background: #fdf0c7; }
+.ps .ps-side { background: #3e2723; color: #ffedac; border: 0; }
+.ps .ps-logo b { color: #ffedac; }
+.ps .ps-logo span { color: #f7badd; }
+.ps .ps-brandpick label { color: rgba(255, 237, 172, .8); }
+.ps .ps-brandpick select { background: #ffedac; box-shadow: none; color: #3e2723; }
+.ps .ps-nav { color: rgba(255, 237, 172, .88); }
+.ps .ps-nav:hover { background: rgba(255, 237, 172, .08); color: #ffedac; }
+.ps .ps-nav[aria-current='page'] { background: #f7badd; color: #3e2723; }
+.ps .ps-side-foot { color: rgba(255, 237, 172, .7); }
+
+.ps-main { max-width: 1180px; width: 100%; }
+.ps .ps-card, .ps .ps-card--plain, .ps .ps-panel, .ps .ps-tile, .ps .ps-next, .ps .ps-health, .ps .ps-changes, .ps .ps-brief, .ps .ps-ed-card { background: #fff8dc; border: 0; box-shadow: 0 1px 0 rgba(62, 39, 35, .06); }
+.ps .ps-next { box-shadow: inset 4px 0 0 #f7badd, 0 1px 0 rgba(62, 39, 35, .06); }
+.ps .ps-kpirow { gap: 0 24px; }
+.ps .ps-top h1 { font-size: 36px; }
+.ps .ps-top { padding-top: 4px; }
+.ps .ps-headline { font-size: 16px; margin: 0; }
+.ps .ps-bento .b-kpi .ps-kpi .ps-kpi-den, .ps .ps-kpirow .ps-kpi .ps-kpi-den { color: rgba(62, 39, 35, .84); }
+.ps .ps-kpi .ps-kpi-den { opacity: 1; }
+
+/* A section that opens on demand (progressive disclosure for secondary detail). */
+.ps .ps-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; font-family: var(--ay-font-display); font-weight: 800; font-size: 20px; letter-spacing: -.02em; color: #3e2723; padding: 14px 4px; border-top: 1px solid rgba(62, 39, 35, .12); }
+.ps .ps-fold > summary::-webkit-details-marker { display: none; }
+.ps .ps-fold > summary::after { content: '+'; margin-left: auto; font-size: 22px; font-weight: 600; }
+.ps .ps-fold[open] > summary::after { content: '\2212'; }
+.ps .ps-fold[open] > summary { margin-bottom: 12px; }
+.ps .ps-fold > summary:focus-visible { outline: 2px solid #769ebe; outline-offset: 2px; border-radius: 8px; }
+
+/* Search: one pill on the left of the toolbar; results grouped like a command menu. */
+.ps .ps-main > .ps-toolbar { justify-content: space-between; flex-wrap: nowrap; gap: 16px; }
+.ps .ps-toolbar .ps-search { flex: 1 1 420px; max-width: 520px; }
+.ps .ps-search { position: relative; display: flex; align-items: center; gap: 10px; background: #fff8dc; border: 0; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .14); border-radius: 999px; padding: 0 12px 0 16px; min-height: 42px; color: rgba(62, 39, 35, .7); }
+.ps .ps-search:focus-within { outline: 0; box-shadow: inset 0 0 0 1.5px #3e2723; }
+.ps .ps-search input { border: 0; background: transparent; outline: 0; font: inherit; font-size: 14px; color: #3e2723; width: 100%; min-height: 40px; }
+.ps .ps-search input::placeholder { color: rgba(62, 39, 35, .62); }
+.ps .ps-search input::-webkit-search-cancel-button { display: none; }
+.ps .ps-search-key { font: 600 11px/1 var(--ay-font-ui); color: rgba(62, 39, 35, .7); border: 1px solid rgba(62, 39, 35, .2); border-radius: 6px; padding: 3px 7px; flex: none; }
+.ps .ps-search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40; list-style: none; margin: 0; padding: 6px; background: #fff8dc; border-radius: 16px; box-shadow: 0 12px 32px rgba(62, 39, 35, .16), 0 0 0 1px rgba(62, 39, 35, .08); max-height: min(70vh, 520px); overflow: auto; min-width: 360px; }
+.ps .ps-search-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(62, 39, 35, .7); padding: 10px 10px 4px; }
+.ps .ps-search-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; cursor: pointer; color: #3e2723; }
+.ps .ps-search-item.is-on { background: rgba(255, 237, 172, .8); }
+.ps .ps-search-item.is-ask { margin-top: 4px; border-top: 1px solid rgba(62, 39, 35, .1); border-radius: 0 0 10px 10px; font-weight: 600; }
+.ps .ps-search-label { font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.ps .ps-search-item small { font-size: 12px; color: rgba(62, 39, 35, .75); }
+.ps .ps-search-empty { padding: 10px; font-size: 13px; color: rgba(62, 39, 35, .75); }
+@media (max-width: 760px) {
+  .ps .ps-main > .ps-toolbar { flex-wrap: wrap; }
+  .ps .ps-toolbar .ps-search { flex-basis: 100%; max-width: none; }
+  .ps .ps-search-key { display: none; }
+  .ps .ps-search-results { min-width: 0; }
+}
+
+/* Filter row: short choices as segmented buttons, long lists as menus. Same height for both. */
+.ps .ps-fbar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+.ps .ps-fbar-f { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: rgba(62, 39, 35, .8); }
+.ps .ps-fbar-f select { min-height: 38px; padding: 0 34px 0 12px; font-size: 14px; font-weight: 500; }
+.ps .ps-fbar-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(62, 39, 35, .06); min-height: 38px; box-sizing: border-box; }
+.ps .ps-fbar-seg .ps-seg-btn { border: 0; background: transparent; border-radius: 9px; padding: 0 12px; font: 600 13.5px/1 var(--ay-font-ui); color: rgba(62, 39, 35, .82); cursor: pointer; min-height: 32px; }
+.ps .ps-fbar-seg .ps-seg-btn[aria-checked="true"] { background: #fff8dc; color: #3e2723; box-shadow: 0 1px 2px rgba(62, 39, 35, .12); }
+.ps .ps-fbar-seg .ps-seg-btn:focus-visible { outline: 2px solid #769ebe; outline-offset: 1px; }
+.ps .ps-fbar-reset { align-self: center; background: none; border: 0; font: 600 13px var(--ay-font-ui); color: #3e2723; border-bottom: 1px solid rgba(62, 39, 35, .3); padding: 0; cursor: pointer; margin-bottom: 8px; }
+
+/* Audit round 1: one quiet disclosure style for every small fold (method notes, how-it-works, in-card details). */
+.ps .ps-method, .ps details.ps-how, .ps .ps-card details.ps-fold { background: transparent; border: 0; border-top: 1px solid rgba(62, 39, 35, .12); border-radius: 0; padding: 0; margin: 0; }
+.ps .ps-method > summary, .ps details.ps-how > summary, .ps .ps-card details.ps-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 2px; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: 0; color: #3e2723; border: 0; margin: 0; }
+.ps .ps-method > summary::-webkit-details-marker, .ps details.ps-how > summary::-webkit-details-marker, .ps .ps-card details.ps-fold > summary::-webkit-details-marker { display: none; }
+.ps .ps-method > summary::after, .ps details.ps-how > summary::after, .ps .ps-card details.ps-fold > summary::after { content: '+'; margin-left: auto; font-size: 18px; font-weight: 600; }
+.ps .ps-method[open] > summary::after, .ps details.ps-how[open] > summary::after, .ps .ps-card details.ps-fold[open] > summary::after { content: '\2212'; }
+.ps .ps-method[open], .ps details.ps-how[open], .ps .ps-card details.ps-fold[open] { padding-bottom: 12px; }
+/* Definitions and other in-card lists: rows with dividers, not boxes inside boxes. */
+.ps .ps-card .ps-list > .ps-item { box-shadow: none; border-radius: 0; background: transparent; border-bottom: 1px solid rgba(62, 39, 35, .08); padding: 12px 0; }
+.ps .ps-card .ps-list > .ps-item:last-child { border-bottom: 0; }
+/* Compare products: selected competitors read as chosen (filled), with a remove mark. */
+.ps .ps-cmp-pills .ps-pill[aria-pressed="true"] { background: #3e2723; color: #ffedac; border-color: #3e2723; }
+.ps .ps-cmp-pills .ps-pill[aria-pressed="true"] .ps-pill-meta { color: rgba(255, 237, 172, .8); }
+.ps .ps-cmp-pills .ps-pill-meta { color: rgba(62, 39, 35, .7); }
+.ps .ps-cmp-pills .ps-pill-x { margin-left: 8px; font-weight: 700; }
+.ps .ps-key.is-you { background: #3e2723; }
+
+/* Audit round 3: phone layout. A compact top bar replaces the tall sidebar; nav and actions scroll sideways in one row. */
+@media (max-width: 760px) {
+  .ps .ps-side { position: static; height: auto; padding: 14px 14px 10px; gap: 10px; border-radius: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .ps .ps-side .ps-logo { grid-column: 1; }
+  .ps .ps-side .ps-brandpick { grid-column: 2; }
+  .ps .ps-side .ps-brandpick label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ps .ps-side .ps-brandpick select { min-height: 38px; padding-top: 0; padding-bottom: 0; }
+  .ps .ps-side .ps-navgroup { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin: 0 -14px; padding: 2px 14px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ps .ps-side .ps-navgroup::-webkit-scrollbar { display: none; }
+  .ps .ps-side .ps-nav { flex: none; width: auto; white-space: nowrap; padding: 8px 12px; }
+  .ps .ps-side .ps-side-foot { display: none; }
+  .ps .ps-top-actions { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; padding-bottom: 2px; }
+  .ps .ps-top-actions::-webkit-scrollbar { display: none; }
+  .ps .ps-top-actions > * { flex: none; }
+  .ps .ps-seg--sm { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .ps .ps-seg--sm::-webkit-scrollbar { display: none; }
+  .ps .ps-seg--sm > * { flex: none; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .ps .ps-top-actions > .ps-btn--ink:last-child { order: -1; }
+  .ps .ps-ov-top, .ps .ps-card, .ps .ps-panel { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .ps .ps-panel-right { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .ps .ps-panel-right > .ps-seg { max-width: 100%; }
+}
+/* The filter row stays pinned while you scroll, so it needs a solid page-colored backing; otherwise numbers show through it. */
+.ps .ps-fbar { position: sticky; top: 0; z-index: 6; background: #fdf0c7; padding: 10px 0; margin-top: -10px; box-shadow: 0 8px 8px -8px rgba(62, 39, 35, .18); }
+
+/* Audit round 4: color by meaning, not decoration (60-30-10; NN/g and dataviz guidance: color should communicate).
+   60  warm neutral page (#f6e8c0) so cards clearly separate from it.
+   30  cards in cornsilk (#fff8dc) with a soft shadow, sidebar and key numbers in espresso.
+   10  accents with one job each:
+       pink  = needs your action (next action, held back, below average)
+       sky   = information and benchmarks (product health, other brands, above average)
+       butter = selected or highlighted (your rows, active filters). */
+.ps { background: #f6e8c0; }
+.ps .ps-fbar { background: #f6e8c0; }
+.ps .ps-card, .ps .ps-panel, .ps .ps-next, .ps .ps-health, .ps .ps-changes { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .08); box-shadow: 0 1px 2px rgba(62, 39, 35, .06), 0 8px 20px -12px rgba(62, 39, 35, .22); }
+.ps .ps-kpirow .ps-kpi, .ps .ps-bento .ps-kpi { background: #fff8dc; border: 1px solid rgba(62, 39, 35, .08); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 1px 2px rgba(62, 39, 35, .05); }
+.ps .ps-bento .b-hero .ps-kpi, .ps .ps-kpi.ps-kpi--ink { background: #3e2723; color: #ffedac; border-color: #3e2723; }
+.ps .ps-bento .b-hero .ps-kpi .ps-kpi-label, .ps .ps-bento .b-hero .ps-kpi .ps-kpi-den, .ps .ps-kpi--ink .ps-kpi-label, .ps .ps-kpi--ink .ps-kpi-den { color: rgba(255, 237, 172, .9); }
+.ps .ps-bento .b-hero .ps-kpi .ps-num, .ps .ps-kpi--ink .ps-num { color: #ffedac; }
+.ps .ps-kpi--ink .ps-kpi-meter { background: rgba(255, 237, 172, .2); }
+.ps .ps-kpi--ink .ps-kpi-meter > span { background: #f7badd; }
+.ps .ps-kpi--ink .ps-tip-btn { color: #ffedac; border-color: rgba(255, 237, 172, .6); }
+.ps .ps-kpi .ps-cmp { display: inline-block; align-self: flex-start; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #3e2723; }
+.ps .ps-kpi .ps-cmp--up { background: #dbe6f0; }
+.ps .ps-kpi .ps-cmp--down { background: #fbd5ea; }
+.ps .ps-kpi .ps-cmp--flat { background: rgba(62, 39, 35, .07); }
+.ps .ps-next { background: #fde6f2; border-color: rgba(247, 186, 221, .9); }
+.ps .ps-health { background: #e9f0f6; border-color: rgba(118, 158, 190, .35); }
+.ps .ps-table thead th { background: rgba(62, 39, 35, .045); }
+.ps .ps-table thead th:first-child { border-top-left-radius: 10px; }
+.ps .ps-table thead th:last-child { border-top-right-radius: 10px; }
+
+/* Audit round 7: print and PDF. Only the content prints: no filters, tabs, buttons, previews or shadows. */
+@media print {
+  .ps, .ps .ps-fbar { background: #fff8dc !important; }
+  .ps .ps-side, .ps .ps-toolbar, .ps .ps-fbar, .ps .ps-subtabs, .ps .ps-preview-note, .ps .ps-brief-bar, .ps .ps-ai-fab, .ps .ps-analyze, .ps .ps-tip-btn, .ps button.ps-btn { display: none !important; }
+  .ps .ps-card, .ps .ps-panel, .ps .ps-kpi, .ps .ps-next, .ps .ps-health { box-shadow: none !important; break-inside: avoid; }
+  .ps .ps-page { animation: none; }
+  .ps details:not([open]) > :not(summary) { display: none; }
+  .ps a { color: #3e2723; }
+}
+@media print { .ps .ps-main:has(.ps-brief) .ps-top { display: none !important; } }
+/* Sortable headers: show the sort arrow on hover so people can tell the column sorts. */
+.ps .ps-table th[aria-sort="none"] > button::after { content: ' \2195'; opacity: 0; transition: opacity .15s ease; }
+.ps .ps-table th[aria-sort="none"] > button:hover::after, .ps .ps-table th[aria-sort="none"] > button:focus-visible::after { opacity: .55; }
+/* Leave room at the bottom so the floating Ask ayna button never covers the last link on a page. */
+.ps .ps-main { padding-bottom: 88px; }
+.ps .ps-kpicard { height: 100%; } .ps .ps-kpicard > .ps-kpi { flex: 1; padding-bottom: 44px; } .ps .ps-kpicard > .ps-kpi-open { z-index: 1; }
+/* Compare products: rows where products differ get a soft butter mark; a toggle hides identical rows (Baymard). */
+.ps .ps-table tr.is-diff > td:first-child { box-shadow: inset 3px 0 0 #f7badd; }
+.ps .ps-cmp-diff { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin: 4px 0 2px; cursor: pointer; }
+.ps .ps-cmp-diff input { width: 16px; height: 16px; accent-color: #3e2723; }
+.ps .ps-one-reason { padding: 6px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-one-reason-h { margin: 0; font-family: var(--ay-font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: #3e2723; }
+.ps .ps-plan-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 24px; }
+.ps .ps-plan-list li { border-bottom: 0; padding-left: 26px; position: relative; }
+.ps .ps-plan-list li::before { content: '\2713'; position: absolute; left: 0; top: 10px; width: 18px; height: 18px; border-radius: 999px; background: #e9f0f6; color: #3e2723; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.ps .ps-plan-next { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(62, 39, 35, .1); font-size: 13.5px; }
+/* Products: history of changes the brand sent, each with its review status. */
+.ps .ps-ed-hist { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: #e9f0f6; }
+.ps .ps-ed-hist h3 { margin: 0 0 6px; font-size: 14px; }
+.ps .ps-ed-hist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-ed-hist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; }
+.ps .ps-ed-hist li small { display: block; color: rgba(62, 39, 35, .75); font-size: 12px; }
+/* Price strip: other products as small sky dots, you as an espresso marker. */
+.ps .ps-price-strip { margin: 2px 0 6px; max-width: 560px; }
+.ps .ps-price-strip p { margin: 0 0 8px; }
+.ps .ps-price-track { position: relative; height: 18px; }
+.ps .ps-price-track::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: rgba(62, 39, 35, .15); border-radius: 2px; }
+.ps .ps-price-dot { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 999px; background: #769ebe; opacity: .75; }
+.ps .ps-price-you { position: absolute; top: 0; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #3e2723; }
+.ps .ps-price-ends { display: flex; justify-content: space-between; margin-top: 2px; }
+/* Brief: bottom line up front. */
+.ps .ps-brief-sum { background: #e9f0f6; border-radius: 12px; padding: 12px 16px; border: 0; }
+.ps .ps-brief-sum ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+/* Accessibility: skip link (WCAG 2.4.1), visible only when focused. */
+.ps .ps-skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: #3e2723; color: #ffedac; padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.ps .ps-skip:focus { top: 12px; }
+/* Numbers line up in columns (tabular figures). */
+.ps .ps-table td, .ps .ps-num, .ps .ps-bars-val, .ps .ps-hbar-val, .ps .ps-kpi-den { font-variant-numeric: tabular-nums; }
+/* Products: contextual save bar while changes are unsent. */
+.ps .ps-savebar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 999px; background: #3e2723; color: #ffedac; box-shadow: 0 10px 30px -10px rgba(62, 39, 35, .5); font-size: 14px; }
+.ps .ps-savebar .ps-btn--ink { background: #f7badd; color: #3e2723; border-color: #f7badd; }
+@media print { .ps .ps-savebar { display: none; } }
+.ps-ai-hint { margin: 4px 16px 0; font-size: 12px; color: rgba(62, 39, 35, .75); }
+/* Phone: page tabs stay on one row and scroll sideways instead of wrapping. */
+@media (max-width: 760px) {
+  .ps .ps-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .ps .ps-subtabs::-webkit-scrollbar { display: none; }
+  .ps .ps-subtabs > * { flex: none; white-space: nowrap; }
+}
+/* Wide tables: the first column (the row name) stays put while the rest scrolls sideways. */
+.ps .ps-table-wrap .ps-table th:first-child, .ps .ps-table-wrap .ps-table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff8dc; }
+.ps .ps-table-wrap .ps-table thead th:first-child { background: #f3e9cc; }
+.ps .ps-table-wrap .ps-table tr.is-you td:first-child { background: #fff1bf; }
+.ps .ps-not-list { margin: 6px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ps .ps-ed-send .ps-ab-row { margin-top: 12px; }
+.ps .ps-ed-text a { color: #3e2723; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+/* Touch targets at least 24px (WCAG 2.5.8) without making the icons bigger. */
+.ps .ps-tip-btn, .ps .ps-bars-open { position: relative; }
+.ps .ps-tip-btn::after, .ps .ps-bars-open::after { content: ''; position: absolute; inset: -4px; }
+.ps button.ps-link { min-height: 24px; }
+/* A brand account with one brand sees its name, not a one-option menu. */
+.ps .ps-brandpick-k { display: block; font-size: 12.5px; font-weight: 600; color: rgba(255, 237, 172, .8); margin-bottom: 6px; }
+.ps .ps-brandpick-one { display: block; padding: 10px 14px; border-radius: 12px; background: #ffedac; color: #3e2723; font-size: 15px; }
+/* The dot before the data note's date is drawn here so the phone layout can drop it. */
+.ps .ps-method-meta::before { content: '· '; }
+/* Phone: filters fill the width so they line up, and the data note's date sits on its own line. */
+@media (max-width: 640px) {
+  .ps .ps-filters > .ps-field-label { flex: 1 1 100%; }
+  .ps .ps-filters > .ps-field-label .ps-select { width: 100%; max-width: none; }
+  .ps .ps-method > summary { flex-wrap: wrap; }
+  .ps .ps-method > summary > span { order: 3; flex-basis: 100%; font-weight: 500; }
+  .ps .ps-method-meta::before { content: none; }
+}
+.ps .ps-ds-sum { margin: 14px 0 0; }
+.ps td.is-gap { color: #8a3b62; font-style: italic; }
+.ps .ps-plan-list li { align-self: start; justify-content: flex-start; align-items: flex-start; }
+.ps .ps-plan-t { display: block; font-weight: 700; }
+/* Desktop: the product list stays in view while the long detail panel scrolls. */
+@media (min-width: 1024px) {
+  .ps .ps-ed-pickpanel { align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+.ps .ps-you-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #3e2723; color: #ffedac; font-size: 11px; font-weight: 700; vertical-align: 1px; }
+/* ===== Overview redesign (Figma: ayna Partner Studio Design / Overview redesign) =====
+   Research: lead with what needs attention in one slim banner, then the numbers (Shopify, Subi),
+   a shown > viewed > clicked funnel (Amazon Brand Analytics), traffic sources (Etsy), and brand share by category. */
+.ps .ps-ov-sum { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 16px; font-size: 15px; line-height: 1.5; color: #3e2723; max-width: 880px; }
+.ps .ps-ov-spark { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; background: #3e2723 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 7.5l1.6 4.4 4.4 1.6-4.4 1.6L14 19.5l-1.6-4.4L8 13.5l4.4-1.6L14 7.5Z' fill='%23FFEDAC'/%3E%3C/svg%3E") center/100% no-repeat; }
+.ps .ps-ov-note { margin: 0 0 12px; display: block; width: fit-content; padding: 4px 12px; border-radius: 999px; background: #e9f0f6; color: #3f6683; font-size: 12.5px; font-weight: 600; }
+.ps .ps-attn { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: 18px; background: #fde6f2; margin-bottom: 26px; }
+.ps .ps-attn.is-clear { background: #e9f0f6; }
+.ps .ps-attn-ic { flex: none; width: 36px; height: 36px; border-radius: 999px; background: #3e2723; color: #ffedac; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.ps .ps-attn-t { flex: 1 1 auto; min-width: 0; }
+.ps .ps-attn-k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a3b62; margin-bottom: 2px; }
+.ps .ps-attn.is-clear .ps-attn-k { color: #3f6683; }
+.ps .ps-attn h2 { margin: 0; font-family: var(--ay-font-ui, 'Figtree', sans-serif); font-size: 16px; line-height: 1.35; font-weight: 700; color: #3e2723; letter-spacing: 0; }
+.ps .ps-attn p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: #3e2723; }
+.ps .ps-attn-ready { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 2px 0 2px 20px; border: 0; border-left: 1px solid rgba(62, 39, 35, .15); background: none; text-align: left; cursor: pointer; font: inherit; color: #3e2723; }
+.ps .ps-attn-ready span { font-size: 12.5px; color: #7a625c; }
+.ps .ps-attn-ready b { font-family: var(--ay-font-display); font-size: 20px; font-weight: 800; color: #3e2723; margin-right: 4px; }
+.ps .ps-attn-ready small { font-size: 12px; color: #7a625c; }
+.ps .ps-attn-bar { display: block; width: 150px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .65); overflow: hidden; }
+.ps .ps-attn-bar > i { display: block; height: 100%; background: #3e2723; border-radius: 3px; }
+.ps .ps-attn-btns { flex: none; display: flex; gap: 8px; align-items: center; }
+.ps .ps-btn--ghost { background: transparent !important; border-color: transparent !important; }
+.ps .ps-funnel-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ps .ps-funnel-steps li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: #fff1c1; border: 0; }
+.ps .ps-funnel-k { font-size: 13.5px; font-weight: 600; color: #7a625c; }
+.ps .ps-funnel-v { font-family: var(--ay-font-display); font-size: 32px; line-height: 1.1; font-weight: 800; color: #3e2723; font-variant-numeric: tabular-nums; }
+.ps .ps-funnel-bar, .ps .ps-src-list li > i, .ps .ps-catshare-r > i { display: block; height: 8px; border-radius: 4px; background: #f6e8c0; overflow: hidden; }
+.ps .ps-funnel-bar > i, .ps .ps-src-list li > i > i, .ps .ps-catshare-r > i > i { display: block; height: 100%; border-radius: 4px; background: #3e2723; }
+.ps .ps-funnel-steps li:first-child .ps-funnel-bar > i, .ps .ps-src-list li > i > i, .ps .ps-catshare-r > i > i.is-avg { background: #769ebe; }
+.ps .ps-funnel-steps small { font-size: 12.5px; line-height: 1.4; color: #7a625c; }
+.ps .ps-funnel-steps li.is-warn small { color: #8a3b62; font-weight: 600; }
+.ps .ps-src-list { list-style: none; margin: 4px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ps .ps-src-list li { display: grid; grid-template-columns: 84px 1fr 32px; align-items: center; gap: 12px; padding: 0; border: 0; font-size: 14px; font-weight: 600; color: #3e2723; }
+.ps .ps-src-list li b { text-align: right; font-variant-numeric: tabular-nums; }
+.ps .ps-catshare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ps .ps-catshare-c { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: #fff1c1; border: 0; text-align: left; font: inherit; color: #3e2723; cursor: pointer; }
+.ps .ps-catshare-c:hover { background: #ffedac; }
+.ps .ps-catshare-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
+.ps .ps-catshare-r { display: grid; grid-template-columns: 104px 1fr 40px; align-items: center; gap: 8px; font-size: 12.5px; color: #7a625c; }
+.ps .ps-catshare-r b { text-align: right; color: #3e2723; font-variant-numeric: tabular-nums; }
+.ps .ps-catshare-c small { font-size: 12.5px; color: #7a625c; }
+.ps .ps-legend-inline { display: flex; gap: 16px; font-size: 12.5px; color: #7a625c; }
+.ps .ps-legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+.ps .ps-legend-inline i { width: 10px; height: 10px; border-radius: 999px; background: #3e2723; }
+.ps .ps-legend-inline i.is-avg { background: #769ebe; }
+@media (max-width: 900px) {
+  .ps .ps-attn { flex-wrap: wrap; }
+  .ps .ps-attn-t { flex-basis: calc(100% - 56px); }
+  .ps .ps-attn-ready { border-left: 0; padding-left: 0; }
+  .ps .ps-funnel-steps { grid-template-columns: 1fr; }
+}
+/* KPI tones by meaning: ink = the headline number, pink = a number that needs action. */
+.ps .ps-kpicard .ps-kpi.ps-kpi--ink .ps-kpi-den { color: rgba(255, 237, 172, .85); }
+.ps .ps-kpicard .ps-kpi.ps-kpi--pink { background: #fde6f2; }
+.ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-label, .ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-den { color: #8a3b62; }
+.ps .ps-kpicard > .ps-kpi-open { white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+/* Brand access (team only): invite form and who-has-access table. */
+.ps .ps-acc-form { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(200px, 1.5fr) minmax(120px, .8fr) auto; gap: 12px; align-items: end; }
+.ps .ps-acc-form .ps-field-label { display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-acc-form .ps-input, .ps .ps-acc-form .ps-select { width: 100%; min-height: 40px; }
+.ps .ps-input { font: inherit; font-size: 14px; color: #3e2723; background: #fff4cc; border: 1px solid rgba(62, 39, 35, .18); border-radius: 10px; padding: 8px 12px; }
+.ps .ps-acc-err { color: #8a3b62; margin: 12px 0 0; font-weight: 600; }
+.ps .ps-acc-done { margin-top: 16px; padding: 16px; border-radius: 14px; background: #e9f0f6; }
+.ps .ps-acc-done p { margin: 0 0 10px; font-size: 14px; }
+.ps .ps-acc-msg { margin: 0 0 12px; padding: 14px; border-radius: 10px; background: #fff8dc; font: inherit; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; color: #3e2723; }
+.ps .ps-acc-search { width: 240px; min-height: 36px; }
+.ps .ps-acc-actions { white-space: nowrap; text-align: right; }
+.ps .ps-acc-actions .ps-link + .ps-link { margin-left: 14px; }
+.ps .ps-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 900px) { .ps .ps-acc-form { grid-template-columns: 1fr; } .ps .ps-acc-search { width: 100%; } }
+/* Account: who is signed in, plus Sign out, pinned to the bottom of the sidebar. */
+.ps .ps-account { margin-top: auto; display: grid; grid-template-columns: 34px 1fr; gap: 10px 10px; align-items: center; padding: 12px; border-radius: 14px; background: rgba(255, 237, 172, .08); color: #ffedac; }
+.ps .ps-account-av { width: 34px; height: 34px; border-radius: 999px; background: #f7badd; color: #3e2723; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.ps .ps-account-t { display: flex; flex-direction: column; min-width: 0; }
+.ps .ps-account-t b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps .ps-account-t small { font-size: 11.5px; color: rgba(255, 237, 172, .75); }
+.ps .ps-account-out { grid-column: 1 / -1; min-height: 34px; border-radius: 999px; border: 1px solid rgba(255, 237, 172, .35); background: transparent; color: #ffedac; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ps .ps-account-out:hover { background: rgba(255, 237, 172, .12); }
+.ps .ps-account-out:focus-visible { outline: 2px solid #f7badd; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .ps .ps-account { grid-column: 1 / -1; grid-template-columns: 28px minmax(0, 1fr) auto; padding: 8px 10px; margin-top: 0; }
+  .ps .ps-account-av { width: 28px; height: 28px; font-size: 12px; }
+  .ps .ps-account-out { grid-column: auto; min-height: 30px; padding: 0 14px; }
+}
+/* Recommendation card: ayna's unique signal, right under what needs attention. Espresso so it reads as the headline. */
+.ps .ps-rec { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; padding: 24px 26px; border-radius: 22px; background: #3e2723; color: #ffedac; margin-bottom: 28px; }
+.ps .ps-rec-k { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #f7badd; margin-bottom: 10px; }
+.ps .ps-rec-sim { letter-spacing: 0; text-transform: none; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(255, 237, 172, .14); color: #ffedac; }
+.ps .ps-rec h2 { margin: 0 0 12px; font-family: var(--ay-font-display); font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; color: #ffedac; }
+.ps .ps-rec h2 b { font-size: 40px; font-weight: 800; color: #f7badd; margin-right: 4px; }
+.ps .ps-rec p { margin: 10px 0; font-size: 13.5px; line-height: 1.5; color: rgba(255, 237, 172, .85); }
+.ps .ps-rec-bar { display: block; height: 10px; border-radius: 5px; background: rgba(255, 237, 172, .16); overflow: hidden; }
+.ps .ps-rec-bar > i { display: block; height: 100%; border-radius: 5px; background: #f7badd; }
+.ps .ps-rec .ps-link { color: #ffedac; }
+.ps .ps-rec-fix { padding-left: 26px; border-left: 1px solid rgba(255, 237, 172, .16); }
+.ps .ps-rec-fix ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ps .ps-rec-fix li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 237, 172, .08); border: 0; }
+.ps .ps-rec-fix li span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ps .ps-rec-fix li b { font-size: 14px; color: #ffedac; }
+.ps .ps-rec-fix li small { font-size: 12px; color: rgba(255, 237, 172, .7); }
+.ps .ps-rec-fix .ps-btn { flex: none; background: #f7badd; color: #3e2723; border-color: #f7badd; }
+.ps .ps-rec .ps-small { color: rgba(255, 237, 172, .8); }
+@media (max-width: 900px) { .ps .ps-rec { grid-template-columns: 1fr; } .ps .ps-rec-fix { padding-left: 0; border-left: 0; border-top: 1px solid rgba(255, 237, 172, .16); padding-top: 18px; } .ps .ps-rec-fix li { flex-wrap: wrap; } }
+/* Brand responses review queue (team only). */
+.ps .ps-ib { display: flex; flex-direction: column; gap: 16px; }
+.ps .ps-ib-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ps .ps-ib-tabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: #fff1c1; }
+.ps .ps-ib-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #3e2723; cursor: pointer; }
+.ps .ps-ib-tabs button.is-on { background: #fff8dc; box-shadow: 0 1px 2px rgba(62, 39, 35, .1); }
+.ps .ps-ib-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(62, 39, 35, .08); font-size: 12px; text-align: center; }
+.ps .ps-ib-tabs button.is-on .ps-ib-count { background: #3e2723; color: #ffedac; }
+.ps .ps-ib-filters { display: flex; gap: 10px; }
+.ps .ps-ib-filters .ps-select, .ps .ps-ib-filters .ps-input { min-height: 38px; }
+.ps .ps-ib-split { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ps .ps-ib-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px; border-radius: 18px; background: #fff8dc; box-shadow: 0 1px 2px rgba(62, 39, 35, .06), 0 8px 24px -6px rgba(62, 39, 35, .07); max-height: calc(100vh - 220px); overflow-y: auto; position: sticky; top: 16px; }
+.ps .ps-ib-list li { border: 0; padding: 0; }
+.ps .ps-ib-item { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent; text-align: left; font: inherit; color: #3e2723; cursor: pointer; }
+.ps .ps-ib-item:hover { background: #fff1c1; }
+.ps .ps-ib-item.is-on { background: #ffedac; }
+.ps .ps-ib-item-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.ps .ps-ib-item-top small { color: #7a625c; font-size: 12px; }
+.ps .ps-ib-item-t { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.ps .ps-ib-item-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #7a625c; }
+.ps .ps-ib-dot { width: 8px; height: 8px; border-radius: 999px; background: #f7badd; flex: none; }
+.ps .ps-ib-dot.is-in_review { background: #769ebe; } .ps .ps-ib-dot.is-done { background: rgba(62, 39, 35, .25); }
+.ps .ps-ib-detail { padding: 24px 26px; border-radius: 22px; background: #fff8dc; box-shadow: 0 1px 2px rgba(62, 39, 35, .06), 0 8px 24px -6px rgba(62, 39, 35, .07); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ps .ps-ib-dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ps .ps-ib-kind { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a3b62; }
+.ps .ps-ib-dhead h2 { margin: 4px 0; font-family: var(--ay-font-display); font-size: 24px; line-height: 1.25; font-weight: 700; color: #3e2723; }
+.ps .ps-ib-status { flex: none; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #fde6f2; color: #8a3b62; }
+.ps .ps-ib-status.is-in_review { background: #e9f0f6; color: #3f6683; } .ps .ps-ib-status.is-done { background: rgba(62, 39, 35, .08); color: #3e2723; }
+.ps .ps-ib-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps .ps-ib-hint { margin: -6px 0 0; font-size: 12.5px; color: #7a625c; }
+.ps .ps-ib-confirm { margin: 0; padding: 10px 14px; border-radius: 12px; background: #e9f0f6; color: #3f6683; font-size: 14px; font-weight: 600; }
+.ps .ps-ib-sec h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #7a625c; text-transform: uppercase; }
+.ps .ps-ib-diff { border: 1px solid rgba(62, 39, 35, .1); border-radius: 14px; overflow: hidden; }
+.ps .ps-ib-drow { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 0; border-top: 1px solid rgba(62, 39, 35, .08); }
+.ps .ps-ib-drow:first-child { border-top: 0; }
+.ps .ps-ib-drow > span { padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #3e2723; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ps .ps-ib-drow.is-head > span { padding: 8px 14px; font-size: 12px; font-weight: 700; color: #7a625c; background: #fff1c1; }
+.ps .ps-ib-drow > span:first-child { display: flex; flex-direction: column; gap: 4px; }
+.ps .ps-ib-drow small { font-size: 11px; font-weight: 700; color: #8a3b62; }
+.ps .ps-ib-drow .is-old { color: #7a625c; text-decoration: line-through; text-decoration-color: rgba(138, 59, 98, .5); }
+.ps .ps-ib-drow .is-none { color: #7a625c; font-style: italic; }
+.ps .ps-ib-drow .is-new { background: #fdf3d0; font-weight: 600; box-shadow: inset 3px 0 0 #3e2723; }
+.ps .ps-ib-drow.is-safety .is-new { box-shadow: inset 3px 0 0 #8a3b62; }
+.ps .ps-ib-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps .ps-ib-tag { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.ps .ps-ib-tag.is-add { background: #e9f0f6; color: #3f6683; } .ps .ps-ib-tag.is-drop { background: #fde6f2; color: #8a3b62; }
+.ps .ps-ib-note { margin: 0; padding: 12px 16px; border-left: 3px solid #f7badd; background: #fff1c1; border-radius: 0 12px 12px 0; font-size: 14px; line-height: 1.5; }
+.ps .ps-ib-body { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
+.ps .ps-ib-src { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ps .ps-ib-src li { display: flex; align-items: baseline; gap: 8px; padding: 0; border: 0; font-size: 14px; overflow-wrap: anywhere; }
+.ps .ps-ib-src a { color: #3e2723; text-decoration: underline; text-underline-offset: 3px; }
+.ps .ps-ib-src small { color: #7a625c; font-size: 12px; margin-left: 4px; }
+.ps .ps-ib-warn { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fde6f2; color: #8a3b62; font-size: 13.5px; font-weight: 600; }
+@media (max-width: 900px) { .ps .ps-ib-split { grid-template-columns: 1fr; } .ps .ps-ib-list { position: static; max-height: 320px; } .ps .ps-ib-drow { grid-template-columns: 1fr; } .ps .ps-ib-drow.is-head { display: none; } }

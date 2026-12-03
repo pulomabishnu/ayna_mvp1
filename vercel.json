@@ -1885,6 +1885,10 @@
   ],
   "rewrites": [
     {
+      "source": "/brand-studio",
+      "destination": "/partner-studio.html"
+    },
+    {
       "source": "/pricing",
       "destination": "/pro.html"
     },

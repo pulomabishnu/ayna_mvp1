@@ -14,6 +14,8 @@
 // copied verbatim from src/mobile/data/intakeModel.js; ontology.test.js
 // asserts every intake option is mapped so the two cannot drift silently.
 
+import { LEARNED_ALLERGEN_SYNONYMS } from './learnedAllergens.js';
+
 // ─── Health needs ───────────────────────────────────────────────────────────
 // id: '<family>.<sub_need>'. `option` is the exact intake answer string.
 // `phrase` is used inside user-facing explanations ("Matches the period
@@ -763,6 +765,10 @@ export function canonicalize(rawText, options = {}) {
 
   const exact = EXACT_OPTIONS.find((e) => e.norm === normalized && allowed(e.kind));
   if (exact) return { ...base, canonical_id: exact.id, kind: exact.kind, confidence: 1, method: 'exact_option' };
+
+  // Words shoppers typed that the ayna team reviewed and mapped (src/matching/learnedAllergens.js).
+  const learned = allowed('allergen') ? LEARNED_ALLERGEN_SYNONYMS[normalized] : null;
+  if (learned && ALLERGEN_BY_ID[learned]) return { ...base, canonical_id: learned, kind: 'allergen', confidence: 0.95, method: 'learned' };
 
   for (const rule of SYNONYM_RULES) {
     if (!allowed(rule.kind)) continue;
