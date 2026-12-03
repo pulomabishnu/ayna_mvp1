@@ -71,5 +71,5 @@ export function sourceInsight(s) {
   const total = (s?.search || 0) + (s?.browse || 0) + (s?.other || 0);
   if (!total) return null;
   const top = [['browsing ayna', s.browse || 0], ['search', s.search || 0], ['the app or elsewhere', s.other || 0]].sort((a, b) => b[1] - a[1])[0];
-  return `Most opens came from ${top[0]} (${top[1]} of ${total}).${(s.search || 0) === 0 ? ' None came from search, so shoppers are not finding you by name yet.' : ''}`;
+  return `Most product views came from ${top[0]} (${top[1]} of ${total}).${(s.search || 0) === 0 ? ' None came from search, so shoppers are not finding you by name yet.' : ''}`;
 }
