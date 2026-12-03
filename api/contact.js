@@ -1,5 +1,6 @@
 /* global process */
 import { getClientIp, rateLimit } from './_rateLimit.js';
+import { teamEmail } from './_simpleEmail.js';
 import { getServiceClient } from './_usageLimit.js';
 
 /**
@@ -36,14 +37,6 @@ function clean(value, max) {
   return value.replace(/\0/g, '').trim().slice(0, max);
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
 
 function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -125,11 +118,6 @@ export default async function handler(req, res) {
 
   await storeContactMessage({ name, email, reason, subject, message });
 
-  const safeName = escapeHtml(name);
-  const safeEmail = escapeHtml(email);
-  const safeReason = escapeHtml(reason);
-  const safeSubject = escapeHtml(subject);
-  const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
 
   const emailResponse = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -152,17 +140,7 @@ export default async function handler(req, res) {
         '',
         message,
       ].join('\n'),
-      html: `
-        <div style="font-family:Arial,sans-serif;color:#1A1714;line-height:1.6">
-          <h2 style="margin-bottom:20px">New Ayna contact form submission</h2>
-          <p><strong>Name:</strong> ${safeName}</p>
-          <p><strong>Email:</strong> ${safeEmail}</p>
-          <p><strong>Reason:</strong> ${safeReason}</p>
-          <p><strong>Subject:</strong> ${safeSubject}</p>
-          <hr style="border:none;border-top:1px solid #e5e0e9;margin:24px 0">
-          <p>${safeMessage}</p>
-        </div>
-      `,
+      html: teamEmail({ title: 'New contact form message', intro: subject, rows: [['Name', name], ['Email', email], ['Reason', reason]], quote: message, cta: { label: `Reply to ${name}`, href: `mailto:${email}` } }).html,
     }),
   });
 
