@@ -50,5 +50,25 @@ export function groupActions(input, cats, brand) {
   // ayna's own open reviews go last: they need nothing from the brand.
   const isReview = (a) => /^(group-)?clin/.test(a.id);
   const review = out.filter(isReview).map((a) => (a.id.startsWith('group-') ? a : { ...a, tier: 'info', effort: 'none', title: `ayna is reviewing ${nameOf(a)}`, issue: 'No action needed.', action: 'Optional: send product documentation to speed it up.' }));
-  return [...out.filter((a) => !isReview(a)), ...review];
+  // ISO dates from the data feed read as "Oct 13, 2026" for brands.
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const nice = (t) => (typeof t === 'string' ? t.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => (MON[Number(mo) - 1] ? `${MON[Number(mo) - 1]} ${Number(d)}, ${y}` : m)) : t);
+  // Older snapshots carry engine wording; rewrite it in plain words until the next data run regenerates it.
+  const plain = (t) => {
+    if (typeof t !== 'string') return t;
+    const sh = (n) => `${n} test ${Number(n) === 1 ? 'shopper' : 'shoppers'}`;
+    return nice(t)
+      .replace(/Add ingredient or materials details for rule-checked (.+?) scenarios/g, 'Add ingredients or materials so ayna can check $1 safety rules')
+      .replace(/(\d+) simulated scenarios? include a configured product rule \(for example ([^)]+)\)\. The engine can’t check your product against the rule without this information\./g, (m, n, ex) => `${sh(n)} ${Number(n) === 1 ? 'has' : 'have'} a safety rule, for example ${ex}. ayna can’t check your product against it without this information.`)
+      .replace(/Complete product information: (\d+) (.+?) scenarios? on hold/g, (m, n, cat) => `Add missing product information: ${sh(n)} on hold in ${cat}`)
+      .replace(/In (\d+) of (\d+) simulated scenarios, the matching engine needed a product attribute it couldn’t find \(often ingredients or materials\)\./g, 'For $1 of $2 test shoppers, ayna’s matching needed a product fact it couldn’t find, usually ingredients or materials.')
+      .replace(/Your products were eligible in (\d+) of (\d+) simulated scenarios and not selected in (\d+)\. This was the most common reason you can act on\./g, 'Your products matched $1 of $2 test shoppers and weren’t selected for $3. This is the most common reason you can act on.')
+      .replace(/not selected in (\d+) (.+?) scenarios?\b/g, (m, n, cat) => `not selected for ${sh(n)} in ${cat}`)
+      .replace(/(\d+) unselected scenarios/g, '$1 test shoppers not selected')
+      .replace(/(\d+) of (\d+) simulated scenarios/g, '$1 of $2 test shoppers')
+      .replace(/(\d+) simulated scenarios?\b/g, (m, n) => sh(n))
+      .replace(/the scenario budget/g, 'the test shopper’s budget')
+      .replace(/Same engine and competitors, price changed/g, 'Same matching and competitors, only the price changed');
+  };
+  return [...out.filter((a) => !isReview(a)), ...review].map((a) => ({ ...a, title: plain(a.title), issue: plain(a.issue), trace: plain(a.trace), action: plain(a.action), confidence: plain(a.confidence) }));
 }
