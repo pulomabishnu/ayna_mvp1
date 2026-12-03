@@ -209,6 +209,74 @@ function CategoryShare({ data, brand, go }) {
   );
 }
 
+// Why a matched product was not picked, in brand words, with where to fix it.
+const REC_REASON = {
+  insufficient_info: { label: 'A product is held back by a missing safety fact', fix: 'Add the missing fact', go: 'edit' },
+  relevance: { label: 'Listing doesn’t clearly name the need', fix: 'Name the need in your listing', go: 'edit' },
+  below_cutoff: { label: 'Match score too low', fix: 'Check each listing’s need and facts', go: 'edit' },
+  budget: { label: 'Price above the shopper’s budget', fix: 'Compare your price', go: 'competitors' },
+  format: { label: 'A different format was preferred', fix: 'See which formats get picked', go: 'needs' },
+  evidence: { label: 'Weaker research than the picks', fix: 'Send your product research', go: 'edit' },
+};
+
+/** The thing only ayna can show: how its AI recommends this brand to shoppers, and what to fix.
+    From ayna's recommendation test (simulated shoppers), so it is labelled and kept apart from real activity. */
+function RecommendCard({ b, go }) {
+  const cats = (b.categories || []).filter((c) => c.funnel);
+  if (!(b.categories || []).length) return null;
+  const sum = (k) => cats.reduce((a, c) => a + (c.funnel[k] || 0), 0);
+  // Same denominator as Recommendations > Why not selected: test shoppers at least one of your products matched.
+  const matched = sum('eligible');
+  const picked = sum('placed');
+  const tested = (b.categories || []).reduce((a, c) => a + (c.scenarios || 0), 0);
+  const counts = {};
+  let heldSku = null; let heldMax = 0;
+  for (const c of cats) {
+    for (const x of c.skus || []) if ((x.insufficient_info || 0) > heldMax) { heldMax = x.insufficient_info; heldSku = x.sku; }
+    for (const r of c.funnel.reasons || []) counts[r.id] = (counts[r.id] || 0) + r.n;
+    // A single product can be held back even when the brand's other products still match, so count the most-held product too.
+    const held = Math.max(c.funnel.insufficient_info || 0, ...(c.skus || []).map((x) => x.insufficient_info || 0));
+    if (held) counts.insufficient_info = (counts.insufficient_info || 0) + held;
+  }
+  const fixable = Object.entries(counts).filter(([id, n]) => n > 0 && REC_REASON[id]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  const tied = (counts.diversity_tie || 0) + (counts.shelf_rules || 0);
+  const share = matched ? Math.round((picked / matched) * 100) : 0;
+  return (
+    <section className="ps-rec" aria-labelledby="ov-rec">
+      <div className="ps-rec-main">
+        <span className="ps-rec-k">How ayna’s AI recommends you <span className="ps-rec-sim">Simulated shoppers</span></span>
+        {matched ? (
+          <>
+            <h2 id="ov-rec"><b>{picked}</b> of {matched} test shoppers your products matched got one of yours in their top 3</h2>
+            <i className="ps-rec-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></i>
+            <p>{share}% of matched test shoppers{tested ? `, out of ${tested.toLocaleString('en-US')} tested across your categories` : ''}. ayna runs the same test after every update, so fixes show up here.</p>
+          </>
+        ) : (
+          <>
+            <h2 id="ov-rec">None of ayna’s test shoppers matched your listings yet</h2>
+            <p>Listings that name the need they are for, with complete ingredients and safety facts, get matched. Start with your products.</p>
+          </>
+        )}
+        <button type="button" className="ps-link" onClick={() => go('losses')}>See why, shopper by shopper</button>
+      </div>
+      <div className="ps-rec-fix">
+        <span className="ps-rec-k">What would get you picked more</span>
+        {fixable.length ? (
+          <ol>
+            {fixable.map(([id, n]) => (
+              <li key={id}>
+                <span><b>{REC_REASON[id].label}</b><small>{n} test {n === 1 ? 'shopper' : 'shoppers'}</small></span>
+                <button type="button" className="ps-btn ps-btn--sm" onClick={() => (id === 'insufficient_info' && heldSku ? go('edit', { sku: heldSku }) : go(REC_REASON[id].go))}>{REC_REASON[id].fix}</button>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="ps-small">{matched ? 'Nothing on your listings is holding you back right now.' : 'Complete your listings first. Reasons show up here once shoppers match.'}</p>}
+        {tied ? <p className="ps-small ps-muted">{tied} more went to another brand on ties or shelf variety. Nothing on your listing changes those.</p> : null}
+      </div>
+    </section>
+  );
+}
+
 export function Overview({ data, b, go, actionState = {}, features, fetcher = (...x) => fetch(...x), catalogAll, filterBar = null }) {
   const [metric, setMetric] = useState('opened');
   const [mode, setMode] = useState('chart');
@@ -258,6 +326,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
       {health.products.some((p) => p.score != null)
         ? <AttentionBanner a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} r={health} go={go} />
         : <div className="ps-ov-top"><NextAction a={open[0] || (steps[0] ? { title: steps[0].text, issue: steps[0].note, go: steps[0].go || 'products', sku: steps[0].sku } : null)} count={open.length} go={go} /><ProductHealth r={health} rows={subs} go={go} listed={x.mine.length} /></div>}
+      <RecommendCard b={b} go={go} />
       <div className="ps-sec-head">
         <h2 className="ps-section-h">Shopper activity</h2>
         <p className="ps-small ps-muted">{filterSummary(data)} · ayna app and website</p>
