@@ -3,7 +3,15 @@
  * email). Same look as the weekly email.
  * No shopper data and no health details. Pure, so tests and previews show exactly what is sent.
  */
-export const STUDIO = 'https://www.aynahealth.co/partner-studio.html';
+/* global process */
+export const STUDIO = 'https://www.aynahealth.co/brand-studio';
+/** Where email buttons open Brand Studio. BRAND_STUDIO_URL overrides it (a preview link while testing). */
+export function studioUrl(params = {}) {
+  let u;
+  try { u = new URL(process.env.BRAND_STUDIO_URL || STUDIO); } catch { u = new URL(STUDIO); }
+  for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
+  return u.toString();
+}
 const ADDRESS = 'ayna, 312 West 119th St, New York, NY 10026';
 const TOPIC = { question: 'question', feedback: 'feedback', product_update: 'product update', other: 'message' };
 const A_TOPIC = { question: 'a question', feedback: 'feedback', product_update: 'a product update', other: 'a message' };
@@ -38,7 +46,7 @@ export function messageAlertEmail({ brand, toSide, author, topic, body }) {
   const subject = fromBrand ? `New ${kind} from ${brand} in Brand Studio` : `New ${kind} from the ayna team`;
   const intro = fromBrand ? `${who || 'Someone'} at ${brand} sent ${aKind}:` : `${who ? `${who} from the ayna team` : 'The ayna team'} sent you ${aKind}:`;
   const foot = fromBrand ? 'Reply in Brand Studio so the whole thread stays in one place.' : 'Reply in Brand Studio so your whole team can see the thread. You get this email when the ayna team writes to you; to stop these emails, reply "stop".';
-  return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'You have a new message', intro, quote: snippet, cta: { label: 'Open the conversation', href: `${STUDIO}?view=messages${fromBrand ? `&brand=${encodeURIComponent(brand)}` : ''}` }, foot }) };
+  return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'You have a new message', intro, quote: snippet, cta: { label: 'Open the conversation', href: studioUrl({ view: 'messages', brand: fromBrand ? brand : '' }) }, foot }) };
 }
 
 /** Invite to a brand's Brand Studio. inviter: the person's name, or '' when the ayna team invites. */
@@ -51,7 +59,7 @@ export function inviteEmail({ brand, email, inviter = '', fromTeam = false }) {
       title: `Join ${brand} on ayna Brand Studio`,
       intro: `${who} invited you to ${brand}'s Brand Studio. See how shoppers find your products on ayna and what to fix first.`,
       lines: [`Open Brand Studio and sign in with ${email}.`, 'Use Continue with Google, or create a password with this email.', 'Add your name, and you are in.'],
-      cta: { label: 'Open Brand Studio', href: `${STUDIO}?brand=${encodeURIComponent(brand)}` },
+      cta: { label: 'Open Brand Studio', href: studioUrl({ brand }) },
       foot: 'Not expecting this? You can ignore this email. Questions? Reply to this email.',
     }),
   };
