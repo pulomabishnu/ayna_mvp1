@@ -8,6 +8,8 @@ import { listingString } from './engine/listingText.js';
 import { accessTokenFromBrowser } from './auth.js';
 import { ConfirmAll } from './readinessView.jsx';
 import { useSubmissions, REVIEW_LABEL } from './useSubmissions.js';
+import { blobToBase64, MAX_SEND_BYTES } from './engine/submissions.js';
+import { photoCount, PHOTO_GOAL } from './engine/photos.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
@@ -108,6 +110,61 @@ function ResearchRequest({ p, brand, text, by, fetcher, canSend }) {
   );
 }
 
+
+/** Add photos for one product. They go to the ayna team for review, like every other change. */
+function Photos({ p, brand, fetcher, canSend, subs, onSent }) {
+  const have = photoCount(p);
+  const [files, setFiles] = useState([]);
+  const [state, setState] = useState('');
+  const pending = (subs || []).filter((r) => r.actionId === `photos-${p.id}` && r.status !== 'done').length;
+  const bytes = files.reduce((n, f) => n + f.size, 0);
+  const tooBig = bytes > MAX_SEND_BYTES;
+  const pick = (list) => { setState(''); setFiles([...files, ...[...list].filter((f) => /^image\//.test(f.type))].slice(0, 8)); };
+  const send = async () => {
+    if (!files.length || tooBig) return;
+    setState('sending');
+    try {
+      const token = accessTokenFromBrowser();
+      const payload = { brand, actionId: `photos-${p.id}`.slice(0, 120), actionTitle: `Photos: ${p.name}`, body: `${files.length} new ${files.length === 1 ? 'photo' : 'photos'} for ${p.name}.`, links: [], files: await Promise.all(files.map(async (f) => ({ name: f.name, type: f.type, data: await blobToBase64(f) }))) };
+      const res = await fetcher('/api/partner-submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error(String(res.status));
+      setFiles([]); setState('sent'); onSent?.();
+    } catch { setState('error'); }
+  };
+  const short2 = have < PHOTO_GOAL;
+  return (
+    <section className="ps-ed-sec ps-ed-photos" aria-labelledby="ed-sec-photos">
+      <header>
+        <h3 id="ed-sec-photos">Photos <span className={`ps-ed-tag ${short2 ? 'is-due' : 'is-ok'}`}>{have} of {PHOTO_GOAL}+</span></h3>
+        <p>{short2 ? `Add ${PHOTO_GOAL - have === 1 ? 'one more photo' : `${PHOTO_GOAL - have} photos`}. Shoppers look for the product, plus the label or it in use.` : 'Good. More angles, the label and the box all help shoppers decide.'}</p>
+      </header>
+      <div className="ps-ed-phgrid">
+        {p.listing?.image ? <img src={p.listing.image} alt="" width="72" height="72" loading="lazy" /> : null}
+        {(p.listing?.images || []).filter((u) => u !== p.listing?.image).slice(0, 5).map((u) => <img key={u} src={u} alt="" width="72" height="72" loading="lazy" />)}
+        {files.map((f, i) => (
+          <span key={`${f.name}-${i}`} className="ps-ed-phnew">
+            <img src={URL.createObjectURL(f)} alt="" width="72" height="72" />
+            <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>×</button>
+          </span>
+        ))}
+        {canSend ? (
+          <label className="ps-ed-phadd">
+            <input type="file" accept="image/*" multiple onChange={(e) => { pick(e.target.files || []); e.target.value = ''; }} />
+            <span aria-hidden="true">+</span><small>Add</small>
+          </label>
+        ) : null}
+      </div>
+      {files.length ? (
+        <div className="ps-ed-phbar">
+          <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" disabled={state === 'sending' || tooBig} onClick={send}>{state === 'sending' ? 'Sending…' : `Send ${files.length} ${files.length === 1 ? 'photo' : 'photos'} for review`}</button>
+          {tooBig ? <span className="ps-small">Too large together. Send 3 MB or less at a time.</span> : <span className="ps-small ps-muted">JPG or PNG, your own photos or ones you have rights to.</span>}
+        </div>
+      ) : null}
+      {state === 'sent' ? <p className="ps-ed-hint" role="status">Sent. The ayna team adds them after a quick check.</p> : state === 'error' ? <p className="ps-ed-hint" role="status">Not sent. Try again.</p> : pending && !files.length ? <p className="ps-ed-hint">{pending} photo {pending === 1 ? 'upload' : 'uploads'} in review.</p> : null}
+    </section>
+  );
+}
+
 /** The product as a shopper sees it on ayna, with any unsent changes already applied. */
 function ShopperPreview({ p, brand, text, changed }) {
   const v = (k) => (typeof changed[k] === 'string' && changed[k].trim() ? changed[k] : text(k));
@@ -149,6 +206,10 @@ export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => f
     setOpenRow(focus.field);
     setTimeout(() => { const el = document.getElementById(`ed-${focus.field}`); if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); } }, 0);
   }, [focus?.field, focus?.sku]);
+  useEffect(() => {
+    if (focus?.section !== 'photos') return;
+    setTimeout(() => document.getElementById('ed-sec-photos')?.closest('section')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 50);
+  }, [focus?.section, focus?.sku]);
   const [values, setValues] = useState({});
   const [openRow, setOpenRow] = useState(focus?.field || null);
   const [catsOpen, setCatsOpen] = useState(false);
@@ -238,7 +299,7 @@ export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => f
               const hf = heldFor(x.id);
               const due = (b.competitors || []).find((c) => c.sku === x.id)?.freshness;
               const inReview = (subs || []).some((r) => r.actionId === `edit-${x.id}` && r.status !== 'done');
-              const pill = hf.length ? ['is-warn', 'Held back'] : inReview ? ['is-due', 'In review'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
+              const pill = hf.length ? ['is-warn', 'Held back'] : inReview ? ['is-due', 'In review'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : photoCount(x) < PHOTO_GOAL ? ['is-due', 'Add photos'] : ['is-ok', 'Complete'];
               const img = x.listing?.image;
               return (
                 <li key={x.id}>
@@ -282,6 +343,8 @@ export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => f
               ))}</ul>
             </section>
           ) : null}
+
+          <Photos key={p.id} p={p} brand={brand} fetcher={fetcher} canSend={canSend} subs={subs} onSent={() => setSentCount((n) => n + 1)} />
 
           <section className="ps-ed-sec" aria-labelledby="ed-sec-safety">
             <header><h3 id="ed-sec-safety">Safety facts</h3><p>Used to match shoppers with allergies, pregnancy, breastfeeding or medicines.</p></header>

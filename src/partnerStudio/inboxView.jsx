@@ -25,7 +25,7 @@ const productOf = (r, catalog) => {
 };
 const titleOf = (r, p) => p?.name || (r.actionTitle || r.actionId || '').replace(/^(Product information update|Research summary request): /, '');
 
-function Detail({ r, p, onStatus, go }) {
+function Detail({ r, p, onStatus, onDelete, go }) {
   const parsed = r.actionId?.startsWith('edit-') ? parseEditBody(r.body, p) : null;
   const changes = parsed ? parsed.rows.filter((x) => !x.same) : [];
   const unchanged = parsed ? parsed.rows.filter((x) => x.same) : [];
@@ -45,6 +45,7 @@ function Detail({ r, p, onStatus, go }) {
         {r.status === 'new' ? <button type="button" className="ps-btn" onClick={() => onStatus(r.id, 'in_review')}>Start review</button> : null}
         {p && go ? <button type="button" className="ps-btn ps-btn--ghost" onClick={() => go('edit', { sku: p.id })}>Open product</button> : null}
         {mail ? <a className="ps-btn ps-btn--ghost" href={mail}>Email {r.author.split('@')[0]}</a> : null}
+        {onDelete ? <button type="button" className="ps-link ps-ib-del" onClick={() => onDelete(r)}>Delete</button> : null}
       </div>
       <p className="ps-ib-hint">Mark done after the catalog is updated. The brand sees the new status on its Products page.</p>
 
@@ -115,6 +116,15 @@ export function Inbox({ fetcher = fetch, catalog = [], go }) {
       setRows((cur) => cur.map((r) => (r.id === id ? { ...r, status } : r)));
     } catch { setError('Couldn’t update the status. Try again.'); }
   };
+  // ayna team only (this page is team only, and the server checks again): remove a response sent by mistake.
+  const remove = async (r) => {
+    if (!window.confirm(`Delete this response from ${r.brand}? It disappears for the ayna team and the brand.`)) return;
+    try {
+      const res = await fetcher('/api/partner-submissions', { method: 'DELETE', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ id: r.id }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setRows((cur) => cur.filter((x) => x.id !== r.id)); setSel(null);
+    } catch { setError('Couldn’t delete the response. Try again.'); }
+  };
   const all = useMemo(() => rows || [], [rows]);
   const counts = useMemo(() => ({ new: all.filter((r) => r.status === 'new').length, in_review: all.filter((r) => r.status === 'in_review').length, done: all.filter((r) => r.status === 'done').length, all: all.length }), [all]);
   const brands = useMemo(() => [...new Set(all.map((r) => r.brand))].sort(), [all]);
@@ -159,7 +169,7 @@ export function Inbox({ fetcher = fetch, catalog = [], go }) {
               );
             })}
           </ul>
-          {current ? <Detail r={current} p={productOf(current, catalog)} onStatus={setStatus} go={go} /> : null}
+          {current ? <Detail r={current} p={productOf(current, catalog)} onStatus={setStatus} onDelete={remove} go={go} /> : null}
         </div>
       ) : null}
     </section>

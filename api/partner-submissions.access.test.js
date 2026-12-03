@@ -23,7 +23,7 @@ vi.mock('@supabase/supabase-js', () => ({
       const chain = {
         insert: async (row) => { inserted.push(row); return { error: null }; },
         update: () => ({ eq: async () => ({ error: null }) }),
-        select: () => chain, order: () => chain, limit: () => chain,
+        select: () => chain, order: () => chain, limit: () => chain, is: () => chain,
         eq: (k, v) => { q.filters.push([k, v]); return chain; },
         in: (k, v) => { q.filters.push([k, v]); return chain; },
         then: (resolve) => { reads.push(q.filters); resolve({ data: [], error: null }); },

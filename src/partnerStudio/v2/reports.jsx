@@ -57,7 +57,7 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
       </Card>
       <Card title="Definitions">
         <dl className="bs-gloss">
-          {[['Product appearances', DEF.seen], ['Product views', DEF.opened], ['Website page views', DEF.detail], ['Clicks to retailer', DEF.buy], ['Click-through rate', DEF.ctr], ['Share of product views', DEF.share], ['Average competitor', DEF.avgBrand], ['ayna site traffic', DEF.traffic]].map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d.replace(/^[^:]+: /, '')}</dd></div>)}
+          {[['Product appearances', DEF.seen], ['Product views', DEF.opened], ['Website page views', DEF.detail], ['Clicks to store', DEF.buy], ['Click-through rate', DEF.ctr], ['Share of product views', DEF.share], ['Average competitor', DEF.avgBrand], ['ayna site traffic', DEF.traffic]].map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d.replace(/^[^:]+: /, '').replace(/^[a-z]/, (c) => (d.replace(/^[^:]+: /, '').startsWith('ayna') ? c : c.toUpperCase()))}</dd></div>)}
         </dl>
       </Card>
       <Note>For planning only. Not a certification or endorsement from ayna.</Note>

@@ -127,6 +127,9 @@ describe('message alert emails', () => {
     const fetchImpl = vi.fn(async () => ({ ok: true }));
     vi.stubEnv('BRAND_STUDIO_ALERTS', ''); vi.stubEnv('RESEND_API_KEY', 'k');
     expect((await notifyThread({ admin, brand: 'Demo Brand', side: 'ayna', author: 'eliz', topic: 'question', body: 'hi', fetchImpl })).reason).toBe('off');
+    vi.stubEnv('ADMIN_EMAILS', 'puloma@aynahealth.co');
+    expect((await notifyThread({ admin, brand: 'Team Only', side: 'brand', author: 'founder', topic: 'feedback', body: 'hi', fetchImpl })).sent).toBe(1); // team hears even with brand alerts off
+    fetchImpl.mockClear();
     vi.stubEnv('BRAND_STUDIO_ALERTS', '1'); vi.stubEnv('ADMIN_EMAILS', 'puloma@aynahealth.co, ameera@aynahealth.co');
     const toBrand = await notifyThread({ admin, brand: 'Demo Brand', side: 'ayna', author: 'eliz', topic: 'question', body: 'Can you confirm?', fetchImpl });
     expect(toBrand).toEqual({ sent: 1, reason: 'ok' });

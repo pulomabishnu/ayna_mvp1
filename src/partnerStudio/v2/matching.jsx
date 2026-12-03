@@ -52,7 +52,8 @@ export function MatchingPage({ intel, go }) {
                     <td><Tag tone={SEV[g.severity][1]}>{SEV[g.severity][0]}</Tag><b className="bs-cell-t">{GROUP_TITLE[g.code] || g.title}</b></td>
                     <td className="bs-plinks">{g.products.length === own.length && own.length > 1 ? <span>All {own.length} products</span> : g.products.map((x) => <ProductLink key={x.id} id={x.id}>{name(x)}</ProductLink>)}</td>
                     <td>{g.code === 'allergen_unknown' ? 'Held back for shoppers with these allergies until each one is confirmed.' : g.products[0].effect}</td>
-                    <td>{g.code === 'allergen_unknown' ? 'Mark each allergen as contains or free, using the label.' : g.fix}{g.source ? <> <a href={g.source} target="_blank" rel="noreferrer">Source</a></> : null}</td>
+                    <td>{g.code === 'allergen_unknown' ? 'Mark each allergen as contains or free, using the label.' : g.fix}{g.source ? <> <a href={g.source} target="_blank" rel="noreferrer">Source</a></> : null}
+                      {go ? <div className="bs-fixgo">{g.code === 'no_need' || g.code.startsWith('status_') ? <button type="button" className="bs-btn is-sm" onClick={() => go('messages')}>Message ayna</button> : <button type="button" className="bs-btn is-ink is-sm" onClick={() => go('edit', { sku: g.products[0].id })}>{g.products.length > 1 ? `Fix ${name(g.products[0])}` : 'Fix it'}</button>}</div> : null}</td>
                   </tr>
                 ))}
               </tbody>

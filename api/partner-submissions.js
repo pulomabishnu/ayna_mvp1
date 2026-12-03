@@ -8,6 +8,7 @@
  *         signed links to files. Team: any brand (or all, without ?brand).
  *         Brand members: only their own brands.
  *   PATCH { id, status }  Team only: mark a response in_review or done.
+ *   DELETE { id }         Team only: remove a response (hidden with deleted_at; the row is kept).
  *
  * Off (404) unless PARTNER_STUDIO_ENABLED=1 and PARTNER_STUDIO_SUBMISSIONS=1,
  * and the tables from supabase/migrations/20261128120000_partner_studio_access.sql
@@ -16,6 +17,8 @@
 import { verifyUser } from './_usageLimit.js';
 import { accessFor, canOpen, submissionsOn } from './_partnerStudio/access.js';
 import { parseLinks, checkFiles } from '../src/partnerStudio/engine/submissions.js';
+import { submissionAlert, sendTeamAlert } from './_partnerStudio/teamAlert.js';
+import { nameFor } from './partner-profile.js';
 
 const BUCKET = 'partner-submissions';
 const MAX_BODY = 5000;
@@ -52,8 +55,8 @@ export function validateSubmission(input) {
 export default async function handler(req, res) {
   if (process.env.PARTNER_STUDIO_ENABLED !== '1' || !submissionsOn()) return res.status(404).json({ error: 'not_found' });
   headers(res);
-  if (!['GET', 'POST', 'PATCH'].includes(req.method)) {
-    res.setHeader('Allow', 'GET, POST, PATCH');
+  if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
     return res.status(405).json({ error: 'method_not_allowed' });
   }
   const { user, error, admin } = await verifyUser(req);
@@ -76,7 +79,20 @@ export default async function handler(req, res) {
     const row = { id, brand: v.brand, action_id: v.actionId, action_title: v.actionTitle, author_user_id: user.id, author_email: String(user.email).toLowerCase(), body: v.body || null, links: v.links, files };
     const { error: insErr } = await admin.from('partner_submissions').insert(row);
     if (insErr) return res.status(502).json({ error: 'save_failed' });
+    if (!access.team) {
+      const author = await nameFor(admin, row.author_email).catch(() => '') || row.author_email;
+      await sendTeamAlert(submissionAlert({ brand: v.brand, actionId: v.actionId, actionTitle: v.actionTitle, author: `${author} at ${v.brand}`, body: v.body, links: v.links, files }), { replyTo: row.author_email });
+    }
     return res.status(201).json({ id, createdAt: new Date().toISOString() });
+  }
+
+  if (req.method === 'DELETE') {
+    if (!access.team) return res.status(403).json({ error: 'forbidden' });
+    const b = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body || {};
+    if (typeof b.id !== 'string' || !b.id) return res.status(400).json({ error: 'bad_request' });
+    const { error: delErr } = await admin.from('partner_submissions').update({ deleted_at: new Date().toISOString(), reviewed_by: String(user.email).toLowerCase() }).eq('id', b.id);
+    if (delErr) return res.status(502).json({ error: 'save_failed' });
+    return res.status(200).json({ ok: true });
   }
 
   if (req.method === 'PATCH') {
@@ -91,7 +107,7 @@ export default async function handler(req, res) {
   // GET
   const wanted = typeof req.query?.brand === 'string' ? req.query.brand : '';
   if (wanted && !canOpen(access, wanted)) return res.status(403).json({ error: 'forbidden' });
-  let q = admin.from('partner_submissions').select('id, brand, action_id, action_title, author_email, body, links, files, status, created_at').order('created_at', { ascending: false }).limit(200);
+  let q = admin.from('partner_submissions').select('id, brand, action_id, action_title, author_email, body, links, files, status, created_at').is('deleted_at', null).order('created_at', { ascending: false }).limit(200);
   if (wanted) q = q.eq('brand', wanted);
   else if (!access.team) q = q.in('brand', access.brands);
   const { data, error: selErr } = await q;

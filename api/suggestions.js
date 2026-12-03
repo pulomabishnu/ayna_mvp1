@@ -4,6 +4,7 @@
 // Stores ONLY the suggestion text: no user id, name, email or IP is ever written.
 // Table + insert-only RLS: supabase/migrations/20261013120000_suggestions.sql.
 import { createClient } from '@supabase/supabase-js';
+import { teamEmail } from './_simpleEmail.js';
 import { getClientIp, rateLimit } from './_rateLimit.js';
 import { checkCommunityText } from '../src/utils/communityRules.js';
 import { sendTeamAlert } from './_twilio.js';
@@ -64,7 +65,6 @@ export function buildSuggestionRow(body = {}) {
 // email carries only what was typed: no name, account or IP (it's anonymous).
 export const TEAM_EMAILS = () => (process.env.SUGGESTION_EMAILS ? process.env.SUGGESTION_EMAILS.split(',').map((x) => x.trim()).filter(Boolean)
   : ['ameera@aynahealth.co', 'eliz@aynahealth.co', 'puloma@aynahealth.co']);
-const escHtml = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export function suggestionEmail(row) {
   const isProduct = row.kind === 'product';
   const isTopic = row.kind === 'topic';
@@ -75,7 +75,7 @@ export function suggestionEmail(row) {
       to: TEAM_EMAILS(),
       subject: `new ayna integration request: ${row.product_name}`,
       text: `Someone requested an integration on ayna (anonymous).\n\n${lines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`,
-      html: `<p>Someone requested an integration on ayna (anonymous).</p><table cellpadding="4">${lines.map(([k, v]) => `<tr><td><b>${escHtml(k)}</b></td><td>${escHtml(v)}</td></tr>`).join('')}</table>`,
+      html: teamEmail({ title: 'New integration request', intro: 'Anonymous, from the app.', rows: lines }).html,
     };
   }
   const subject = isProduct ? `New product suggestion: ${row.product_name}`
@@ -93,7 +93,7 @@ export function suggestionEmail(row) {
     to: TEAM_EMAILS(),
     subject,
     text: `Someone sent an anonymous suggestion on ayna.\n\n${shown.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`,
-    html: `<p>Someone sent an anonymous suggestion on ayna.</p><table cellpadding="4">${shown.map(([k, v]) => `<tr><td><b>${escHtml(k)}</b></td><td>${escHtml(v)}</td></tr>`).join('')}</table>`,
+    html: teamEmail({ title: isProduct ? 'New product suggestion' : isTopic ? 'New topic suggestion' : 'New read suggestion', intro: 'Anonymous, from the app.', rows: shown }).html,
   };
 }
 
