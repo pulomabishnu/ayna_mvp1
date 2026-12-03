@@ -36,7 +36,7 @@ a{color:${INK}}
    one full-width photo, a big centered headline, one or two lines, one pill button. Extras (a fact list, a
    pink band, a 3-up grid) only when the email needs them. No outlines or hard shadows. */
 
-/** Email photos are JPGs in public/email (WebP doesn't show in Outlook). Dec 3: kept small (founder: "make the pictures even smaller"). */
+/** Email photos are JPGs in public/email (WebP doesn't show in Outlook). Dec 3 (founder): edge to edge, a short centered crop. */
 export const photo = (name) => `${SITE}/email/${name}.jpg`;
 
 /* ---------- blocks: each returns an HTML string; everything is centered ---------- */
@@ -106,7 +106,7 @@ export function facts(list) {
  * under it (Rhode's "a note from our founder"); `footerHtml` is the small print under the card.
  */
 export function renderShell({ preheader, title, hero, inner, band, footerHtml }) {
-  const heroHtml = hero ? `<tr><td class="ay-pad" style="padding:0 40px;font-size:0;line-height:0"><img src="${esc(hero.src || hero)}" width="440" alt="${esc(hero.alt || '')}" style="display:block;width:100%;max-width:440px;height:auto;border:0;border-radius:16px"></td></tr>` : '';
+  const heroHtml = hero ? `<tr><td style="padding:0;font-size:0;line-height:0"><img src="${esc(hero.src || hero)}" width="520" alt="${esc(hero.alt || '')}" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>` : '';
   const bandHtml = band ? `<tr><td class="ay-pad" style="background:${PINK};padding:30px 40px;text-align:center">
 ${band.title ? `<p style="margin:0 0 8px;font:700 22px/1.15 ${DISPLAY};color:${INK}">${esc(band.title)}</p>` : ''}
 <p style="margin:0 auto;max-width:380px;font:400 15px/1.5 ${TEXT};color:${INK}">${band.html || esc(band.text)}</p>
