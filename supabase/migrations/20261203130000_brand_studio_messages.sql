@@ -8,6 +8,7 @@ create table if not exists public.brand_studio_messages (
   brand text not null,
   author_email text not null,
   author_side text not null check (author_side in ('ayna', 'brand')),
+  topic text not null default 'question' check (topic in ('question', 'feedback', 'product_update')),
   body text not null check (char_length(body) between 1 and 2000),
   created_at timestamptz not null default now(),
   deleted_at timestamptz
