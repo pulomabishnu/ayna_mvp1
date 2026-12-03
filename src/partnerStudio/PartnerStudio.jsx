@@ -15,6 +15,7 @@ import { Discovery } from './discoveryView.jsx';
 import { Brief } from './briefView.jsx';
 import { Billing } from './billingView.jsx';
 import { Inbox } from './inboxView.jsx';
+import { BrandAccess } from './accessView.jsx';
 import { InfoGaps } from './infoGapView.jsx';
 import { Retail } from './retailView.jsx';
 import { Advantage } from './advantageView.jsx';
@@ -50,9 +51,10 @@ const NAV = [
 // Old page names still open the page that replaced them (links, bookmarks, actions).
 const ALIAS = { readiness: 'edit', infogaps: 'advantage' };
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
+const ACCESS_NAV = { id: 'access', label: 'Brand access', icon: 'competitors', views: ['access'] };
 // Pages built from the whole catalog work for every brand; the rest need the recommendation benchmark.
-const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox'];
-const TITLE_OF = { overview: 'Overview', products: 'Shopper activity', market: 'Competitors', competitors: 'Competitors', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Shopper activity', readiness: 'Products', billing: 'Plan and billing', inbox: 'Brand responses', infogaps: 'Competitors', edit: 'Products', advantage: 'Competitors', retail: 'Competitors', recalls: 'Products', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
+const OPEN_TO_ALL = ['overview', 'products', 'discovery', 'readiness', 'infogaps', 'edit', 'market', 'retail', 'recalls', 'actions', 'feed', 'reports', 'brief', 'billing', 'inbox', 'access'];
+const TITLE_OF = { overview: 'Overview', products: 'Shopper activity', market: 'Competitors', competitors: 'Competitors', share: 'Recommendations', losses: 'Recommendations', reports: 'Reports', brief: 'Reports', discovery: 'Shopper activity', readiness: 'Products', billing: 'Plan and billing', inbox: 'Brand responses', access: 'Brand access', infogaps: 'Competitors', edit: 'Products', advantage: 'Competitors', retail: 'Competitors', recalls: 'Products', needs: 'Recommendations', actions: 'Action plan', feed: 'Updates on your products', claims: 'Competitor content & positioning', evidence: 'Product information' };
 const SUBTITLE = {
   overview: 'What to do next, and how your products are doing.',
   products: 'Views and clicks for each product.',
@@ -70,6 +72,7 @@ const SUBTITLE = {
   readiness: 'Which product facts are on file, and what’s missing.',
   billing: 'Your plan and how commission would work.',
   inbox: 'Responses brands sent from their action plan.',
+  access: 'Invite brand people and see who can open which brand. Only the ayna team sees this page.',
   infogaps: 'Each listing field, and how often similar products fill it.',
   edit: 'What ayna shows for each product. Change anything that’s out of date.',
   advantage: 'Where your listings are ahead or behind.',
@@ -150,6 +153,33 @@ function Gate({ status, denied, onSignedIn }) {
         {status === 401 || switching ? <SignIn onDone={onSignedIn} switching={switching} /> : null}
       </div>
     </main>
+  );
+}
+
+
+/** Who is signed in, and a way out. Every SaaS account area has this; brands share devices. */
+function Account({ team }) {
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data: d }) => setEmail(d?.user?.email || '')).catch(() => {});
+  }, []);
+  const signOut = async () => {
+    setBusy(true);
+    try { await getSupabaseClient()?.auth.signOut(); } catch { /* reload anyway */ }
+    window.location.reload();
+  };
+  return (
+    <div className="ps-account">
+      <span className="ps-account-av" aria-hidden="true">{(email || '?').slice(0, 1).toUpperCase()}</span>
+      <span className="ps-account-t">
+        <b title={email}>{email || 'Signed in'}</b>
+        <small>{team ? 'ayna team' : 'Brand account'}</small>
+      </span>
+      <button type="button" className="ps-account-out" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
+    </div>
   );
 }
 
@@ -259,7 +289,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const name = b.displayName || b.name;
   const team = data.access !== 'brand';
   const previewing = team && data.privacy?.view === 'brand';
-  const nav = team && !previewing && data.features?.submissions ? [...NAV, TEAM_NAV] : NAV;
+  const nav = team && !previewing ? [...NAV, ...(data.features?.submissions ? [TEAM_NAV] : []), ...(data.features?.brandAccess ? [ACCESS_NAV] : [])] : NAV;
   const section = nav.find((n) => n.views.includes(view));
 
   let body;
@@ -274,6 +304,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'retail') body = <Retail data={fdata} b={b} />;
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
   else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
+  else if (view === 'access' && team && data.features?.brandAccess) body = <BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} />;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="ps-bento"><Inbox fetcher={fetcher} brand={b.name} /></div>;
   else if (view === 'market') body = <Market data={fdata} b={b} go={go} />;
   else if (view === 'actions') body = <Actions b={b} actionState={actionState} setAction={setAction} go={go} features={data.features} fetcher={fetcher} />;
@@ -314,7 +345,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
             </button>
           ))}
         </nav>
-        <p className="ps-side-foot">{team ? 'Private preview for the ayna team.' : 'Your brand on ayna.'}</p>
+        <Account team={team} />
       </aside>
       <main className="ps-main" id="main">
         <div className="ps-toolbar">
@@ -326,7 +357,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
               </button>
             ) : null}
             <SyntheticBadge text={`Data to ${ENG_RANGE.split(' to ')[1]}`} />
-            {!['inbox', 'edit', 'billing'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
+            {!['inbox', 'access', 'edit', 'billing'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: view === 'overview' ? `${name} overview` : (section?.tabs?.find(([id]) => id === view)?.[1] || TITLE_OF[view]), text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
         </div>
