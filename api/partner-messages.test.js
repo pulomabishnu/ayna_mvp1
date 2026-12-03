@@ -14,6 +14,7 @@ const USERS = {
 };
 const MEMBERS = { 'founder@demo.com': [{ brand: 'Demo Brand', revoked_at: null }], 'someone@lava.com': [{ brand: 'Lava', revoked_at: null }] };
 const MSGS = [];
+const PROFILES = [{ email: 'puloma@aynahealth.co', full_name: 'Puloma Bishnu' }, { email: 'founder@demo.com', full_name: 'Dana Founder' }];
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     auth: { getUser: vi.fn(async (t) => (USERS[t] ? { data: { user: USERS[t] }, error: null } : { data: null, error: { message: 'bad' } })) },
@@ -24,7 +25,7 @@ vi.mock('@supabase/supabase-js', () => ({
         eq: (k, v) => { f[k] = v; return table === 'partner_brand_members' ? Promise.resolve({ data: MEMBERS[v] || [], error: null }) : chain; },
         insert: (row) => { const r = { id: `m${MSGS.length + 1}`, created_at: '2026-12-03T12:00:00Z', ...row }; MSGS.push(r); return { select: async () => ({ data: [r], error: null }) }; },
         update: (patch) => { const w = {}; const u = { eq: (k, v) => { w[k] = v; return u; }, then: (resolve) => { MSGS.filter((m) => m.id === w.id && m.brand === w.brand).forEach((m) => Object.assign(m, patch)); resolve({ error: null }); } }; return u; },
-        then: (resolve) => resolve({ data: MSGS.filter((m) => m.brand === f.brand && (!f.id || m.id === f.id) && !m.deleted_at).slice().reverse(), error: null }),
+        then: (resolve) => (table === 'brand_studio_profiles' ? resolve({ data: PROFILES.filter((p) => p.email === f.email), error: null }) : resolve({ data: MSGS.filter((m) => m.brand === f.brand && (!f.id || m.id === f.id) && !m.deleted_at).slice().reverse(), error: null })),
       };
       return chain;
     },
@@ -59,7 +60,7 @@ describe('brand messages', () => {
     expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Hi, we confirmed the fragrance fix.' } })).statusCode).toBe(201);
     expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Thank you!', topic: 'feedback' }, token: 'tok-member' })).statusCode).toBe(201);
     const brandView = await call('GET', { query: { brand: 'Demo Brand' }, token: 'tok-member' });
-    expect(brandView.body.messages.map((m) => [m.side, m.author, m.body])).toEqual([['ayna', 'puloma', 'Hi, we confirmed the fragrance fix.'], ['brand', 'founder', 'Thank you!']]);
+    expect(brandView.body.messages.map((m) => [m.side, m.author, m.body])).toEqual([['ayna', 'Puloma Bishnu', 'Hi, we confirmed the fragrance fix.'], ['brand', 'Dana Founder', 'Thank you!']]);
     expect(brandView.body.messages.map((m) => m.topic)).toEqual(['question', 'feedback']);
     expect(brandView.body.messages[0].email).toBeUndefined();
     const teamView = await call('GET', { query: { brand: 'Demo Brand' } });
@@ -98,6 +99,23 @@ describe('brand messages', () => {
     expect(list).not.toContain(id);
     expect(list).not.toContain(second);
     expect((await call('DELETE', { body: { brand: 'Demo Brand', id }, token: 'tok-member' })).statusCode).toBe(404);
+  });
+});
+
+describe('names on messages', () => {
+  beforeEach(() => {
+    vi.stubEnv('PARTNER_STUDIO_ENABLED', '1'); vi.stubEnv('PARTNER_STUDIO_MESSAGES', '1'); vi.stubEnv('PARTNER_STUDIO_BRAND_ACCESS', '1');
+    vi.stubEnv('SUPABASE_URL', 'https://x.supabase.co'); vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'k'); vi.stubEnv('ADMIN_EMAILS', 'puloma@aynahealth.co');
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+  it('shows the writer name and refuses a message until a name is saved', async () => {
+    const ok = await call('POST', { body: { brand: 'Demo Brand', body: 'Hello from Dana', topic: 'question' }, token: 'tok-member' });
+    expect(ok.statusCode).toBe(201);
+    expect(ok.body.message.author).toBe('Dana Founder');
+    PROFILES.splice(1, 1);
+    const no = await call('POST', { body: { brand: 'Demo Brand', body: 'No name yet' }, token: 'tok-member' });
+    expect(no.statusCode).toBe(409);
+    expect(no.body.error).toBe('name_required');
   });
 });
 
