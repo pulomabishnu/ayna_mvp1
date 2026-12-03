@@ -39,7 +39,7 @@ export const COOKIELESS_ID = '$posthog_cookieless';
 // other first segment becomes /other. essentialAnalytics.test.js fails if
 // vercel.json or App.jsx serves a section missing from this list.
 export const KNOWN_SECTIONS = new Set([
-  'a', 'about', 'admin', 'appointment-prep', 'ask', 'auth', 'campus-resources', 'community',
+  'a', 'about', 'admin', 'appointment-prep', 'ask', 'auth', 'brand-studio', 'campus-resources', 'community',
   'compare', 'comparison', 'confirmed', 'consumer-health-data', 'contact', 'delete-account',
   'discovery', 'ecosystem', 'explore', 'free-product', 'gift', 'health', 'health-data', 'home',
   'how-it-works', 'how-we-make-money', 'internal', 'join', 'library', 'mobile-preview',
