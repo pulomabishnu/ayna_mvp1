@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 /**
- * Partner Studio benchmark run (ayna Intelligence Phase 1).
+ * Brand Studio snapshot build.
  *
  *   npm run partner:benchmark            # writes api/_partnerStudio/snapshot.js
- *   npm run partner:benchmark -- --check # runs, replays, prints, writes nothing
+ *   npm run partner:benchmark -- --check # builds and prints, writes nothing
  *   (build) --if-enabled                  # runs only when PARTNER_STUDIO_ENABLED=1
  *
  * The repo keeps a placeholder snapshot; the build writes the real one so a
  * deploy with the flag on always serves a fresh run. Don't commit the output.
  *
- * Reads the bundled catalog and product passports, runs fictional scenarios
- * through the production matching engine, and writes precomputed brand
- * rollups for the server-only /api/partner-studio route. Read-only: no
- * database, no network, no user-level data. The one real-world input is
- * aggregate per-product ayna app activity counts (api/_partnerStudio/engagement.js),
- * shown beside the benchmark and never used to rank. The snapshot is served
+ * Reads the bundled catalog and product passports, reads ayna's real matching
+ * rules against every listing (engine/eligibility.js), attaches claim research
+ * from brands' own pages, and writes the server-only snapshot for
+ * /api/partner-studio. No fictional shoppers or simulated outcomes (Dec 3, 2026).
+ * Read-only: no network, no user-level data. Activity counts are aggregate per
+ * product (api/_partnerStudio/engagement.js) and are replaced by the live
+ * PostHog feed when POSTHOG_PERSONAL_API_KEY is set. The snapshot is served
  * only to signed-in admins and is never bundled into the website.
  */
 import { createHash } from 'node:crypto';
@@ -25,14 +26,13 @@ import { buildProductProfile } from '../src/matching/productProfile.js';
 import { getPassport, getCompleteness } from '../src/data/passport/index.js';
 import { isPartnerBrandItem, PARTNER_BRANDS } from '../src/utils/partnerBrands.js';
 import { PHASE1_CATEGORIES, CATEGORY_SET_VERSION, OUT_OF_SCOPE_CATEGORIES, OUT_OF_SCOPE_REASON, universeFor } from '../src/partnerStudio/engine/categories.js';
-import { scenariosFor, SCENARIO_SET_VERSION } from '../src/partnerStudio/engine/scenarios.js';
-import { compactScenarios } from '../src/partnerStudio/engine/explore.js';
 import { brandOf as appBrandOf } from '../src/mobile/data/brandFallback.js';
-import { runScenarios, counterfactual, priceOf, K, ENGINE_ADAPTER_VERSION } from '../src/partnerStudio/engine/benchmark.js';
-import { recommendationShare } from '../src/partnerStudio/engine/metrics.js';
+import { priceOf } from '../src/partnerStudio/engine/benchmark.js';
+import { eligibilityAudit, ELIGIBILITY_VERSION } from '../src/partnerStudio/engine/eligibility.js';
+import { productsOf as researchOf, documentationLevel, pageFactConflicts, researchMeta } from '../src/partnerStudio/engine/claimsResearch.js';
 import { listingText } from '../src/partnerStudio/engine/listingText.js';
 import { evidenceRecord } from '../src/partnerStudio/engine/evidence.js';
-import { brandRollup } from '../src/partnerStudio/engine/rollup.js';
+import { evidenceRollup } from '../src/partnerStudio/engine/rollup.js';
 import { ENGAGEMENT, ENG_FROM, ENG_TO } from '../api/_partnerStudio/engagement.js';
 import { summarizeRun } from '../src/partnerStudio/engine/history.js';
 import { applyPriceChecks, PRICE_CHECKED } from '../src/partnerStudio/engine/priceChecks.js';
@@ -56,20 +56,13 @@ const t0 = Date.now();
 const priceFixed = applyPriceChecks(ALL_PRODUCTS);
 if (priceFixed.length) console.log(`partner-studio: ${priceFixed.length} prices updated from brand pages checked ${PRICE_CHECKED}: ${priceFixed.join(', ')}`);
 const products = ALL_PRODUCTS.filter((p) => p?.id);
-const runs = [];
 const universeIds = new Map(); // sku -> [category ids]
+const universes = [];
 for (const category of PHASE1_CATEGORIES) {
   const universe = universeFor(products, category, buildProductProfile);
   for (const p of universe) universeIds.set(p.id, [...(universeIds.get(p.id) || []), category.id]);
-  const sets = scenariosFor(category);
-  const opts = { brandOf };
-  const baseline = runScenarios(sets.baseline, universe, opts);
-  const replay = runScenarios(sets.baseline, universe, opts);
-  const deterministic = sha(baseline) === sha(replay);
-  const boundary = runScenarios(sets.boundary, universe, opts);
-  const unknown = runScenarios(sets.unknown, universe, opts);
-  runs.push({ category, universe, sets, baseline, boundary, unknown, deterministic, catalogVersion: sha(universe) });
-  console.log(`${category.id}: ${universe.length} SKUs, ${baseline.length} baseline + ${boundary.length} boundary + ${unknown.length} unknown scenarios, deterministic=${deterministic}`);
+  universes.push({ category, universe, catalogVersion: sha(universe.map((p) => p.id)) });
+  console.log(`${category.id}: ${universe.length} comparable products`);
 }
 
 // Evidence records for every SKU in any universe (peers included).
@@ -106,44 +99,30 @@ for (const name of partnerNames) {
     for (const c of r.claims) for (const f of c.flags) feed.push({ type: 'claim_flag', sku: r.sku, name: r.name, date: r.verifiedAt, title: f.label, detail: `“${c.text}”` });
   }
 
-  // Simulations: each in-scope SKU with a price, 20% lower, same scenarios and universe.
-  const simulations = [];
-  for (const s of skus.filter((x) => x.inScope && x.price != null)) {
-    const catId = s.categories[0];
-    const run = runs.find((r) => r.category.id === catId);
-    const prof = buildProductProfile(products.find((p) => p.id === s.id));
-    const relevantNeeds = new Set(run.category.needs.filter((n) => run.baseline.some((r) => r.need === n && r.candidates.some((c) => c.sku === s.id))));
-    const scen = run.sets.baseline.filter((x) => relevantNeeds.has(x.need));
-    if (!scen.length || !prof) continue;
-    const before = run.baseline.filter((r) => relevantNeeds.has(r.need));
-    const newPrice = Math.round(s.price * 0.8 * 100) / 100;
-    const after = counterfactual({ universe: run.universe, sku: s.id, change: { price: `$${newPrice}` }, scenarios: scen, opts: { brandOf } });
-    const b = recommendationShare(before, brandKey);
-    const a = recommendationShare(after, brandKey);
-    const skuSlots = (rs) => rs.reduce((n, r) => n + r.placements.filter((p) => p.sku === s.id).length, 0);
-    // Safety regression: a SKU held or excluded before must never be placed after a price change.
-    const safetyOk = before.every((r, i) => {
-      const was = r.candidates.find((c) => c.sku === s.id)?.stage;
-      const now = after[i].candidates.find((c) => c.sku === s.id)?.stage;
-      return !(['excluded', 'insufficient_info'].includes(was) && now === 'selected');
-    });
-    const delta = new Map();
-    for (const rs of [[before, -1], [after, 1]]) for (const r of rs[0]) for (const p of r.placements) if (p.brand !== brandKey) delta.set(p.brand, (delta.get(p.brand) || 0) + rs[1]);
-    const displaced = [...delta.values()].filter((v) => v < 0).reduce((x, y) => x + y, 0);
-    simulations.push({
-      sku: s.id, name: s.name, category: catId, scenarios: scen.length,
-      change: { field: 'price', from: s.price, to: newPrice }, changeLabel: `$${newPrice} (was $${s.price})`,
-      before: { inclusion: b.inclusion, skuSlots: skuSlots(before) },
-      after: { inclusion: a.inclusion, skuSlots: skuSlots(after) },
-      displacedOtherSlots: -displaced,
-      safetyOk,
-    });
-  }
-
-  brands[name] = brandRollup({ brand: brandKey, categories: runs.map(({ category, baseline, boundary, unknown }) => ({ category, baseline, boundary, unknown })), evidence, simulations, skus, feed });
+  brands[name] = evidenceRollup({ brand: brandKey, evidence, skus, feed });
   brands[name].displayName = name;
-  const t = brands[name].totals;
-  console.log(`  ${name}: ${skus.filter((x) => x.inScope).length}/${skus.length} SKUs in scope, slot share ${t.slotShare.pct ?? 'N/A'}%, inclusion ${t.inclusion.pct ?? 'N/A'}%, ${brands[name].actions.length} actions`);
+  console.log(`  ${name}: ${skus.length} products, ${brands[name].evidence.skus.length} with evidence records`);
+}
+
+/** Label facts ayna holds for a product: yes, no or unknown per attribute. Public facts only. */
+function safetyFacts(p) {
+  const pp = buildProductProfile(p);
+  const d = pp?.safety?.details || {};
+  return Object.fromEntries(Object.entries(d).filter(([, v]) => v && v.status && v.status !== 'not_applicable').map(([k, v]) => [k, v.status]));
+}
+
+/** Claim research summary for one product: documentation level, counts and page-vs-listing conflicts. */
+function researchSummary(p) {
+  const r = researchOf(brandOf(p)).find((x) => x.sku === p.id);
+  if (!r) return null;
+  const meta = researchMeta(brandOf(p));
+  const count = (b) => r.claims.filter((c) => c.backing === b).length;
+  return {
+    checked: r.checked || meta?.checked || null, review: meta?.review?.status || 'draft', url: r.url,
+    claims: r.claims.length, productStudy: count('product_study'), ingredientStudy: count('ingredient_study'), unnamed: count('unnamed_study'), none: count('none'),
+    level: documentationLevel(r.claims).level,
+    conflicts: pageFactConflicts(r, buildProductProfile(p)?.safety?.details || {}),
+  };
 }
 
 /** Public listing facts per catalog product (no user data): which fields are filled, price and stores. */
@@ -167,29 +146,19 @@ function listingFacts(p) {
 
 const snapshot = {
   run: {
-    runId: `run-${new Date().toISOString().slice(0, 10)}-${sha(runs.map((r) => r.catalogVersion).join(':') + SCENARIO_SET_VERSION).slice(0, 8)}`,
+    runId: `run-${new Date().toISOString().slice(0, 10)}-${sha(universes.map((r) => r.catalogVersion).join(':') + ELIGIBILITY_VERSION).slice(0, 8)}`,
     createdAt: new Date().toISOString(),
     engagement: { from: ENG_FROM, to: ENG_TO, source: 'ayna app (PostHog), aggregate counts per product' },
-    scenarioSetVersion: SCENARIO_SET_VERSION,
+    eligibilityVersion: ELIGIBILITY_VERSION,
     categorySetVersion: CATEGORY_SET_VERSION,
-    adapterVersion: ENGINE_ADAPTER_VERSION,
-    engine: 'matching v2 (buildEcosystemV2)',
+    engine: 'ayna matching rules (src/matching), read against each listing',
     gitSha,
-    k: K,
-    weights: 'equal (1 per test shopper)',
-    deterministic: runs.every((r) => r.deterministic),
     seconds: Math.round((Date.now() - t0) / 1000),
   },
-  categories: runs.map((r) => ({
+  categories: universes.map((r) => ({
     id: r.category.id, label: r.category.label, needs: r.category.needs, catalogVersion: r.catalogVersion,
-    universe: r.universe.length, brands: new Set(r.universe.map(brandOf)).size,
-    baseline: r.baseline.length, boundary: r.boundary.length, unknown: r.unknown.length,
-    noResult: r.baseline.filter((x) => x.placements.length === 0).length,
-    unfilled: r.baseline.reduce((n, x) => n + Math.max(0, K - x.placements.length), 0),
-    k: K,
-    format: r.category.format,
-    // Every catalog product in the universe (public facts) and one compact row per baseline scenario.
-    ...withEngagement(compactScenarios(r.baseline, r.universe, brandOf, isPartnerBrandItem)),
+    universe: r.universe.length, brands: new Set(r.universe.map(brandOf)).size, format: r.category.format,
+    productIds: r.universe.map((p) => p.id),
   })),
   outOfScope: OUT_OF_SCOPE_REASON,
   // Whole catalog, for app-activity comparisons across every product (public facts plus aggregate counts).
@@ -199,6 +168,12 @@ const snapshot = {
     facts: listingFacts(p),
     // The listing text itself, so the brand sees exactly what ayna shows today (own products only, see access.js).
     listing: listingText(p),
+    // Matching intelligence: ayna's real rules read against this listing (no shoppers, no simulation).
+    match: eligibilityAudit(p),
+    // Label facts ayna holds (yes / no / unknown), for page-vs-listing checks and competitor comparisons.
+    safety: safetyFacts(p),
+    // Claim research from the product's own page, when researched (draft until reviewed).
+    research: researchSummary(p),
     ...(ENGAGEMENT.has(p.id) ? { eng: ENGAGEMENT.get(p.id) } : {}),
   })),
   brands,
@@ -215,8 +190,8 @@ if (!CHECK && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
     const summary = summarizeRun(snapshot);
     const row = {
       run_id: snapshot.run.runId, created_at: snapshot.run.createdAt,
-      scenario_set_version: snapshot.run.scenarioSetVersion, category_set_version: snapshot.run.categorySetVersion,
-      adapter_version: snapshot.run.adapterVersion, engine: snapshot.run.engine, git_sha: snapshot.run.gitSha,
+      scenario_set_version: snapshot.run.eligibilityVersion, category_set_version: snapshot.run.categorySetVersion,
+      adapter_version: snapshot.run.eligibilityVersion, engine: snapshot.run.engine, git_sha: snapshot.run.gitSha,
       catalog_versions: Object.fromEntries(snapshot.categories.map((c) => [c.id, c.catalogVersion])), summary,
     };
     const up = await db.from('partner_studio_runs').upsert(row, { onConflict: 'run_id' });
@@ -231,6 +206,10 @@ if (!CHECK && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
   }
 }
 
+// Eligibility summary in the build log.
+const audited = snapshot.catalog.filter((p) => p.match);
+console.log(`partner-studio: eligibility ${ELIGIBILITY_VERSION}: ${audited.filter((p) => p.match.status === 'eligible').length} can be recommended, ${audited.filter((p) => p.match.status === 'limited').length} limited, ${audited.filter((p) => p.match.status === 'not_eligible').length} not recommended.`);
+
 // Privacy guard: the snapshot must never carry user or event identifiers.
 const serialized = JSON.stringify(snapshot);
 if (/"(user_?id|email|distinct_id|session_?id|analytics_id)"\s*:/i.test(serialized) || /@(gmail|aynahealth|icloud|yahoo)\./i.test(serialized)) {
@@ -239,9 +218,9 @@ if (/"(user_?id|email|distinct_id|session_?id|analytics_id)"\s*:/i.test(serializ
 }
 
 if (CHECK) {
-  console.log(`\nChecked ${Object.keys(brands).length} brands in ${snapshot.run.seconds}s. deterministic=${snapshot.run.deterministic}. Nothing written.`);
+  console.log(`\nChecked ${Object.keys(brands).length} brands in ${snapshot.run.seconds}s. Nothing written.`);
 } else {
   mkdirSync('api/_partnerStudio', { recursive: true });
-  writeFileSync(OUT, `// Generated by scripts/partner-studio-benchmark.mjs. Do not edit by hand.\n// Synthetic benchmark over public catalog facts plus aggregate per-product app activity counts; no user-level data. Served only by api/partner-studio.js.\nexport default ${JSON.stringify(snapshot)};\n`);
+  writeFileSync(OUT, `// Generated by scripts/partner-studio-benchmark.mjs. Do not edit by hand.\n// Public catalog facts, ayna's matching rules read against each listing, claim research and aggregate per-product app activity counts; no user-level data. Served only by api/partner-studio.js.\nexport default ${JSON.stringify(snapshot)};\n`);
   console.log(`\nWrote ${OUT} (${Math.round(JSON.stringify(snapshot).length / 1024)} KB) in ${snapshot.run.seconds}s.`);
 }
