@@ -20,6 +20,8 @@ import { AnalyzeContext } from './askContext.js';
 import { useSubmissions } from './useSubmissions.js';
 import { NameDialog } from './v2/nameDialog.jsx';
 import { useMyName } from './v2/useMyName.js';
+import { EditDrawer } from './v2/editDrawer.jsx';
+import { PageHead } from './v2/ui.jsx';
 import { brandIntel } from './engine/intel.js';
 import { OverviewPage } from './v2/overview.jsx';
 import { MatchingPage } from './v2/matching.jsx';
@@ -179,6 +181,14 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [menu, setMenu] = useState(false);
   const [editFocus, setEditFocus] = useState(null);
   const [drawer, setDrawer] = useState('');
+  const [editing, setEditing] = useState(null); // { sku, field }: fix one listing in place
+  // Ask ayna follows you: a floating button slides in once the top bar scrolls away.
+  const [fab, setFab] = useState(false);
+  useEffect(() => {
+    const on = () => setFab(window.scrollY > 160);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const [scope, setScope] = useState(() => { const q = new URLSearchParams(window.location.search); return { product: q.get('product') || '', category: q.get('category') || '' }; });
   // Team only: preview exactly what a brand account would be served (the server applies the same rules).
   const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
@@ -264,6 +274,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   const go = useCallback((v0, opts) => {
     const v = ALIAS[v0] || v0;
+    // A fix for one product opens its edit form right here, so nobody loses their place.
+    if (v === 'edit' && opts?.sku) { setEditing({ sku: opts.sku, field: opts.field }); track('partner_studio_edit_opened', { from: 'inline' }); return; }
     setEditFocus((v === 'edit' || v === 'recalls') && opts?.sku ? opts : null);
     setView(v); setMenu(false);
     track('partner_studio_module_viewed', { module: v });
@@ -300,7 +312,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   let body;
   if (view === 'overview') body = <OverviewPage onInterest={msgsOn ? interested : undefined} data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
-  else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} />;
+  else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} onFix={(sku) => setEditing({ sku })} />;
   else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
   else if (view === 'competitors') body = <CompetitorsPage data={fdata} intel={intel} watch={watch} />;
@@ -309,8 +321,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} alerts={Boolean(data.features?.alerts)} onNeedName={() => setNameOpen(true)} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
-  else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
-  else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
+  else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><PageHead title="Brand access" sub="Who can open each brand's Studio." /><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
+  else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><PageHead title="Brand responses" sub="Edits brands sent, ready for review." /><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
   else body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} />;
 
   const navButton = (n) => (
@@ -362,6 +374,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
       {needName || nameOpen ? <NameDialog current={me.name} required={needName} team={team && !previewing} onSave={(n) => me.save(n).then((saved) => { track('partner_studio_name_saved'); return saved; })} onClose={() => setNameOpen(false)} /> : null}
       {!needName && (onboarding || autoOnboard) ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.label || TITLE_OF[view]} filtersText="" fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
+      <button type="button" className={`ps-ai-fab bs-fab${fab && !asking && !editing && !drawer ? ' is-on' : ''}`} tabIndex={fab ? 0 : -1} aria-hidden={!fab} onClick={() => { setAsking(true); track('partner_studio_ask_opened', { kind: 'float' }); }}>Ask ayna</button>
+      {editing ? <EditDrawer data={data} b={b} focus={editing} fetcher={fetcher} onClose={() => setEditing(null)} onAll={() => { const f = editing; setEditing(null); setEditFocus(f); setView('edit'); window.scrollTo?.(0, 0); }} /> : null}
       {drawer ? <ProductDrawer id={drawer} data={data} brand={bname} go={go} onClose={() => setDrawer('')} onFilter={(id) => setScope({ product: id, category: '' })} /> : null}
     </div>
     </ProductCtx.Provider>
