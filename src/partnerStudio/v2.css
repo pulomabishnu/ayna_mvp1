@@ -464,3 +464,15 @@
 .bs .bs-goal-bar { height: 14px; border-radius: 7px; background: var(--bs-track); overflow: hidden; }
 .bs .bs-goal-bar i { display: block; height: 100%; background: var(--bs-ink); border-radius: 7px; }
 @media (max-width: 900px) { .bs .bs-goal { grid-template-columns: 1fr; } .bs .bs-goal p { white-space: normal; } }
+.bs .bs-ladder { margin: 0; display: grid; gap: 6px; }
+.bs .bs-ladder svg { width: 100%; height: auto; overflow: visible; }
+.bs .bs-ladder-dot { fill: var(--bs-sky); opacity: .55; }
+.bs .bs-ladder-you { fill: var(--bs-ink); stroke: var(--bs-cream); stroke-width: 2; }
+.bs .bs-ladder-you.is-focus { fill: var(--bs-pink-7); }
+.bs .bs-ladder-med { stroke: var(--bs-ink-2); stroke-dasharray: 3 3; }
+.bs .bs-defs { margin: 0; display: grid; gap: 10px; }
+.bs .bs-defs div { display: grid; grid-template-columns: 200px 1fr; gap: 12px; font-size: 14px; }
+.bs .bs-defs dt { font-weight: 700; }
+.bs .bs-defs dd { margin: 0; color: var(--bs-ink-2); }
+@media (max-width: 900px) { .bs .bs-defs div { grid-template-columns: 1fr; gap: 2px; } }
+.bs .bs-key.is-pink-7 { background: var(--bs-pink-7); }
