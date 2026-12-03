@@ -476,3 +476,9 @@
 .bs .bs-defs dd { margin: 0; color: var(--bs-ink-2); }
 @media (max-width: 900px) { .bs .bs-defs div { grid-template-columns: 1fr; gap: 2px; } }
 .bs .bs-key.is-pink-7 { background: var(--bs-pink-7); }
+.bs .bs-msg-tools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; font-size: 13px; }
+.bs .bs-msg-tools .bs-link { font-size: 13px; }
+.bs .bs-link.is-danger { color: var(--bs-pink-7); font-weight: 700; }
+.bs .bs-edited { color: var(--bs-ink-2); font-size: 12px; }
+.bs .bs-msg-edit { display: grid; gap: 8px; margin-top: 6px; }
+.bs .bs-msg-edit textarea { width: 100%; min-height: 72px; padding: 10px 12px; border-radius: var(--bs-r-md); border: 1px solid var(--bs-line); background: var(--bs-cream); font: inherit; color: var(--bs-ink); resize: vertical; }
