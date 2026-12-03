@@ -165,6 +165,15 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  // The floating save bar hides while the Send section itself is on screen, so it never covers the real send button.
+  const [sendInView, setSendInView] = useState(false);
+  useEffect(() => {
+    const sec = typeof document !== 'undefined' ? document.getElementById('ed-sec-send')?.closest('section') : null;
+    if (!sec || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => setSendInView(e.isIntersecting), { rootMargin: '0px 0px -40px 0px' });
+    io.observe(sec);
+    return () => io.disconnect();
+  });
   if (!mine.length) return <Empty title="No products to edit yet">Once your products are in the ayna catalog, you can update their information here.</Empty>;
   const p = mine.find((x) => x.id === id) || mine[0];
   const facts = p.facts || {};
@@ -212,7 +221,7 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
   const mail = msg ? `mailto:team@aynahealth.co?subject=${encodeURIComponent(msg.actionTitle)}&body=${encodeURIComponent(msg.body)}` : null;
   return (
     <div className="ps-bento">
-      {edits && state !== 'sent' ? (
+      {edits && state !== 'sent' && !sendInView ? (
         // Contextual save bar (Shopify admin pattern): unsent changes stay visible wherever you scroll.
         <div className="ps-savebar" role="status">
           <span><b>{edits} {edits === 1 ? 'change' : 'changes'}</b> not sent yet</span>
