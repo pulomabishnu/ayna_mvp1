@@ -150,7 +150,7 @@ export default async function handler(req, res) {
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
-    features: { submissions: submissionsOn() },
+    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn() },
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
