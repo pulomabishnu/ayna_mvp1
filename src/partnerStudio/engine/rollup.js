@@ -192,6 +192,17 @@ export function brandRollup({ brand, categories, evidence, simulations = [], sku
   return { brand, skus, totals, categories: cats, evidence: evidenceOut, claims: { ...landscape, differentiation: { ...landscape.differentiation, pct: pct(landscape.differentiation) } }, competitors, simulations, feed, actions };
 }
 
+/**
+ * Evidence, claims and competitor cards for one brand, with no benchmark runs
+ * (Dec 3, 2026: no simulated shoppers anywhere in Brand Studio). Same evidence
+ * logic as brandRollup, minus everything that came from test-shopper scenarios.
+ */
+export function evidenceRollup({ brand, evidence, skus, feed = [] }) {
+  const r = brandRollup({ brand, categories: [], evidence, simulations: [], skus, feed });
+  const { totals, categories: _c, simulations: _s, actions: _a, ...rest } = r;
+  return { ...rest, totals: { reviewCoverage: totals.reviewCoverage } };
+}
+
 const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const PRIORITY = { safety: 1, evidence: 2, documentation: 3, differentiation: 4 };
