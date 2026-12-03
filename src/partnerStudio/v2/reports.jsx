@@ -9,8 +9,9 @@ import { buildDigest } from '../engine/digest.js';
 import { alertsFor } from '../engine/history.js';
 import { DEF, SMALL } from '../engine/definitions.js';
 import { PARTS } from '../engine/listingQuality.js';
+import { DigestPanel } from './digestPanel.jsx';
 
-export function ReportsPage({ data, intel, edits, onExport }) {
+export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
   const { own, brand, eligibility: e, evidence: ev } = intel;
   const date = new Date().toISOString().slice(0, 10);
   const cats = [...new Set(own.map((p) => p.category))];
@@ -38,9 +39,10 @@ export function ReportsPage({ data, intel, edits, onExport }) {
         <footer><p>Sources: ayna listings and matching rules, claim research from brand product pages, FDA recall records, and aggregate ayna shopper activity. No individual shopper data. Shopper activity is left out of this report until a product has at least 30 shoppers in a period.</p></footer>
       </article>
 
-      <Card title="Weekly summary" right={<Tag tone="neutral">Email not switched on yet</Tag>} sub="What the weekly email would say this week. It only includes real changes; a quiet week gets one line.">
+      <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Email coming soon'}</Tag>} sub="What the weekly email would say this week. It only includes real changes; a quiet week gets one line.">
         <p className="bs-small"><b>Subject:</b> {digest.subject}</p>
         {digest.empty ? <p>{digest.text}</p> : digest.sections.map((s) => <div key={s.title} className="bs-digest"><b>{s.title}</b><ul>{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></div>)}
+        {team && fetcher ? <DigestPanel brand={brand} digest={{ subject: digest.subject, sections: digest.sections, empty: digest.empty, weekOf: digest.weekOf }} fetcher={fetcher} /> : null}
       </Card>
 
       <Card title="Data and methods">
