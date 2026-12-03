@@ -342,3 +342,4 @@
 @media (max-width: 900px) { .bs .bs-msg { max-width: 92%; } }
 .bs .bs-thread-h { padding: 14px 20px 0; }
 .bs .bs-compose-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bs .bs-block { display: block; }
