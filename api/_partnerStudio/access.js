@@ -75,7 +75,13 @@ export function scopeCatalog(catalog, brands, { min = COHORT_MIN, cohort = cohor
     const e = keep(eng);
     const m = months ? Object.fromEntries(Object.entries(months).map(([k, v]) => [k, keep(v)]).filter(([, v]) => v)) : null;
     const out = { ...facts, ...(e ? { eng: e } : {}), ...(m && Object.keys(m).length ? { months: m } : {}) };
-    if (!own.has(p.brand)) return out;
+    if (!own.has(p.brand)) {
+      // Competitors: keep what they publish (needs they are matched to, label facts, claim documentation),
+      // never ayna's internal verdict on their reach or the page-vs-listing conflicts on their products.
+      if (out.match) out.match = { needs: (out.match.needs || []).slice(0, 4).map((n) => ({ id: n.id, label: n.label })) };
+      if (out.research) { const { conflicts: _conflicts, ...r } = out.research; out.research = r; }
+      return out;
+    }
     if (listing) out.listing = listing;
     const sAll = src && SOURCES.every((k) => !src[k] || src[k] >= min);
     return sAll && brandOk('opened') ? { ...out, src: keepCounts(src, SOURCES, () => true) } : out;
