@@ -1,0 +1,137 @@
+/* Brand Studio v2 building blocks. Mirrors the Figma kit (file mzyNWKlmxlwA8tZR3F3tA6,
+   page "Brand Studio v2"): Stat, Opportunity, Tag, segmented control, meter, stacked bar.
+   Plain, accessible HTML; colors come from v2.css tokens. */
+import React, { useId, useState } from 'react';
+import { SEVERITY_LABEL } from '../engine/intel.js';
+
+export function PageHead({ title, sub, right }) {
+  return (
+    <header className="bs-head">
+      <div><h1>{title}</h1>{sub ? <p>{sub}</p> : null}</div>
+      {right ? <div className="bs-head-r">{right}</div> : null}
+    </header>
+  );
+}
+
+export function Fresh({ children, tone = 'live' }) {
+  return <span className={`bs-fresh is-${tone}`}><i aria-hidden="true" />{children}</span>;
+}
+
+export function Card({ title, sub, right, children, className = '', tone, as = 'section', id }) {
+  const hid = useId();
+  const As = as;
+  return (
+    <As className={`bs-card${tone ? ` is-${tone}` : ''} ${className}`} aria-labelledby={title ? hid : undefined} id={id}>
+      {title || right ? <div className="bs-card-h">{title ? <h2 id={hid}>{title}</h2> : <span />}{right}</div> : null}
+      {sub ? <p className="bs-card-sub">{sub}</p> : null}
+      {children}
+    </As>
+  );
+}
+
+export function Stat({ label, value, caption, tone }) {
+  return (
+    <div className={`bs-stat${tone ? ` is-${tone}` : ''}`}>
+      <span className="bs-stat-l">{label}</span>
+      <b className="bs-stat-v">{value}</b>
+      {caption ? <span className="bs-stat-c">{caption}</span> : null}
+    </div>
+  );
+}
+
+export function Tag({ tone = 'neutral', children }) {
+  return <span className={`bs-tag is-${tone}`}>{children}</span>;
+}
+
+/** Segmented control (WAI-ARIA radio group): one choice, arrow keys move it. */
+export function Segmented({ label, value, options, onChange }) {
+  const move = (e, i) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const n = options[(i + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length];
+    onChange(n.id);
+    e.currentTarget.parentElement.querySelector(`[data-id="${n.id}"]`)?.focus();
+  };
+  return (
+    <div className="bs-seg" role="radiogroup" aria-label={label}>
+      {options.map((o, i) => (
+        <button key={o.id} type="button" role="radio" data-id={o.id} aria-checked={value === o.id} tabIndex={value === o.id ? 0 : -1} className={value === o.id ? 'is-on' : ''} onClick={() => onChange(o.id)} onKeyDown={(e) => move(e, i)}>
+          {o.label}{o.count != null ? <span className="bs-seg-n">{o.count}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const SEV_TONE = { fix: 'pink', high: 'pink', evidence: 'sky', look: 'neutral' };
+
+/** One insight: what we found, why it matters, what to do, and what supports it. Collapsible. */
+export function Opportunity({ o, open: openProp, onAction, onToggle }) {
+  const [open, setOpen] = useState(Boolean(openProp));
+  const id = useId();
+  const toggle = () => { setOpen((v) => !v); onToggle?.(o, !open); };
+  return (
+    <article className={`bs-op is-${o.severity}${open ? ' is-open' : ''}`} aria-labelledby={`${id}-t`}>
+      <button type="button" className="bs-op-head" aria-expanded={open} aria-controls={`${id}-b`} onClick={toggle}>
+        <span className="bs-op-meta"><Tag tone={SEV_TONE[o.severity]}>{SEVERITY_LABEL[o.severity]}</Tag><span>{o.meta}</span></span>
+        <span className="bs-op-t" id={`${id}-t`}>{o.title}</span>
+        <svg className="bs-op-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <div className="bs-op-body" id={`${id}-b`} hidden={!open}>
+        <dl>
+          <div><dt>What we found</dt><dd>{o.found}</dd></div>
+          <div><dt>Why it matters</dt><dd>{o.why}</dd></div>
+          <div><dt>What to do</dt><dd>{o.todo}</dd></div>
+        </dl>
+        <div className="bs-op-foot">
+          <span className="bs-op-src">{o.source}</span>
+          {o.action ? <button type="button" className="bs-btn is-ink" onClick={() => onAction?.(o)}>{o.action.label}</button> : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Three-step documentation meter (None, Limited, Fair, Robust), EWG-style. */
+export function Meter({ level, label }) {
+  const n = { none: 0, limited: 1, fair: 2, robust: 3 }[level] ?? 0;
+  return (
+    <span className="bs-meter" role="img" aria-label={`Documentation: ${label}`}>
+      {[0, 1, 2].map((i) => <i key={i} className={i < n ? 'is-on' : ''} />)}
+      <b>{label}</b>
+    </span>
+  );
+}
+
+/** A 100% bar split into named parts (order fixed, colors fixed). Text alternative included. */
+export function StackBar({ parts, label }) {
+  const total = parts.reduce((a, p) => a + p.value, 0);
+  return (
+    <span className="bs-stack" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+      {total ? parts.filter((p) => p.value).map((p) => <i key={p.key} className={`is-${p.key}`} style={{ flexGrow: p.value }} title={`${p.label}: ${p.value}`} />) : <i className="is-empty" style={{ flexGrow: 1 }} />}
+    </span>
+  );
+}
+
+export function Note({ children }) {
+  return <p className="bs-note">{children}</p>;
+}
+
+export function EmptyState({ title, children, action }) {
+  return (
+    <div className="bs-empty" role="status">
+      <b>{title}</b>
+      {children ? <p>{children}</p> : null}
+      {action}
+    </div>
+  );
+}
+
+export function Skeleton({ rows = 3 }) {
+  return <div className="bs-skel" aria-busy="true" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <i key={i} />)}</div>;
+}
+
+/** Native disclosure with consistent styling (progressive disclosure for methods and detail). */
+export function More({ summary, children, open }) {
+  return <details className="bs-more" open={open}><summary>{summary}</summary><div>{children}</div></details>;
+}
