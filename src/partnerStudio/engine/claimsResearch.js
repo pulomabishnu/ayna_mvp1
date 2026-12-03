@@ -44,7 +44,7 @@ export const TOPICS = {
 const NEY = 'https://helloneycher.com/products';
 const ALU = 'https://alubri.com/products';
 
-export const PRODUCTS = [
+const PILOT_PRODUCTS = [
   {
     sku: 'p-neycher-vaginal-moisturizer', category: 'intimate-care', brand: 'Neycher', name: 'Neycher Vaginal Moisturizer', url: `${NEY}/vaginal-moisturizer`, price: 35.97, format: '10 suppositories',
     study: 'Page describes a 20-woman, about 1-month, non-randomized, uncontrolled study funded by the brand (ref. FT.CE.110, PDF linked).',
@@ -208,6 +208,51 @@ export const PRODUCTS = [
     ],
   },
 ];
+
+import * as MOMOTARO from './claimsData/momotaro.js';
+import * as LAVA from './claimsData/lava.js';
+
+/**
+ * Research registry. Adding a brand = one file in ./claimsData exporting BRAND
+ * and PRODUCTS, plus one line here. Every brand carries a review record; the
+ * pages show "Draft, not yet reviewed by ayna" until review.status is 'reviewed'.
+ */
+const PILOT_BRANDS = ['GoodCycle', 'LiM Method', 'Neycher', 'BUNI', 'Elvie', 'Alubri', 'Oboo'];
+export const REGISTRY = [
+  ...[...new Set(PILOT_PRODUCTS.map((p) => p.brand))].map((brand) => ({ meta: { brand, checked: CHECKED, method: 'Read from the live product pages', review: { status: 'draft', by: null, at: null }, pilot: PILOT_BRANDS.includes(brand) }, products: PILOT_PRODUCTS.filter((p) => p.brand === brand) })),
+  { meta: MOMOTARO.BRAND, products: MOMOTARO.PRODUCTS },
+  { meta: LAVA.BRAND, products: LAVA.PRODUCTS },
+];
+export const PRODUCTS = REGISTRY.flatMap((r) => r.products.map((p) => ({ ...p, checked: p.checked || r.meta.checked })));
+export const researchMeta = (brand) => REGISTRY.find((r) => r.meta.brand.toLowerCase() === String(brand || '').toLowerCase())?.meta || null;
+
+/**
+ * How much a product page documents behind its claims, on the scale EWG Skin
+ * Deep uses for data availability. Describes documentation, never efficacy.
+ */
+export function documentationLevel(claims = []) {
+  if (!claims.length) return { level: 'none', label: 'Nothing to assess' };
+  const n = (b) => claims.filter((c) => c.backing === b).length;
+  const product = n('product_study');
+  const cited = product + n('ingredient_study');
+  const share = cited / claims.length;
+  if (product > 0 && share >= 0.5) return { level: 'robust', label: 'Robust', share };
+  if (share >= 0.5) return { level: 'fair', label: 'Fair', share };
+  if (cited > 0) return { level: 'limited', label: 'Limited', share };
+  return { level: 'none', label: 'None', share };
+}
+
+/** Where the brand's own page states a label fact that differs from what ayna's listing holds. */
+export function pageFactConflicts(research, safety = {}) {
+  const out = [];
+  for (const [attr, v] of Object.entries(research?.pageFacts || {})) {
+    if (attr === 'note') continue;
+    const ours = safety?.[attr]?.status || safety?.[attr] || 'unknown';
+    const want = v === 'no' ? 'no' : 'yes';
+    if (ours !== want) out.push({ attr, page: v, ayna: ours });
+  }
+  return out;
+}
 
 export const researchedBrands = () => [...new Set(PRODUCTS.map((p) => p.brand))];
 export const productsOf = (brand) => PRODUCTS.filter((p) => p.brand === brand);
