@@ -7,6 +7,8 @@ import { SEVERITY_LABEL, shortName, positionOf, FACT_KEYS, LEVEL_LABEL, niceDate
 import { intelCsv } from '../engine/exportCsv.js';
 import { buildDigest } from '../engine/digest.js';
 import { alertsFor } from '../engine/history.js';
+import { DEF, SMALL } from '../engine/definitions.js';
+import { PARTS } from '../engine/listingQuality.js';
 
 export function ReportsPage({ data, intel, edits, onExport }) {
   const { own, brand, eligibility: e, evidence: ev } = intel;
@@ -45,7 +47,15 @@ export function ReportsPage({ data, intel, edits, onExport }) {
         <More summary="Matching"><p>ayna reads its real matching rules against each listing: allergy rules (an unconfirmed allergen holds a product back), leave-out preferences (an unconfirmed one ranks lower), the fragrance and vulvar-symptom rule (based on ACOG guidance), and medicine and pregnancy checks. It reads rules and listings, never shopper data. Version {data.run?.eligibilityVersion || 'current'}.</p></More>
         <More summary="Evidence and claims"><p>Claims are quoted from each live product page. Each is tagged by what the page cites: a study of the product, published research on an ingredient or method, a source it names but does not show (for example "doctor recommended"), or nothing. Levels: Robust, Fair, Limited, None. Drafts until the ayna team reviews them.</p></More>
         <More summary="Competitors"><p>The closest products are the same category from other brands, nearest in price. Label facts count yes or no answers for {FACT_KEYS.length} allergens and ingredients. Competitors are described only by what they publish.</p></More>
+        <More summary="Listing quality"><p>A 0 to 100 score for how complete each listing is: {PARTS.map((x) => `${x.label.toLowerCase()} (${x.weight} points)`).join(', ')}. Safety facts count only the label facts at least one product in the same category has confirmed. Products without claim research yet are scored on the other parts, scaled to 100. It measures completeness, never whether a product works.</p></More>
+        <More summary="Category share, rank and benchmark"><p>{DEF.share} {DEF.rank} {DEF.avgBrand} The click-through benchmark rates your rate against brands in your categories by percentile (Poor under the 25th, Fair to the 50th, Good to the 75th, Excellent above), only when you and at least 5 other brands have {SMALL} or more product views.</p></More>
+        <More summary="Search topics"><p>ayna never stores what a shopper types. Each search is counted by the product type it was sorted into and, when it clearly pointed to one product, by that product. Counts are different people.</p></More>
         <More summary="Shopper activity"><p>From ayna’s app and website, excluding ayna team accounts and bots. Each shopper is counted once per brand in live totals. Rates and comparisons need at least 30 shoppers. Activity is never split by health need or condition, and no individual is ever shown.</p></More>
+      </Card>
+      <Card title="Definitions">
+        <dl className="bs-defs">
+          {[['Product appearances', DEF.seen], ['Product views', DEF.opened], ['Website page views', DEF.detail], ['Clicks to retailer', DEF.buy], ['Click-through rate', DEF.ctr], ['Share of product views', DEF.share], ['Average competitor', DEF.avgBrand], ['ayna site traffic', DEF.traffic]].map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d.replace(/^[^:]+: /, '')}</dd></div>)}
+        </dl>
       </Card>
       <Note>Reports are for your own planning and conversations. They are not clinical certifications, regulatory reviews or endorsements from ayna.</Note>
     </div>
