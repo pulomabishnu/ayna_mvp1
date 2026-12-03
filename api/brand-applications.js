@@ -16,7 +16,7 @@ import { verifyUser } from './_usageLimit.js';
 import { accessFor } from './_partnerStudio/access.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
 import { FROM } from './_email.js';
-import { teamEmail } from './_emailDesign.js';
+import { teamEmail } from './_simpleEmail.js';
 
 export const CATEGORIES = ['Period care', 'Intimate care', 'Sexual wellness', 'Fertility and pregnancy', 'Postpartum', 'Menopause', 'Pelvic floor and bladder', 'Supplements', 'Skin and hair', 'Devices and tests', 'Services or apps', 'Other'];
 export const COUNTS = ['1 to 5', '6 to 20', '21 to 50', 'More than 50'];
