@@ -3,6 +3,7 @@
    the public listing facts and the message the ayna team reviews. Nothing goes live
    until the team checks it, so a brand can never change matching or safety data alone. */
 import { nice } from './market.js';
+import { listingString } from './listingText.js';
 
 export const EDIT_FIELDS = [
   { key: 'price', label: 'Price', has: (f) => f.price != null, current: (f) => (f.price != null ? `$${Number(f.price).toFixed(2)}` : null), hint: 'Current price and pack size, for example $18.99 for 30 ml.', rows: 1 },
@@ -45,4 +46,32 @@ export function editMessage(product, values, { categories = [], current = [] } =
   if (note) lines.push(`Note: ${note}`);
   if (!lines.length) return null;
   return { actionId: `edit-${product.id}`.slice(0, 120), actionTitle: `Product information update: ${product.name}`, body: lines.join('\n') };
+}
+
+/**
+ * Reads a sent update back into rows the ayna team can review: each field next to
+ * what ayna shows today. Inverse of editMessage. Lines it doesn't recognise stay as text.
+ */
+export function parseEditBody(body, product) {
+  const f = product?.facts || {};
+  const listing = product?.listing || {};
+  const fields = [...EDIT_FIELDS, ...SAFETY_FIELDS];
+  const out = { confirmed: false, rows: [], addCats: [], dropCats: [], note: '', other: [] };
+  for (const raw of String(body || '').split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('Confirmed:')) { out.confirmed = true; continue; }
+    const i = line.indexOf(': ');
+    const label = i > 0 ? line.slice(0, i) : '';
+    const value = i > 0 ? line.slice(i + 2) : line;
+    if (label === 'Add to categories') { out.addCats = value.split(', ').filter(Boolean); continue; }
+    if (label === 'Remove from categories') { out.dropCats = value.split(', ').filter(Boolean); continue; }
+    if (label === 'Note') { out.note = value; continue; }
+    const field = fields.find((x) => x.label === label);
+    if (!field) { out.other.push(line); continue; }
+    // Same source the Products page shows: the public listing text, then the fact itself.
+    const cur = listingString(listing[field.key]) || (field.current ? field.current(f) : (typeof f[field.key] === 'string' ? f[field.key] : null));
+    out.rows.push({ key: field.key, label: field.label, now: cur || null, sent: value, safety: SAFETY_FIELDS.includes(field), same: Boolean(cur) && cur.trim() === value.trim() });
+  }
+  return out;
 }
