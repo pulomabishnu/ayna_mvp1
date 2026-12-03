@@ -2,7 +2,7 @@
    Pattern: Google Merchant Center Diagnostics (status summary, issues grouped with affected
    products and a fix) plus a product by sensitivity grid. Figma: Brand Studio v2 / Matching. */
 import React, { useState } from 'react';
-import { PageHead, Card, Segmented, Tag, Note, EmptyState } from './ui.jsx';
+import { PageHead, Card, Segmented, Tag, Note, EmptyState, ProductLink } from './ui.jsx';
 import { shortName } from '../engine/intel.js';
 import { STATUS_LABEL } from '../engine/eligibility.js';
 
@@ -27,7 +27,7 @@ export function MatchingPage({ intel, go }) {
       <Card className="bs-status">
         <div className="bs-status-row">
           {[['eligible', e.eligible, 'sky'], ['limited', e.limited, 'pink'], ['not_eligible', e.notEligible, 'dark']].map(([k, n, tone]) => (
-            <span key={k} className="bs-status-k"><i className={`is-${tone}`} aria-hidden="true" /><b>{n}</b>{STATUS_LABEL[k]}</span>
+            <button key={k} type="button" className="bs-status-k" disabled={!n} onClick={() => { const first = own.find((p) => p.match.status === k); if (first) { setPick(first.id); setView('product'); } }}><i className={`is-${tone}`} aria-hidden="true" /><b>{n}</b>{STATUS_LABEL[k]}</button>
           ))}
         </div>
         <div className="bs-status-bar" role="img" aria-label={`${e.eligible} can be recommended to every shopper, ${e.limited} limited reach, ${e.notEligible} not recommended`}>
@@ -49,7 +49,7 @@ export function MatchingPage({ intel, go }) {
                 {e.groups.map((g) => (
                   <tr key={g.code}>
                     <td><Tag tone={SEV[g.severity][1]}>{SEV[g.severity][0]}</Tag><b className="bs-cell-t">{GROUP_TITLE[g.code] || g.title}</b></td>
-                    <td>{g.products.length === own.length && own.length > 1 ? `All ${own.length} products` : g.products.map((x) => name(x)).join(', ')}</td>
+                    <td className="bs-plinks">{g.products.length === own.length && own.length > 1 ? <span>All {own.length} products</span> : g.products.map((x) => <ProductLink key={x.id} id={x.id}>{name(x)}</ProductLink>)}</td>
                     <td>{g.code === 'allergen_unknown' ? 'Held back for shoppers with these allergies until each one is confirmed.' : g.products[0].effect}</td>
                     <td>{g.code === 'allergen_unknown' ? 'Mark each allergen as contains or free, using the label.' : g.fix}{g.source ? <> <a href={g.source} target="_blank" rel="noreferrer">Source</a></> : null}</td>
                   </tr>
@@ -89,7 +89,7 @@ export function MatchingPage({ intel, go }) {
               <tbody>
                 {own.map((p) => (
                   <tr key={p.id}>
-                    <th scope="row">{name(p)}</th>
+                    <th scope="row"><ProductLink id={p.id}>{name(p)}</ProductLink></th>
                     {attrs.map((a) => { const s = p.match.sensitivities.find((x) => x.label === a); if (!s) return <td key={a} className="bs-na">n/a</td>; const [t, tone] = EFFECT[s.effect] || ['', 'neutral']; return <td key={a}><Tag tone={tone}>{t}</Tag></td>; })}
                   </tr>
                 ))}
