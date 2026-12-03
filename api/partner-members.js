@@ -14,6 +14,7 @@
 import { verifyUser } from './_usageLimit.js';
 import { accessFor, brandAccessOn } from './_partnerStudio/access.js';
 import { brandList } from './partner-studio.js';
+import { SEAT_LIMIT } from './_partnerStudio/billing.js';
 
 const ROLES = ['owner', 'member'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -53,6 +54,10 @@ export default async function handler(req, res) {
     const { data: existing, error: exErr } = await admin.from('partner_brand_members').select('id').eq('email', v.email).eq('brand', v.brand).is('revoked_at', null);
     if (exErr) return res.status(502).json({ error: 'load_failed' });
     if (existing?.length) return res.status(409).json({ error: 'already_has_access' });
+    // $39 plan: up to SEAT_LIMIT people per brand. Revoke someone to free a spot.
+    const { count: seats, error: seatErr } = await admin.from('partner_brand_members').select('id', { count: 'exact', head: true }).eq('brand', v.brand).is('revoked_at', null);
+    if (seatErr) return res.status(502).json({ error: 'load_failed' });
+    if ((seats || 0) >= SEAT_LIMIT) return res.status(409).json({ error: 'seat_limit', limit: SEAT_LIMIT });
     const row = { email: v.email, brand: v.brand, role: v.role, invited_by: me };
     const { data, error: insErr } = await admin.from('partner_brand_members').insert(row).select('id, email, brand, role, invited_by, created_at, revoked_at');
     if (insErr) return res.status(502).json({ error: 'save_failed' });
