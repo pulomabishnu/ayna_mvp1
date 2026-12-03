@@ -2,7 +2,7 @@
    Patterns: EWG Skin Deep "data availability" (None, Limited, Fair, Robust); Examine-style claim
    rows with the source type beside each claim. Figma: Brand Studio v2 / Evidence & claims. */
 import React, { useState } from 'react';
-import { PageHead, Card, Tag, Meter, StackBar, Note, EmptyState, More } from './ui.jsx';
+import { PageHead, Card, Tag, Meter, StackBar, Note, EmptyState, More, ProductLink } from './ui.jsx';
 import { BACKING, TOPICS, PRODUCTS, productsOf, researchMeta, documentationLevel } from '../engine/claimsResearch.js';
 import { LEVEL_LABEL, shortName, niceDate } from '../engine/intel.js';
 import { accessTokenFromBrowser } from '../auth.js';
@@ -18,7 +18,8 @@ const describe = (claims) => {
 
 export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetcher, onReviewed }) {
   const brand = intel.brand;
-  const mine = productsOf(brand);
+  const inScope = new Set(intel.own.map((p) => p.id));
+  const mine = productsOf(brand).filter((p) => inScope.has(p.sku));
   const meta = researchMeta(brand);
   const [pick, setPick] = useState(mine[0]?.sku || '');
   const product = mine.find((p) => p.sku === pick) || mine[0];
@@ -82,8 +83,8 @@ export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetch
         {topicShare.length ? <p className="bs-small">Most common claims in this category: {topicShare.slice(0, 4).map((x) => `${x.label.toLowerCase()} (${x.k} of ${x.of} pages${x.yours ? ', including yours' : ''})`).join(', ')}.{topicShare.filter((x) => !x.yours).length ? ` Topics other pages cover that yours does not: ${topicShare.filter((x) => !x.yours).slice(0, 3).map((x) => x.label.toLowerCase()).join(', ')}.` : ''}</p> : null}
       </Card>
 
-      <Card title={`${shortName(product.name, brand)}: every claim`} right={<a className="bs-link" href={product.url} target="_blank" rel="noreferrer">Open product page</a>}>
-        <table className="bs-table bs-claims">
+      <Card title={`${shortName(product.name, brand)}: every claim`} right={<span className="bs-actions"><ProductLink id={product.sku}>Full product view</ProductLink><a className="bs-link" href={product.url} target="_blank" rel="noreferrer">Open product page</a></span>}>
+        <div className="bs-scroll"><table className="bs-table bs-claims">
           <thead><tr><th scope="col">Claim, as written</th><th scope="col">What the page cites</th><th scope="col">Note</th></tr></thead>
           <tbody>
             {product.claims.map((c, i) => (
@@ -94,7 +95,7 @@ export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetch
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {product.study ? <p className="bs-small"><b>Product study on the page:</b> {product.study}</p> : null}
         <div className="bs-actions"><button type="button" className="bs-btn is-ink" onClick={() => go('edit', { sku: product.sku })}>Send a study or a correction</button></div>
       </Card>
