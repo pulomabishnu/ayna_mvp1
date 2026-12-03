@@ -29,6 +29,7 @@ import { AccountPage } from './v2/account.jsx';
 import { ProductsPage } from './v2/products.jsx';
 import { Onboarding } from './v2/onboarding.jsx';
 import { MessagesPage } from './v2/messages.jsx';
+import { AllergyTermsPage } from './v2/allergyTerms.jsx';
 import { readWatch, onboardDone, seenKey } from './v2/store.js';
 
 const NAV = [
@@ -43,9 +44,10 @@ const NAV = [
 ];
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
 const ACCESS_NAV = { id: 'access', label: 'Brand access', icon: 'competitors', views: ['access'] };
+const TERMS_NAV = { id: 'allergy', label: 'Typed terms', icon: 'evidence', views: ['allergy'] };
 // Old page names (links, bookmarks, emails) open the page that replaced them.
 const ALIAS = { readiness: 'edit', products: 'performance', discovery: 'performance', infogaps: 'competitors', advantage: 'competitors', retail: 'competitors', market: 'competitors', share: 'matching', losses: 'matching', needs: 'matching', brief: 'reports', billing: 'account', claims: 'evidence', actions: 'overview', feed: 'overview' };
-const TITLE_OF = { overview: 'Overview', edit: 'Your products', recalls: 'Your products', evidence: 'Evidence & claims', matching: 'Matching', competitors: 'Competitors', performance: 'Performance', reports: 'Reports', account: 'Account & billing', inbox: 'Brand responses', access: 'Brand access', messages: 'Messages' };
+const TITLE_OF = { overview: 'Overview', edit: 'Your products', recalls: 'Your products', evidence: 'Evidence & claims', matching: 'Matching', competitors: 'Competitors', performance: 'Performance', reports: 'Reports', account: 'Account & billing', inbox: 'Brand responses', access: 'Brand access', messages: 'Messages', allergy: 'Typed terms' };
 
 const DENIED = {
   not_team_domain: 'Brand Studio is for invited brand accounts and the ayna team. Sign in below with your ayna work email.',
@@ -249,20 +251,21 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   if (status !== 'ok' || !data || !intel) return <Gate status={status} denied={denied} onSignedIn={() => { setStatus(null); setDenied(null); setReload((n) => n + 1); }} />;
   const name = b.displayName || b.name;
-  const teamNav = team && !previewing ? [...(data.features?.submissions ? [TEAM_NAV] : []), ...(data.features?.brandAccess ? [ACCESS_NAV] : [])] : [];
+  const teamNav = team && !previewing ? [...(data.features?.submissions ? [TEAM_NAV] : []), ...(data.features?.brandAccess ? [ACCESS_NAV] : []), ...(data.features?.allergyTerms ? [TERMS_NAV] : [])] : [];
   const section = [...NAV, ...teamNav].find((n) => n.views.includes(view));
   const watch = readWatch(bname); // re-read after setup closes
 
   let body;
   if (view === 'overview') body = <OverviewPage data={data} intel={intel} go={go} edits={edits} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
   else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} />;
-  else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} />;
+  else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
   else if (view === 'competitors') body = <CompetitorsPage data={data} intel={intel} watch={watch} />;
   else if (view === 'performance') body = <PerformancePage data={data} intel={intel} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
   else if (view === 'reports') body = <ReportsPage data={data} intel={intel} edits={edits} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
+  else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
   else body = <OverviewPage data={data} intel={intel} go={go} edits={edits} />;
@@ -306,7 +309,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
           <div className="ps-top-actions">
             {team ? <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' ps-btn--ink' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>{previewing ? 'Back to team view' : 'Preview brand view'}</button> : null}
             <button type="button" className="ps-btn ps-btn--sm" onClick={() => setOnboarding(true)}>Setup guide</button>
-            {!['inbox', 'access', 'edit', 'recalls', 'account', 'messages'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: TITLE_OF[view], text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
+            {!['inbox', 'access', 'edit', 'recalls', 'account', 'messages', 'allergy'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: TITLE_OF[view], text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
             {msgsOn ? <button type="button" className="ps-btn" aria-current={view === 'messages' ? 'page' : undefined} onClick={() => { setUnread(0); go('messages'); }}>Messages{unread ? <span className="bs-badge" aria-label={`${unread} unread`}>{unread}</span> : null}</button> : null}
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
