@@ -180,6 +180,7 @@ import UpdateRecap from '../components/recap/UpdateRecap.jsx';
 import { trackSave, intakeFailed, batchFailed } from '../utils/saveFeedback.js';
 import ChangeHistory from '../components/recap/ChangeHistory.jsx';
 import ConsentBanner from '../components/ConsentBanner.jsx';
+import { reportAllergyTerms } from '../utils/allergyTerms.js';
 
 // Same real fallback chain used everywhere on desktop (App.jsx's
 // accountMonogram, Hero.jsx's displayNameFromUser, EcosystemBubbles.jsx,
@@ -1633,6 +1634,7 @@ export default function MobileApp() {
     onUpdateHealth: () => { setIntakeMode('add'); setEditingHealthProfile(true); setScreen('quiz'); },
     onEditProfile: () => { setIntakeMode('add'); setEditingHealthProfile(true); setScreen('quiz'); },
     onComplete: (quizAnswers) => {
+      reportAllergyTerms(quizAnswers?.fullHealthIntake || quizAnswers);
       // The reveal's optional questions: back to the reveal with the fuller answers.
       if (intakeFlow === 'more') {
         updateSession((prev) => ({ pendingQuiz: { ...(prev.pendingQuiz || { mode: 'new' }), answers: quizAnswers } }));
