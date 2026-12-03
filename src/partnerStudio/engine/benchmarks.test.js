@@ -1,0 +1,54 @@
+import { describe, it, expect } from 'vitest';
+import { journey, journeyInsight, categoryStanding, standingInsight, peerBenchmark } from './benchmarks.js';
+
+const P = (id, brand, category, opened, buy = 0, seen = 0) => ({ id, brand, name: `${brand} ${id}`, category, eng: { seen, opened, detail: 0, buy } });
+
+describe('journey', () => {
+  it('shows rates only from 30+ people and never above 100%', () => {
+    const small = journey({ seen: 10, opened: 4, detail: 1, buy: 1 });
+    expect(small.every((s) => s.rate == null)).toBe(true);
+    expect(small[1].small).toBe(true);
+    const big = journey({ seen: 20, opened: 40, detail: 10, buy: 8 });
+    expect(big[1].rate).toBeNull(); // opens outnumber appearances (tracked over different dates)
+    expect(big[3].rate).toBe(20); // store clicks follow opens
+    expect(journeyInsight(big)).toMatch(/opened it/);
+  });
+});
+
+describe('categoryStanding', () => {
+  const catalog = [P('a1', 'A', 'pad', 10), P('a2', 'A', 'pad', 2), P('b1', 'B', 'pad', 20), P('c1', 'C', 'pad', 0), P('d1', 'D', 'cup', 5)];
+  it('ranks among brands with views and gives share and average competitor', () => {
+    const [pad] = categoryStanding(catalog, 'A');
+    expect(pad.rank).toBe(2);
+    expect(pad.activeBrands).toBe(2);
+    expect(pad.share).toBe(37.5);
+    expect(pad.avg).toBe(20);
+    expect(pad.top.map((t) => t.id)).toEqual(['b1', 'a1', 'a2']);
+    expect(standingInsight([pad])).toMatch(/#2 of 2/);
+  });
+  it('has no rank without views', () => {
+    const [cup] = categoryStanding([...catalog, P('z1', 'Z', 'cup', 0)], 'Z');
+    expect(cup.rank).toBeNull();
+  });
+});
+
+describe('peerBenchmark', () => {
+  it('waits for 30 views and 5 comparable brands', () => {
+    expect(peerBenchmark([P('a', 'A', 'pad', 10, 1)], 'A')).toMatchObject({ ok: false, reason: 'you', need: 20 });
+    const few = [P('a', 'A', 'pad', 40, 4), P('b', 'B', 'pad', 40, 4)];
+    expect(peerBenchmark(few, 'A')).toMatchObject({ ok: false, reason: 'peers', peers: 1 });
+  });
+  it('rates by percentile', () => {
+    const peers = [1, 2, 3, 4, 5].map((n) => P(`p${n}`, `B${n}`, 'pad', 100, n * 2));
+    const r = peerBenchmark([P('a', 'A', 'pad', 100, 9), ...peers], 'A');
+    expect(r).toMatchObject({ ok: true, value: 9, percentile: 80, status: 'Excellent', peers: 5 });
+  });
+});
+
+describe('journey with mixed tracking dates', () => {
+  it('gives no rate from appearances when they started later than opens', () => {
+    const s = journey({ seen: 37, opened: 8, detail: 5, buy: 1 }, { seenSince: 'Oct 28' });
+    expect(s[1].rate).toBeNull();
+    expect(s[0].note).toBe('Since Oct 28');
+  });
+});
