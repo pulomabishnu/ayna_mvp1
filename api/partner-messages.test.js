@@ -23,7 +23,8 @@ vi.mock('@supabase/supabase-js', () => ({
         select: () => chain, order: () => chain, limit: () => chain, is: () => chain,
         eq: (k, v) => { f[k] = v; return table === 'partner_brand_members' ? Promise.resolve({ data: MEMBERS[v] || [], error: null }) : chain; },
         insert: (row) => { const r = { id: `m${MSGS.length + 1}`, created_at: '2026-12-03T12:00:00Z', ...row }; MSGS.push(r); return { select: async () => ({ data: [r], error: null }) }; },
-        then: (resolve) => resolve({ data: MSGS.filter((m) => m.brand === f.brand).slice().reverse(), error: null }),
+        update: (patch) => { const w = {}; const u = { eq: (k, v) => { w[k] = v; return u; }, then: (resolve) => { MSGS.filter((m) => m.id === w.id && m.brand === w.brand).forEach((m) => Object.assign(m, patch)); resolve({ error: null }); } }; return u; },
+        then: (resolve) => resolve({ data: MSGS.filter((m) => m.brand === f.brand && (!f.id || m.id === f.id) && !m.deleted_at).slice().reverse(), error: null }),
       };
       return chain;
     },
@@ -77,5 +78,25 @@ describe('brand messages', () => {
     expect(odd.body.message.topic).toBe('question');
     expect(cleanBody(' line one\r\nline two ')).toBe('line one\nline two');
     expect(publicMessage({ id: '1', author_email: 'a@b.co', author_side: 'ayna', body: 'x', created_at: 't' }, { team: false }).email).toBeUndefined();
+  });
+
+  it('lets the author edit and delete, the ayna team delete, and nobody else', async () => {
+    const posted = await call('POST', { body: { brand: 'Demo Brand', body: 'first draft', topic: 'other' }, token: 'tok-member' });
+    expect(posted.body.message).toMatchObject({ topic: 'other', mine: true });
+    const id = posted.body.message.id;
+    expect((await call('PATCH', { body: { brand: 'Demo Brand', id, body: 'changed' }, token: 'tok-admin' })).statusCode).toBe(403);
+    expect((await call('PATCH', { body: { brand: 'Demo Brand', id, body: 'x' }, token: 'tok-other' })).statusCode).toBe(403);
+    const edited = await call('PATCH', { body: { brand: 'Demo Brand', id, body: 'final words', topic: 'feedback' }, token: 'tok-member' });
+    expect(edited.statusCode).toBe(200);
+    expect(edited.body.message).toMatchObject({ body: 'final words', topic: 'feedback', mine: true });
+    expect(edited.body.message.edited).toBeTruthy();
+    const second = (await call('POST', { body: { brand: 'Demo Brand', body: 'remove me' }, token: 'tok-member' })).body.message.id;
+    expect((await call('DELETE', { body: { brand: 'Demo Brand', id: second }, token: 'tok-other' })).statusCode).toBe(403);
+    expect((await call('DELETE', { body: { brand: 'Demo Brand', id: second }, token: 'tok-admin' })).statusCode).toBe(200);
+    expect((await call('DELETE', { body: { brand: 'Demo Brand', id }, token: 'tok-member' })).statusCode).toBe(200);
+    const list = (await call('GET', { query: { brand: 'Demo Brand' }, token: 'tok-member' })).body.messages.map((m) => m.id);
+    expect(list).not.toContain(id);
+    expect(list).not.toContain(second);
+    expect((await call('DELETE', { body: { brand: 'Demo Brand', id }, token: 'tok-member' })).statusCode).toBe(404);
   });
 });
