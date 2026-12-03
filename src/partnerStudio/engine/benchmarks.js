@@ -118,3 +118,24 @@ export function searchInsight(s, ownCats) {
   if (mine.length) return `${lead}${mine.reduce((n, t) => n + t.people, 0)} people searched your categories, but no search pointed to one of your products by name. Naming the needs your product meets in its listing helps ayna match these searches.`;
   return `${lead}No search in this period was about your categories yet.`;
 }
+
+/** Chart notes (Shopify-style annotations): what the brand changed in each period of a trend.
+    points: [{ label, key?, start? }]; edits: [{ createdAt, status }]; evidenceChecked: ISO date. */
+export function chartNotes(points, { edits = [], evidenceChecked = null } = {}) {
+  if (!points?.length) return [];
+  const idx = (iso) => {
+    const d = String(iso || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return -1;
+    if (points[0].start) { let i = -1; points.forEach((p, j) => { if (p.start <= d) i = j; }); return i; }
+    return points.findIndex((p) => String(p.key) === String(Number(d.slice(5, 7))));
+  };
+  const out = points.map(() => ({ sent: 0, live: 0, research: false }));
+  for (const e of edits || []) { const i = idx(e.createdAt); if (i >= 0) { out[i].sent += 1; if (e.status === 'done') out[i].live += 1; } }
+  const r = idx(evidenceChecked); if (r >= 0) out[r].research = true;
+  return out.map((n, i) => {
+    const parts = [];
+    if (n.sent) parts.push(`${n.sent} ${n.sent === 1 ? 'edit' : 'edits'} sent${n.live ? `, ${n.live} live` : ''}`);
+    if (n.research) parts.push('claim research added');
+    return parts.length ? { label: points[i].label, text: parts.join('; ') } : null;
+  }).filter(Boolean);
+}
