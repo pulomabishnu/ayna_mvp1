@@ -1,6 +1,6 @@
 /* Messages: one shared thread per brand between the ayna team and the brand's people.
    Everyone on either side can read and reply. Checks for new messages every 30 seconds
-   while the page is open. No email is sent. */
+   while the page is open. New messages email the other side when alerts are switched on. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHead, Card, Tag, Note, EmptyState, Skeleton, Segmented } from './ui.jsx';
 import { accessTokenFromBrowser, writeLocal } from '../auth.js';
@@ -14,7 +14,7 @@ const when = (iso) => {
   return today ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 };
 
-export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
+export function MessagesPage({ brand, name, fetcher, team, onSend, intel, alerts, onNeedName }) {
   const [list, setList] = useState(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,6 +43,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
     try {
       const r = await fetcher('/api/partner-messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ brand, body, topic }) });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 409 && j.error === 'name_required') { onNeedName?.(); throw new Error('Add your name first, then send your message.'); }
       if (!r.ok) throw new Error(r.status === 429 ? 'Too many messages in an hour. Try again shortly.' : 'Your message was not sent. Try again.');
       setList((l) => [...(l || []), j.message]); setText(''); onSend?.();
     } catch (x) { setErr(x.message); }
@@ -67,7 +68,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
   }
   return (
     <div className="bs-page">
-      <PageHead title="Messages" sub={`One shared thread between ${team ? `the ${name} team` : 'your team'} and the ayna team. Anyone on either side can read and reply.`} />
+      <PageHead title="Messages" sub={team ? `Your thread with ${name}.` : 'Your thread with the ayna team.'} />
       <div className="bs-split">
       <Card className="bs-thread">
         {list?.length ? (
@@ -99,7 +100,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
             ))}
             <li ref={end} aria-hidden="true" className="bs-msg-end" />
           </ol>
-        ) : <EmptyState title="No messages yet">{team ? `Start the conversation with ${name}.` : 'Questions about a fix, your listings or your report? Ask here and the ayna team will reply.'}</EmptyState>}
+        ) : <EmptyState title="No messages yet">{team ? `Start the conversation with ${name}.` : 'Ask the ayna team anything. They reply here.'}</EmptyState>}
         <form className="bs-compose" onSubmit={send}>
           <div className="bs-compose-t"><span className="bs-small">This is a</span><Segmented label="Message type" value={topic} onChange={setTopic} options={Object.entries(TOPIC).map(([id, [label]]) => ({ id, label }))} /></div>
           <label htmlFor="bs-msg" className="bs-sr">Message</label>
@@ -125,7 +126,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
         </Card>
       </aside>
       </div>
-      <Note>Everyone at ayna and everyone invited to {name} can see this thread. Other brands never can. Please do not share shopper or patient details here. No email is sent for new messages yet, so check back here.</Note>
+      <Note>Only the ayna team and {name} can see this thread. Do not share shopper or patient details. {alerts ? 'New messages are also sent by email.' : ''}</Note>
     </div>
   );
 }
