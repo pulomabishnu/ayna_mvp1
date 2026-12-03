@@ -2,13 +2,13 @@
    last export, clearly labeled. Rates, trends and comparisons only with 30+ shoppers behind them.
    Unavailable data is never shown as zero. Figma: Brand Studio v2 / Performance. */
 import React, { useEffect, useMemo, useState } from 'react';
-import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
+import { PageHead, Card, Stat, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
 import { useSort } from './useSort.jsx';
 import { SearchReport } from './searchReport.jsx';
 import { chartNotes } from '../engine/benchmarks.js';
 import { DEF } from '../engine/definitions.js';
 import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
-import { PRESETS, rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE, isIsoDate } from '../engine/period.js';
+import { rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE } from '../engine/period.js';
 import { shortName } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
 import { accessTokenFromBrowser } from '../auth.js';
@@ -54,11 +54,10 @@ function Spark({ months, label }) {
 
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };
 
-export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }) {
-  const [preset, setPreset] = useState('90d');
-  const [custom, setCustom] = useState({ from: '', to: '' });
+export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: dateRange, dated = false }) {
   const [compare, setCompare] = useState(false);
-  const range = useMemo(() => rangeFor(preset, today(), custom), [preset, custom]);
+  // The dates come from the global filter bar (All time when none is picked).
+  const range = useMemo(() => dateRange || rangeFor('all', today()), [dateRange]);
   const prev = useMemo(() => (compare ? previousRange(range) : null), [compare, range]);
   const ids = intel.own.map((p) => p.id).join(',');
   const now = usePerf(fetcher, intel.brand, range, liveOn, ids);
@@ -72,6 +71,9 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
   const fmtWeek = (s) => { const d = new Date(`${s}T00:00:00Z`); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
   const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ start: p.start, label: live.trend.unit === 'week' ? `Wk of ${fmtWeek(p.start)}` : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
   const t = live?.totals;
+  // Export mode with no activity in the chosen dates: show a dash, never a made-up zero.
+  const none = !live && exportRows.every((r) => r.saw == null && r.opened == null && r.store == null);
+  const sumOf = (k) => (none ? '–' : String(exportRows.reduce((a, r) => a + (r[k] || 0), 0)));
   const pt = before.data?.available ? before.data.totals : null;
   const change = (k) => { if (!compare || !t || !pt) return null; const c = safeChange(t[k], pt[k]); return c.ok ? `${c.pct > 0 ? '+' : ''}${c.pct}% vs previous period` : 'Too few shoppers to compare periods'; };
   const recShare = live?.recommendation?.categoryPeople >= MIN_FOR_RATE ? safeRate(live.recommendation.brandPeople, live.recommendation.categoryPeople) : null;
@@ -81,33 +83,27 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
     <div className="bs-page">
       <PageHead title="Performance" sub="Real shopper activity for your products." />
       <div className="bs-controls">
-        {liveOn ? <Segmented label="Date range" value={preset} onChange={(v) => { setPreset(v); onRange?.(v); }} options={PRESETS.map((p) => ({ id: p.id, label: p.label }))} /> : null}
         <div className="bs-controls-r">
           {liveOn ? <label className="bs-switch"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /><span aria-hidden="true" />Compare with previous period</label> : null}
           {live ? <Fresh>{`Live · updated ${ago(live.refreshedAt)}`}</Fresh> : <Fresh tone="static">{liveOn ? (now.loading ? 'Loading live data…' : 'Live data unavailable right now') : `Last export · ${rangeLabel({ from: ENG_FROM, to: ENG_TO })}`}</Fresh>}
         </div>
       </div>
-      {preset === 'custom' ? (
-        <div className="bs-daterow">
-          <label>From <input type="date" value={custom.from} max={today()} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} /></label>
-          <label>To <input type="date" value={custom.to} max={today()} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} /></label>
-          {!range ? <span className="bs-muted">Pick both dates.</span> : <span className="bs-muted">{rangeLabel(range)} · {range.days} days</span>}
-          {custom.from && custom.to && !isIsoDate(custom.from) ? <span role="alert">Check the start date.</span> : null}
-        </div>
-      ) : null}
-      {!liveOn ? <p className="bs-banner is-draft">Showing the last export ({rangeLabel({ from: ENG_FROM, to: ENG_TO })}). Counts are per product.</p> : null}
+      {!liveOn && !dated ? <p className="bs-banner is-draft">Showing the last export ({rangeLabel({ from: ENG_FROM, to: ENG_TO })}). Counts are per product.</p> : null}
       {liveOn && reason && reason !== 'not_configured' && !now.loading ? <p className="bs-banner is-draft" role="status">Live activity could not be loaded just now. Nothing below is a zero; it is simply unavailable. Try again in a few minutes.</p> : null}
 
       {now.loading ? <Skeleton rows={4} /> : (
         <div className="bs-row4">
-          <Stat def={DEF.seen} label="Product appearances" value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own. Tracked since Oct 28, so no month comparison.'} />
-          <Stat def={DEF.opened} label="Product views" value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : (monthPair(own, 'opened') || 'Each product counted on its own (export)')} />
-          <Stat def={DEF.buy} label="Clicks to store" value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : (monthPair(own, 'buy') ? `${monthPair(own, 'buy')} A store click is not a sale.` : 'A store click is not a sale')} />
+          <Stat def={DEF.seen} label="Product appearances" value={t ? String(t.saw) : sumOf('saw')} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : none ? 'No data for these dates' : 'Each product counted on its own. Tracked since Oct 28, so no month comparison.'} />
+          <Stat def={DEF.opened} label="Product views" value={t ? String(t.opened) : sumOf('opened')} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : ((!dated && monthPair(own, 'opened')) || 'Each product counted on its own (export)')} />
+          <Stat def={DEF.buy} label="Clicks to store" value={t ? String(t.store) : sumOf('store')} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : ((!dated && monthPair(own, 'buy')) ? `${monthPair(own, 'buy')} A store click is not a sale.` : 'A store click is not a sale')} />
           <Stat def="Different shoppers who were shown at least one of your products in a recommendation (the matched picks on Explore or after the quiz), out of everyone shown any recommendation in the period." label="Saw you in a recommendation" value={t ? String(t.rec) : '–'} caption={t ? (recShare?.ok ? `${recShare.value}% of shoppers who saw recommendations in your categories` : 'Share appears at 30 shoppers in your categories') : 'Live data only'} />
         </div>
       )}
 
-      {trend.length ? (
+      {!trend.length || !trend.some((p) => p.seen || p.opened || p.store) ? (
+        <Card id="sec-trend" title="Over time"><div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div></Card>
+      ) : null}
+      {trend.length && trend.some((p) => p.seen || p.opened || p.store) ? (
         <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
           <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
           <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
@@ -125,6 +121,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
       <div className="bs-row2">
         <Card title="How shoppers found you" sub={live ? 'Product views by source.' : 'Website product views by source.'}>
           {(() => {
+            if (!live && dated) return <p className="bs-muted">Sources are only counted for All time. Switch the dates to All time to see them.</p>;
             const s = live ? live.sources : own.reduce((a, p) => ({ search: a.search + (p.src?.search || 0), browse: a.browse + (p.src?.browse || 0), other: a.other + (p.src?.other || 0) }), { search: 0, browse: 0, other: 0 });
             return <><ul className="bs-kv">{[['Browsing ayna', s.browse], ['Search', s.search], ['App or somewhere else', s.other]].map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul><Insight>{sourceInsight(s)}</Insight></>;
           })()}
