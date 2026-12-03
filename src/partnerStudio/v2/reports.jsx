@@ -26,7 +26,7 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
 
   return (
     <div className="bs-page">
-      <PageHead title="Reports" sub="A shareable summary for strategy, product and retail conversations. It matches this dashboard number for number." right={<div className="bs-actions"><button type="button" className="bs-btn" onClick={csv}>Download CSV</button><button type="button" className="bs-btn is-ink" onClick={print}>Print or save as PDF</button></div>} />
+      <PageHead title="Reports" sub="A shareable summary that matches this dashboard." right={<div className="bs-actions"><button type="button" className="bs-btn" onClick={csv}>Download CSV</button><button type="button" className="bs-btn is-ink" onClick={print}>Print or save as PDF</button></div>} />
 
       <article className="bs-report" aria-label="Brand intelligence report">
         <header className="bs-report-h"><span>ayna Brand Studio</span><h2>{brand}: brand intelligence report</h2><p>{niceDate(date)} · {own.length} {own.length === 1 ? 'product' : 'products'} · Business information, not a certification or endorsement by ayna.</p></header>
@@ -40,7 +40,7 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
         <footer><p>Sources: ayna listings and matching rules, claim research from brand product pages, FDA recall records, and aggregate ayna shopper activity. No individual shopper data. Shopper activity is left out of this report until a product has at least 30 shoppers in a period.</p></footer>
       </article>
 
-      <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Email coming soon'}</Tag>} sub="What the weekly email would say this week. It only includes real changes; a quiet week gets one line.">
+      <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Email coming soon'}</Tag>} sub="This week's email. Real changes only.">
         <p className="bs-small"><b>Subject:</b> {digest.subject}</p>
         {digest.empty ? <p>{digest.text}</p> : digest.sections.map((s) => <div key={s.title} className="bs-digest"><b>{s.title}</b><ul>{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></div>)}
         {team && fetcher ? <DigestPanel brand={brand} digest={{ subject: digest.subject, sections: digest.sections, empty: digest.empty, weekOf: digest.weekOf }} milestones={milestones({ intel, catalog: data.catalog || [], edits: (edits || []).map((x) => ({ status: x.status })) }).reached} fetcher={fetcher} /> : null}
@@ -56,11 +56,11 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
         <More summary="Shopper activity"><p>From ayna’s app and website, excluding ayna team accounts and bots. Each shopper is counted once per brand in live totals. Rates and comparisons need at least 30 shoppers. Activity is never split by health need or condition, and no individual is ever shown.</p></More>
       </Card>
       <Card title="Definitions">
-        <dl className="bs-defs">
+        <dl className="bs-gloss">
           {[['Product appearances', DEF.seen], ['Product views', DEF.opened], ['Website page views', DEF.detail], ['Clicks to retailer', DEF.buy], ['Click-through rate', DEF.ctr], ['Share of product views', DEF.share], ['Average competitor', DEF.avgBrand], ['ayna site traffic', DEF.traffic]].map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d.replace(/^[^:]+: /, '')}</dd></div>)}
         </dl>
       </Card>
-      <Note>Reports are for your own planning and conversations. They are not clinical certifications, regulatory reviews or endorsements from ayna.</Note>
+      <Note>For planning only. Not a certification or endorsement from ayna.</Note>
     </div>
   );
 }
