@@ -1,12 +1,13 @@
 /**
- * Ask ayna and Analyze for Partner Studio (POST /api/partner-studio).
+ * Ask ayna and Analyze for Brand Studio (POST /api/partner-studio).
  *
- * The model only ever sees aggregate dashboard numbers: the brand's own and
- * competitors' product counts (different people per product), category
- * shares, the simulation summary and the text of the panel or page the brand
- * asked about. No shopper, answer, search, health or wearable data exists in
+ * The model only ever sees what the brand's own dashboard shows: aggregate
+ * product counts (different people per product), category shares, the brand's
+ * matching, evidence and opportunity summaries, and the text of the panel or
+ * page the brand asked about. No shopper, answer, search, health or wearable data exists in
  * this payload, so none can reach the model. Questions are not stored.
  */
+import { brandIntel } from '../../src/partnerStudio/engine/intel.js';
 import { callWithFallback, parseProviderOrder, providerConfigured, withNamingNote, LlmError } from '../_llm.js';
 
 const MAX_Q = 600;
@@ -30,30 +31,23 @@ export function brandFacts(payload) {
     const total = brands.reduce((a, r) => a + r.opened, 0);
     return { category: c, products: ps.length, brands: brands.length, productViews: total, top: brands.slice(0, 6), you: by.get(brand) || null };
   });
-  const sim = (payload?.brand?.categories || []).map((c) => ({
-    category: c.label,
-    scenarios: c.scenarios,
-    filledSpots: c.slots,
-    yourSpots: c.brandSlots,
-    eligible: c.funnel?.eligible,
-    selected: c.funnel?.placed,
-    onHold: c.funnel?.insufficient_info,
-    reasons: (c.funnel?.reasons || []).map((r) => `${r.label}: ${r.n}`),
-    perProduct: (c.skus || []).map((s) => ({ name: s.name, selected: s.selected, notSelected: s.eligible_lost, onHold: s.insufficient_info, missing: Object.keys(s.missing || {}) })),
-  }));
-  const actions = (payload?.brand?.actions || []).slice(0, 8).map((a) => a.title);
-  return { brand, period: 'Aug 29 to Nov 27, 2026', yourProducts: mine, categories, simulation: sim, openActions: actions };
+  // Brand intelligence from real listings, matching rules and claim research (no simulation).
+  const intel = brandIntel(payload, brand);
+  const matching = { products: intel.eligibility.total, fullReach: intel.eligibility.eligible, limited: intel.eligibility.limited, notRecommended: intel.eligibility.notEligible, issues: intel.eligibility.groups.map((g) => ({ issue: g.title, products: g.products.length, fix: g.fix })) };
+  const evidence = { claims: intel.evidence.claims, citeProductStudy: intel.evidence.productStudy, citeIngredientResearch: intel.evidence.ingredientStudy, unnamedSource: intel.evidence.unnamed, nothingCited: intel.evidence.none, review: intel.evidence.review || 'not researched yet' };
+  const opportunities = intel.opportunities.slice(0, 6).map((o) => ({ title: o.title, found: o.found, todo: o.todo }));
+  return { brand, period: 'Aug 29 to Nov 27, 2026 for activity counts', yourProducts: mine, categories, matching, evidence, opportunities };
 }
 
 export const SYSTEM = withNamingNote([
-  'You are ayna, the analyst inside ayna Partner Studio, a dashboard that shows consumer health brands how shoppers find and click their products on ayna (a women\'s health shopping app and website).',
+  'You are ayna, the analyst inside ayna Brand Studio. Brand Studio shows women\'s health brands what ayna knows about their products: how ayna\'s matching rules treat each listing, what their product pages claim and cite, how they compare with similar products, and real shopper activity on ayna.',
   'You speak to a brand\'s marketing or ecommerce lead. Be specific, commercial and practical, like a sharp category analyst. Plain words, short sentences, no jargon, no hype, no emojis, no em dashes.',
   'Use ONLY the numbers in the DATA and PAGE sections. Never invent, estimate or extrapolate a number. If something isn\'t in the data, say ayna doesn\'t track it yet.',
   'Metric names: Product appearances, Product views, Website page views, Clicks to retailer, Click-through rate (clicks to retailer divided by product views). A click to a retailer is never a purchase or a sale.',
   'Counts are different people per product. Numbers are small; when a count is under 30, say so once and treat it as direction, not proof.',
-  'The recommendation simulation uses synthetic shopping scenarios. It is not real shoppers, sales or demand. Always label it as a simulation when you use it, and never mix it with real activity.',
+  'Matching describes eligibility: who a product can be shown to under ayna\'s rules. It is not ranking, recommendations or demand. Claim research describes what a page cites, never whether a product works, and is a draft until ayna reviews it.',
   'Never give medical advice or judge whether a product works. Never suggest removing safety rules to win selections. Partner status never changes rankings.',
-  'Format: start with a one-sentence headline answer in bold. Then 2 to 4 short bullet points with the specific numbers that support it. Then a line starting "Do next:" with one or two concrete actions the brand can take on ayna (for example update product information, send allergen information, review price). Keep it under 170 words.',
+  'Format: start with a one-sentence headline answer in bold. Then 2 to 4 short bullet points with the specific numbers that support it. Then a line starting "Do next:" with one or two concrete actions the brand can take on ayna (for example confirm an allergen, correct a listing fact, name the source behind a claim). Keep it under 170 words.',
 ].join('\n'));
 
 /** Validate and build the prompt. Pure, so it is testable. */
