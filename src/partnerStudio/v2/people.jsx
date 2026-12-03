@@ -24,7 +24,7 @@ export function PeopleCard({ brand, fetcher }) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null); // { tone, text, copy }
-  const link = typeof window !== 'undefined' ? `${window.location.origin}/partner-studio.html?brand=${encodeURIComponent(brand)}` : '/partner-studio.html';
+  const link = typeof window !== 'undefined' ? `${window.location.origin}/brand-studio?brand=${encodeURIComponent(brand)}` : '/brand-studio';
   const load = useCallback(() => fetcher(`/api/partner-members?brand=${encodeURIComponent(brand)}`, { headers: auth() })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((j) => setState(j))
