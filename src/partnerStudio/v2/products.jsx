@@ -20,7 +20,7 @@ function Goal({ rows, brand, onFix }) {
   const next = rows.filter((r) => r.score < goal).sort((a, b) => b.score - a.score).slice(0, 3);
   const pct = Math.round((done / rows.length) * 100);
   return (
-    <Card title="Your goal" sub="Pick the score you want every listing to reach. Saved in this browser.">
+    <Card title="Your goal" sub="The score every listing should reach.">
       <div className="bs-goal">
         <Segmented label="Goal score" value={String(goal)} onChange={(v) => pick(Number(v))} options={[70, 80, 90].map((v) => ({ id: String(v), label: `${v}+` }))} />
         <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={done} aria-label={`${done} of ${rows.length} listings at ${goal} or more`}><i style={{ width: `${pct}%` }} /></div>
@@ -44,7 +44,7 @@ function Quality({ data, brand, onFix }) {
         <Stat label="Listings under 70" value={String(weak)} caption={weak ? 'These are the first to fix.' : 'Every listing scores 70 or more.'} tone={weak ? 'attn' : undefined} />
       </div>
       <Goal rows={q.rows} brand={brand} onFix={onFix} />
-      <Card className="bs-tablecard" title="Score by product" sub="Lowest first. Each fix shows the points it adds." right={<InfoTip label="the parts">{PARTS.map((p) => `${p.label}: ${p.weight} points.`).join(' ')}</InfoTip>}>
+      <Card className="bs-tablecard" title="Score by product" sub="Lowest first, with the points each fix adds." right={<InfoTip label="the parts">{PARTS.map((p) => `${p.label}: ${p.weight} points.`).join(' ')}</InfoTip>}>
         <div className="bs-scroll">
           <table className="bs-table bs-lq">
             <thead><tr><th scope="col">Product</th><th scope="col" className="num">Score</th>{PARTS.map((p) => <th key={p.key} scope="col">{p.label}</th>)}<th scope="col">Top fix</th></tr></thead>
@@ -72,7 +72,7 @@ export function ProductsPage({ data, b, focus: focusIn, fetcher, tab: initial = 
   const brand = b.brand || b.name;
   return (
     <div className="bs-page">
-      <PageHead title="Your products" sub="How complete each listing is, exactly what ayna shows, and a live recall check. The ayna team reviews every edit before it goes live." />
+      <PageHead title="Your products" sub="Listing quality, what ayna shows, and recalls. The ayna team reviews every edit before it goes live." />
       <Segmented label="Section" value={tab} onChange={setTab} options={[{ id: 'quality', label: 'Listing quality' }, { id: 'edit', label: 'Listings and edits' }, { id: 'recalls', label: 'Safety and recalls' }]} />
       {tab === 'quality' ? <Quality data={data} brand={brand} onFix={(sku) => { setFocus({ sku }); setTab('edit'); }} /> : (
         <div className="bs-legacy">{tab === 'edit' ? <EditInfo key={focus?.sku || 'all'} data={data} b={b} focus={focus} fetcher={fetcher} /> : <Recalls b={b} fetcher={fetcher} />}</div>
