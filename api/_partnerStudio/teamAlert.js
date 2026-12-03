@@ -4,7 +4,7 @@
  * a product update, photos, a study, a research request. Internal mail only, so it needs just
  * RESEND_API_KEY (not BRAND_STUDIO_ALERTS, which covers emails to brands). Never throws.
  */
-import { teamEmail } from '../_emailDesign.js';
+import { teamEmail } from '../_simpleEmail.js';
 import { FROM } from '../_email.js';
 import { studioUrl } from './alertEmails.js';
 
