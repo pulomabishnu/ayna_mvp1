@@ -127,6 +127,7 @@ export function Insight({ children }) {
 
 /** Bars per period for up to three measures, drawn in SVG with a text alternative. */
 export function TrendBars({ points, series, label, notes = [] }) {
+  if (!points?.length || !points.some((p) => series.some((s) => p[s.key]))) return <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div>;
   const noted = new Map(notes.map((n, i) => [n.label, i + 1]));
   const max = Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key] || 0)));
   const W = 640; const H = 180; const pad = 28; const gw = (W - pad) / Math.max(points.length, 1); const bw = Math.min(26, (gw - 16) / series.length);
