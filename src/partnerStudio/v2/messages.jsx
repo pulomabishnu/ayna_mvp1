@@ -2,11 +2,12 @@
    Everyone on either side can read and reply. Checks for new messages every 30 seconds
    while the page is open. No email is sent. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { PageHead, Card, Tag, Note, EmptyState, Skeleton } from './ui.jsx';
+import { PageHead, Card, Tag, Note, EmptyState, Skeleton, Segmented } from './ui.jsx';
 import { accessTokenFromBrowser, writeLocal } from '../auth.js';
 import { seenKey } from './store.js';
 
 const MAX = 2000;
+const TOPIC = { question: ['Question', 'sky'], feedback: ['Feedback', 'pink'], product_update: ['Product update', 'butter'] };
 const when = (iso) => {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
@@ -18,6 +19,8 @@ export function MessagesPage({ brand, name, fetcher, team, onSend }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [topic, setTopic] = useState('question');
+  const [show, setShow] = useState('all');
   const end = useRef(null);
   const auth = () => { const t = accessTokenFromBrowser(); return t ? { Authorization: `Bearer ${t}` } : {}; };
   const load = useCallback(() => fetcher(`/api/partner-messages?brand=${encodeURIComponent(brand)}`, { headers: auth() })
@@ -33,7 +36,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend }) {
     if (!body || busy) return;
     setBusy(true); setErr('');
     try {
-      const r = await fetcher('/api/partner-messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ brand, body }) });
+      const r = await fetcher('/api/partner-messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ brand, body, topic }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 429 ? 'Too many messages in an hour. Try again shortly.' : 'Your message was not sent. Try again.');
       setList((l) => [...(l || []), j.message]); setText(''); onSend?.();
@@ -48,11 +51,16 @@ export function MessagesPage({ brand, name, fetcher, team, onSend }) {
     <div className="bs-page">
       <PageHead title="Messages" sub={`One shared thread between ${team ? `the ${name} team` : 'your team'} and the ayna team. Anyone on either side can read and reply.`} />
       <Card className="bs-thread">
+        {list?.length ? (
+          <div className="bs-thread-h">
+            <Segmented label="Show" value={show} onChange={setShow} options={[{ id: 'all', label: 'All', count: list.length }, ...Object.entries(TOPIC).map(([id, [label]]) => ({ id, label, count: list.filter((m) => m.topic === id).length }))]} />
+          </div>
+        ) : null}
         {list == null ? <Skeleton rows={3} /> : list.length ? (
           <ol className="bs-msgs" aria-live="polite">
-            {list.map((m) => (
+            {list.filter((m) => show === 'all' || m.topic === show).map((m) => (
               <li key={m.id} className={`bs-msg is-${m.side}${(team ? m.side === 'ayna' : m.side === 'brand') ? ' is-mine' : ''}`}>
-                <div className="bs-msg-h"><b title={m.email || undefined}>{m.author}</b>{m.side === 'ayna' ? <Tag tone="dark">ayna</Tag> : <Tag tone="neutral">{name}</Tag>}<time dateTime={m.at}>{when(m.at)}</time></div>
+                <div className="bs-msg-h"><b title={m.email || undefined}>{m.author}</b>{m.side === 'ayna' ? <Tag tone="dark">ayna</Tag> : <Tag tone="neutral">{name}</Tag>}<Tag tone={(TOPIC[m.topic] || TOPIC.question)[1]}>{(TOPIC[m.topic] || TOPIC.question)[0]}</Tag><time dateTime={m.at}>{when(m.at)}</time></div>
                 <p>{m.body}</p>
               </li>
             ))}
@@ -60,8 +68,9 @@ export function MessagesPage({ brand, name, fetcher, team, onSend }) {
           </ol>
         ) : <EmptyState title="No messages yet">{team ? `Start the conversation with ${name}.` : 'Questions about a fix, your listings or your report? Ask here and the ayna team will reply.'}</EmptyState>}
         <form className="bs-compose" onSubmit={send}>
+          <div className="bs-compose-t"><span className="bs-small">This is a</span><Segmented label="Message type" value={topic} onChange={setTopic} options={Object.entries(TOPIC).map(([id, [label]]) => ({ id, label }))} /></div>
           <label htmlFor="bs-msg" className="bs-sr">Message</label>
-          <textarea id="bs-msg" rows={3} maxLength={MAX} value={text} placeholder={team ? `Message ${name}` : 'Message the ayna team'} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e); }} />
+          <textarea id="bs-msg" rows={3} maxLength={MAX} value={text} placeholder={topic === 'product_update' ? (team ? `Tell ${name} what changed on ayna` : 'New product, reformulation, price or stock change') : topic === 'feedback' ? 'What is working, what is not, what you would like to see' : (team ? `Ask ${name} a question` : 'Ask the ayna team anything')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e); }} />
           <div className="bs-compose-f">
             <span className="bs-small">{text.length > MAX - 200 ? `${MAX - text.length} characters left · ` : ''}Ctrl or Cmd + Enter to send</span>
             <button type="submit" className="bs-btn is-ink" disabled={busy || !text.trim()}>{busy ? 'Sending…' : 'Send'}</button>
