@@ -2,5 +2,5 @@
 
 /** The message the team sends a new brand person. Kept plain so it can be edited before sending. */
 export function inviteText(brand, email, link) {
-  return `Hi,\n\nYou now have access to ${brand} on ayna Partner Studio. It shows how shoppers find and click through to your products on ayna, how you compare with similar products, and what to update.\n\nOpen ${link} and sign in with ${email} (Google or an email link). You’ll see ${brand} only.\n\nQuestions? Just reply to this email.`;
+  return `Hi,\n\nYou're invited to ${brand} on ayna Brand Studio. See how shoppers find your products on ayna and what to fix first.\n\nOpen ${link} and sign in with ${email}: Continue with Google, or create a password with this email.\n\nQuestions? Just reply to this email.`;
 }
