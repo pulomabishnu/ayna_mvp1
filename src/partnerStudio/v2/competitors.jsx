@@ -26,9 +26,9 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
 
   return (
     <div className="bs-page">
-      <PageHead title="Competitors" sub="Where each of your products stands among similar products on ayna. Built from listing facts and product pages, never from a judgment of which product is better." />
+      <PageHead title="Competitors" sub="How your products compare with similar products on ayna." />
       {standing.length ? (
-        <Card title="Your share of your categories" sub="Product views on ayna in the last export, by category. How much of the attention in your category comes to you." right={<InfoTip label="share of product views">{`${DEF.share} ${DEF.rank} ${DEF.avgBrand}`}</InfoTip>}>
+        <Card id="sec-share" title="Your share of your categories" sub="Your share of product views in each category." right={<InfoTip label="share of product views">{`${DEF.share} ${DEF.rank} ${DEF.avgBrand}`}</InfoTip>}>
           <div className="bs-standing">
             {standing.slice(0, 3).map((c) => (
               <div key={c.id} className="bs-standing-cat">
@@ -52,7 +52,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
         </Card>
       ) : null}
 
-      <Card title="Click-through rate vs your category" sub="Where your rate falls among brands in your categories, by percentile." right={<InfoTip label="the benchmark">{`${DEF.ctr} Poor is below the 25th percentile of comparable brands, Fair 25th to 50th, Good 50th to 75th, Excellent above. Only brands with at least ${SMALL} product views count, and at least ${PEER_MIN_BRANDS} are needed.`}</InfoTip>}>
+      <Card title="Click-through rate vs your category" sub="Your rate compared with other brands in your categories." right={<InfoTip label="the benchmark">{`${DEF.ctr} Poor is below the 25th percentile of comparable brands, Fair 25th to 50th, Good 50th to 75th, Excellent above. Only brands with at least ${SMALL} product views count, and at least ${PEER_MIN_BRANDS} are needed.`}</InfoTip>}>
         {bench.ok ? (
           <div className="bs-bench">
             <b className="bs-stat-v">{Math.round(bench.value)}%</b>
@@ -60,7 +60,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
             <p className="bs-small">Better than {bench.percentile}% of {bench.peers} comparable brands. Their median is {Math.round(bench.median)}%.</p>
           </div>
         ) : (
-          <p className="bs-muted">{bench.reason === 'you' ? `Not enough shoppers to rate yet: your products have ${bench.opened} product ${bench.opened === 1 ? 'view' : 'views'} in this period, and a fair comparison needs ${SMALL}. ${bench.need} to go.` : `Not enough comparable brands yet: ${bench.peers} ${bench.peers === 1 ? 'brand' : 'brands'} in your categories have ${SMALL}+ product views, and ${PEER_MIN_BRANDS} are needed.`} ayna shows the rating as soon as it would be fair, instead of guessing.</p>
+          <p className="bs-muted">{bench.reason === 'you' ? `Rated at ${SMALL} product views. You have ${bench.opened}.` : `Not enough comparable brands yet: ${bench.peers} ${bench.peers === 1 ? 'brand' : 'brands'} in your categories have ${SMALL}+ product views, and ${PEER_MIN_BRANDS} are needed.`}</p>
         )}
       </Card>
 
@@ -76,7 +76,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
         <Stat label="Where it sells" value={`${pos.stores} ${pos.stores === 1 ? 'store' : 'stores'}`} caption={pos.peerStoresMax != null ? `Similar products sell in up to ${pos.peerStoresMax}.` : ''} />
       </div>
       {ladder ? (
-        <Card title={`Prices in ${String(product.category).replace(/-/g, ' ')}`} sub={`All ${ladder.items.length} priced products on ayna in this category. Hover a dot for the brand and price.`}>
+        <Card title={`Prices in ${String(product.category).replace(/-/g, ' ')}`} sub={`All ${ladder.items.length} priced products on ayna in this category.`}>
           <PriceLadder ladder={ladder} focusId={product.id} name={(x) => shortName(x.name, brand)} />
           <Insight>{ladderInsight(ladder, (x) => shortName(x.name, brand))}</Insight>
         </Card>
