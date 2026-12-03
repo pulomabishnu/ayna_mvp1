@@ -89,7 +89,7 @@ html body .app-container .ayna-ask-dock, html body .app-container .ayna-ask-tab 
 .app-container.app-container .ay-foot__link { gap: 4px; }
 @media (max-width: 767px) {
   .app-container.app-container footer.ay-foot { margin-top: var(--ay-s48); padding-top: var(--ay-s32); }
-  .app-container.app-container .ay-foot__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ay-s20) var(--ay-s12); }
+  .app-container.app-container .ay-foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ay-s20) var(--ay-s12); }
   .app-container.app-container .ay-foot__brand { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--ay-s12); }
   .app-container.app-container .ay-foot__logo { margin: 0; font-size: 26px !important; }
   .app-container.app-container .ay-foot__blurb { font-size: 14px !important; line-height: 1.4 !important; }
