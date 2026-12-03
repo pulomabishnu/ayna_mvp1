@@ -53,7 +53,7 @@ export function trendInsight(points, { metric = 'seen', noun = 'views', partialL
   if (!total) return `No ${noun} in this period yet.`;
   const dir = b[metric] > a[metric] ? 'up' : b[metric] < a[metric] ? 'down' : 'flat';
   const move = dir === 'flat' ? `held at ${b[metric]}` : `went ${dir} from ${a[metric]} in ${a.label} to ${b[metric]} in ${b.label}`;
-  return `${noun.charAt(0).toUpperCase() + noun.slice(1)} ${move}${partialLast ? ' (a partial month)' : ''}. The busiest was ${peak.label}, with ${peak[metric]}. Counts this small move a lot from one shopper, so treat this as direction, not a rate.`;
+  return `${noun.charAt(0).toUpperCase() + noun.slice(1)} ${move}${partialLast ? ' (a partial month)' : ''}. The busiest was ${peak.label}, with ${peak[metric]}. Small counts, so read this as direction only.`;
 }
 
 /** Which product drives activity, in one sentence. */
