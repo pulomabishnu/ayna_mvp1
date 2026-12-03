@@ -262,7 +262,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'performance') body = <PerformancePage data={data} intel={intel} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
   else if (view === 'reports') body = <ReportsPage data={data} intel={intel} edits={edits} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
-  else if (view === 'messages') body = <MessagesPage brand={bname} name={name} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
+  else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
   else body = <OverviewPage data={data} intel={intel} go={go} edits={edits} />;
