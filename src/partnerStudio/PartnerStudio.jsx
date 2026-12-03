@@ -30,6 +30,10 @@ import { ProductsPage } from './v2/products.jsx';
 import { Onboarding } from './v2/onboarding.jsx';
 import { MessagesPage } from './v2/messages.jsx';
 import { AllergyTermsPage } from './v2/allergyTerms.jsx';
+import { FilterBar } from './v2/filterBar.jsx';
+import { ProductDrawer } from './v2/productDrawer.jsx';
+import { ProductCtx } from './v2/context.js';
+import { scopeData } from './engine/scope.js';
 import { readWatch, onboardDone, seenKey } from './v2/store.js';
 
 const NAV = [
@@ -44,6 +48,7 @@ const NAV = [
 ];
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
 const ACCESS_NAV = { id: 'access', label: 'Brand access', icon: 'competitors', views: ['access'] };
+const FILTER_VIEWS = ['overview', 'matching', 'evidence', 'competitors', 'performance', 'reports'];
 const TERMS_NAV = { id: 'allergy', label: 'Typed terms', icon: 'evidence', views: ['allergy'] };
 // Old page names (links, bookmarks, emails) open the page that replaced them.
 const ALIAS = { readiness: 'edit', products: 'performance', discovery: 'performance', infogaps: 'competitors', advantage: 'competitors', retail: 'competitors', market: 'competitors', share: 'matching', losses: 'matching', needs: 'matching', brief: 'reports', billing: 'account', claims: 'evidence', actions: 'overview', feed: 'overview' };
@@ -169,6 +174,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [obClosed, setObClosed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [editFocus, setEditFocus] = useState(null);
+  const [drawer, setDrawer] = useState('');
+  const [scope, setScope] = useState(() => { const q = new URLSearchParams(window.location.search); return { product: q.get('product') || '', category: q.get('category') || '' }; });
   // Team only: preview exactly what a brand account would be served (the server applies the same rules).
   const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
   const analyze = useCallback((req) => { setAiRequest(req); setAsking(true); track('partner_studio_ask_opened', { kind: 'analyze' }); }, []);
@@ -203,7 +210,10 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const bname = b?.name || '';
   const team = data ? data.access !== 'brand' : false;
   const previewing = team && data?.privacy?.view === 'brand';
-  const intel = useMemo(() => (data && bname ? brandIntel(data, bname) : null), [data, bname]);
+  // Global filters: one product or one category, applied to every page, export and Ask ayna.
+  const scoped = useMemo(() => (data && bname ? scopeData(data, bname, scope) : null), [data, bname, scope]);
+  const fdata = scoped?.data || data;
+  const intel = useMemo(() => (fdata && bname ? brandIntel(fdata, bname) : null), [fdata, bname]);
   const edits = useSubmissions(bname, fetcher, Boolean(data?.features?.submissions && bname));
   // Unread messages from the other side, checked every minute while Messages is closed.
   const [unread, setUnread] = useState(0);
@@ -233,8 +243,9 @@ export default function PartnerStudio({ fetcher = fetch }) {
     if (brand) url.searchParams.set('brand', brand);
     url.searchParams.set('view', view);
     if (asBrand) url.searchParams.set('as', 'brand'); else url.searchParams.delete('as');
+    for (const k of ['product', 'category']) { if (scope[k]) url.searchParams.set(k, scope[k]); else url.searchParams.delete(k); }
     window.history.replaceState(null, '', url);
-  }, [brand, view, asBrand]);
+  }, [brand, view, asBrand, scope]);
   // Each page gets its own browser tab title (WCAG 2.4.2).
   useEffect(() => { document.title = `${TITLE_OF[view] || 'Brand Studio'}${brand ? ` · ${brand}` : ''} · ayna Brand Studio`; }, [view, brand]);
   // First visit for a brand account: short setup. The team opens it from the toolbar.
@@ -249,6 +260,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
     setTimeout(() => document.getElementById('main')?.focus?.(), 0);
   }, []);
 
+  const openProduct = (id) => { setDrawer(id); track('partner_studio_module_viewed', { module: 'product' }); };
   if (status !== 'ok' || !data || !intel) return <Gate status={status} denied={denied} onSignedIn={() => { setStatus(null); setDenied(null); setReload((n) => n + 1); }} />;
   const name = b.displayName || b.name;
   const teamNav = team && !previewing ? [...(data.features?.submissions ? [TEAM_NAV] : []), ...(data.features?.brandAccess ? [ACCESS_NAV] : []), ...(data.features?.allergyTerms ? [TERMS_NAV] : [])] : [];
@@ -256,19 +268,19 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const watch = readWatch(bname); // re-read after setup closes
 
   let body;
-  if (view === 'overview') body = <OverviewPage data={data} intel={intel} go={go} edits={edits} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
+  if (view === 'overview') body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
   else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} />;
   else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
-  else if (view === 'competitors') body = <CompetitorsPage data={data} intel={intel} watch={watch} />;
-  else if (view === 'performance') body = <PerformancePage data={data} intel={intel} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
-  else if (view === 'reports') body = <ReportsPage data={data} intel={intel} edits={edits} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
+  else if (view === 'competitors') body = <CompetitorsPage data={fdata} intel={intel} watch={watch} />;
+  else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
+  else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
-  else body = <OverviewPage data={data} intel={intel} go={go} edits={edits} />;
+  else body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} />;
 
   const navButton = (n) => (
     <button key={n.id} type="button" className="ps-nav" aria-current={n.views.includes(view) ? 'page' : undefined} onClick={() => go(n.views[0])}>
@@ -278,6 +290,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
 
   return (
     <AnalyzeContext.Provider value={analyze}>
+    <ProductCtx.Provider value={openProduct}>
     <div className={`ps bs${menu ? ' is-menu' : ''}`}>
       <a className="ps-skip" href="#main">Skip to main content</a>
       <div className="bs-mbar">
@@ -315,11 +328,14 @@ export default function PartnerStudio({ fetcher = fetch }) {
           </div>
         </div>
         {previewing ? <p className="bs-banner is-draft" role="status">Brand preview: exactly what {name} sees.</p> : null}
+        {FILTER_VIEWS.includes(view) ? <FilterBar catalog={data.catalog} brand={bname} scope={scoped?.scope || scope} count={intel.own.length} onChange={(s) => { setScope(s); track('partner_studio_filter_changed', { product: s.product ? 'one' : 'all', category: s.category || 'all' }); }} /> : null}
         <div className="ps-page" key={view}>{body}</div>
       </main>
       {onboarding || autoOnboard ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.label || TITLE_OF[view]} filtersText="" fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
+      {drawer ? <ProductDrawer id={drawer} data={data} brand={bname} go={go} onClose={() => setDrawer('')} onFilter={(id) => setScope({ product: id, category: '' })} /> : null}
     </div>
+    </ProductCtx.Provider>
     </AnalyzeContext.Provider>
   );
 }
