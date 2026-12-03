@@ -16,8 +16,10 @@ import { initPartnerAnalytics, track } from './analytics.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { SearchBox } from './searchBox.jsx';
 import { AskAyna } from './askAyna.jsx';
-import { AnalyzeContext, textOf } from './askContext.js';
+import { AnalyzeContext } from './askContext.js';
 import { useSubmissions } from './useSubmissions.js';
+import { NameDialog } from './v2/nameDialog.jsx';
+import { useMyName } from './v2/useMyName.js';
 import { brandIntel } from './engine/intel.js';
 import { OverviewPage } from './v2/overview.jsx';
 import { MatchingPage } from './v2/matching.jsx';
@@ -133,7 +135,7 @@ function Gate({ status, denied, onSignedIn }) {
 
 
 /** Who is signed in, and a way out. Every SaaS account area has this; brands share devices. */
-function Account({ team }) {
+function Account({ team, name, onEditName, onGuide }) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -148,10 +150,11 @@ function Account({ team }) {
   };
   return (
     <div className="ps-account">
-      <span className="ps-account-av" aria-hidden="true">{(email || '?').slice(0, 1).toUpperCase()}</span>
+      <span className="ps-account-av" aria-hidden="true">{(name || email || '?').slice(0, 1).toUpperCase()}</span>
       <span className="ps-account-t">
-        <b title={email}>{email || 'Signed in'}</b>
-        <small>{team ? 'ayna team' : 'Brand account'}</small>
+        <b title={email}>{name || email || 'Signed in'}</b>
+        <small>{team ? 'ayna team' : 'Brand account'}{name && email ? ` · ${email}` : ''}</small>
+        <span className="ps-account-links">{onEditName ? <button type="button" className="ps-account-edit" onClick={onEditName}>{name ? 'Edit name' : 'Add your name'}</button> : null}{onGuide ? <button type="button" className="ps-account-edit" onClick={onGuide}>Setup guide</button> : null}</span>
       </span>
       <button type="button" className="ps-account-out" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
     </div>
@@ -216,6 +219,9 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const fdata = scoped?.data || data;
   const intel = useMemo(() => (fdata && bname ? brandIntel(fdata, bname) : null), [fdata, bname]);
   const edits = useSubmissions(bname, fetcher, Boolean(data?.features?.submissions && bname));
+  // Everyone adds their name once, so every message shows who wrote it.
+  const me = useMyName(fetcher, status === 'ok');
+  const [nameOpen, setNameOpen] = useState(false);
   // Unread messages from the other side, checked every minute while Messages is closed.
   const [unread, setUnread] = useState(0);
   const [lastMsg, setLastMsg] = useState(null);
@@ -261,10 +267,30 @@ export default function PartnerStudio({ fetcher = fetch }) {
     setEditFocus((v === 'edit' || v === 'recalls') && opts?.sku ? opts : null);
     setView(v); setMenu(false);
     track('partner_studio_module_viewed', { module: v });
+    // Land on the part that was clicked: a section of the page, else the top.
+    const section = opts?.section;
     window.scrollTo?.(0, 0);
-    setTimeout(() => document.getElementById('main')?.focus?.(), 0);
+    setTimeout(() => {
+      const el = section ? document.getElementById(`sec-${section}`) : null;
+      if (el) {
+        el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        el.classList.add('is-target'); setTimeout(() => el.classList.remove('is-target'), 1800);
+        el.setAttribute('tabindex', '-1'); el.focus?.({ preventScroll: true });
+      } else document.getElementById('main')?.focus?.({ preventScroll: true });
+    }, 80);
   }, []);
 
+  const needName = me.loaded && !me.failed && !me.name;
+  // "I'm interested" in checkout on ayna: a message in the brand's thread, so the team sees it.
+  const interested = async () => {
+    const t = accessTokenFromBrowser();
+    try {
+      const r = await fetcher('/api/partner-messages', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ brand: bname, topic: 'other', body: 'We are interested in selling directly through checkout on ayna.' }) });
+      if (r.status === 409) { setNameOpen(true); return false; }
+      if (r.ok) track('partner_studio_checkout_interest');
+      return r.ok;
+    } catch { return false; }
+  };
   const openProduct = (id) => { setDrawer(id); track('partner_studio_module_viewed', { module: 'product' }); };
   if (status !== 'ok' || !data || !intel) return <Gate status={status} denied={denied} onSignedIn={() => { setStatus(null); setDenied(null); setReload((n) => n + 1); }} />;
   const name = b.displayName || b.name;
@@ -273,7 +299,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const watch = readWatch(bname); // re-read after setup closes
 
   let body;
-  if (view === 'overview') body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
+  if (view === 'overview') body = <OverviewPage onInterest={msgsOn ? interested : undefined} data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
   else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} />;
   else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
@@ -281,7 +307,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} edits={edits} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
   else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} team={team && !previewing} fetcher={fetcher} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
-  else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
+  else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} alerts={Boolean(data.features?.alerts)} onNeedName={() => setNameOpen(true)} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;
   else if (view === 'inbox' && team && data.features?.submissions) body = <div className="bs-page"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
@@ -320,24 +346,21 @@ export default function PartnerStudio({ fetcher = fetch }) {
         </div>
         <nav aria-label="Sections" className="ps-navgroup">{nav.map(navButton)}</nav>
         {teamNav.length ? <nav aria-label="ayna team tools" className="ps-navgroup bs-teamnav"><span className="bs-navlabel">ayna team</span>{teamNav.map(navButton)}</nav> : null}
-        <Account team={team} />
+        <Account team={team} name={me.name} onEditName={me.failed ? undefined : () => setNameOpen(true)} onGuide={() => setOnboarding(true)} />
       </aside>
       <main className="ps-main" id="main" tabIndex={-1}>
         <div className="ps-toolbar">
           <SearchBox nav={[...nav, ...teamNav]} catalog={data.catalog || []} brand={b.brand || b.name} go={go} ask={(question) => { setAiRequest({ question }); setAsking(true); track('partner_studio_ask_opened', { kind: 'search' }); }} />
           <div className="ps-top-actions">
-            {team ? <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' ps-btn--ink' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>{previewing ? 'Back to team view' : 'Preview brand view'}</button> : null}
-            <button type="button" className="ps-btn ps-btn--sm" onClick={() => setOnboarding(true)}>Setup guide</button>
-            {!['inbox', 'access', 'edit', 'recalls', 'account', 'messages', 'allergy'].includes(view) ? <button type="button" className="ps-btn" onClick={() => analyze({ title: TITLE_OF[view], text: textOf(document.getElementById('main')) })}>Explain this page</button> : null}
-            {msgsOn ? <button type="button" className="ps-btn" aria-current={view === 'messages' ? 'page' : undefined} onClick={() => { setUnread(0); go('messages'); }}>Messages{unread ? <span className="bs-badge" aria-label={`${unread} unread`}>{unread}</span> : null}</button> : null}
+            {team ? <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' is-previewing' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>{previewing ? 'Brand view · Exit' : 'View as brand'}</button> : null}
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
         </div>
-        {previewing ? <p className="bs-banner is-draft" role="status">Brand preview: exactly what {name} sees.</p> : null}
         {FILTER_VIEWS.includes(view) ? <FilterBar catalog={data.catalog} brand={bname} scope={scoped?.scope || scope} count={intel.own.length} onChange={(s) => { setScope(s); track('partner_studio_filter_changed', { product: s.product ? 'one' : 'all', category: s.category || 'all' }); }} /> : null}
         <div className="ps-page" key={view}>{body}</div>
       </main>
-      {onboarding || autoOnboard ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
+      {needName || nameOpen ? <NameDialog current={me.name} required={needName} team={team && !previewing} onSave={(n) => me.save(n).then((saved) => { track('partner_studio_name_saved'); return saved; })} onClose={() => setNameOpen(false)} /> : null}
+      {!needName && (onboarding || autoOnboard) ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.label || TITLE_OF[view]} filtersText="" fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
       {drawer ? <ProductDrawer id={drawer} data={data} brand={bname} go={go} onClose={() => setDrawer('')} onFilter={(id) => setScope({ product: id, category: '' })} /> : null}
     </div>
