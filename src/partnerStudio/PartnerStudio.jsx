@@ -153,6 +153,7 @@ function Gate({ status, denied, onSignedIn }) {
           </p>
         ) : null}
         {status === 401 || switching ? <SignIn onDone={onSignedIn} switching={switching} /> : null}
+        {status === 401 || status === 403 ? <p className="ps-small" style={{ margin: 0 }}>Not a partner yet? <a href="/brand-studio/apply">Apply for Brand Studio</a></p> : null}
       </div>
     </main>
   );
@@ -305,7 +306,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const go = useCallback((v0, opts) => {
     const v = ALIAS[v0] || v0;
     // A fix for one product opens its edit form right here, so nobody loses their place.
-    if (v === 'edit' && opts?.sku) { setEditing({ sku: opts.sku, field: opts.field }); track('partner_studio_edit_opened', { from: 'inline' }); return; }
+    if (v === 'edit' && opts?.sku) { setEditing({ sku: opts.sku, field: opts.field, section: opts.section }); track('partner_studio_edit_opened', { from: 'inline' }); return; }
     setEditFocus((v === 'edit' || v === 'recalls') && opts?.sku ? opts : null);
     setView(v); setMenu(false);
     track('partner_studio_module_viewed', { module: v });
