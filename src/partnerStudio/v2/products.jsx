@@ -9,6 +9,28 @@ import { shortName } from '../engine/intel.js';
 
 const TONE = { Excellent: 'is-sky', Good: 'is-sky', Fair: 'is-butter', 'Needs work': 'is-pink' };
 
+const GOAL_KEY = (brand) => `ayna_bs_lq_goal:${brand}`;
+const readGoal = (brand) => { try { const v = Number(window.localStorage.getItem(GOAL_KEY(brand))); return [70, 80, 90].includes(v) ? v : 80; } catch { return 80; } };
+
+/** Shopify-style target: how many listings reach the score the brand is aiming for, and the closest ones to push over. */
+function Goal({ rows, brand, onFix }) {
+  const [goal, setGoal] = useState(() => readGoal(brand));
+  const pick = (v) => { setGoal(v); try { window.localStorage.setItem(GOAL_KEY(brand), String(v)); } catch { /* storage off: keep it for this visit */ } };
+  const done = rows.filter((r) => r.score >= goal).length;
+  const next = rows.filter((r) => r.score < goal).sort((a, b) => b.score - a.score).slice(0, 3);
+  const pct = Math.round((done / rows.length) * 100);
+  return (
+    <Card title="Your goal" sub="Pick the score you want every listing to reach. Saved in this browser.">
+      <div className="bs-goal">
+        <Segmented label="Goal score" value={String(goal)} onChange={(v) => pick(Number(v))} options={[70, 80, 90].map((v) => ({ id: String(v), label: `${v}+` }))} />
+        <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={done} aria-label={`${done} of ${rows.length} listings at ${goal} or more`}><i style={{ width: `${pct}%` }} /></div>
+        <p><b>{done} of {rows.length}</b> listings at {goal} or more ({pct}%).</p>
+      </div>
+      {next.length ? <p className="bs-small">Closest to the goal: {next.map((r, i) => <React.Fragment key={r.id}>{i ? ', ' : ''}<button type="button" className="bs-link" onClick={() => onFix(r.id)}>{shortName(r.name, brand)}</button> ({goal - r.score} to go)</React.Fragment>)}.</p> : <p className="bs-small">Every listing meets your goal.</p>}
+    </Card>
+  );
+}
+
 function Quality({ data, brand, onFix }) {
   const q = brandQuality(data.catalog || [], brand);
   if (!q.rows.length) return null;
@@ -21,6 +43,7 @@ function Quality({ data, brand, onFix }) {
         <Stat label="Category average" value={q.categoryAverage == null ? '–' : `${q.categoryAverage}`} caption={q.categoryAverage == null ? '' : q.average >= q.categoryAverage ? 'You are at or above the average for your categories.' : `${q.categoryAverage - q.average} points below the average for your categories.`} def="The average listing quality of every product on ayna in the same categories as yours, each product weighted equally." />
         <Stat label="Listings under 70" value={String(weak)} caption={weak ? 'These are the first to fix.' : 'Every listing scores 70 or more.'} tone={weak ? 'attn' : undefined} />
       </div>
+      <Goal rows={q.rows} brand={brand} onFix={onFix} />
       <Card className="bs-tablecard" title="Score by product" sub="Lowest first. Each fix shows the points it adds." right={<InfoTip label="the parts">{PARTS.map((p) => `${p.label}: ${p.weight} points.`).join(' ')}</InfoTip>}>
         <div className="bs-scroll">
           <table className="bs-table bs-lq">
