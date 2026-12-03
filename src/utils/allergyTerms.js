@@ -5,11 +5,13 @@
  *
  * Privacy: only a cleaned word or short phrase leaves the device: no account, no other
  * answers, nothing with digits, @ or links (doses are stripped first). Each word is sent once
- * per browser so re-saving the quiz never inflates the count. Off unless VITE_ALLERGY_TERMS=1
- * (and the server's ALLERGY_TERMS_COLLECT=1).
+ * per browser so re-saving the quiz never inflates the count. Nothing is sent when she chose
+ * Keep analytics off or her browser sends Global Privacy Control (consumer health data notice,
+ * section 4). Off unless VITE_ALLERGY_TERMS=1 (and the server's ALLERGY_TERMS_COLLECT=1).
  */
 import { ALLERGEN_BY_OPTION, canonicalize } from '../matching/ontology.js';
 import { parseMedicationText } from '../matching/medications.js';
+import { getStoredConsent, isGpcActive } from './analyticsConsent.js';
 
 const NONE = new Set(['none', 'none known', 'not sure', 'no', 'n/a', 'na', 'nothing', 'idk', 'unsure', 'prefer not to say']);
 
@@ -59,9 +61,11 @@ const SENT_KEY = 'ayna_allergy_terms_sent';
 const readSent = () => { try { return JSON.parse(window.localStorage.getItem(SENT_KEY) || '[]'); } catch { return []; } };
 
 /** Fire and forget. Never throws, never blocks the quiz. */
-export function reportAllergyTerms(intake, { fetcher = typeof fetch === 'function' ? fetch : null, enabled = import.meta.env?.VITE_ALLERGY_TERMS === '1' } = {}) {
+const optedOut = () => { try { return isGpcActive() || getStoredConsent() === 'denied'; } catch { return true; } };
+
+export function reportAllergyTerms(intake, { fetcher = typeof fetch === 'function' ? fetch : null, enabled = import.meta.env?.VITE_ALLERGY_TERMS === '1', blocked = optedOut } = {}) {
   try {
-    if (!enabled || !fetcher) return null;
+    if (!enabled || !fetcher || blocked()) return null;
     const sent = readSent();
     const terms = unrecognizedAllergyTerms(intake).filter((t) => !sent.includes(`a:${t}`));
     const medications = unrecognizedMedicationTerms(intake).filter((t) => !sent.includes(`m:${t}`));
