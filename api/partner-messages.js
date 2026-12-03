@@ -13,15 +13,44 @@
  *
  * Off (404) unless PARTNER_STUDIO_ENABLED=1 and PARTNER_STUDIO_MESSAGES=1, and
  * the migration 20261203130000_brand_studio_messages.sql has been applied.
- * No email is sent for new messages.
+ * Alert emails: when BRAND_STUDIO_ALERTS=1 and RESEND_API_KEY are set, a new message emails the
+ * other side (the brand's people, or the ayna team in ADMIN_EMAILS), at most once per thread per
+ * 10 minutes. Off by default until the email text is approved. A failed email never blocks a message.
  */
 import { verifyUser } from './_usageLimit.js';
 import { accessFor, canOpen } from './_partnerStudio/access.js';
 import { rateLimit } from './_rateLimit.js';
+import { messageAlertEmail } from './_partnerStudio/alertEmails.js';
+import { FROM, REPLY_TO } from './_email.js';
 
 export const messagesOn = () => process.env.PARTNER_STUDIO_ENABLED === '1' && process.env.PARTNER_STUDIO_MESSAGES === '1';
 export const MAX_BODY = 2000;
 export const TOPICS = ['question', 'feedback', 'product_update', 'other'];
+export const alertsOn = () => process.env.BRAND_STUDIO_ALERTS === '1' && Boolean(process.env.RESEND_API_KEY);
+
+/** Email the other side about a new message. Never throws. */
+export async function notifyThread({ admin, brand, side, author, topic, body, fetchImpl = fetch }) {
+  try {
+    if (!alertsOn()) return { sent: 0, reason: 'off' };
+    const toSide = side === 'ayna' ? 'brand' : 'ayna';
+    let to = [];
+    if (toSide === 'brand') {
+      const { data } = await admin.from('partner_brand_members').select('email').eq('brand', brand).is('revoked_at', null);
+      to = (data || []).map((m) => String(m.email || '').toLowerCase());
+    } else {
+      to = String(process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase());
+    }
+    to = [...new Set(to.filter(Boolean))];
+    if (!to.length) return { sent: 0, reason: 'no_recipients' };
+    const gate = await rateLimit(`msg-alert:${brand}:${toSide}`, { max: 1, windowSec: 600 });
+    if (!gate.ok) return { sent: 0, reason: 'recent' };
+    const e = messageAlertEmail({ brand, toSide, author, topic, body });
+    const r = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: FROM(), reply_to: REPLY_TO(), to, subject: e.subject, html: e.html, text: e.text }) });
+    return { sent: r.ok ? to.length : 0, reason: r.ok ? 'ok' : 'send_failed' };
+  } catch {
+    return { sent: 0, reason: 'error' };
+  }
+}
 
 /** Pure: a clean message body, or null when it is empty or too long. */
 export function cleanBody(raw) {
@@ -88,5 +117,6 @@ export default async function handler(req, res) {
   const row = { brand, author_email: String(user.email).toLowerCase(), author_side: team ? 'ayna' : 'brand', topic, body: text };
   const { data, error: e } = await admin.from('brand_studio_messages').insert(row).select(COLS);
   if (e) return res.status(502).json({ error: 'save_failed' });
+  await notifyThread({ admin, brand, side: row.author_side, author: row.author_email.split('@')[0], topic, body: text });
   return res.status(201).json({ message: publicMessage(data?.[0] || { ...row, created_at: new Date().toISOString() }, { team, viewer }) });
 }
