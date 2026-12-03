@@ -11,6 +11,7 @@ import { alertsFor } from '../engine/history.js';
 import { shortName, niceDate } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
 import { rangeLabel } from '../engine/period.js';
+import { needPhotos, PHOTO_GOAL } from '../engine/photos.js';
 
 const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
 const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 86400000); return Number.isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
@@ -61,6 +62,11 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
               {lastMsg == null ? <p className="bs-muted">Loading…</p> : lastMsg.count ? (
                 <blockquote>{String(lastMsg.body).slice(0, 160)}{String(lastMsg.body).length > 160 ? '…' : ''}<cite>{lastMsg.side === 'ayna' ? 'ayna team' : lastMsg.author} · {TOPIC_LABEL[lastMsg.topic] || 'Question'} · {ago(lastMsg.at)}</cite></blockquote>
               ) : <p className="bs-muted">Message the ayna team: a question, feedback or a product update.</p>}
+            </Card>
+          ) : null}
+          {needPhotos(own).length ? (
+            <Card title="Photos" className="bs-photocard" right={<button type="button" className="bs-link" onClick={() => go('edit', { sku: needPhotos(own)[0].id, section: 'photos' })}>Add photos</button>}>
+              <p className="bs-small"><b>{own.length - needPhotos(own).length} of {own.length}</b> {own.length === 1 ? 'product has' : 'products have'} {PHOTO_GOAL} or more photos. Shoppers look for the product, plus the label or it in use.</p>
             </Card>
           ) : null}
           {onInterest && !team ? (
