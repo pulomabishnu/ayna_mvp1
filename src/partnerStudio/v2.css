@@ -325,3 +325,20 @@
   .bs .bs-issues tr { padding: 14px 0; border-top: 1px solid var(--bs-line); }
   .bs .bs-issues td { border: 0; padding: 4px 0; }
 }
+/* Messages */
+.bs .bs-thread { gap: 0; padding: 0; overflow: hidden; }
+.bs .bs-msgs { list-style: none; margin: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 60vh; overflow-y: auto; }
+.bs .bs-msg { max-width: 76%; align-self: flex-start; background: var(--bs-sky-1); border-radius: var(--bs-r-lg) var(--bs-r-lg) var(--bs-r-lg) 4px; padding: 10px 14px; }
+.bs .bs-msg.is-mine { align-self: flex-end; background: var(--bs-butter); border-radius: var(--bs-r-lg) var(--bs-r-lg) 4px var(--bs-r-lg); }
+.bs .bs-msg-h { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.bs .bs-msg-h time { color: var(--bs-ink-2); font-size: 12px; }
+.bs .bs-msg p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bs .bs-msg-end { height: 0; padding: 0; }
+.bs .bs-compose { border-top: 1px solid var(--bs-line); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.bs .bs-compose textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--bs-line); border-radius: var(--bs-r-md); background: var(--bs-cream); padding: 10px 12px; font: 15px/1.5 var(--bs-ui); color: var(--bs-ink); resize: vertical; }
+.bs .bs-compose-f { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bs .bs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bs .bs-badge { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--bs-pink); color: var(--bs-ink); font-size: 12px; font-weight: 700; text-align: center; }
+@media (max-width: 900px) { .bs .bs-msg { max-width: 92%; } }
+.bs .bs-thread-h { padding: 14px 20px 0; }
+.bs .bs-compose-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
