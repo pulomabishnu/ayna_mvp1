@@ -119,6 +119,10 @@ export default async function handler(req, res) {
       const reason = !user.email_confirmed_at ? 'unconfirmed' : !email.endsWith(ADMIN_DOMAIN) ? (brandAccessOn() ? 'no_brand_access' : 'not_team_domain') : 'not_listed';
       return res.status(403).json({ error: 'forbidden', reason, email: user.email || null });
     }
+    // First visit by an invited brand person: mark them joined, so Brand access shows "Joined", not "Invited".
+    if (!access.team) {
+      try { await admin.from('partner_brand_members').update({ joined_at: new Date().toISOString() }).eq('email', String(user.email || '').toLowerCase()).is('joined_at', null).is('revoked_at', null); } catch { /* never blocks the page */ }
+    }
   }
 
   if (!snapshot.run) return res.status(503).json({ error: 'no_snapshot' });
