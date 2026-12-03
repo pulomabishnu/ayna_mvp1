@@ -23,7 +23,7 @@ import { accessFor, canOpen } from './_partnerStudio/access.js';
 import { rateLimit } from './_rateLimit.js';
 import { messageAlertEmail } from './_partnerStudio/alertEmails.js';
 import { FROM, REPLY_TO } from './_email.js';
-import { nameFor } from './partner-profile.js';
+import { nameFor, wantsEmail } from './partner-profile.js';
 
 export const messagesOn = () => process.env.PARTNER_STUDIO_ENABLED === '1' && process.env.PARTNER_STUDIO_MESSAGES === '1';
 export const MAX_BODY = 2000;
@@ -43,7 +43,7 @@ export async function notifyThread({ admin, brand, side, author, topic, body, fe
     } else {
       to = String(process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase());
     }
-    to = [...new Set(to.filter(Boolean))];
+    to = await wantsEmail(admin, [...new Set(to.filter(Boolean))], 'messages');
     if (!to.length) return { sent: 0, reason: 'no_recipients' };
     // Brands get at most one email per thread per 10 minutes; the team hears about every message.
     const gate = await rateLimit(`msg-alert:${brand}:${toSide}`, toSide === 'brand' ? { max: 1, windowSec: 600 } : { max: 60, windowSec: 3600 });
