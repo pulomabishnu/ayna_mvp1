@@ -26,7 +26,7 @@ export function FilterBar({ catalog, brand, scope, onChange, count }) {
           </select>
         </label>
       ) : null}
-      {on ? <span className="bs-fbar-on">Showing {count} of {own.length} products <button type="button" className="bs-link" onClick={() => onChange({ product: '', category: '' })}>Clear filters</button></span> : <span className="bs-muted">Filters apply to every page and export.</span>}
+      {on ? <span className="bs-fbar-on">Showing {count} of {own.length} products <button type="button" className="bs-link" onClick={() => onChange({ product: '', category: '' })}>Clear filters</button></span> : null}
     </div>
   );
 }
