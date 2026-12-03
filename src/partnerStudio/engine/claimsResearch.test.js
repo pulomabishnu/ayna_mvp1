@@ -35,6 +35,6 @@ describe('wording guard: no simulated shoppers in the brand-facing product', () 
     expect(code(f)).not.toMatch(/test shopper|simulat|fictional shopper/i);
   });
   it.each(brandFacing)('%s has no em dashes in user-facing text', (f) => {
-    expect(code(f)).not.toMatch(/—/);
+    expect(code(f)).not.toMatch(new RegExp(String.fromCharCode(0x2014)));
   });
 });
