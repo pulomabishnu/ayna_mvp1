@@ -1,0 +1,59 @@
+/* global process */
+/**
+ * Brand Studio messages: one shared thread per brand between the ayna team and
+ * that brand's people. Everyone on the ayna team (ADMIN_EMAILS) and everyone
+ * invited to the brand can read and post. Nobody sees another brand's thread.
+ *
+ *   GET  /api/partner-messages?brand=X        the latest 200 messages, oldest first
+ *   POST /api/partner-messages { brand, body } post a message (1 to 2000 characters)
+ *
+ * Off (404) unless PARTNER_STUDIO_ENABLED=1 and PARTNER_STUDIO_MESSAGES=1, and
+ * the migration 20261203130000_brand_studio_messages.sql has been applied.
+ * No email is sent for new messages.
+ */
+import { verifyUser } from './_usageLimit.js';
+import { accessFor, canOpen } from './_partnerStudio/access.js';
+import { rateLimit } from './_rateLimit.js';
+
+export const messagesOn = () => process.env.PARTNER_STUDIO_ENABLED === '1' && process.env.PARTNER_STUDIO_MESSAGES === '1';
+export const MAX_BODY = 2000;
+
+/** Pure: a clean message body, or null when it is empty or too long. */
+export function cleanBody(raw) {
+  const s = String(raw ?? '').replace(/\r\n/g, '\n').split('').filter((c) => c === '\n' || c === '\t' || c.charCodeAt(0) >= 32).join('').trim();
+  return s && s.length <= MAX_BODY ? s : null;
+}
+
+/** Pure: what the browser receives. The name shown is the part before @; the full email only to the ayna team. */
+export function publicMessage(row, { team }) {
+  const email = String(row.author_email || '');
+  return { id: row.id, side: row.author_side, author: email.split('@')[0], email: team ? email : undefined, body: row.body, at: row.created_at };
+}
+
+export default async function handler(req, res) {
+  if (!messagesOn()) return res.status(404).json({ error: 'not_found' });
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (req.method !== 'GET' && req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'method_not_allowed' }); }
+  const { user, error, admin } = await verifyUser(req);
+  if (error || !user || !admin) return res.status(error === 'auth_required' || error === 'invalid_session' ? 401 : 503).json({ error: error || 'auth_required' });
+  const access = await accessFor(admin, user);
+  const body = req.method === 'POST' ? (typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body || {}) : {};
+  const brand = String((req.method === 'POST' ? body.brand : req.query?.brand) || '').slice(0, 120);
+  if (!brand || !canOpen(access, brand)) return res.status(403).json({ error: 'forbidden' });
+  const team = Boolean(access.team);
+
+  if (req.method === 'GET') {
+    const { data, error: e } = await admin.from('brand_studio_messages').select('id, author_email, author_side, body, created_at').eq('brand', brand).is('deleted_at', null).order('created_at', { ascending: false }).limit(200);
+    if (e) return res.status(502).json({ error: 'load_failed' });
+    return res.status(200).json({ messages: (data || []).reverse().map((r) => publicMessage(r, { team })) });
+  }
+
+  const text = cleanBody(body.body);
+  if (!text) return res.status(400).json({ error: 'bad_body', max: MAX_BODY });
+  const limit = await rateLimit(`partner-messages:${user.id}`, { max: 30, windowSec: 3600 });
+  if (!limit.ok) return res.status(429).json({ error: 'rate_limited' });
+  const row = { brand, author_email: String(user.email).toLowerCase(), author_side: team ? 'ayna' : 'brand', body: text };
+  const { data, error: e } = await admin.from('brand_studio_messages').insert(row).select('id, author_email, author_side, body, created_at');
+  if (e) return res.status(502).json({ error: 'save_failed' });
+  return res.status(201).json({ message: publicMessage(data?.[0] || { ...row, created_at: new Date().toISOString() }, { team }) });
+}

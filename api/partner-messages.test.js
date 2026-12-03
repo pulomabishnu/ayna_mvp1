@@ -1,0 +1,78 @@
+/**
+ * /api/partner-messages: one thread per brand. The ayna team and that brand's people can read
+ * and post; nobody else can, and no other brand's thread ever leaks.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockRes } from './_test-helpers.js';
+import { cleanBody, publicMessage } from './partner-messages.js';
+
+const CONFIRMED = '2026-10-01T00:00:00Z';
+const USERS = {
+  'tok-admin': { id: 'a1', email: 'puloma@aynahealth.co', email_confirmed_at: CONFIRMED },
+  'tok-member': { id: 'm1', email: 'founder@demo.com', email_confirmed_at: CONFIRMED },
+  'tok-other': { id: 'o1', email: 'someone@lava.com', email_confirmed_at: CONFIRMED },
+};
+const MEMBERS = { 'founder@demo.com': [{ brand: 'Demo Brand', revoked_at: null }], 'someone@lava.com': [{ brand: 'Lava', revoked_at: null }] };
+const MSGS = [];
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    auth: { getUser: vi.fn(async (t) => (USERS[t] ? { data: { user: USERS[t] }, error: null } : { data: null, error: { message: 'bad' } })) },
+    from: (table) => {
+      const f = {};
+      const chain = {
+        select: () => chain, order: () => chain, limit: () => chain, is: () => chain,
+        eq: (k, v) => { f[k] = v; return table === 'partner_brand_members' ? Promise.resolve({ data: MEMBERS[v] || [], error: null }) : chain; },
+        insert: (row) => { const r = { id: `m${MSGS.length + 1}`, created_at: '2026-12-03T12:00:00Z', ...row }; MSGS.push(r); return { select: async () => ({ data: [r], error: null }) }; },
+        then: (resolve) => resolve({ data: MSGS.filter((m) => m.brand === f.brand).slice().reverse(), error: null }),
+      };
+      return chain;
+    },
+  }),
+}));
+vi.mock('./_rateLimit.js', () => ({ rateLimit: async () => ({ ok: true }), getClientIp: () => '127.0.0.1' }));
+
+const call = async (method, { body, query = {}, token = 'tok-admin' } = {}) => {
+  const { default: handler } = await import('./partner-messages.js');
+  const res = mockRes();
+  await handler({ method, body, query, headers: token ? { authorization: `Bearer ${token}` } : {} }, res);
+  return res;
+};
+
+beforeEach(() => {
+  MSGS.length = 0;
+  vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-only-not-a-key');
+  vi.stubEnv('ADMIN_EMAILS', 'puloma@aynahealth.co');
+  vi.stubEnv('PARTNER_STUDIO_ENABLED', '1');
+  vi.stubEnv('PARTNER_STUDIO_BRAND_ACCESS', '1');
+  vi.stubEnv('PARTNER_STUDIO_MESSAGES', '1');
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('brand messages', () => {
+  it('is off unless switched on', async () => {
+    vi.stubEnv('PARTNER_STUDIO_MESSAGES', '');
+    expect((await call('GET', { query: { brand: 'Demo Brand' } })).statusCode).toBe(404);
+  });
+  it('the ayna team and the brand both post to one thread, each side labeled', async () => {
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Hi, we confirmed the fragrance fix.' } })).statusCode).toBe(201);
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Thank you!' }, token: 'tok-member' })).statusCode).toBe(201);
+    const brandView = await call('GET', { query: { brand: 'Demo Brand' }, token: 'tok-member' });
+    expect(brandView.body.messages.map((m) => [m.side, m.author, m.body])).toEqual([['ayna', 'puloma', 'Hi, we confirmed the fragrance fix.'], ['brand', 'founder', 'Thank you!']]);
+    expect(brandView.body.messages[0].email).toBeUndefined();
+    const teamView = await call('GET', { query: { brand: 'Demo Brand' } });
+    expect(teamView.body.messages[1].email).toBe('founder@demo.com');
+  });
+  it('another brand can neither read nor post here', async () => {
+    await call('POST', { body: { brand: 'Demo Brand', body: 'private' } });
+    expect((await call('GET', { query: { brand: 'Demo Brand' }, token: 'tok-other' })).statusCode).toBe(403);
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'hi' }, token: 'tok-other' })).statusCode).toBe(403);
+    expect((await call('GET', { query: { brand: 'Demo Brand' }, token: null })).statusCode).toBe(401);
+  });
+  it('rejects empty or overlong messages', async () => {
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: '   ' } })).statusCode).toBe(400);
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'x'.repeat(2001) } })).statusCode).toBe(400);
+    expect(cleanBody(' line one\r\nline two ')).toBe('line one\nline two');
+    expect(publicMessage({ id: '1', author_email: 'a@b.co', author_side: 'ayna', body: 'x', created_at: 't' }, { team: false }).email).toBeUndefined();
+  });
+});
