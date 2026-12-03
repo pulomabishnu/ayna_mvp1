@@ -15,7 +15,7 @@ export function digestEmail(d) {
   const subject = String(d.subject || `Brand Studio: your week at ayna`).slice(0, 90);
   const sections = (d.sections || []).slice(0, 8).map((s) => ({ title: String(s.title || '').slice(0, 80), lines: (s.lines || []).slice(0, 8).map((l) => String(l).slice(0, 400)) }));
   const intro = `Here is ${brand}'s week on ayna${day(d.weekOf) ? `, week of ${day(d.weekOf)}` : ''}.`;
-  const outro = 'Questions? Reply to this email to reach the ayna team (Puloma, Eliz and Ameera). To stop these weekly emails, reply "stop".';
+  const outro = 'Questions? Reply to this email. To stop these emails, reply "stop".';
   const body = sections.length
     ? sections.map((s) => `<h2 style="margin:22px 0 8px;font:700 16px Arial,sans-serif;color:#3e2723">${esc(s.title)}</h2><ul style="margin:0;padding-left:20px">${s.lines.map((l) => `<li style="margin:6px 0">${esc(l)}</li>`).join('')}</ul>`).join('')
     : `<p style="margin:16px 0">Nothing changed for ${esc(brand)} this week.</p>`;
