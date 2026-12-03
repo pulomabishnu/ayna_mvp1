@@ -10,6 +10,7 @@ import { alertsFor } from '../engine/history.js';
 import { DEF, SMALL } from '../engine/definitions.js';
 import { PARTS } from '../engine/listingQuality.js';
 import { DigestPanel } from './digestPanel.jsx';
+import { milestones } from '../engine/milestones.js';
 
 export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
   const { own, brand, eligibility: e, evidence: ev } = intel;
@@ -42,7 +43,7 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
       <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Email coming soon'}</Tag>} sub="What the weekly email would say this week. It only includes real changes; a quiet week gets one line.">
         <p className="bs-small"><b>Subject:</b> {digest.subject}</p>
         {digest.empty ? <p>{digest.text}</p> : digest.sections.map((s) => <div key={s.title} className="bs-digest"><b>{s.title}</b><ul>{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></div>)}
-        {team && fetcher ? <DigestPanel brand={brand} digest={{ subject: digest.subject, sections: digest.sections, empty: digest.empty, weekOf: digest.weekOf }} fetcher={fetcher} /> : null}
+        {team && fetcher ? <DigestPanel brand={brand} digest={{ subject: digest.subject, sections: digest.sections, empty: digest.empty, weekOf: digest.weekOf }} milestones={milestones({ intel, catalog: data.catalog || [], edits: (edits || []).map((x) => ({ status: x.status })) }).reached} fetcher={fetcher} /> : null}
       </Card>
 
       <Card title="Data and methods">
