@@ -12,6 +12,7 @@ const ERR = {
   team_email: 'ayna team emails already see every brand. Use the brand person’s own email.',
   unknown_brand: 'Pick a brand from the list.',
   already_has_access: 'That email already has access to this brand.',
+  seat_limit: 'This brand already has 3 people, the most the plan includes. Remove someone to add a new person.',
 };
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
