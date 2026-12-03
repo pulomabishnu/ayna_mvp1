@@ -12,6 +12,22 @@ export const PRESETS = [
   { id: 'custom', label: 'Custom' },
 ];
 
+/** The global date filter (Shopify, Amazon Brand Analytics, GA4 style presets). */
+export const DATE_PRESETS = [
+  { id: 'all', label: 'All time' },
+  { id: 'week', label: 'This week' },
+  { id: '7d', label: 'Last 7 days' },
+  { id: '30d', label: 'Last 30 days' },
+  { id: 'month', label: 'This month' },
+  { id: 'last_month', label: 'Last month' },
+  { id: '90d', label: 'Last 90 days' },
+  { id: 'year', label: 'This year' },
+  { id: 'last_year', label: 'Last year' },
+  { id: 'custom', label: 'Custom dates' },
+];
+/** The first day ayna has shopper activity for. Dates before it can't be picked. */
+export const DATA_FROM = '2026-08-29';
+
 /** Smallest number of shoppers behind a rate or trend. Below it Brand Studio shows counts only. */
 export const MIN_FOR_RATE = 30;
 /** Smallest group ever split by need, condition or other sensitive attribute. */
@@ -39,6 +55,10 @@ export function rangeFor(preset, today, custom = {}) {
     const to = iso(first); const from = `${to.slice(0, 7)}-01`;
     return { from, to, days: daysBetween(from, to) };
   }
+  if (preset === 'all') return { from: DATA_FROM, to: t, days: daysBetween(DATA_FROM, t) };
+  if (preset === 'week') { const d = parse(t); const back = (d.getUTCDay() + 6) % 7; const from = addDays(t, -back); return { from, to: t, days: back + 1 }; }
+  if (preset === 'year') { const from = `${t.slice(0, 4)}-01-01`; return { from, to: t, days: daysBetween(from, t) }; }
+  if (preset === 'last_year') { const y = Number(t.slice(0, 4)) - 1; return { from: `${y}-01-01`, to: `${y}-12-31`, days: daysBetween(`${y}-01-01`, `${y}-12-31`) }; }
   const n = { '7d': 7, '30d': 30, '90d': 90 }[preset] || 90;
   return { from: addDays(t, -(n - 1)), to: t, days: n };
 }
@@ -52,6 +72,7 @@ export function previousRange(range) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const nice = (s) => { const d = parse(s); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+export const niceYear = (s) => `${nice(s)}, ${String(s).slice(0, 4)}`;
 export const rangeLabel = (r) => (r ? `${nice(r.from)} to ${nice(r.to)}` : '');
 
 /**
