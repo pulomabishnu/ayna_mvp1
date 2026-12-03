@@ -124,7 +124,7 @@ function SignIn({ onDone, switching }) {
       <p className="ps-small" style={{ margin: 0, textAlign: 'center' }}>
         {mode === 'up' ? <>Already have a password? <button type="button" className="ps-link" onClick={() => { setMode('in'); setError(''); }}>Sign in</button></> : <>First time here? <button type="button" className="ps-link" onClick={() => { setMode('up'); setError(''); }}>Create a password</button></>}
       </p>
-      {mode === 'up' ? <p className="ps-small" style={{ margin: 0, textAlign: 'center' }}>Use the email you were invited with. By creating an account you agree to ayna’s <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p> : null}
+      {mode === 'up' ? <p className="ps-small" style={{ margin: 0, textAlign: 'center' }}>Use the email you were invited with. By creating an account you agree to ayna’s <a href="/terms-of-use">Terms</a> and <a href="/privacy-policy">Privacy Policy</a>.</p> : null}
       {error ? <p className="ps-small" role="alert" style={{ color: '#3e2723', fontWeight: 700 }}>{error}</p> : null}
     </div>
   );
