@@ -36,7 +36,7 @@ a{color:${INK}}
    one full-width photo, a big centered headline, one or two lines, one pill button. Extras (a fact list, a
    pink band, a 3-up grid) only when the email needs them. No outlines or hard shadows. */
 
-/** Email photos are JPGs in public/email (WebP doesn't show in Outlook). */
+/** Email photos are JPGs in public/email (WebP doesn't show in Outlook). Dec 3: kept small (founder: "make the pictures even smaller"). */
 export const photo = (name) => `${SITE}/email/${name}.jpg`;
 
 /* ---------- blocks: each returns an HTML string; everything is centered ---------- */
@@ -83,7 +83,7 @@ ${it.href ? `<td width="70" valign="middle" align="right" style="padding:12px 14
 export function tiles(list) {
   const w = Math.floor(100 / list.length);
   const cells = list.map((t, i) => `<td valign="top" width="${w}%" style="padding:0 ${i < list.length - 1 ? 8 : 0}px 0 0;text-align:center">
-${t.img ? `<img src="${esc(t.img)}" width="150" alt="" style="display:block;width:100%;max-width:100%;height:auto;border-radius:14px;margin:0 0 10px">` : `<div style="height:8px;border-radius:99px;background:${t.tint || PINK};margin:0 0 12px"></div>`}
+${t.img ? `<img src="${esc(t.img)}" width="96" height="96" alt="" style="display:block;width:96px;max-width:100%;height:auto;border-radius:99px;margin:0 auto 10px">` : `<div style="height:8px;border-radius:99px;background:${t.tint || PINK};margin:0 0 12px"></div>`}
 <div style="font:700 15px/1.2 ${DISPLAY};color:${INK};margin:0 0 4px">${esc(t.title)}</div>
 <div style="font:400 13px/1.4 ${TEXT};color:${INK};opacity:.8">${esc(t.text)}</div></td>`).join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:10px 0 22px;table-layout:fixed"><tr>${cells}</tr></table>`;
@@ -106,7 +106,7 @@ export function facts(list) {
  * under it (Rhode's "a note from our founder"); `footerHtml` is the small print under the card.
  */
 export function renderShell({ preheader, title, hero, inner, band, footerHtml }) {
-  const heroHtml = hero ? `<tr><td style="padding:0;font-size:0;line-height:0"><img src="${esc(hero.src || hero)}" width="520" alt="${esc(hero.alt || '')}" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>` : '';
+  const heroHtml = hero ? `<tr><td class="ay-pad" style="padding:0 40px;font-size:0;line-height:0"><img src="${esc(hero.src || hero)}" width="440" alt="${esc(hero.alt || '')}" style="display:block;width:100%;max-width:440px;height:auto;border:0;border-radius:16px"></td></tr>` : '';
   const bandHtml = band ? `<tr><td class="ay-pad" style="background:${PINK};padding:30px 40px;text-align:center">
 ${band.title ? `<p style="margin:0 0 8px;font:700 22px/1.15 ${DISPLAY};color:${INK}">${esc(band.title)}</p>` : ''}
 <p style="margin:0 auto;max-width:380px;font:400 15px/1.5 ${TEXT};color:${INK}">${band.html || esc(band.text)}</p>
