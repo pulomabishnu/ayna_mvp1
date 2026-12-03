@@ -56,9 +56,10 @@ describe('brand messages', () => {
   });
   it('the ayna team and the brand both post to one thread, each side labeled', async () => {
     expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Hi, we confirmed the fragrance fix.' } })).statusCode).toBe(201);
-    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Thank you!' }, token: 'tok-member' })).statusCode).toBe(201);
+    expect((await call('POST', { body: { brand: 'Demo Brand', body: 'Thank you!', topic: 'feedback' }, token: 'tok-member' })).statusCode).toBe(201);
     const brandView = await call('GET', { query: { brand: 'Demo Brand' }, token: 'tok-member' });
     expect(brandView.body.messages.map((m) => [m.side, m.author, m.body])).toEqual([['ayna', 'puloma', 'Hi, we confirmed the fragrance fix.'], ['brand', 'founder', 'Thank you!']]);
+    expect(brandView.body.messages.map((m) => m.topic)).toEqual(['question', 'feedback']);
     expect(brandView.body.messages[0].email).toBeUndefined();
     const teamView = await call('GET', { query: { brand: 'Demo Brand' } });
     expect(teamView.body.messages[1].email).toBe('founder@demo.com');
@@ -72,6 +73,8 @@ describe('brand messages', () => {
   it('rejects empty or overlong messages', async () => {
     expect((await call('POST', { body: { brand: 'Demo Brand', body: '   ' } })).statusCode).toBe(400);
     expect((await call('POST', { body: { brand: 'Demo Brand', body: 'x'.repeat(2001) } })).statusCode).toBe(400);
+    const odd = await call('POST', { body: { brand: 'Demo Brand', body: 'hello', topic: 'DROP TABLE' } });
+    expect(odd.body.message.topic).toBe('question');
     expect(cleanBody(' line one\r\nline two ')).toBe('line one\nline two');
     expect(publicMessage({ id: '1', author_email: 'a@b.co', author_side: 'ayna', body: 'x', created_at: 't' }, { team: false }).email).toBeUndefined();
   });
