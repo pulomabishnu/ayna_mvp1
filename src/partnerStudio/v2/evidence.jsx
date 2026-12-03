@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { PageHead, Card, Tag, Meter, StackBar, Note, EmptyState, More } from './ui.jsx';
 import { BACKING, TOPICS, PRODUCTS, productsOf, researchMeta, documentationLevel } from '../engine/claimsResearch.js';
 import { LEVEL_LABEL, shortName, niceDate } from '../engine/intel.js';
+import { accessTokenFromBrowser } from '../auth.js';
 
 const TONE = { product_study: 'dark', ingredient_study: 'sky', unnamed_study: 'butter', none: 'neutral' };
 const PART = [['product_study', 'Study of the product'], ['ingredient_study', 'Ingredient research'], ['unnamed_study', 'Unnamed source'], ['none', 'Nothing cited']];
@@ -15,7 +16,7 @@ const describe = (claims) => {
   return [`${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}`, c.product_study ? `${c.product_study} cite a product study` : null, c.ingredient_study ? `${c.ingredient_study} cite ingredient research` : null, c.unnamed_study ? `${c.unnamed_study} name an unshown source` : null, c.none ? `${c.none} cite nothing` : null].filter(Boolean).join(' · ');
 };
 
-export function EvidencePage({ intel, go }) {
+export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetcher, onReviewed }) {
   const brand = intel.brand;
   const mine = productsOf(brand);
   const meta = researchMeta(brand);
@@ -42,13 +43,16 @@ export function EvidencePage({ intel, go }) {
       </div>
     );
   }
-  const reviewed = meta?.review?.status === 'reviewed';
+  const review = stored || meta?.review || {};
+  const reviewed = review.status === 'reviewed';
   const rows = [{ ...product, you: true }, ...rivals];
 
   return (
     <div className="bs-page">
       <PageHead title="Evidence & claims" sub="What your product pages claim, and what each page cites behind the claim. This describes documentation. It never says whether a product works." />
-      <p className={`bs-banner is-${reviewed ? 'ok' : 'draft'}`}><Tag tone={reviewed ? 'sky' : 'butter'}>{reviewed ? 'Reviewed' : 'Draft'}</Tag>{reviewed ? `Reviewed by the ayna team${meta.review.at ? ` on ${niceDate(meta.review.at)}` : ''}.` : `Researched from your ${mine.length === 1 ? 'product page' : `${mine.length} product pages`} on ${meta?.checked ? niceDate(meta.checked) : 'recently'}. Not yet reviewed by the ayna team. Send a correction on any claim.`}</p>
+      <p className={`bs-banner is-${reviewed ? 'ok' : 'draft'}`}><Tag tone={reviewed ? 'sky' : 'butter'}>{reviewed ? 'Reviewed' : 'Draft'}</Tag>{reviewed ? `Reviewed by the ayna team${review.at ? ` on ${niceDate(review.at)}` : ''}.${review.note ? ` ${review.note}` : ''}` : `Researched from your ${mine.length === 1 ? 'product page' : `${mine.length} product pages`} on ${meta?.checked ? niceDate(meta.checked) : 'recently'}. Not yet reviewed by the ayna team. Send a correction on any claim.`}</p>
+
+      {team && reviewsOn ? <ReviewBar brand={brand} reviewed={reviewed} review={review} fetcher={fetcher} onDone={onReviewed} /> : null}
 
       <Card title="How much each page documents" right={<span className="bs-muted">None, Limited, Fair, Robust</span>}>
         <ul className="bs-levels">
@@ -96,5 +100,31 @@ export function EvidencePage({ intel, go }) {
       </Card>
       <Note>Claims are quoted from your live pages. "Ingredient research" means the page cites published research on an ingredient or method, not on this product. ayna is not a regulator and gives no legal, regulatory or medical approval. Confidential documents you send stay private and never appear in competitor views.</Note>
     </div>
+  );
+}
+
+/** ayna team only: sign off this brand's claim research, or send it back to draft, with an optional note brands see. */
+function ReviewBar({ brand, reviewed, review, fetcher, onDone }) {
+  const [note, setNote] = useState(review.note || '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const save = async (status) => {
+    setBusy(true); setErr('');
+    const t = accessTokenFromBrowser();
+    const r = await fetcher('/api/claim-reviews', { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ brand, status, note }) }).catch(() => null);
+    setBusy(false);
+    if (!r?.ok) { setErr('Not saved. Try again.'); return; }
+    onDone?.();
+  };
+  return (
+    <Card title="ayna team review" tone="soft" sub={reviewed ? `Signed off${review.by ? ` by ${review.by}` : ''}${review.at ? ` on ${niceDate(review.at)}` : ''}. Brands see it as reviewed.` : 'Read each claim against the live product page and its sources, then sign off. Brands see "Draft" until you do.'}>
+      <label className="bs-small" htmlFor="bs-review-note">Note brands will see (optional)</label>
+      <textarea id="bs-review-note" className="bs-input" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: Checked every claim against the pages on Dec 4." />
+      <div className="bs-actions">
+        {reviewed ? <button type="button" className="bs-btn" disabled={busy} onClick={() => save('draft')}>Back to draft</button> : null}
+        <button type="button" className="bs-btn is-ink" disabled={busy} onClick={() => save('reviewed')}>{reviewed ? 'Update note' : 'Mark as reviewed'}</button>
+      </div>
+      {err ? <p role="alert" className="bs-small">{err}</p> : null}
+    </Card>
   );
 }
