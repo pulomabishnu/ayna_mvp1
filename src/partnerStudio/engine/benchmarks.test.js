@@ -11,7 +11,7 @@ describe('journey', () => {
     const big = journey({ seen: 20, opened: 40, detail: 10, buy: 8 });
     expect(big[1].rate).toBeNull(); // opens outnumber appearances (tracked over different dates)
     expect(big[3].rate).toBe(20); // store clicks follow opens
-    expect(journeyInsight(big)).toMatch(/opened it/);
+    expect(journeyInsight(big)).toMatch(/product views/);
   });
 });
 
