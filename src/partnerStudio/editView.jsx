@@ -136,7 +136,7 @@ function ShopperPreview({ p, brand, text, changed }) {
   );
 }
 
-export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
+export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
   const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
   // Products ayna needs something for come first in the list and are picked by default.
@@ -228,33 +228,35 @@ export function EditInfo({ data, b, focus, fetcher = (...a) => fetch(...a) }) {
           <button type="button" className="ps-btn ps-btn--ink ps-btn--sm" onClick={() => { const sec = document.getElementById('ed-sec-send')?.closest('section'); sec?.scrollIntoView({ behavior: 'smooth', block: 'center' }); sec?.querySelector('textarea')?.focus({ preventScroll: true }); }}>Review and send</button>
         </div>
       ) : null}
+      {single ? null : (
       <Panel className="b-4 ps-ed-pickpanel" id="ed-pick" analyze={false} title="Your products" info="Pick a product to see what ayna shows for it. Held back means ayna’s matching skips it until a safety fact is added.">
-        {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
-        <ul className="ps-ed-list">
-          {mine.map((x) => {
-            const f = x.facts || {};
-            const miss = EDIT_FIELDS.filter((e) => !e.has(f)).length;
-            const hf = heldFor(x.id);
-            const due = (b.competitors || []).find((c) => c.sku === x.id)?.freshness;
-            const inReview = (subs || []).some((r) => r.actionId === `edit-${x.id}` && r.status !== 'done');
-            const pill = hf.length ? ['is-warn', 'Held back'] : inReview ? ['is-due', 'In review'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
-            const img = x.listing?.image;
-            return (
-              <li key={x.id}>
-                <button type="button" className={`ps-ed-item${x.id === p.id ? ' is-on' : ''}`} aria-pressed={x.id === p.id} onClick={() => pick(x.id)}>
-                  {img ? <img src={img} alt="" width="40" height="40" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
-                  <span className="ps-ed-item-t">
-                    <span>{short(x.name, brand)}</span>
-                    <small>{hf.length ? `Missing: ${hf.map((k) => SAFETY_FIELDS.find((s2) => s2.key === k)?.label || k).join(', ').toLowerCase()}` : (miss ? `${EDIT_FIELDS.length - miss} of ${EDIT_FIELDS.length} fields on ayna` : `All ${EDIT_FIELDS.length} fields on ayna`)}</small>
-                  </span>
-                  <span className={`ps-ed-tag ${pill[0]}`}>{pill[1]}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </Panel>
-      <Panel className="b-8" id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Select Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it." right={<ViewSwitch label="Show" views={[['details', 'Details'], ['preview', 'Shopper view']]} value={pane} onChange={setPane} />}>
+          {canSend ? <ConfirmAll brand={brand} products={mine.filter((x) => { const f = (b.competitors || []).find((c) => c.sku === x.id)?.freshness; return f && f !== 'current'; }).map((x) => x.name)} fetcher={fetcher} /> : null}
+          <ul className="ps-ed-list">
+            {mine.map((x) => {
+              const f = x.facts || {};
+              const miss = EDIT_FIELDS.filter((e) => !e.has(f)).length;
+              const hf = heldFor(x.id);
+              const due = (b.competitors || []).find((c) => c.sku === x.id)?.freshness;
+              const inReview = (subs || []).some((r) => r.actionId === `edit-${x.id}` && r.status !== 'done');
+              const pill = hf.length ? ['is-warn', 'Held back'] : inReview ? ['is-due', 'In review'] : miss ? ['is-due', `${miss} missing`] : due && due !== 'current' ? ['is-due', 'Re-check due'] : ['is-ok', 'Complete'];
+              const img = x.listing?.image;
+              return (
+                <li key={x.id}>
+                  <button type="button" className={`ps-ed-item${x.id === p.id ? ' is-on' : ''}`} aria-pressed={x.id === p.id} onClick={() => pick(x.id)}>
+                    {img ? <img src={img} alt="" width="40" height="40" loading="lazy" /> : <span className="ps-ed-noimg" aria-hidden="true" />}
+                    <span className="ps-ed-item-t">
+                      <span>{short(x.name, brand)}</span>
+                      <small>{hf.length ? `Missing: ${hf.map((k) => SAFETY_FIELDS.find((s2) => s2.key === k)?.label || k).join(', ').toLowerCase()}` : (miss ? `${EDIT_FIELDS.length - miss} of ${EDIT_FIELDS.length} fields on ayna` : `All ${EDIT_FIELDS.length} fields on ayna`)}</small>
+                    </span>
+                    <span className={`ps-ed-tag ${pill[0]}`}>{pill[1]}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+      <Panel className={single ? 'b-12' : 'b-8'} id="ed-form" analyze={false} title="Product details" info="This is what ayna shows for the product today. Select Change next to anything that is wrong or out of date. Nothing changes on ayna until the team has checked it." right={<ViewSwitch label="Show" views={[['details', 'Details'], ['preview', 'Shopper view']]} value={pane} onChange={setPane} />}>
         {pane === 'preview' ? <ShopperPreview p={p} brand={brand} text={now} changed={changed} /> : null}
         <form className="ps-ed-form" hidden={pane === 'preview'} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <div className="ps-ed-card">
