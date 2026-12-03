@@ -29,3 +29,21 @@ describe('metric definitions', () => {
     expect(vsAverage(null, 10)).toBeNull();
   });
 });
+
+describe('parseEditBody', () => {
+  it('reads a sent update back into rows next to what ayna shows', async () => {
+    const { parseEditBody } = await import('./productEdit.js');
+    const p = { facts: { price: 16.8, summary: 'Old text' } };
+    const r = parseEditBody('Confirmed: the facts on ayna match our product page today.\nPrice: $18.99 for 30 ml\nDescription: Old text\nAllergen information: Latex free\nAdd to categories: Pelvic Floor\nNote: See our site\nSomething else', p);
+    expect(r.confirmed).toBe(true);
+    expect(r.rows.map((x) => [x.label, x.now, x.sent, x.same])).toEqual([
+      ['Price', '$16.80', '$18.99 for 30 ml', false],
+      ['Description', 'Old text', 'Old text', true],
+      ['Allergen information', null, 'Latex free', false],
+    ]);
+    expect(r.rows[2].safety).toBe(true);
+    expect(r.addCats).toEqual(['Pelvic Floor']);
+    expect(r.note).toBe('See our site');
+    expect(r.other).toEqual(['Something else']);
+  });
+});
