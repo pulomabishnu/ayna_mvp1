@@ -8,7 +8,7 @@ import { KpiCard as Kpi } from './kpiCard.jsx';
 import { Panel, RankedBars, Method, ViewSwitch, SortTable } from './charts.jsx';
 import { ActionPreview } from './actionsBoard.jsx';
 import { NextSteps } from './tiles.jsx';
-import { pct, rate, marketRollup } from './engine/market.js';
+import { pct, marketRollup } from './engine/market.js';
 import { discoveryFor } from './engine/discovery.js';
 import { compareSet } from './engine/compare.js';
 import { groupActions } from './engine/actionGroups.js';
@@ -129,14 +129,15 @@ function AttentionBanner({ a, count, r, go }) {
 }
 
 /** Shown in Explore, then opened, then clicked through to a store: where shoppers drop off.
-    Research: Amazon Brand Analytics shows the same funnel so brands can see which step to fix. */
+    Research: Amazon Brand Analytics shows the same funnel so brands can see which step to fix.
+    Appearances are Explore-only and views come from every route, so no rate is drawn between those two. */
 function Funnel({ x, go }) {
   const { seen, opened, buy } = x.tot;
   const max = Math.max(seen, opened, buy, 1);
   const belowAvg = x.avg.ctr != null && opened > 0 && (x.ctr || 0) < x.avg.ctr;
   const stages = [
-    { k: NAME.seen, v: seen, note: seen ? 'times your products appeared' : 'Explore page only, since Oct 28' },
-    { k: NAME.opened, v: opened, note: seen && opened <= seen ? `${pct(rate(opened, seen))} of times shown` : 'app and website, every route' },
+    { k: NAME.seen, v: seen, note: 'times shown on the Explore page (counted since Oct 28)' },
+    { k: NAME.opened, v: opened, note: 'app and website, from every route' },
     { k: NAME.buy, v: buy, note: opened ? `${pct(x.ctr)} of product views${x.avg.ctr != null ? ` · average competitor ${pct(x.avg.ctr)}` : ''}` : 'no product views yet', warn: belowAvg },
   ];
   const tip = !opened ? 'No product views yet. Listings that name the need they are for get matched more often.'
@@ -145,7 +146,7 @@ function Funnel({ x, go }) {
         : 'Shoppers who open your products click through at least as often as for other brands.';
   return (
     <section className="ps-card ps-panel ps-funnel b-8" aria-labelledby="ov-funnel">
-      <div className="ps-panel-head"><h2 id="ov-funnel">Where do shoppers drop off?</h2></div>
+      <div className="ps-panel-head"><h2 id="ov-funnel">From shown to clicked</h2></div>
       <ol className="ps-funnel-steps">
         {stages.map((st) => (
           <li key={st.k} className={st.warn ? 'is-warn' : ''}>
@@ -168,7 +169,7 @@ function Sources({ d, go }) {
   const used = rows.filter(([, n]) => n > 0);
   const sentence = !me.total ? 'No website views with a known source yet.'
     : used.length === 1 ? `All ${me.total === 1 ? '' : `${me.total} `}website ${me.total === 1 ? 'view' : 'views'} came from ${used[0][0].toLowerCase()}.`
-      : `${me.search} of ${me.total} website views came from search.`;
+      : (() => { const [k, n] = [...used].sort((p, q) => q[1] - p[1])[0]; return `${n} of ${me.total} website views came from ${k.toLowerCase()}.`; })();
   return (
     <section className="ps-card ps-panel ps-sources b-4" aria-labelledby="ov-src">
       <div className="ps-panel-head"><h2 id="ov-src">How did shoppers find you?</h2></div>
@@ -233,7 +234,7 @@ export function Overview({ data, b, go, actionState = {}, features, fetcher = (.
     return <Empty title={data.filters?.category || data.filters?.compare === 'partners' ? 'None of your products match these filters' : `${name} has no products listed on ayna yet`}>{data.filters?.category ? 'Pick another category, or reset the filters.' : 'Once products are in the catalog, this page shows how shoppers find and click through to them.'}</Empty>;
   }
   const small = x.tot.opened < SMALL;
-  const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr).sort((a, c) => c.opened - a.opened)[0];
+  const lowCtr = x.mine.filter((p) => p.opened >= 5 && x.avg.ctr != null && (p.ctr || 0) < x.avg.ctr - 2).sort((a, c) => c.opened - a.opened)[0];
   const open = groupActions(b.actions || [], b.categories, b.brand || b.name).filter((a) => (actionState[a.id] || 'open') !== 'done' && a.effort !== 'none');
   const unseen = x.mine.filter((p) => !p.opened);
   const steps = [
