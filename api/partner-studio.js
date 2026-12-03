@@ -34,6 +34,8 @@ import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
 import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
 import { messagesOn } from './partner-messages.js';
+import { allergyAsks, collectOn } from './allergy-terms.js';
+import { reviewFor, applyReview, reviewsOn } from './claim-reviews.js';
 import { subscriptionFor, billingEnforced, ASK_MONTHLY_LIMIT } from './_partnerStudio/billing.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
 
@@ -101,8 +103,10 @@ export default async function handler(req, res) {
   const localDemo = !process.env.VERCEL_ENV && process.env.PARTNER_STUDIO_LOCAL_DEMO === '1';
   let access = { team: true, brands: [] };
   let who = getClientIp(req);
+  let db = null;
   if (!localDemo) {
     const { user, error, admin } = await verifyUser(req);
+    db = admin;
     if (error || !user || !admin) {
       return res.status(error === 'auth_required' || error === 'invalid_session' ? 401 : 503).json({ error: error || 'auth_required' });
     }
@@ -147,7 +151,13 @@ export default async function handler(req, res) {
   const brandView = !access.team || query?.as === 'brand';
   const scopeTo = access.team ? [name] : access.brands;
 
+  // Allergy words enough shoppers typed and the ayna team reviewed (counts only; off until collection is on).
+  const asks = body ? [] : await allergyAsks(db);
+  // The ayna team's sign-off on this brand's claim research, when stored (otherwise the file's draft stands).
+  const claimReview = await reviewFor(db, name);
   const payload = {
+    allergyAsks: asks,
+    claimReview: claimReview ? { ...claimReview, by: access.team ? claimReview.by : null } : null,
     run: snapshot.run,
     categories: brandView ? scopeCategories(snapshot.categories, scopeTo) : snapshot.categories,
     // Earlier comparable runs (slot counts only) for trends; empty until run history is stored.
@@ -157,7 +167,8 @@ export default async function handler(req, res) {
     // Brand accounts see every product by name with aggregate counts; discovery sources stay with their own products.
     catalog: (() => {
       const full = (snapshot.catalog || []).map((p) => ({ ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) }));
-      return brandView ? scopeCatalog(full, scopeTo) : full;
+      const reviewed = applyReview(full, name, claimReview);
+      return brandView ? scopeCatalog(reviewed, scopeTo) : reviewed;
     })(),
     discoveryRange: { from: DISC_FROM, to: DISC_TO },
     // Platform-wide ayna traffic (no brand split, no people), shown on the Overview.
@@ -165,7 +176,7 @@ export default async function handler(req, res) {
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
-    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced(), messages: messagesOn() },
+    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced(), messages: messagesOn(), allergyTerms: access.team && collectOn(), claimReviews: access.team && reviewsOn() },
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
