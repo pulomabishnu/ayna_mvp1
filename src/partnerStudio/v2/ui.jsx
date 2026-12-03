@@ -1,7 +1,7 @@
 /* Brand Studio v2 building blocks. Mirrors the Figma kit (file mzyNWKlmxlwA8tZR3F3tA6,
    page "Brand Studio v2"): Stat, Opportunity, Tag, segmented control, meter, stacked bar.
    Plain, accessible HTML; colors come from v2.css tokens. */
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useOpenProduct } from './context.js';
 import { SEVERITY_LABEL } from '../engine/intel.js';
 
@@ -44,11 +44,31 @@ export function InfoTip({ label, children }) {
   );
 }
 
+/** A number that counts up from 0 the first time it shows ("37", "0 of 7", "$37", "6%").
+    Lands on the exact value within a second; reduced-motion users get it straight away. */
+export function CountUp({ value }) {
+  const str = String(value ?? '');
+  const m = /^(\D*?)(\d{1,3}(?:,\d{3})+|\d{1,6})(\D.*)?$/.exec(str);
+  const target = m ? Number(m[2].replace(/,/g, '')) : 0;
+  const fmt = (x) => (m && m[2].includes(',') ? x.toLocaleString('en-US') : String(x));
+  const [n, setN] = useState(() => (m && target > 1 && !reducedMotion() ? 0 : target));
+  useEffect(() => {
+    const animate = Boolean(m) && target > 1 && !reducedMotion();
+    let raf; const t0 = performance.now();
+    const step = (t) => { const k = animate ? Math.min(1, (t - t0) / 700) : 1; setN(Math.round(target * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [str]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!m) return str;
+  return `${m[1]}${fmt(n)}${m[3] || ''}`;
+}
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 export function Stat({ label, value, caption, tone, onClick, cta, def }) {
   const inner = (
     <>
       <span className="bs-stat-l">{label}</span>
-      <b className="bs-stat-v">{value}</b>
+      <b className="bs-stat-v"><CountUp value={value} /></b>
       {caption ? <span className="bs-stat-c">{caption}</span> : null}
       {onClick ? <span className="bs-stat-go">{cta || 'See details'} <span aria-hidden="true">→</span></span> : null}
     </>
@@ -112,7 +132,7 @@ export function TrendBars({ points, series, label, notes = [] }) {
   const W = 640; const H = 180; const pad = 28; const gw = (W - pad) / Math.max(points.length, 1); const bw = Math.min(26, (gw - 16) / series.length);
   return (
     <figure className="bs-trend">
-      <svg viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={`${label}: ${points.map((p) => `${p.label} ${series.map((s) => `${s.label} ${p[s.key] || 0}`).join(', ')}`).join('; ')}`}>
+      <svg className="bs-bars" viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={`${label}: ${points.map((p) => `${p.label} ${series.map((s) => `${s.label} ${p[s.key] || 0}`).join(', ')}`).join('; ')}`}>
         {[0, 0.5, 1].map((f) => <g key={f}><line x1={pad} x2={W} y1={H - f * (H - 10)} y2={H - f * (H - 10)} className="bs-grid" /><text x={pad - 6} y={H - f * (H - 10) + 4} className="bs-axis" textAnchor="end">{Math.round(max * f)}</text></g>)}
         {points.map((p, i) => (
           <g key={p.label} transform={`translate(${pad + i * gw + (gw - bw * series.length - 4 * (series.length - 1)) / 2},0)`}>
