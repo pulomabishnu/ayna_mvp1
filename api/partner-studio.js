@@ -33,7 +33,8 @@ import { TRAFFIC } from './_partnerStudio/traffic.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
 import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
-import { subscriptionFor, billingEnforced } from './_partnerStudio/billing.js';
+import { messagesOn } from './partner-messages.js';
+import { subscriptionFor, billingEnforced, ASK_MONTHLY_LIMIT } from './_partnerStudio/billing.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
 
 function headers(res) {
@@ -164,7 +165,7 @@ export default async function handler(req, res) {
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
-    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced() },
+    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced(), messages: messagesOn() },
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
@@ -174,6 +175,12 @@ export default async function handler(req, res) {
   // Ask ayna / Analyze: the model sees only this brand-view payload (aggregate counts) and the page text.
   const limit = await rateLimit(`partner-studio-ai:${who}`, { max: 40, windowSec: 3600 });
   if (!limit.ok) return res.status(429).json({ error: 'rate_limited', retryAfterSec: limit.retryAfterSec });
+  // Plan limit: ASK_MONTHLY_LIMIT questions per brand per calendar month, shared by its people. The ayna team is not limited.
+  if (!access.team) {
+    const month = new Date().toISOString().slice(0, 7);
+    const plan = await rateLimit(`partner-studio-ai-month:${name}:${month}`, { max: ASK_MONTHLY_LIMIT, windowSec: 366 * 86400 });
+    if (!plan.ok) return res.status(429).json({ error: 'monthly_limit', limit: ASK_MONTHLY_LIMIT });
+  }
   const aiPayload = brandView ? payload : { ...payload, catalog: scopeCatalog(payload.catalog, scopeTo), categories: scopeCategories(payload.categories, scopeTo) };
   const out = await answerAi(body, aiPayload);
   return res.status(out.status).json(out.body);
