@@ -440,7 +440,7 @@
    ===================================================================== */
 .app-container.app-container footer.ay-foot { margin-top: var(--ay-section); padding: var(--ay-s48) 0 calc(var(--ay-s32) + env(safe-area-inset-bottom)); background: var(--ay-page) !important; color: var(--ay-text) !important; border-top: 1px solid var(--ay-hairline) !important; box-shadow: none !important; }
 .app-container.app-container .ay-foot__inner { width: 100%; max-width: calc(var(--ay-container) + 2 * var(--ay-margin)); margin: 0 auto; padding: 0 var(--ay-margin); box-sizing: border-box; }
-.app-container.app-container .ay-foot__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: var(--ay-s32) var(--ay-gutter-grid); align-items: start; }
+.app-container.app-container .ay-foot__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: var(--ay-s32) var(--ay-gutter-grid); align-items: start; }
 .app-container.app-container .ay-foot__logo { margin: 0 0 var(--ay-s12); color: var(--ay-text) !important; font: 800 30px/1 'Bricolage Grotesque', var(--ay-sans-stack) !important; letter-spacing: -.04em !important; }
 .app-container.app-container .ay-foot__blurb { margin: 0; max-width: 34ch; font: 500 15px/1.5 var(--ay-sans-stack) !important; color: var(--ay-text-2) !important; }
 .app-container.app-container .ay-foot__col { display: grid; gap: 0; align-content: start; }
