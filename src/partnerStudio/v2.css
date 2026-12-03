@@ -547,3 +547,46 @@
 .bs .bs-fbar-note.is-none { border-left-color: var(--bs-pink-7); }
 .bs .bs-nodata { min-height: 160px; display: grid; place-content: center; text-align: center; gap: 4px; border: 1px dashed rgba(62, 39, 35, .22); border-radius: var(--bs-r-md); background: var(--bs-cream-2); color: var(--bs-ink-2); font-size: 14px; }
 .bs .bs-nodata b { color: var(--bs-ink); font-size: 15px; }
+.bs.bs-applywrap { min-height: 100vh; background: var(--bs-butter); }
+.bs .bs-apply { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 24px; color: var(--bs-ink); font-family: var(--bs-ui); }
+.bs .bs-apply-logo { color: var(--bs-ink); text-decoration: none; font: 800 24px var(--bs-display); }
+.bs .bs-apply-logo span { color: var(--bs-pink-7); font: 700 16px var(--bs-ui); }
+.bs .bs-apply h1 { font: 800 clamp(30px, 5vw, 44px)/1.05 var(--bs-display); letter-spacing: -.02em; margin: 0 0 8px; }
+.bs .bs-apply-h p { margin: 0 0 14px; font-size: 17px; color: var(--bs-ink-2); }
+.bs .bs-apply-form { gap: 16px; }
+.bs .bs-apply-form label { display: grid; gap: 6px; font: 600 14px var(--bs-ui); }
+.bs .bs-apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bs .bs-apply-cats { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.bs .bs-apply-cats legend { font: 600 14px var(--bs-ui); margin-bottom: 8px; padding: 0; }
+.bs .bs-apply-cats label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--bs-line); background: var(--bs-cream); font-weight: 600; cursor: pointer; }
+.bs .bs-apply-cats label.is-on { background: var(--bs-pink); border-color: var(--bs-pink); }
+.bs .bs-apply-cats input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bs .bs-apply-cats label:focus-within { outline: 2px solid var(--bs-ink); outline-offset: 2px; }
+.bs .bs-apply-err { margin: 0; padding: 10px 14px; border-radius: var(--bs-r-md); background: var(--bs-cream-2); border-left: 3px solid var(--bs-pink-7); font-weight: 600; }
+.bs .bs-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.bs .bs-apply-done h1 { margin-bottom: 4px; }
+@media (max-width: 600px) { .bs .bs-apply-grid { grid-template-columns: 1fr; } }
+.ps .ps-apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ps .ps-apps li { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fff1c1; }
+.ps .ps-apps li.is-done { opacity: .7; }
+.ps .ps-apps-t { display: grid; gap: 3px; min-width: 0; font-size: 14px; }
+.ps .ps-apps-t small { color: #6b5550; font-size: 12.5px; }
+.ps .ps-apps-msg { font-size: 13.5px; white-space: pre-wrap; }
+@media (max-width: 700px) { .ps .ps-apps li { flex-direction: column; } }
+.ps .ps-ib-del { margin-left: auto; color: #8a3b62; font-weight: 600; }
+.bs.bs-applywrap { display: block; width: 100%; }
+.bs .bs-apply a { color: var(--bs-ink); }
+.bs .bs-apply input:not([type=checkbox]), .bs .bs-apply select, .bs .bs-apply textarea { width: 100%; box-sizing: border-box; }
+.ps .ps-apps .ps-acc-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+/* Photos for a product (Dec 3) */
+.ps .ps-ed-photos h3 { display: flex; align-items: center; gap: 8px; }
+.ps .ps-ed-phgrid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.ps .ps-ed-phgrid img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: #fff1c1; display: block; }
+.ps .ps-ed-phnew { position: relative; }
+.ps .ps-ed-phnew button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 999px; border: 0; background: #3e2723; color: #ffedac; font-size: 14px; line-height: 22px; cursor: pointer; }
+.ps .ps-ed-phadd { width: 72px; height: 72px; border-radius: 12px; border: 1.5px dashed rgba(62, 39, 35, .4); display: grid; place-content: center; text-align: center; cursor: pointer; color: #3e2723; }
+.ps .ps-ed-phadd:hover, .ps .ps-ed-phadd:focus-within { border-color: #3e2723; background: #fff1c1; }
+.ps .ps-ed-phadd input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ps .ps-ed-phadd span { font-size: 22px; line-height: 1; }
+.ps .ps-ed-phadd small { font-size: 12px; }
+.ps .ps-ed-phbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
