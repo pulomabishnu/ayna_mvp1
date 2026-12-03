@@ -100,3 +100,23 @@ describe('brand messages', () => {
     expect((await call('DELETE', { body: { brand: 'Demo Brand', id }, token: 'tok-member' })).statusCode).toBe(404);
   });
 });
+
+describe('message alert emails', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+  it('stay off by default and email the other side when switched on', async () => {
+    const { notifyThread } = await import('./partner-messages.js');
+    const admin = { from: () => { const c = { select: () => c, eq: () => c, is: () => Promise.resolve({ data: [{ email: 'Founder@demo.com' }], error: null }) }; return c; } };
+    const fetchImpl = vi.fn(async () => ({ ok: true }));
+    vi.stubEnv('BRAND_STUDIO_ALERTS', ''); vi.stubEnv('RESEND_API_KEY', 'k');
+    expect((await notifyThread({ admin, brand: 'Demo Brand', side: 'ayna', author: 'eliz', topic: 'question', body: 'hi', fetchImpl })).reason).toBe('off');
+    vi.stubEnv('BRAND_STUDIO_ALERTS', '1'); vi.stubEnv('ADMIN_EMAILS', 'puloma@aynahealth.co, ameera@aynahealth.co');
+    const toBrand = await notifyThread({ admin, brand: 'Demo Brand', side: 'ayna', author: 'eliz', topic: 'question', body: 'Can you confirm?', fetchImpl });
+    expect(toBrand).toEqual({ sent: 1, reason: 'ok' });
+    const sentBody = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    expect(sentBody.to).toEqual(['founder@demo.com']);
+    expect(sentBody.subject).toBe('New question from the ayna team');
+    const toTeam = await notifyThread({ admin, brand: 'Demo Brand', side: 'brand', author: 'founder', topic: 'feedback', body: 'Love it', fetchImpl });
+    expect(toTeam.sent).toBe(2);
+    expect(JSON.parse(fetchImpl.mock.calls[1][1].body).subject).toBe('New feedback from Demo Brand in Brand Studio');
+  });
+});
