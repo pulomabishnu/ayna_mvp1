@@ -107,3 +107,14 @@ export function overviewInsights({ intel, catalog, brand }) {
   if (lead.length > 1 && total && lead[0].n / total >= 0.5) out.push({ id: 'lead', tone: 'butter', text: `One product brings ${Math.round((lead[0].n / total) * 100)}% of your product views.`, action: { product: lead[0].p.id } });
   return out.slice(0, 3);
 }
+
+/** Pure: one sentence about the brand's search picture. Exported for tests. */
+export function searchInsight(s, ownCats) {
+  if (!s?.people) return null;
+  const mine = (s.topics || []).filter((t) => ownCats.has(t.id));
+  const matched = (s.matched || []).reduce((n, m) => n + m.people, 0);
+  const lead = `${s.unsorted >= s.people / 2 ? 'Most searches did not fit one product type: shoppers search by symptom or need. ' : ''}`;
+  if (matched) return `${lead}${matched} ${matched === 1 ? 'person' : 'people'} searched their way straight to one of your products. Using the words shoppers use (the symptom, not only the product type) in your listing helps ayna match more of them.`;
+  if (mine.length) return `${lead}${mine.reduce((n, t) => n + t.people, 0)} people searched your categories, but no search pointed to one of your products by name. Naming the needs your product meets in its listing helps ayna match these searches.`;
+  return `${lead}No search in this period was about your categories yet.`;
+}
