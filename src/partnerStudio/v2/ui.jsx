@@ -225,3 +225,37 @@ export function Skeleton({ rows = 3 }) {
 export function More({ summary, children, open }) {
   return <details className="bs-more" open={open}><summary>{summary}</summary><div>{children}</div></details>;
 }
+
+/** Price ladder: every priced product in a category on one line, the median, yours marked.
+    The scale covers the middle 90% of prices so one outlier cannot squash it; dots past it sit at the edge. */
+export function PriceLadder({ ladder, focusId, name }) {
+  const W = 1000; const pad = 24; const lane = 14;
+  const prices = ladder.items.map((i) => i.price);
+  const q = (f) => prices[Math.min(prices.length - 1, Math.max(0, Math.round(f * (prices.length - 1))))];
+  const lo = Math.min(q(0.05), ...ladder.mine.map((m) => m.price)); const hi = Math.max(q(0.95), ...ladder.mine.map((m) => m.price));
+  const x = (v) => pad + ((Math.min(Math.max(v, lo), hi) - lo) / Math.max(hi - lo, 1)) * (W - pad * 2);
+  // Stack dots that would overlap into lanes above and below the line.
+  const lanes = []; const placed = ladder.items.map((i) => {
+    const cx = x(i.price); let k = 0;
+    while (lanes[k] != null && cx - lanes[k] < 12) k += 1;
+    lanes[k] = cx;
+    return { ...i, cx, cy: 0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * lane };
+  });
+  const span = Math.max(1, ...placed.map((d) => Math.abs(d.cy)));
+  const mid = span + 26; const H = mid + span + 34;
+  const money = (n) => `$${Number(n).toFixed(n % 1 ? 2 : 0)}`;
+  return (
+    <figure className="bs-ladder">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Prices in this category from ${money(ladder.min)} to ${money(ladder.max)}, median ${money(ladder.median)}. ${ladder.mine.map((m) => `${name(m)} ${money(m.price)}`).join(', ')}.`}>
+        <line x1={pad} x2={W - pad} y1={mid} y2={mid} className="bs-grid" />
+        <line x1={x(ladder.median)} x2={x(ladder.median)} y1={14} y2={H - 26} className="bs-ladder-med" />
+        <text x={x(ladder.median)} y={10} textAnchor="middle" className="bs-axis">median {money(ladder.median)}</text>
+        {placed.filter((i) => !i.you).map((i) => <circle key={i.id} cx={i.cx} cy={mid + i.cy} r={5} className="bs-ladder-dot"><title>{`${i.brand} · ${money(i.price)}`}</title></circle>)}
+        {placed.filter((i) => i.you).map((i) => <circle key={i.id} cx={i.cx} cy={mid + i.cy} r={i.id === focusId ? 9 : 7} className={`bs-ladder-you${i.id === focusId ? ' is-focus' : ''}`}><title>{`${name(i)} · ${money(i.price)}`}</title></circle>)}
+        <text x={pad} y={H - 4} className="bs-axis">{ladder.min < lo ? `${money(lo)} and under` : money(lo)}</text>
+        <text x={W - pad} y={H - 4} textAnchor="end" className="bs-axis">{ladder.max > hi ? `${money(hi)} and over` : money(hi)}</text>
+      </svg>
+      <figcaption className="bs-legend"><span><i className="bs-key is-ink" aria-hidden="true" />Your products</span><span><i className="bs-key is-pink-7" aria-hidden="true" />The product you are comparing</span><span><i className="bs-key is-sky" aria-hidden="true" />Other products in the category</span></figcaption>
+    </figure>
+  );
+}
