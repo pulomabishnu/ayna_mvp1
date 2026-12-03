@@ -79,9 +79,9 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
 
   return (
     <div className="bs-page">
-      <PageHead title="Performance" sub="Real shopper activity for your products on ayna. Counts only until there are enough shoppers to compare." />
+      <PageHead title="Performance" sub="Real shopper activity for your products." />
       <div className="bs-controls">
-        {liveOn ? <Segmented label="Date range" value={preset} onChange={(v) => { setPreset(v); onRange?.(v); }} options={PRESETS.map((p) => ({ id: p.id, label: p.label }))} /> : <span className="bs-muted">Date ranges open when live activity is on.</span>}
+        {liveOn ? <Segmented label="Date range" value={preset} onChange={(v) => { setPreset(v); onRange?.(v); }} options={PRESETS.map((p) => ({ id: p.id, label: p.label }))} /> : null}
         <div className="bs-controls-r">
           {liveOn ? <label className="bs-switch"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /><span aria-hidden="true" />Compare with previous period</label> : null}
           {live ? <Fresh>{`Live · updated ${ago(live.refreshedAt)}`}</Fresh> : <Fresh tone="static">{liveOn ? (now.loading ? 'Loading live data…' : 'Live data unavailable right now') : `Last export · ${rangeLabel({ from: ENG_FROM, to: ENG_TO })}`}</Fresh>}
@@ -95,7 +95,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
           {custom.from && custom.to && !isIsoDate(custom.from) ? <span role="alert">Check the start date.</span> : null}
         </div>
       ) : null}
-      {!liveOn ? <p className="bs-banner is-draft">Live activity is not switched on for this site yet, so this page shows the last export ({rangeLabel({ from: ENG_FROM, to: ENG_TO })}). Export counts are per product, so a shopper who saw two products counts twice.</p> : null}
+      {!liveOn ? <p className="bs-banner is-draft">Showing the last export ({rangeLabel({ from: ENG_FROM, to: ENG_TO })}). Counts are per product.</p> : null}
       {liveOn && reason && reason !== 'not_configured' && !now.loading ? <p className="bs-banner is-draft" role="status">Live activity could not be loaded just now. Nothing below is a zero; it is simply unavailable. Try again in a few minutes.</p> : null}
 
       {now.loading ? <Skeleton rows={4} /> : (
@@ -108,13 +108,13 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
       )}
 
       {trend.length ? (
-        <Card title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
+        <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
           <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
           <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
         </Card>
       ) : null}
 
-      <Card className="bs-tablecard" title="By product" sub="Click a column to sort. Click a product for everything ayna knows about it.">
+      <Card className="bs-tablecard" title="By product" sub="Click a column to sort, or a product for details.">
         <div className="bs-scroll"><table className="bs-table">
           <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Appearances', { className: 'num' })}{sorted.th('opened', 'Product views', { className: 'num' })}{sorted.th('store', 'Clicks to store', { className: 'num' })}{sorted.th('rate', 'View rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
           <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td>{live ? null : <td><Spark months={own.find((p) => p.id === r.id)?.months} label={r.short} /></td>}</tr>)}</tbody>
@@ -123,7 +123,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
       </Card>
 
       <div className="bs-row2">
-        <Card title="How shoppers found you" sub={live ? 'Product views, by where shoppers opened the product.' : 'Website product views in the export, by where shoppers came from.'}>
+        <Card title="How shoppers found you" sub={live ? 'Product views by source.' : 'Website product views by source.'}>
           {(() => {
             const s = live ? live.sources : own.reduce((a, p) => ({ search: a.search + (p.src?.search || 0), browse: a.browse + (p.src?.browse || 0), other: a.other + (p.src?.other || 0) }), { search: 0, browse: 0, other: 0 });
             return <><ul className="bs-kv">{[['Browsing ayna', s.browse], ['Search', s.search], ['App or somewhere else', s.other]].map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul><Insight>{sourceInsight(s)}</Insight></>;
@@ -139,7 +139,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
         </Card>
       </div>
       <SearchReport searches={data.searches} own={own} brand={brand} />
-      <Note>Shopper counts exclude ayna team accounts and detected bots. A rate or comparison needs at least {MIN_FOR_RATE} shoppers behind it. Activity is never split by health need or condition. A click to a store is not a purchase.</Note>
+      <Note>Excludes ayna team accounts and bots. Rates need at least {MIN_FOR_RATE} shoppers. A click to a store is not a purchase.</Note>
     </div>
   );
 }
