@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { journey, journeyInsight, categoryStanding, standingInsight, peerBenchmark } from './benchmarks.js';
+import { journey, journeyInsight, categoryStanding, standingInsight, peerBenchmark, chartNotes } from './benchmarks.js';
 
 const P = (id, brand, category, opened, buy = 0, seen = 0) => ({ id, brand, name: `${brand} ${id}`, category, eng: { seen, opened, detail: 0, buy } });
 
@@ -50,5 +50,15 @@ describe('journey with mixed tracking dates', () => {
     const s = journey({ seen: 37, opened: 8, detail: 5, buy: 1 }, { seenSince: 'Oct 28' });
     expect(s[1].rate).toBeNull();
     expect(s[0].note).toBe('Since Oct 28');
+  });
+});
+
+describe('chartNotes', () => {
+  it('marks months (export) and weeks (live) with edits and research', () => {
+    const months = [{ key: '10', label: 'Oct' }, { key: '11', label: 'Nov 1 to 27' }];
+    expect(chartNotes(months, { edits: [{ createdAt: '2026-10-05T00:00:00Z', status: 'done' }, { createdAt: '2026-10-09T00:00:00Z', status: 'new' }], evidenceChecked: '2026-11-03' }))
+      .toEqual([{ label: 'Oct', text: '2 edits sent, 1 live' }, { label: 'Nov 1 to 27', text: 'claim research added' }]);
+    const weeks = [{ start: '2026-11-02', label: 'A' }, { start: '2026-11-09', label: 'B' }];
+    expect(chartNotes(weeks, { edits: [{ createdAt: '2026-11-10T10:00:00Z' }] })).toEqual([{ label: 'B', text: '1 edit sent' }]);
   });
 });
