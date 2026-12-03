@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { PageHead, Card, Tag, Note } from './ui.jsx';
 import { accessTokenFromBrowser } from '../auth.js';
 import { niceDate } from '../engine/intel.js';
+import { PeopleCard } from './people.jsx';
 
 const INCLUDED = [
   'Matching intelligence for every product: who it can be recommended to and what holds it back',
@@ -71,7 +72,7 @@ export function AccountPage({ brand, fetcher, team, onBilling }) {
             <tbody>{s.payments.map((p) => <tr key={p.id}><td>{p.date}</td><td>${p.amount.toFixed(2)} {p.currency}</td><td>{p.status}</td><td>{p.pdf ? <a href={p.pdf} target="_blank" rel="noreferrer">PDF</a> : '–'}</td></tr>)}</tbody></table>
         ) : <p className="bs-muted">{s?.payments === null ? 'Payment history could not be loaded from Stripe just now.' : 'No payments yet. Receipts and invoices appear here, each with a PDF from Stripe.'}</p>}
       </Card>
-      <Card title="People on this account" right={<Tag tone="neutral">Up to 3</Tag>}><p className="bs-muted">Your plan includes up to 3 people. The ayna team invites each person by email; to add or swap a teammate, ask your ayna contact.</p></Card>
+      <PeopleCard brand={brand} fetcher={fetcher} />
       <Note>Business information only, not legal, regulatory or medical advice.</Note>
     </div>
   );
