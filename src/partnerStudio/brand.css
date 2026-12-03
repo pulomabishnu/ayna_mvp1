@@ -485,3 +485,31 @@
 .ps .ps-kpicard .ps-kpi.ps-kpi--pink { background: #fde6f2; }
 .ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-label, .ps .ps-kpicard .ps-kpi.ps-kpi--pink .ps-kpi-den { color: #8a3b62; }
 .ps .ps-kpicard > .ps-kpi-open { white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+/* Brand access (team only): invite form and who-has-access table. */
+.ps .ps-acc-form { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(200px, 1.5fr) minmax(120px, .8fr) auto; gap: 12px; align-items: end; }
+.ps .ps-acc-form .ps-field-label { display: flex; flex-direction: column; gap: 6px; }
+.ps .ps-acc-form .ps-input, .ps .ps-acc-form .ps-select { width: 100%; min-height: 40px; }
+.ps .ps-input { font: inherit; font-size: 14px; color: #3e2723; background: #fff4cc; border: 1px solid rgba(62, 39, 35, .18); border-radius: 10px; padding: 8px 12px; }
+.ps .ps-acc-err { color: #8a3b62; margin: 12px 0 0; font-weight: 600; }
+.ps .ps-acc-done { margin-top: 16px; padding: 16px; border-radius: 14px; background: #e9f0f6; }
+.ps .ps-acc-done p { margin: 0 0 10px; font-size: 14px; }
+.ps .ps-acc-msg { margin: 0 0 12px; padding: 14px; border-radius: 10px; background: #fff8dc; font: inherit; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; color: #3e2723; }
+.ps .ps-acc-search { width: 240px; min-height: 36px; }
+.ps .ps-acc-actions { white-space: nowrap; text-align: right; }
+.ps .ps-acc-actions .ps-link + .ps-link { margin-left: 14px; }
+.ps .ps-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 900px) { .ps .ps-acc-form { grid-template-columns: 1fr; } .ps .ps-acc-search { width: 100%; } }
+/* Account: who is signed in, plus Sign out, pinned to the bottom of the sidebar. */
+.ps .ps-account { margin-top: auto; display: grid; grid-template-columns: 34px 1fr; gap: 10px 10px; align-items: center; padding: 12px; border-radius: 14px; background: rgba(255, 237, 172, .08); color: #ffedac; }
+.ps .ps-account-av { width: 34px; height: 34px; border-radius: 999px; background: #f7badd; color: #3e2723; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.ps .ps-account-t { display: flex; flex-direction: column; min-width: 0; }
+.ps .ps-account-t b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps .ps-account-t small { font-size: 11.5px; color: rgba(255, 237, 172, .75); }
+.ps .ps-account-out { grid-column: 1 / -1; min-height: 34px; border-radius: 999px; border: 1px solid rgba(255, 237, 172, .35); background: transparent; color: #ffedac; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ps .ps-account-out:hover { background: rgba(255, 237, 172, .12); }
+.ps .ps-account-out:focus-visible { outline: 2px solid #f7badd; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .ps .ps-account { grid-column: 1 / -1; grid-template-columns: 28px minmax(0, 1fr) auto; padding: 8px 10px; margin-top: 0; }
+  .ps .ps-account-av { width: 28px; height: 28px; font-size: 12px; }
+  .ps .ps-account-out { grid-column: auto; min-height: 30px; padding: 0 14px; }
+}
