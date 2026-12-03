@@ -1889,6 +1889,10 @@
       "destination": "/partner-studio.html"
     },
     {
+      "source": "/brand-studio/apply",
+      "destination": "/partner-studio.html"
+    },
+    {
       "source": "/pricing",
       "destination": "/pro.html"
     },
