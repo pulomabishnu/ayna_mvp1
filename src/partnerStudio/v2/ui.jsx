@@ -2,6 +2,7 @@
    page "Brand Studio v2"): Stat, Opportunity, Tag, segmented control, meter, stacked bar.
    Plain, accessible HTML; colors come from v2.css tokens. */
 import React, { useId, useState } from 'react';
+import { useOpenProduct } from './context.js';
 import { SEVERITY_LABEL } from '../engine/intel.js';
 
 export function PageHead({ title, sub, right }) {
@@ -29,13 +30,50 @@ export function Card({ title, sub, right, children, className = '', tone, as = '
   );
 }
 
-export function Stat({ label, value, caption, tone }) {
-  return (
-    <div className={`bs-stat${tone ? ` is-${tone}` : ''}`}>
+/** A headline number. With onClick it becomes a button that opens the page or detail behind it. */
+export function Stat({ label, value, caption, tone, onClick, cta }) {
+  const inner = (
+    <>
       <span className="bs-stat-l">{label}</span>
       <b className="bs-stat-v">{value}</b>
       {caption ? <span className="bs-stat-c">{caption}</span> : null}
-    </div>
+      {onClick ? <span className="bs-stat-go">{cta || 'See details'} <span aria-hidden="true">→</span></span> : null}
+    </>
+  );
+  if (onClick) return <button type="button" className={`bs-stat is-link${tone ? ` is-${tone}` : ''}`} onClick={onClick}>{inner}</button>;
+  return <div className={`bs-stat${tone ? ` is-${tone}` : ''}`}>{inner}</div>;
+}
+
+/** A product name anyone can click to open its full view (matching, evidence, competitors, activity). */
+export function ProductLink({ id, children }) {
+  const open = useOpenProduct();
+  if (!open || !id) return <>{children}</>;
+  return <button type="button" className="bs-plink" onClick={() => open(id)}>{children}</button>;
+}
+
+/** One insight under a chart or table: what it shows, in a sentence. */
+export function Insight({ children }) {
+  if (!children) return null;
+  return <p className="bs-insight"><b>Insight</b><span>{children}</span></p>;
+}
+
+/** Bars per period for up to three measures, drawn in SVG with a text alternative. */
+export function TrendBars({ points, series, label }) {
+  const max = Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key] || 0)));
+  const W = 640; const H = 180; const pad = 28; const gw = (W - pad) / Math.max(points.length, 1); const bw = Math.min(26, (gw - 16) / series.length);
+  return (
+    <figure className="bs-trend">
+      <svg viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={`${label}: ${points.map((p) => `${p.label} ${series.map((s) => `${s.label} ${p[s.key] || 0}`).join(', ')}`).join('; ')}`}>
+        {[0, 0.5, 1].map((f) => <g key={f}><line x1={pad} x2={W} y1={H - f * (H - 10)} y2={H - f * (H - 10)} className="bs-grid" /><text x={pad - 6} y={H - f * (H - 10) + 4} className="bs-axis" textAnchor="end">{Math.round(max * f)}</text></g>)}
+        {points.map((p, i) => (
+          <g key={p.label} transform={`translate(${pad + i * gw + (gw - bw * series.length - 4 * (series.length - 1)) / 2},0)`}>
+            {series.map((s, j) => { const h = ((p[s.key] || 0) / max) * (H - 10); return <rect key={s.key} x={j * (bw + 4)} y={H - h} width={bw} height={Math.max(h, (p[s.key] || 0) ? 2 : 0)} rx="4" className={`bs-bar is-${s.tone}`}><title>{`${p.label}: ${s.label} ${p[s.key] || 0}`}</title></rect>; })}
+            <text x={(bw * series.length + 4 * (series.length - 1)) / 2} y={H + 20} className="bs-axis" textAnchor="middle">{p.label}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption className="bs-legend">{series.map((s) => <span key={s.key}><i className={`bs-key is-${s.tone}`} aria-hidden="true" />{s.label}</span>)}</figcaption>
+    </figure>
   );
 }
 
@@ -66,7 +104,7 @@ export function Segmented({ label, value, options, onChange }) {
 const SEV_TONE = { fix: 'pink', high: 'pink', evidence: 'sky', look: 'neutral' };
 
 /** One insight: what we found, why it matters, what to do, and what supports it. Collapsible. */
-export function Opportunity({ o, open: openProp, onAction, onToggle }) {
+export function Opportunity({ o, open: openProp, onAction, onToggle, names }) {
   const [open, setOpen] = useState(Boolean(openProp));
   const id = useId();
   const toggle = () => { setOpen((v) => !v); onToggle?.(o, !open); };
@@ -82,6 +120,7 @@ export function Opportunity({ o, open: openProp, onAction, onToggle }) {
           <div><dt>What we found</dt><dd>{o.found}</dd></div>
           <div><dt>Why it matters</dt><dd>{o.why}</dd></div>
           <div><dt>What to do</dt><dd>{o.todo}</dd></div>
+          {names && o.products?.length ? <div><dt>Products</dt><dd className="bs-plinks">{o.products.map((id) => <ProductLink key={id} id={id}>{names[id] || id}</ProductLink>)}</dd></div> : null}
         </dl>
         <div className="bs-op-foot">
           <span className="bs-op-src">{o.source}</span>
