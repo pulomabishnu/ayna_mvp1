@@ -62,3 +62,15 @@ describe('chartNotes', () => {
     expect(chartNotes(weeks, { edits: [{ createdAt: '2026-11-10T10:00:00Z' }] })).toEqual([{ label: 'B', text: '1 edit sent' }]);
   });
 });
+
+describe('priceLadder', () => {
+  it('places the brand among category prices', async () => {
+    const { priceLadder, ladderInsight } = await import('./benchmarks.js');
+    const cat = [10, 20, 30, 40].map((v, i) => ({ id: `p${i}`, name: `P${i}`, brand: i === 3 ? 'A' : 'B', category: 'pad', facts: { price: v } }));
+    const l = priceLadder(cat, 'A', 'pad');
+    expect(l.median).toBe(25);
+    expect(l.mine[0].percentile).toBe(75);
+    expect(ladderInsight(l)).toMatch(/more than 75% of the 4/);
+    expect(priceLadder(cat.slice(0, 2), 'A', 'pad')).toBeNull();
+  });
+});
