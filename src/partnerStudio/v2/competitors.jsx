@@ -2,7 +2,7 @@
    Built from published listing facts and claim research. Never calls a competitor worse.
    Figma: Brand Studio v2 / Competitors. */
 import React, { useState } from 'react';
-import { PageHead, Card, Stat, Tag, Note, EmptyState } from './ui.jsx';
+import { PageHead, Card, Stat, Tag, Note, EmptyState, ProductLink } from './ui.jsx';
 import { positionOf, factCount, shortName, LEVEL_LABEL, FACT_KEYS, competitorTakeaways } from '../engine/intel.js';
 
 const money = (n) => (n == null ? '–' : `$${Number(n).toFixed(n % 1 ? 2 : 0)}`);
@@ -42,7 +42,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
                 const lv = p.research?.level;
                 return (
                   <tr key={p.id} className={you ? 'is-you' : ''}>
-                    <th scope="row">{you ? `${nm} (you)` : `${p.brand} ${shortName(p.name, p.brand)}`}{watch.includes(p.id) ? <span className="bs-watch"> · watching</span> : null}</th>
+                    <th scope="row"><ProductLink id={p.id}>{you ? `${nm} (you)` : `${p.brand} ${shortName(p.name, p.brand)}`}</ProductLink>{watch.includes(p.id) ? <span className="bs-watch"> · watching</span> : null}</th>
                     <td>{money(p.facts?.price)}</td>
                     <td className="bs-muted">{(p.match?.needs || []).slice(0, 2).map((n) => n.label).join(', ') || 'Not matched to a need'}</td>
                     <td><b>{factCount(p).known}</b> of {FACT_KEYS.length}</td>
