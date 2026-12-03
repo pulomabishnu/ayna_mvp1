@@ -4,8 +4,8 @@
  *
  * ayna Partner Studio, Phase 1 (behind a feature flag). Returns one brand's
  * precomputed rollup: counts, denominators, versions and source references
- * from a synthetic benchmark over public catalog facts, plus aggregate
- * per-product ayna app activity counts (no people). There is no
+ * from public catalog facts, ayna's matching rules read against each listing
+ * and claim research, plus aggregate per-product activity counts (no people). There is no
  * consumer-data endpoint here and none should ever be added (Phase 1 plan,
  * pp.13 and 17).
  *
@@ -32,6 +32,8 @@ import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 import { TRAFFIC } from './_partnerStudio/traffic.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
+import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
+import { subscriptionFor, billingEnforced } from './_partnerStudio/billing.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
 
 function headers(res) {
@@ -126,8 +128,20 @@ export default async function handler(req, res) {
   const wanted = typeof query?.brand === 'string' ? query.brand : '';
   if (wanted && !brands.some((b) => b.name === wanted)) return res.status(404).json({ error: 'unknown_brand' });
   const name = wanted || brands.filter((b) => b.partner).sort((a, b) => b.inScope - a.inScope)[0]?.name;
+  // Paid access (off until BRAND_STUDIO_BILLING_ENFORCED=1): brand accounts need an active subscription. The team is never blocked.
+  if (!access.team && billingEnforced()) {
+    const sub = await subscriptionFor(name);
+    if (!sub.active) return res.status(402).json({ error: 'subscription_required', brand: name, status: sub.status });
+  }
   // Recalls & safety: a live, public openFDA check of this brand's own products.
   if (query?.recalls === '1') return res.status(200).json(await recallsFor(name));
+  // Performance: live PostHog counts for this brand's own products (server-side key, 15-minute cache).
+  if (query?.perf === '1') {
+    const own = (snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id);
+    const cats = [...new Set((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.category))];
+    const out = await livePerformance({ brand: name, productIds: own, categoryIds: cats, from: String(query.from || ''), to: String(query.to || '') });
+    return res.status(200).json(out);
+  }
   // Brand accounts always get the brand view. The ayna team can preview it with ?as=brand.
   const brandView = !access.team || query?.as === 'brand';
   const scopeTo = access.team ? [name] : access.brands;
@@ -150,7 +164,7 @@ export default async function handler(req, res) {
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
-    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn() },
+    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced() },
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
