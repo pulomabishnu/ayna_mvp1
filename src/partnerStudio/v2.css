@@ -343,3 +343,4 @@
 .bs .bs-thread-h { padding: 14px 20px 0; }
 .bs .bs-compose-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .bs .bs-block { display: block; }
+.bs .bs-input { width: 100%; box-sizing: border-box; border: 1px solid var(--bs-line); border-radius: var(--bs-r-md); background: var(--bs-cream); padding: 10px 12px; font: 15px/1.5 var(--bs-ui); color: var(--bs-ink); }
