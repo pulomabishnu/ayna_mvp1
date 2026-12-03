@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
 import { useSort } from './useSort.jsx';
+import { DEF } from '../engine/definitions.js';
 import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
 import { PRESETS, rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE, isIsoDate } from '../engine/period.js';
 import { shortName } from '../engine/intel.js';
@@ -78,10 +79,10 @@ export function PerformancePage({ intel, fetcher, liveOn, onRange }) {
 
       {now.loading ? <Skeleton rows={4} /> : (
         <div className="bs-row4">
-          <Stat label={t ? 'Shoppers who saw your products' : 'Times your products were seen'} value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own (export)'} />
-          <Stat label={t ? 'Opened a product' : 'Product opens'} value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : 'Each product counted on its own (export)'} />
-          <Stat label={t ? 'Went to your store' : 'Clicks to your store'} value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : 'A store click is not a sale'} />
-          <Stat label="Saw you in a recommendation" value={t ? String(t.rec) : '–'} caption={t ? (recShare?.ok ? `${recShare.value}% of shoppers who saw recommendations in your categories` : 'Share appears at 30 shoppers in your categories') : 'Live data only'} />
+          <Stat def={DEF.seen} label={t ? 'Shoppers who saw your products' : 'Times your products were seen'} value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own (export)'} />
+          <Stat def={DEF.opened} label={t ? 'Opened a product' : 'Product opens'} value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : 'Each product counted on its own (export)'} />
+          <Stat def={DEF.buy} label={t ? 'Went to your store' : 'Clicks to your store'} value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : 'A store click is not a sale'} />
+          <Stat def="Different shoppers who were shown at least one of your products in a recommendation (the matched picks on Explore or after the quiz), out of everyone shown any recommendation in the period." label="Saw you in a recommendation" value={t ? String(t.rec) : '–'} caption={t ? (recShare?.ok ? `${recShare.value}% of shoppers who saw recommendations in your categories` : 'Share appears at 30 shoppers in your categories') : 'Live data only'} />
         </div>
       )}
 
