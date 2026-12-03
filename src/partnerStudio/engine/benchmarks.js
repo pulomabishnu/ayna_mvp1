@@ -139,3 +139,26 @@ export function chartNotes(points, { edits = [], evidenceChecked = null } = {}) 
     return parts.length ? { label: points[i].label, text: parts.join('; ') } : null;
   }).filter(Boolean);
 }
+
+/** Price ladder (Google Merchant Center price competitiveness): every priced product in a category,
+    the median, and where the brand's products sit as a percentile. */
+export function priceLadder(catalog, brand, category) {
+  const items = (catalog || []).filter((p) => p.category === category && !p.aggregate && Number.isFinite(Number(p.facts?.price)) && Number(p.facts.price) > 0)
+    .map((p) => ({ id: p.id, name: p.name, brand: p.brand, price: Number(p.facts.price), you: p.brand === brand }))
+    .sort((a, b) => a.price - b.price);
+  if (items.length < 3) return null;
+  const prices = items.map((i) => i.price);
+  const mid = Math.floor(prices.length / 2);
+  const median = prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2;
+  const mine = items.filter((i) => i.you).map((i) => ({ ...i, percentile: Math.round((prices.filter((x) => x < i.price).length / prices.length) * 100) }));
+  return { category, items, min: prices[0], max: prices[prices.length - 1], median, mine };
+}
+
+export function ladderInsight(l, name = (x) => x.name) {
+  if (!l?.mine?.length) return null;
+  const hi = [...l.mine].sort((a, b) => b.percentile - a.percentile)[0];
+  const lo = [...l.mine].sort((a, b) => a.percentile - b.percentile)[0];
+  const money = (n) => `$${Number(n).toFixed(n % 1 ? 2 : 0)}`;
+  if (l.mine.length === 1) return `${name(hi)} (${money(hi.price)}) costs more than ${hi.percentile}% of the ${l.items.length} priced products in this category. The median is ${money(l.median)}.`;
+  return `Your prices run from ${money(lo.price)} to ${money(hi.price)}, higher than ${lo.percentile}% to ${hi.percentile}% of the ${l.items.length} priced products in this category. The median is ${money(l.median)}.`;
+}
