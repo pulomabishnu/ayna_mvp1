@@ -33,8 +33,9 @@ export const alertsOn = () => process.env.BRAND_STUDIO_ALERTS === '1' && Boolean
 /** Email the other side about a new message. Never throws. */
 export async function notifyThread({ admin, brand, side, author, topic, body, fetchImpl = fetch }) {
   try {
-    if (!alertsOn()) return { sent: 0, reason: 'off' };
     const toSide = side === 'ayna' ? 'brand' : 'ayna';
+    // Emails to the ayna team are internal, so they only need Resend. Emails to brands wait for BRAND_STUDIO_ALERTS.
+    if (toSide === 'brand' ? !alertsOn() : !process.env.RESEND_API_KEY) return { sent: 0, reason: 'off' };
     let to = [];
     if (toSide === 'brand') {
       const { data } = await admin.from('partner_brand_members').select('email').eq('brand', brand).is('revoked_at', null);
@@ -44,7 +45,8 @@ export async function notifyThread({ admin, brand, side, author, topic, body, fe
     }
     to = [...new Set(to.filter(Boolean))];
     if (!to.length) return { sent: 0, reason: 'no_recipients' };
-    const gate = await rateLimit(`msg-alert:${brand}:${toSide}`, { max: 1, windowSec: 600 });
+    // Brands get at most one email per thread per 10 minutes; the team hears about every message.
+    const gate = await rateLimit(`msg-alert:${brand}:${toSide}`, toSide === 'brand' ? { max: 1, windowSec: 600 } : { max: 60, windowSec: 3600 });
     if (!gate.ok) return { sent: 0, reason: 'recent' };
     const e = messageAlertEmail({ brand, toSide, author, topic, body });
     const r = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: FROM(), reply_to: REPLY_TO(), to, subject: e.subject, html: e.html, text: e.text }) });
