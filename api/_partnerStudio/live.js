@@ -33,6 +33,8 @@ const EXCLUDE = `coalesce(properties.is_internal, false) != true
     AND coalesce(properties.$virt_is_bot, false) != true`;
 const PID = `coalesce(nullIf(toString(properties.product_id), ''), nullIf(toString(properties.productId), ''))`;
 
+const spanDays = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1;
+
 /** Builds the HogQL for one brand and range. Inputs are validated, so nothing user-typed reaches the query. */
 export function buildQueries({ productIds, categoryIds, from, to }) {
   const ids = (productIds || []).filter((x) => ID.test(x));
@@ -55,6 +57,12 @@ FROM events WHERE event IN (${events}) AND ${window} AND ${EXCLUDE} AND ${PID} I
   uniqIf(person_id, event = 'recommendation_viewed') AS rec
 FROM (SELECT event, person_id, properties, ${PID} AS pid FROM events WHERE event IN (${events}) AND ${window} AND ${EXCLUDE})
 WHERE pid IN (${list(ids)}) GROUP BY pid ORDER BY pid LIMIT 500`,
+    // Trend: different people per week (ranges up to 45 days) or per month, across the brand.
+    trend: `SELECT ${spanDays(from, to) <= 45 ? 'toStartOfWeek(timestamp, 1)' : 'toStartOfMonth(timestamp)'} AS bucket,
+  uniqIf(person_id, event = 'product_card_viewed') AS saw,
+  uniqIf(person_id, event = 'product_card_opened') AS opened,
+  uniqIf(person_id, event IN ('product_buy_now_clicked', 'pdp_retailer_clicked')) AS store
+FROM events WHERE event IN (${events}) AND ${window} AND ${EXCLUDE} AND ${PID} IN (${list(ids)}) GROUP BY bucket ORDER BY bucket LIMIT 60`,
     category: cats.length ? `SELECT uniq(person_id) AS people FROM events WHERE event = 'recommendation_viewed' AND ${window} AND ${EXCLUDE} AND toString(properties.category) IN (${list(cats)})` : null,
   };
 }
@@ -85,10 +93,11 @@ export async function livePerformance(q, { fetchImpl, now = Date.now() } = {}) {
   const hit = cache.get(key);
   if (hit && now - hit.at < TTL) return hit.body;
   try {
-    const [totals, products, category] = await Promise.all([
+    const [totals, products, category, trend] = await Promise.all([
       hogql(queries.totals, { fetchImpl }),
       hogql(queries.products, { fetchImpl }),
       queries.category ? hogql(queries.category, { fetchImpl }) : Promise.resolve([]),
+      hogql(queries.trend, { fetchImpl }).catch(() => []),
     ]);
     const num = (v) => (v == null ? 0 : Number(v));
     const t = totals[0] || {};
@@ -101,6 +110,7 @@ export async function livePerformance(q, { fetchImpl, now = Date.now() } = {}) {
       products: products.map((r) => ({ id: r.pid, saw: num(r.saw), opened: num(r.opened), store: num(r.store), rec: num(r.rec) })),
       sources: { search: num(t.search), browse: num(t.browse), other: Math.max(0, num(t.opened) - num(t.search) - num(t.browse)) },
       recommendation: { brandPeople: num(t.rec), categoryPeople: category[0] ? num(category[0].people) : null },
+      trend: { unit: spanDays(q.from, q.to) <= 45 ? 'week' : 'month', points: trend.map((r) => ({ start: String(r.bucket).slice(0, 10), saw: num(r.saw), opened: num(r.opened), store: num(r.store) })) },
     };
     cache.set(key, { at: now, body });
     return body;
