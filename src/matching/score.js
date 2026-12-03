@@ -219,7 +219,7 @@ export function formulaOnly(pp) {
 }
 export const LATEX_FOODS = /\b(banana|avocado|chestnut|kiwi)/;
 export const LATEX_SOURCE = 'https://medlineplus.gov/ency/patientinstructions/000500.htm';
-function allergenApplies(attr, pp) {
+export function allergenApplies(attr, pp) {
   if (attr === 'fragrance' && NO_FORMULA_CATEGORIES.has(String(pp.category || '').toLowerCase()) && !pp.formats.includes('topical')) return false;
   if (attr === 'latex' && formulaOnly(pp)) return false;
   const touches = pp.formats.includes('topical') || pp.formats.includes('suppository') || pp.formats.includes('period_care') || !pp.ingested;
