@@ -25,7 +25,7 @@ describe('brand intelligence', () => {
   const intel = brandIntel(data, 'Moon');
   it('ranks the hidden-from-its-own-shoppers fix first and words it from the page conflict', () => {
     expect(intel.opportunities[0]).toMatchObject({ id: 'fragrance_vulvar', severity: 'fix' });
-    expect(intel.opportunities[0].found).toMatch(/Your product page says no perfume/);
+    expect(intel.opportunities[0].found).toMatch(/Your product page says no perfume or synthetic fragrance, but the ingredients include scented plant ingredients/);
     expect(intel.opportunities[0].action).toMatchObject({ view: 'edit', sku: 'salve' });
   });
   it('every opportunity answers what, why, what to do and the source', () => {
