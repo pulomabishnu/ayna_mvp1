@@ -6,6 +6,8 @@
 export const STUDIO = 'https://www.aynahealth.co/partner-studio.html';
 const ADDRESS = 'ayna, 312 West 119th St, New York, NY 10026';
 const TOPIC = { question: 'question', feedback: 'feedback', product_update: 'product update', other: 'message' };
+const A_TOPIC = { question: 'a question', feedback: 'feedback', product_update: 'a product update', other: 'a message' };
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function layout({ title, intro, quote, lines = [], cta, foot }) {
@@ -29,10 +31,12 @@ ${lines.length ? `<ul style="margin:14px 0 0;padding-left:20px">${lines.map((l) 
 /** A new message in a brand's thread. toSide: 'brand' (the brand's people) or 'ayna' (the ayna team). */
 export function messageAlertEmail({ brand, toSide, author, topic, body }) {
   const kind = TOPIC[topic] || 'message';
+  const aKind = A_TOPIC[topic] || 'a message';
+  const who = cap(String(author || ''));
   const snippet = String(body || '').slice(0, 600) + (String(body || '').length > 600 ? '…' : '');
   const fromBrand = toSide === 'ayna';
   const subject = fromBrand ? `New ${kind} from ${brand} in Brand Studio` : `New ${kind} from the ayna team`;
-  const intro = fromBrand ? `${author || 'Someone'} at ${brand} sent a ${kind}:` : `${author || 'The ayna team'} from the ayna team sent you a ${kind}:`;
+  const intro = fromBrand ? `${who || 'Someone'} at ${brand} sent ${aKind}:` : `${who ? `${who} from the ayna team` : 'The ayna team'} sent you ${aKind}:`;
   const foot = fromBrand ? 'Reply in Brand Studio so the whole thread stays in one place.' : 'Reply in Brand Studio so your whole team can see the thread. You get this email when the ayna team writes to you; to stop these emails, reply "stop".';
   return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'You have a new message', intro, quote: snippet, cta: { label: 'Open the conversation', href: `${STUDIO}?view=messages${fromBrand ? `&brand=${encodeURIComponent(brand)}` : ''}` }, foot }) };
 }
