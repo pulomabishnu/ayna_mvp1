@@ -40,3 +40,19 @@ export function messageAlertEmail({ brand, toSide, author, topic, body }) {
   const foot = fromBrand ? 'Reply in Brand Studio so the whole thread stays in one place.' : 'Reply in Brand Studio so your whole team can see the thread. You get this email when the ayna team writes to you; to stop these emails, reply "stop".';
   return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'You have a new message', intro, quote: snippet, cta: { label: 'Open the conversation', href: `${STUDIO}?view=messages${fromBrand ? `&brand=${encodeURIComponent(brand)}` : ''}` }, foot }) };
 }
+
+/** Invite to a brand's Brand Studio. inviter: the person's name, or '' when the ayna team invites. */
+export function inviteEmail({ brand, email, inviter = '', fromTeam = false }) {
+  const who = fromTeam ? 'The ayna team' : inviter || 'A teammate';
+  const subject = fromTeam ? `You're invited to ${brand} on ayna Brand Studio` : `${who} invited you to ${brand} on ayna Brand Studio`;
+  return {
+    subject,
+    ...layout({
+      title: `Join ${brand} on ayna Brand Studio`,
+      intro: `${who} invited you to ${brand}'s Brand Studio. See how shoppers find your products on ayna and what to fix first.`,
+      lines: [`Open Brand Studio and sign in with ${email}.`, 'Use Continue with Google, or create a password with this email.', 'Add your name, and you are in.'],
+      cta: { label: 'Open Brand Studio', href: `${STUDIO}?brand=${encodeURIComponent(brand)}` },
+      foot: 'Not expecting this? You can ignore this email. Questions? Reply to this email.',
+    }),
+  };
+}
