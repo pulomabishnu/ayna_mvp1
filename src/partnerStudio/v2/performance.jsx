@@ -39,7 +39,7 @@ const monthPair = (own, key) => {
   const sum = (m) => own.reduce((n, p) => n + (p.months?.[m]?.[key] || 0), 0);
   const [a, b] = [sum(FULL[0][0]), sum(FULL[1][0])];
   if (!a && !b) return null;
-  return `Oct ${b} vs Sep ${a}${a && b !== a ? ` (${b > a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%)` : ''}. Small counts move a lot.`;
+  return `Oct ${b} vs Sep ${a || 'none'}${a && b !== a ? ` (${b > a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%)` : ''}. Small counts move a lot.`;
 };
 
 /* A tiny line of one product's monthly product views (Faire product performance). Sep, Oct, Nov; Nov runs to Nov 27. */
@@ -106,7 +106,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
       {trend.length && trend.some((p) => p.seen || p.opened || p.store) ? (
         <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
           <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
-          <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
+          <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'appearances', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
         </Card>
       ) : null}
 
