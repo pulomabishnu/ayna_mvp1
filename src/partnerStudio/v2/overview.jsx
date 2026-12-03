@@ -5,6 +5,7 @@ import React from 'react';
 import { PageHead, Fresh, Card, Stat, Opportunity, Note, EmptyState, InsightStrip, Journey, Insight } from './ui.jsx';
 import { overviewInsights, journey, journeyInsight, categoryStanding } from '../engine/benchmarks.js';
 import { DEF } from '../engine/definitions.js';
+import { milestones } from '../engine/milestones.js';
 import { REVIEW_LABEL } from '../useSubmissions.js';
 import { alertsFor } from '../engine/history.js';
 import { shortName, niceDate } from '../engine/intel.js';
@@ -28,6 +29,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
   const steps = journey(perf?.available ? { seen: perf.totals.saw, opened: perf.totals.opened, detail: 0, buy: perf.totals.store } : fallbackEng, { seenSince: perf?.available ? null : 'Oct 28' });
   const standing = categoryStanding(data.catalog || [], brand)[0];
   const traffic = data.traffic;
+  const ms = milestones({ intel, catalog: data.catalog || [], edits: edits || [] });
 
   if (!own.length) return <EmptyState title="No products listed yet">When your products are on ayna, this page shows how ayna sees them and what to fix first.</EmptyState>;
 
@@ -60,6 +62,16 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
               ) : <p className="bs-muted">Ask the ayna team (Puloma, Eliz and Ameera) a question, send feedback, or tell us about a product update.</p>}
             </Card>
           ) : null}
+          <Card title="Milestones" className="bs-ms">
+            {ms.next[0] ? (
+              <div className="bs-ms-next">
+                <p className="bs-small">Next: <b>{ms.next[0].title}</b></p>
+                <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ms.next[0].need} aria-valuenow={ms.next[0].have} aria-label={`${ms.next[0].have} of ${ms.next[0].need} ${ms.next[0].unit}`}><i style={{ width: `${Math.min(100, Math.round((ms.next[0].have / ms.next[0].need) * 100))}%` }} /></div>
+                <p className="bs-small">{ms.next[0].have} of {ms.next[0].need} {ms.next[0].unit}</p>
+              </div>
+            ) : null}
+            {ms.reached.length ? <ul className="bs-list is-plain">{ms.reached.slice(0, 3).map((m) => <li key={m.key}><span className="bs-ms-tick" aria-hidden="true">✓</span>{m.title}</li>)}</ul> : <p className="bs-muted">Your first milestone is {ms.next[0]?.title.toLowerCase() || 'on its way'}.</p>}
+          </Card>
           <Card title="Your edits" right={<button type="button" className="bs-link" onClick={() => go('edit')}>Your products</button>}>
             {edits == null ? <p className="bs-muted">Loading…</p> : edits.length ? (
               <ul className="bs-list">{edits.slice(0, 4).map((e) => <li key={e.id}><span>{String(e.actionTitle || '').replace(/^(Product information update|Research summary request): /, '')}</span><span className={`bs-tag is-${e.status === 'done' ? 'sky' : e.status === 'in_review' ? 'butter' : 'neutral'}`}>{REVIEW_LABEL[e.status] || e.status}</span></li>)}</ul>
