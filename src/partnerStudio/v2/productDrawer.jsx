@@ -55,7 +55,7 @@ export function ProductDrawer({ id, data, brand, onClose, go, onFilter }) {
         {own && trend.length ? (
           <>
             <h3>Shopper activity (last export)</h3>
-            <TrendBars label={`${nm} activity by month`} points={trend} series={[{ key: 'seen', label: 'Seen in lists', tone: 'sky' }, { key: 'opened', label: 'Opened', tone: 'ink' }, { key: 'store', label: 'To store', tone: 'pink' }]} />
+            <TrendBars label={`${nm} activity by month`} points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
             <Insight>{trendInsight(trend, { partialLast: trend[trend.length - 1]?.key === '11' })}</Insight>
           </>
         ) : null}
