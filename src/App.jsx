@@ -216,6 +216,7 @@ import { trackQuizStarted, trackFirstMatchShown, eventSurface } from './utils/an
 import { countJourneyStep } from './utils/journeyStep.js';
 import { stampFactUpdates } from './matching/factFreshness.js';
 import { addNeedToAnswers } from './matching/addNeed.js';
+import { reportAllergyTerms } from './utils/allergyTerms.js';
 
 /** Which views light up each main tab (MAIN_TABS keys), in the top nav and the phone tab bar. */
 // Today · Shop · Services · Community · Library (founder, Oct 26). Shop keeps the 'explore' key.
@@ -1941,6 +1942,8 @@ function App() {
   const handleQuizComplete = async (results, opts = {}) => {
     // Anonymous daily count, first quiz only (same rule as quiz_started above).
     if (!quizResults) countJourneyStep('quiz_completed');
+    // Allergy words ayna did not recognize: counted without names (off unless VITE_ALLERGY_TERMS=1).
+    reportAllergyTerms(results?.fullHealthIntake || results);
     // First run ends on the reveal's "See my Today" (WebIntake): open Today, not the story.
     const toToday = opts?.land === 'today';
     const toSave = opts?.land === 'save';
@@ -2032,6 +2035,7 @@ function App() {
     const previous = quizResults;
     // Only the answers she changed get a new time (src/matching/factFreshness.js).
     const nextIntake = stampFactUpdates(rawIntake, previous?.fullHealthIntake || previous || null);
+    reportAllergyTerms(nextIntake);
     setQuizResults(mapIntakeToLegacyQuizProfile(nextIntake));
     try {
       const r = await saveHealthIntakeForCurrentUser(nextIntake);
