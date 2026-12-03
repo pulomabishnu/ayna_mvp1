@@ -18,10 +18,10 @@ const catName = (slug) => { const s = String(slug || 'other').replace(/-/g, ' ')
 export function journey(tot, { seenSince = null } = {}) {
   const t = { seen: 0, opened: 0, detail: 0, buy: 0, ...(tot || {}) };
   const steps = [
-    { key: 'seen', label: 'Saw it in a list', n: t.seen, note: seenSince ? `Since ${seenSince}` : undefined },
-    { key: 'opened', label: 'Opened it', n: t.opened },
-    { key: 'detail', label: 'Read the full page', n: t.detail, note: 'Website only' },
-    { key: 'buy', label: 'Went to a store', n: t.buy },
+    { key: 'seen', label: 'Product appearances', n: t.seen, note: seenSince ? `Since ${seenSince}` : undefined },
+    { key: 'opened', label: 'Product views', n: t.opened },
+    { key: 'detail', label: 'Website page views', n: t.detail, note: 'website only' },
+    { key: 'buy', label: 'Clicks to store', n: t.buy },
   ];
   // Rates follow opens, the one step every shopper passes through (appearances began Oct 28).
   return steps.map((s, i) => {
