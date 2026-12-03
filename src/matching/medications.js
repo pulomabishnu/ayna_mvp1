@@ -12,6 +12,7 @@
 
 import { RESEARCH_INTERACTIONS, RESEARCH_INGREDIENT_KEYWORDS, RESEARCH_MEDICATIONS } from '../data/matching/medInteractions.research.js';
 import { normalizeText } from './ontology.js';
+import { LEARNED_MEDICATION_SYNONYMS } from './learnedAllergens.js';
 
 // ─── Medication classes ─────────────────────────────────────────────────────
 // parent: broader class used when an interaction row is written at class level.
@@ -160,9 +161,11 @@ const RESEARCH_BRANDS = {
 }
 
 const LOOKUP = new Map();
+const BY_GENERIC = new Map();
 for (const med of MEDICATIONS) {
   const names = [med.generic, ...med.brands, ...(med.aliases || [])];
   for (const n of names) LOOKUP.set(normalizeText(n), med);
+  BY_GENERIC.set(med.generic, med);
 }
 
 function expandClasses(classes) {
@@ -185,9 +188,11 @@ export function normalizeMedication(raw) {
   const norm = normalizeText(raw).replace(/\s+\d+(\.\d+)?\s*(mg|mcg|iu|g)\b.*$/, '').trim();
   const base = { raw: String(raw ?? ''), recognized: false, matched_as: null, generic: null, classes: [], all_classes: [], ingredient: null, kind: null };
   if (!norm) return base;
-  const med = LOOKUP.get(norm);
+  // A name the ayna team mapped from what shoppers typed (src/matching/learnedAllergens.js).
+  const learned = LOOKUP.has(norm) ? null : BY_GENERIC.get(LEARNED_MEDICATION_SYNONYMS[norm]);
+  const med = LOOKUP.get(norm) || learned;
   if (!med) return base;
-  const matchedAs = normalizeText(med.generic) === norm ? 'generic' : med.brands.some((b) => normalizeText(b) === norm) ? 'brand' : 'alias';
+  const matchedAs = learned ? 'learned' : normalizeText(med.generic) === norm ? 'generic' : med.brands.some((b) => normalizeText(b) === norm) ? 'brand' : 'alias';
   return {
     ...base,
     recognized: true,
