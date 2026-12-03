@@ -22,12 +22,12 @@ export function MatchingPage({ intel, go }) {
 
   return (
     <div className="bs-page">
-      <PageHead title="Matching" sub="How ayna’s matching rules treat each of your products today. This shows who a product can be recommended to. It is not ranking against other products, and it is not demand." />
+      <PageHead title="Matching" sub="Who each of your products can be recommended to." />
 
       <Card className="bs-status">
         <div className="bs-status-row">
           {[['eligible', e.eligible, 'sky'], ['limited', e.limited, 'pink'], ['not_eligible', e.notEligible, 'dark']].map(([k, n, tone]) => (
-            <button key={k} type="button" className="bs-status-k" disabled={!n} onClick={() => { const first = own.find((p) => p.match.status === k); if (first) { setPick(first.id); setView('product'); } }}><i className={`is-${tone}`} aria-hidden="true" /><b>{n}</b>{STATUS_LABEL[k]}</button>
+            <button key={k} type="button" className="bs-status-k" disabled={!n} onClick={() => { const first = own.find((p) => p.match.status === k); if (first) { setPick(first.id); setView('product'); setTimeout(() => document.getElementById('sec-product')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60); } }}><i className={`is-${tone}`} aria-hidden="true" /><b>{n}</b>{STATUS_LABEL[k]}</button>
           ))}
         </div>
         <div className="bs-status-bar" role="img" aria-label={`${e.eligible} can be recommended to every shopper, ${e.limited} limited reach, ${e.notEligible} not recommended`}>
@@ -38,6 +38,7 @@ export function MatchingPage({ intel, go }) {
         <p className="bs-muted">Limited reach means some shoppers do not see the product until a fact is confirmed, most often an allergen. The fixes below are ordered by how many shoppers they affect.</p>
       </Card>
 
+      <div id="sec-fixes" className="bs-anchor" />
       <Segmented label="View" value={view} onChange={setView} options={[{ id: 'issues', label: 'Issues to fix', count: e.groups.length }, { id: 'product', label: 'By product' }, { id: 'grid', label: 'Allergies and preferences' }]} />
 
       {view === 'issues' ? (
@@ -82,7 +83,7 @@ export function MatchingPage({ intel, go }) {
       ) : null}
 
       {view === 'grid' ? (
-        <Card className="bs-tablecard" title="What shoppers with each allergy or preference see" sub="Allergies are hard rules: an unconfirmed allergen holds the product back. Leave-out preferences only rank an unconfirmed product lower.">
+        <Card className="bs-tablecard" title="What shoppers with each allergy or preference see" sub="An unconfirmed allergen holds a product back. An unconfirmed leave-out only ranks it lower.">
           <div className="bs-scroll">
             <table className="bs-table bs-grid">
               <thead><tr><th scope="col">Product</th>{attrs.map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead>
@@ -103,7 +104,7 @@ export function MatchingPage({ intel, go }) {
       <div className="bs-defs">
         {[['Eligible', 'Allowed to be recommended to a shopper, given her answers.'], ['Ranked', 'Ordered against other eligible products by fit, evidence and price.'], ['Recommended', 'Actually placed on a shopper’s shelf. Counted from real events on Performance.'], ['Demand', 'How many shoppers look for a need. Shown only with enough real data.']].map(([t, d]) => <div key={t}><b>{t}</b><p>{d}</p></div>)}
       </div>
-      <Note>Read from ayna’s matching rules (allergies, leave-outs, the fragrance and vulvar-symptom rule, medicine and pregnancy checks) against your listing. Paid partnerships never change these rules or a product’s ranking. ayna never relaxes a safety rule to make a product eligible.</Note>
+      <Note>Paid partnerships never change matching rules or ranking.</Note>
     </div>
   );
 }
