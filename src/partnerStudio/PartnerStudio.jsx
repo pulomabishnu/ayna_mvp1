@@ -46,6 +46,7 @@ const NAV = [
   { id: 'reports', label: 'Reports', icon: 'doc', views: ['reports'] },
   { id: 'account', label: 'Account & billing', icon: 'tag', views: ['account'] },
 ];
+const MSG_NAV = { id: 'messages', label: 'Messages', icon: 'chat', views: ['messages'] };
 const TEAM_NAV = { id: 'inbox', label: 'Brand responses', icon: 'doc', views: ['inbox'] };
 const ACCESS_NAV = { id: 'access', label: 'Brand access', icon: 'competitors', views: ['access'] };
 const FILTER_VIEWS = ['overview', 'matching', 'evidence', 'competitors', 'performance', 'reports'];
@@ -217,6 +218,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const edits = useSubmissions(bname, fetcher, Boolean(data?.features?.submissions && bname));
   // Unread messages from the other side, checked every minute while Messages is closed.
   const [unread, setUnread] = useState(0);
+  const [lastMsg, setLastMsg] = useState(null);
   const msgsOn = Boolean(data?.features?.messages && bname);
   useEffect(() => {
     if (!msgsOn || view === 'messages') return undefined;
@@ -226,12 +228,15 @@ export default function PartnerStudio({ fetcher = fetch }) {
       fetcher(`/api/partner-messages?brand=${encodeURIComponent(bname)}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
-          if (!live || !j) return;
+          if (!live) return;
+          if (!j) { setLastMsg((m) => m || { count: 0 }); return; }
           const seen = readLocal(seenKey(bname)) || '';
           const other = team && !previewing ? 'brand' : 'ayna';
-          setUnread((j.messages || []).filter((m) => m.side === other && m.at > seen).length);
+          const list = j.messages || [];
+          setUnread(list.filter((m) => m.side === other && m.at > seen).length);
+          setLastMsg(list.length ? { ...list[list.length - 1], count: list.length } : { count: 0 });
         })
-        .catch(() => {});
+        .catch(() => { if (live) setLastMsg((m) => m || { count: 0 }); });
     };
     check();
     const id = setInterval(check, 60000);
@@ -264,11 +269,11 @@ export default function PartnerStudio({ fetcher = fetch }) {
   if (status !== 'ok' || !data || !intel) return <Gate status={status} denied={denied} onSignedIn={() => { setStatus(null); setDenied(null); setReload((n) => n + 1); }} />;
   const name = b.displayName || b.name;
   const teamNav = team && !previewing ? [...(data.features?.submissions ? [TEAM_NAV] : []), ...(data.features?.brandAccess ? [ACCESS_NAV] : []), ...(data.features?.allergyTerms ? [TERMS_NAV] : [])] : [];
-  const section = [...NAV, ...teamNav].find((n) => n.views.includes(view));
+  const section = [...NAV, MSG_NAV, ...teamNav].find((n) => n.views.includes(view));
   const watch = readWatch(bname); // re-read after setup closes
 
   let body;
-  if (view === 'overview') body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
+  if (view === 'overview') body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
   else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} />;
   else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
@@ -283,10 +288,11 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else body = <OverviewPage data={fdata} intel={intel} go={go} edits={edits} />;
 
   const navButton = (n) => (
-    <button key={n.id} type="button" className="ps-nav" aria-current={n.views.includes(view) ? 'page' : undefined} onClick={() => go(n.views[0])}>
-      <Icon name={n.icon} />{n.label}
+    <button key={n.id} type="button" className="ps-nav" aria-current={n.views.includes(view) ? 'page' : undefined} onClick={() => { if (n.id === 'messages') setUnread(0); go(n.views[0]); }}>
+      <Icon name={n.icon} />{n.label}{n.id === 'messages' && unread ? <span className="bs-navbadge" aria-label={`${unread} unread`}>{unread}</span> : null}
     </button>
   );
+  const nav = msgsOn ? [NAV[0], MSG_NAV, ...NAV.slice(1)] : NAV;
 
   return (
     <AnalyzeContext.Provider value={analyze}>
@@ -312,13 +318,13 @@ export default function PartnerStudio({ fetcher = fetch }) {
             </>
           )}
         </div>
-        <nav aria-label="Sections" className="ps-navgroup">{NAV.map(navButton)}</nav>
+        <nav aria-label="Sections" className="ps-navgroup">{nav.map(navButton)}</nav>
         {teamNav.length ? <nav aria-label="ayna team tools" className="ps-navgroup bs-teamnav"><span className="bs-navlabel">ayna team</span>{teamNav.map(navButton)}</nav> : null}
         <Account team={team} />
       </aside>
       <main className="ps-main" id="main" tabIndex={-1}>
         <div className="ps-toolbar">
-          <SearchBox nav={[...NAV, ...teamNav]} catalog={data.catalog || []} brand={b.brand || b.name} go={go} ask={(question) => { setAiRequest({ question }); setAsking(true); track('partner_studio_ask_opened', { kind: 'search' }); }} />
+          <SearchBox nav={[...nav, ...teamNav]} catalog={data.catalog || []} brand={b.brand || b.name} go={go} ask={(question) => { setAiRequest({ question }); setAsking(true); track('partner_studio_ask_opened', { kind: 'search' }); }} />
           <div className="ps-top-actions">
             {team ? <button type="button" className={`ps-btn ps-btn--sm${previewing ? ' ps-btn--ink' : ''}`} aria-pressed={previewing} onClick={() => { setAsBrand((v) => !v); track('partner_studio_brand_preview', { on: !previewing }); }}>{previewing ? 'Back to team view' : 'Preview brand view'}</button> : null}
             <button type="button" className="ps-btn ps-btn--sm" onClick={() => setOnboarding(true)}>Setup guide</button>
