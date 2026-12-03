@@ -21,6 +21,12 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
 }));
 const holder = vi.hoisted(() => ({ snap: null }));
+const rl = vi.hoisted(() => ({ counts: {} }));
+vi.mock('./_rateLimit.js', () => ({
+  getClientIp: () => '127.0.0.1',
+  // Counts per key; the hourly per-person limit stays generous so the monthly plan limit is what these tests reach.
+  rateLimit: async (key, { max }) => { rl.counts[key] = (rl.counts[key] || 0) + 1; return rl.counts[key] > max ? { ok: false, retryAfterSec: 60 } : { ok: true }; },
+}));
 vi.mock('./_partnerStudio/snapshot.js', () => ({ get default() { return holder.snap; } }));
 
 const call = async (query = {}, token = 'tok-admin') => {
@@ -174,5 +180,25 @@ describe('partner-studio route', () => {
     const res = await call({}, 'tok-stranger');
     expect(res.statusCode).toBe(403);
     expect(res.body).toEqual({ error: 'forbidden', reason: 'no_brand_access', email: 'stranger@example.com' });
+  });
+});
+
+describe('Ask ayna plan limit', () => {
+  it('a brand gets 50 questions a month, shared; the ayna team is not limited', async () => {
+    rl.counts = {};
+    vi.stubEnv('PARTNER_STUDIO_BRAND_ACCESS', '1');
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    const { default: handler } = await import('./partner-studio.js');
+    const post = async (token) => { const res = mockRes(); await handler({ method: 'POST', query: {}, body: { brand: 'Demo Brand', question: 'How am I doing?' }, headers: { authorization: `Bearer ${token}` } }, res); return res; };
+    for (let i = 0; i < 50; i += 1) {
+      // Reset only the hourly per-person bucket, so this reaches the monthly brand limit.
+      rl.counts = Object.fromEntries(Object.entries(rl.counts).filter(([k]) => k.includes('-month:')));
+      expect((await post('tok-member')).statusCode).toBe(503);
+    }
+    const over = await post('tok-member');
+    expect(over.statusCode).toBe(429);
+    expect(over.body).toEqual({ error: 'monthly_limit', limit: 50 });
+    for (let i = 0; i < 3; i += 1) expect((await post('tok-admin')).statusCode).toBe(503);
   });
 });
