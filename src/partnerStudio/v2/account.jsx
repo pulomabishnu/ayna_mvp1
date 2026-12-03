@@ -13,6 +13,7 @@ const INCLUDED = [
   'Product edits reviewed by the ayna team',
   'Weekly summary of what changed, plus FDA recall checks',
   'Shopper activity, recommendation share once there is enough data, and shareable reports',
+  'Up to 3 people on your account, and 50 Ask ayna questions a month',
 ];
 const STATUS = { active: ['Active', 'sky'], past_due: ['Payment due', 'pink'], canceled: ['Canceled', 'neutral'], incomplete: ['Incomplete', 'pink'], none: ['Not started', 'pink'], unknown: ['Not started', 'pink'] };
 
@@ -70,7 +71,7 @@ export function AccountPage({ brand, fetcher, team, onBilling }) {
             <tbody>{s.payments.map((p) => <tr key={p.id}><td>{p.date}</td><td>${p.amount.toFixed(2)} {p.currency}</td><td>{p.status}</td><td>{p.pdf ? <a href={p.pdf} target="_blank" rel="noreferrer">PDF</a> : '–'}</td></tr>)}</tbody></table>
         ) : <p className="bs-muted">{s?.payments === null ? 'Payment history could not be loaded from Stripe just now.' : 'No payments yet. Receipts and invoices appear here, each with a PDF from Stripe.'}</p>}
       </Card>
-      <Card title="People on this account"><p className="bs-muted">The ayna team invites each person by email. To add a teammate, ask your ayna contact; they appear here once invited.</p></Card>
+      <Card title="People on this account" right={<Tag tone="neutral">Up to 3</Tag>}><p className="bs-muted">Your plan includes up to 3 people. The ayna team invites each person by email; to add or swap a teammate, ask your ayna contact.</p></Card>
       <Note>Brand Studio gives business information, not legal, regulatory or medical advice. See the Brand Studio terms and data use statement your ayna contact shared with you.</Note>
     </div>
   );
