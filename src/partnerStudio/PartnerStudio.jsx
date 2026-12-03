@@ -37,7 +37,8 @@ import { AllergyTermsPage } from './v2/allergyTerms.jsx';
 import { FilterBar } from './v2/filterBar.jsx';
 import { ProductDrawer } from './v2/productDrawer.jsx';
 import { ProductCtx } from './v2/context.js';
-import { scopeData } from './engine/scope.js';
+import { scopeData, applyDates } from './engine/scope.js';
+import { rangeFor } from './engine/period.js';
 import { readWatch, onboardDone, seenKey } from './v2/store.js';
 
 const NAV = [
@@ -73,6 +74,7 @@ function SignIn({ onDone, switching }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [mode, setMode] = useState('in'); // 'in' | 'up' (first time: create a password) | 'check' (confirm email)
   if (!supabase) return <a className="ps-btn ps-btn--ink" href="/">Sign in on the main site</a>;
   const field = { border: '1px solid rgba(62,39,35,.25)', borderRadius: 12, padding: '10px 12px', background: '#fff8dc', minHeight: 44, width: '100%', boxSizing: 'border-box', font: 'inherit' };
   const google = async () => {
@@ -88,20 +90,41 @@ function SignIn({ onDone, switching }) {
     setError(''); setBusy('email');
     try {
       if (switching) await supabase.auth.signOut();
-      const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (err) throw err;
-      onDone();
-    } catch (err) { setError(err?.message || 'Couldn’t sign in. Check your email and password.'); }
+      if (mode === 'up') {
+        if (password.length < 8) throw new Error('Use at least 8 characters for your password.');
+        // First time with this email: create the account. The confirmation link verifies the email.
+        const { data: d, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: 'https://www.aynahealth.co/confirmed', data: { account_type: 'brand_studio' } } });
+        if (err) throw err;
+        if (d?.session) onDone(); else setMode('check');
+      } else {
+        const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (err) throw err;
+        onDone();
+      }
+    } catch (err) { setError(err?.message || (mode === 'up' ? 'Couldn’t create your account. Try again.' : 'Couldn’t sign in. Check your email and password.')); }
     setBusy('');
   };
+  if (mode === 'check') {
+    return (
+      <div className="ps-callout" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <b>Check your email</b>
+        <span>We sent a confirmation link to {email.trim()}. Open it, then come back here and sign in with your new password.</span>
+        <button type="button" className="ps-btn" onClick={() => { setMode('in'); setPassword(''); }} style={{ justifyContent: 'center' }}>Back to sign in</button>
+      </div>
+    );
+  }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <button type="button" className="ps-btn ps-btn--ink" onClick={google} disabled={Boolean(busy)} style={{ justifyContent: 'center', width: '100%' }}>{busy === 'google' ? 'Opening Google…' : 'Continue with Google'}</button>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <input type="email" autoComplete="email" required placeholder="you@yourbrand.com" aria-label="Work email" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
-        <input type="password" autoComplete="current-password" required placeholder="Password" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
-        <button type="submit" className="ps-btn" disabled={Boolean(busy)} style={{ justifyContent: 'center', width: '100%' }}>{busy === 'email' ? 'Signing in…' : 'Sign in with email'}</button>
+        <input type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} required minLength={mode === 'up' ? 8 : undefined} placeholder={mode === 'up' ? 'Create a password (8+ characters)' : 'Password'} aria-label={mode === 'up' ? 'Create a password' : 'Password'} value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
+        <button type="submit" className="ps-btn" disabled={Boolean(busy)} style={{ justifyContent: 'center', width: '100%' }}>{busy === 'email' ? (mode === 'up' ? 'Creating account…' : 'Signing in…') : mode === 'up' ? 'Create account' : 'Sign in with email'}</button>
       </form>
+      <p className="ps-small" style={{ margin: 0, textAlign: 'center' }}>
+        {mode === 'up' ? <>Already have a password? <button type="button" className="ps-link" onClick={() => { setMode('in'); setError(''); }}>Sign in</button></> : <>First time here? <button type="button" className="ps-link" onClick={() => { setMode('up'); setError(''); }}>Create a password</button></>}
+      </p>
+      {mode === 'up' ? <p className="ps-small" style={{ margin: 0, textAlign: 'center' }}>Use the email you were invited with. By creating an account you agree to ayna’s <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p> : null}
       {error ? <p className="ps-small" role="alert" style={{ color: '#3e2723', fontWeight: 700 }}>{error}</p> : null}
     </div>
   );
@@ -109,7 +132,7 @@ function SignIn({ onDone, switching }) {
 
 function Gate({ status, denied, onSignedIn }) {
   const copy = {
-    401: ['Sign in to Brand Studio', 'Use the email ayna invited you with.'],
+    401: ['Sign in to Brand Studio', 'Use the email you were invited with.'],
     403: ['No access yet', 'This account isn’t set up for Brand Studio yet. Ask your ayna contact to add this email.'],
     404: ['Not available yet', 'Brand Studio isn’t open on this site yet.'],
     503: ['Data is on its way', 'Your first data refresh isn’t ready yet. Check back soon.'],
@@ -189,7 +212,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const [scope, setScope] = useState(() => { const q = new URLSearchParams(window.location.search); return { product: q.get('product') || '', category: q.get('category') || '' }; });
+  const [scope, setScope] = useState(() => { const q = new URLSearchParams(window.location.search); return { product: q.get('product') || '', category: q.get('category') || '', dates: q.get('dates') || 'all', from: q.get('from') || '', to: q.get('to') || '' }; });
   // Team only: preview exactly what a brand account would be served (the server applies the same rules).
   const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
   const analyze = useCallback((req) => { setAiRequest(req); setAsking(true); track('partner_studio_ask_opened', { kind: 'analyze' }); }, []);
@@ -225,7 +248,13 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const team = data ? data.access !== 'brand' : false;
   const previewing = team && data?.privacy?.view === 'brand';
   // Global filters: one product or one category, applied to every page, export and Ask ayna.
-  const scoped = useMemo(() => (data && bname ? scopeData(data, bname, scope) : null), [data, bname, scope]);
+  const scopedBase = useMemo(() => (data && bname ? scopeData(data, bname, scope) : null), [data, bname, scope]);
+  // Global date filter: every page, chart and export uses the same dates.
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const dateRange = useMemo(() => rangeFor(scope.dates || 'all', todayIso, { from: scope.from, to: scope.to }), [scope.dates, scope.from, scope.to, todayIso]);
+  const dated = useMemo(() => (scopedBase ? applyDates(scopedBase.data, (scope.dates || 'all') === 'all' ? null : dateRange) : null), [scopedBase, dateRange, scope.dates]);
+  const scoped = scopedBase ? { ...scopedBase, data: dated?.data || scopedBase.data } : null;
+  const coverage = dated?.coverage;
   const fdata = scoped?.data || data;
   const intel = useMemo(() => (fdata && bname ? brandIntel(fdata, bname) : null), [fdata, bname]);
   const edits = useSubmissions(bname, fetcher, Boolean(data?.features?.submissions && bname));
@@ -264,7 +293,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
     if (brand) url.searchParams.set('brand', brand);
     url.searchParams.set('view', view);
     if (asBrand) url.searchParams.set('as', 'brand'); else url.searchParams.delete('as');
-    for (const k of ['product', 'category']) { if (scope[k]) url.searchParams.set(k, scope[k]); else url.searchParams.delete(k); }
+    for (const k of ['product', 'category', 'from', 'to']) { if (scope[k] && (k !== 'from' && k !== 'to' || scope.dates === 'custom')) url.searchParams.set(k, scope[k]); else url.searchParams.delete(k); }
+    if (scope.dates && scope.dates !== 'all') url.searchParams.set('dates', scope.dates); else url.searchParams.delete('dates');
     window.history.replaceState(null, '', url);
   }, [brand, view, asBrand, scope]);
   // Each page gets its own browser tab title (WCAG 2.4.2).
@@ -311,12 +341,12 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const watch = readWatch(bname); // re-read after setup closes
 
   let body;
-  if (view === 'overview') body = <OverviewPage onInterest={msgsOn ? interested : undefined} data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
+  if (view === 'overview') body = <OverviewPage coverage={coverage} onInterest={msgsOn ? interested : undefined} data={fdata} intel={intel} go={go} edits={edits} lastMsg={msgsOn ? lastMsg : undefined} team={team && !previewing} openProduct={openProduct} onOpportunity={(o, kind) => track('partner_studio_action_updated', { status: kind || 'clicked', id: o.id })} />;
   else if (view === 'edit' || view === 'recalls') body = <ProductsPage key={`${bname}-${view}`} data={data} b={b} focus={editFocus} fetcher={fetcher} tab={view === 'recalls' ? 'recalls' : 'edit'} onFix={(sku) => setEditing({ sku })} />;
   else if (view === 'evidence') body = <EvidencePage intel={intel} go={go} review={data.claimReview} team={team && !previewing} reviewsOn={Boolean(data.features?.claimReviews)} fetcher={fetcher} onReviewed={() => setReload((n) => n + 1)} />;
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
   else if (view === 'competitors') body = <CompetitorsPage data={fdata} intel={intel} watch={watch} />;
-  else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} edits={edits} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
+  else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} edits={edits} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} range={(scope.dates || 'all') === 'all' ? null : dateRange} dated={(scope.dates || 'all') !== 'all'} />;
   else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} team={team && !previewing} fetcher={fetcher} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} alerts={Boolean(data.features?.alerts)} onNeedName={() => setNameOpen(true)} onSend={() => track('partner_studio_message_sent')} />;
@@ -368,7 +398,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
             <button type="button" className="ps-btn ps-btn--ink" onClick={() => { setAsking(true); track('partner_studio_ask_opened'); }}>Ask ayna</button>
           </div>
         </div>
-        {FILTER_VIEWS.includes(view) ? <FilterBar catalog={data.catalog} brand={bname} scope={scoped?.scope || scope} count={intel.own.length} onChange={(s) => { setScope(s); track('partner_studio_filter_changed', { product: s.product ? 'one' : 'all', category: s.category || 'all' }); }} /> : null}
+        {FILTER_VIEWS.includes(view) ? <FilterBar catalog={data.catalog} brand={bname} scope={{ ...scope, ...(scopedBase?.scope || {}) }} count={intel.own.length} coverage={coverage} today={todayIso} onChange={(s) => { setScope(s); track('partner_studio_filter_changed', { product: s.product ? 'one' : 'all', category: s.category || 'all', dates: s.dates || 'all' }); }} /> : null}
         <div className="ps-page" key={view}>{body}</div>
       </main>
       {needName || nameOpen ? <NameDialog current={me.name} required={needName} team={team && !previewing} onSave={(n) => me.save(n).then((saved) => { track('partner_studio_name_saved'); return saved; })} onClose={() => setNameOpen(false)} /> : null}
@@ -376,7 +406,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.label || TITLE_OF[view]} filtersText="" fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
       <button type="button" className={`ps-ai-fab bs-fab${fab && !asking && !editing && !drawer ? ' is-on' : ''}`} tabIndex={fab ? 0 : -1} aria-hidden={!fab} onClick={() => { setAsking(true); track('partner_studio_ask_opened', { kind: 'float' }); }}>Ask ayna</button>
       {editing ? <EditDrawer data={data} b={b} focus={editing} fetcher={fetcher} onClose={() => setEditing(null)} onAll={() => { const f = editing; setEditing(null); setEditFocus(f); setView('edit'); window.scrollTo?.(0, 0); }} /> : null}
-      {drawer ? <ProductDrawer id={drawer} data={data} brand={bname} go={go} onClose={() => setDrawer('')} onFilter={(id) => setScope({ product: id, category: '' })} /> : null}
+      {drawer ? <ProductDrawer id={drawer} data={data} brand={bname} go={go} onClose={() => setDrawer('')} onFilter={(id) => setScope((sc) => ({ ...sc, product: id, category: '' }))} /> : null}
     </div>
     </ProductCtx.Provider>
     </AnalyzeContext.Provider>
