@@ -6,6 +6,7 @@ import { Tag, Stat, TrendBars, Insight } from './ui.jsx';
 import { STATUS_LABEL } from '../engine/eligibility.js';
 import { positionOf, shortName, LEVEL_LABEL, FACT_KEYS, competitorTakeaways } from '../engine/intel.js';
 import { monthlyTrend, trendInsight } from '../engine/scope.js';
+import { listingQuality, relevantFacts, qualityLabel } from '../engine/listingQuality.js';
 
 const money = (n) => (n == null ? '–' : `$${Number(n).toFixed(n % 1 ? 2 : 0)}`);
 const TONE = { eligible: 'sky', limited: 'pink', not_eligible: 'dark' };
@@ -28,6 +29,7 @@ export function ProductDrawer({ id, data, brand, onClose, go, onFilter }) {
   const m = p.match;
   const trend = monthlyTrend([p]);
   const to = (view, opts) => { onClose(); go(view, opts); };
+  const lq = own ? listingQuality(p, relevantFacts((data.catalog || []).filter((x) => x.category === p.category)).get(p.category)) : null;
   return (
     <>
       <div className="bs-drawer-bg" onMouseDown={onClose} />
@@ -36,7 +38,7 @@ export function ProductDrawer({ id, data, brand, onClose, go, onFilter }) {
           <div><p className="bs-small">{String(p.category).replace(/-/g, ' ')}{own ? '' : ' · competitor'}</p><h2 id="bs-dr-t" tabIndex={-1}>{nm}</h2></div>
           <button type="button" className="bs-btn" onClick={onClose} aria-label="Close product view">Close</button>
         </div>
-        {own && m ? <p><Tag tone={TONE[m.status]}>{STATUS_LABEL[m.status]}</Tag></p> : null}
+        {own && m ? <p className="bs-tagrow"><Tag tone={TONE[m.status]}>{STATUS_LABEL[m.status]}</Tag>{lq ? <span className="bs-small">Listing quality <b>{lq.score}</b> · {qualityLabel(lq.score)}{lq.fixes[0] ? ` · next: ${lq.fixes[0].text.toLowerCase()} (+${lq.fixes[0].gain})` : ''}</span> : null}</p> : null}
         <div className="bs-row3">
           <Stat label="Price" value={money(pos.price)} caption={pos.pricePct == null ? '' : `${Math.abs(pos.pricePct)}% ${pos.pricePct >= 0 ? 'above' : 'below'} median`} />
           <Stat label="Label facts" value={`${pos.facts}/${FACT_KEYS.length}`} caption={pos.peerFactsMax != null ? `Peers: ${pos.peerFactsMin} to ${pos.peerFactsMax}` : ''} />
