@@ -5,7 +5,8 @@
  * invited to the brand can read and post. Nobody sees another brand's thread.
  *
  *   GET  /api/partner-messages?brand=X        the latest 200 messages, oldest first
- *   POST /api/partner-messages { brand, body, topic } post a message (1 to 2000 characters)
+ *   POST /api/partner-messages { brand, body, topic } post a message (1 to 2000 characters);
+ *        needs your name saved first (/api/partner-profile), else 409 name_required
  *        topic: 'question' (general question), 'feedback', 'product_update' or 'other'
  *   PATCH  { brand, id, body, topic? }  edit your own message (marked "edited")
  *   DELETE { brand, id }               delete your own message; the ayna team can delete any message
@@ -22,6 +23,7 @@ import { accessFor, canOpen } from './_partnerStudio/access.js';
 import { rateLimit } from './_rateLimit.js';
 import { messageAlertEmail } from './_partnerStudio/alertEmails.js';
 import { FROM, REPLY_TO } from './_email.js';
+import { nameFor } from './partner-profile.js';
 
 export const messagesOn = () => process.env.PARTNER_STUDIO_ENABLED === '1' && process.env.PARTNER_STUDIO_MESSAGES === '1';
 export const MAX_BODY = 2000;
@@ -61,10 +63,10 @@ export function cleanBody(raw) {
 /** Pure: what the browser receives. The name shown is the part before @; the full email only to the ayna team. */
 export function publicMessage(row, { team, viewer = '' }) {
   const email = String(row.author_email || '');
-  return { id: row.id, side: row.author_side, author: email.split('@')[0], email: team ? email : undefined, topic: TOPICS.includes(row.topic) ? row.topic : 'question', body: row.body, at: row.created_at, edited: row.edited_at || null, mine: Boolean(viewer) && email.toLowerCase() === String(viewer).toLowerCase() };
+  return { id: row.id, side: row.author_side, author: row.author_name || email.split('@')[0], email: team ? email : undefined, topic: TOPICS.includes(row.topic) ? row.topic : 'question', body: row.body, at: row.created_at, edited: row.edited_at || null, mine: Boolean(viewer) && email.toLowerCase() === String(viewer).toLowerCase() };
 }
 
-const COLS = 'id, author_email, author_side, topic, body, created_at, edited_at';
+const COLS = 'id, author_email, author_side, author_name, topic, body, created_at, edited_at';
 
 export default async function handler(req, res) {
   if (!messagesOn()) return res.status(404).json({ error: 'not_found' });
@@ -114,9 +116,12 @@ export default async function handler(req, res) {
   const limit = await rateLimit(`partner-messages:${user.id}`, { max: 30, windowSec: 3600 });
   if (!limit.ok) return res.status(429).json({ error: 'rate_limited' });
   const topic = TOPICS.includes(body.topic) ? body.topic : 'question';
-  const row = { brand, author_email: String(user.email).toLowerCase(), author_side: team ? 'ayna' : 'brand', topic, body: text };
+  // Every message carries the writer's name, asked for at sign-in.
+  const authorName = await nameFor(admin, viewer);
+  if (!authorName) return res.status(409).json({ error: 'name_required' });
+  const row = { brand, author_email: viewer, author_side: team ? 'ayna' : 'brand', author_name: authorName, topic, body: text };
   const { data, error: e } = await admin.from('brand_studio_messages').insert(row).select(COLS);
   if (e) return res.status(502).json({ error: 'save_failed' });
-  await notifyThread({ admin, brand, side: row.author_side, author: row.author_email.split('@')[0], topic, body: text });
+  await notifyThread({ admin, brand, side: row.author_side, author: authorName, topic, body: text });
   return res.status(201).json({ message: publicMessage(data?.[0] || { ...row, created_at: new Date().toISOString() }, { team, viewer }) });
 }
