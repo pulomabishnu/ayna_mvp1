@@ -12,7 +12,7 @@ const counts = (claims) => Object.fromEntries(PART.map(([k]) => [k, claims.filte
 const parts = (claims) => { const c = counts(claims); return PART.map(([key, label]) => ({ key, label, value: c[key] })); };
 const describe = (claims) => {
   const c = counts(claims);
-  return [`${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}`, c.product_study ? `${c.product_study} cite a product study` : null, c.ingredient_study ? `${c.ingredient_study} cite ingredient research` : null, c.none ? `${c.none} cite nothing` : null].filter(Boolean).join(' · ');
+  return [`${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}`, c.product_study ? `${c.product_study} cite a product study` : null, c.ingredient_study ? `${c.ingredient_study} cite ingredient research` : null, c.unnamed_study ? `${c.unnamed_study} name an unshown source` : null, c.none ? `${c.none} cite nothing` : null].filter(Boolean).join(' · ');
 };
 
 export function EvidencePage({ intel, go }) {
