@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
 import { useSort } from './useSort.jsx';
+import { SearchReport } from './searchReport.jsx';
 import { DEF } from '../engine/definitions.js';
 import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
 import { PRESETS, rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE, isIsoDate } from '../engine/period.js';
@@ -33,7 +34,7 @@ function usePerf(fetcher, brand, range, on, ids = '') {
 
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };
 
-export function PerformancePage({ intel, fetcher, liveOn, onRange }) {
+export function PerformancePage({ data, intel, fetcher, liveOn, onRange }) {
   const [preset, setPreset] = useState('90d');
   const [custom, setCustom] = useState({ from: '', to: '' });
   const [compare, setCompare] = useState(false);
@@ -117,6 +118,7 @@ export function PerformancePage({ intel, fetcher, liveOn, onRange }) {
           <p className="bs-small">How it is calculated: shoppers who saw one of your products on a recommendation shelf, divided by shoppers who saw any recommendation in the same categories. It describes presence, not sales.</p>
         </Card>
       </div>
+      <SearchReport searches={data.searches} own={own} brand={brand} />
       <Note>Shopper counts exclude ayna team accounts and detected bots. A rate or comparison needs at least {MIN_FOR_RATE} shoppers behind it. Activity is never split by health need or condition. A click to a store is not a purchase.</Note>
     </div>
   );
