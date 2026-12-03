@@ -590,3 +590,5 @@
 .ps .ps-ed-phadd span { font-size: 22px; line-height: 1; }
 .ps .ps-ed-phadd small { font-size: 12px; }
 .ps .ps-ed-phbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.bs .bs-fixgo { margin-top: 10px; }
+.bs .bs-btn.is-sm { padding: 6px 12px; font-size: 13px; min-height: 0; }
