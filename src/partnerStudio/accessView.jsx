@@ -1,6 +1,6 @@
 /* Brand access: the ayna team invites brand people to Partner Studio and removes
    access. Team only; the server (api/partner-members.js) checks it again.
-   Sends no email: after inviting, the team copies a ready message and sends it themselves. */
+   Invites are emailed when BRAND_STUDIO_INVITES is on; otherwise the team copies a ready message. */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Empty } from './ui.jsx';
 import { Panel } from './charts.jsx';
@@ -13,6 +13,8 @@ const ERR = {
   unknown_brand: 'Pick a brand from the list.',
   already_has_access: 'That email already has access to this brand.',
   seat_limit: 'This brand already has 3 people, the most the plan includes. Remove someone to add a new person.',
+  rate_limited: 'That invite was sent 3 times today. Try again tomorrow.',
+  send_failed: 'The email didn’t send. Copy the invite and send it yourself.',
 };
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
@@ -24,11 +26,12 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
   const [done, setDone] = useState(null);
   const [copied, setCopied] = useState('');
   const [q, setQ] = useState('');
+  const [emailOn, setEmailOn] = useState(false);
   const link = typeof window !== 'undefined' ? `${window.location.origin}/partner-studio.html` : '/partner-studio.html';
   const auth = () => { const t = accessTokenFromBrowser(); return t ? { Authorization: `Bearer ${t}` } : {}; };
   const load = useCallback(() => {
     fetcher('/api/partner-members', { headers: auth() })
-      .then(async (res) => { if (!res.ok) throw new Error(String(res.status)); const j = await res.json(); setRows(j.members || []); setError(''); })
+      .then(async (res) => { if (!res.ok) throw new Error(String(res.status)); const j = await res.json(); setRows(j.members || []); setEmailOn(Boolean(j.emailOn)); setError(''); })
       .catch(() => setError('Couldn’t load who has access. Try again in a minute.'));
   }, [fetcher]);
   useEffect(() => { load(); }, [load]);
@@ -41,7 +44,7 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
       const res = await fetcher('/api/partner-members', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify(form) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(ERR[j.error] || 'Couldn’t give access. Try again.'); return; }
-      setDone({ email: form.email.trim().toLowerCase(), brand: form.brand });
+      setDone({ email: form.email.trim().toLowerCase(), brand: form.brand, emailed: Boolean(j.emailed) });
       setForm((f) => ({ ...f, email: '' }));
       load();
     } catch { setError('Couldn’t give access. Try again.'); } finally { setBusy(false); }
@@ -54,6 +57,14 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
       setRows((cur) => cur.filter((x) => x.id !== r.id));
     } catch { setError('Couldn’t remove access. Try again.'); }
   };
+  const resend = async (r) => {
+    try {
+      const res = await fetcher('/api/partner-members', { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ id: r.id, action: 'resend' }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(ERR[j.error] || 'Couldn’t resend. Try again.'); return; }
+      setCopied(`sent-${r.id}`); setTimeout(() => setCopied(''), 2500); load();
+    } catch { setError('Couldn’t resend. Try again.'); }
+  };
   const copy = async (key, text) => {
     try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(''), 2000); } catch { setError('Couldn’t copy. Select the text and copy it instead.'); }
   };
@@ -61,7 +72,7 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
 
   return (
     <div className="ps-bento">
-      <Panel className="b-12" id="acc-invite" analyze={false} title="Invite a brand" info="Gives one email access to one brand. They sign in with that email and see that brand only. Nothing is emailed automatically.">
+      <Panel className="b-12" id="acc-invite" analyze={false} title="Invite a brand" info="Gives one email access to one brand and emails them an invite (when invite emails are on). They sign in with that email and see that brand only. Owners can invite up to 3 people from Account & billing.">
         <form className="ps-acc-form" onSubmit={invite}>
           <label className="ps-field-label">Their email
             <input className="ps-input" type="email" required autoComplete="off" placeholder="name@brand.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -83,9 +94,13 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
         {error ? <p className="ps-small ps-acc-err" role="alert">{error}</p> : null}
         {done ? (
           <div className="ps-acc-done" role="status">
-            <p><b>{done.email}</b> can now open <b>{done.brand}</b>. Send them this message:</p>
-            <pre className="ps-acc-msg">{inviteText(done.brand, done.email, link)}</pre>
-            <button type="button" className="ps-btn ps-btn--sm" onClick={() => copy('done', inviteText(done.brand, done.email, link))}>{copied === 'done' ? 'Copied' : 'Copy message'}</button>
+            {done.emailed ? <p>Invite emailed to <b>{done.email}</b> for <b>{done.brand}</b>.</p> : (
+              <>
+                <p><b>{done.email}</b> can now open <b>{done.brand}</b>. Send them this message:</p>
+                <pre className="ps-acc-msg">{inviteText(done.brand, done.email, link)}</pre>
+                <button type="button" className="ps-btn ps-btn--sm" onClick={() => copy('done', inviteText(done.brand, done.email, link))}>{copied === 'done' ? 'Copied' : 'Copy message'}</button>
+              </>
+            )}
           </div>
         ) : null}
       </Panel>
@@ -94,7 +109,7 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
         {shown.length ? (
           <div className="ps-tablewrap">
             <table className="ps-table">
-              <thead><tr><th scope="col">Email</th><th scope="col">Brand</th><th scope="col">Role</th><th scope="col">Added</th><th scope="col"><span className="ps-sr">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">Email</th><th scope="col">Brand</th><th scope="col">Role</th><th scope="col">Added</th><th scope="col">Status</th><th scope="col"><span className="ps-sr">Actions</span></th></tr></thead>
               <tbody>
                 {shown.map((r) => (
                   <tr key={r.id}>
@@ -102,7 +117,9 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
                     <td>{r.brand}</td>
                     <td>{r.role === 'owner' ? 'Owner' : 'Member'}</td>
                     <td>{day(r.created_at)}{r.invited_by ? <small className="ps-muted"> · by {r.invited_by.split('@')[0]}</small> : null}</td>
+                    <td>{r.joined_at ? `Joined ${day(r.joined_at)}` : `Invite pending${r.last_invited_at ? ` · emailed ${day(r.last_invited_at)}` : ''}`}</td>
                     <td className="ps-acc-actions">
+                      {!r.joined_at && emailOn ? <button type="button" className="ps-link" onClick={() => resend(r)}>{copied === `sent-${r.id}` ? 'Sent' : 'Resend invite'}</button> : null}
                       <button type="button" className="ps-link" onClick={() => copy(r.id, inviteText(r.brand, r.email, link))}>{copied === r.id ? 'Copied' : 'Copy invite'}</button>
                       <button type="button" className="ps-link" onClick={() => remove(r)}>Remove</button>
                     </td>
