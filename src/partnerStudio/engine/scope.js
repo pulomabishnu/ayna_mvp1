@@ -41,7 +41,11 @@ export function monthlyTrend(own) {
     r.seen += v.seen || 0; r.opened += v.opened || 0; r.store += v.buy || 0;
     out[m] = r;
   }
-  return MONTH_ORDER.filter((m) => out[m]).map((m) => ({ key: m, label: MONTH_LABEL[m] || m, ...out[m] }));
+  // Months with no activity still show (as zero) between the first and last month that has any, so a gap reads as a gap.
+  const have = MONTH_ORDER.filter((m) => out[m]);
+  if (!have.length) return [];
+  const span = MONTH_ORDER.slice(MONTH_ORDER.indexOf(have[0]), MONTH_ORDER.indexOf(have[have.length - 1]) + 1);
+  return span.map((m) => ({ key: m, label: MONTH_LABEL[m] || m, ...(out[m] || { seen: 0, opened: 0, store: 0 }) }));
 }
 
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
