@@ -102,7 +102,7 @@ export function eligibilityAudit(productOrProfile) {
       code: 'fragrance_vulvar', severity: own.length ? 'blocker' : 'high', field: 'fragrance',
       title: own.length ? `Hidden from shoppers with ${own.map((n) => n.label.toLowerCase()).join(' or ')}` : 'Hidden from shoppers with vulvar symptoms',
       effect: `ayna lists this as containing fragrance. Fragrance is a common cause of vulvar irritation (ACOG), so ayna never shows fragranced intimate products to shoppers who report irritation, dryness, odor, discharge, yeast, BV or pain with sex${own.length ? ', which includes the needs this product is marketed for' : ''}.`,
-      fix: 'If the product has no added fragrance, confirm that on the listing (essential oils are listed separately). If it does, a fragrance-free version would reach these shoppers.',
+      fix: 'If the product has no added scent at all, natural or synthetic, send the full ingredient list and ayna will review it. Otherwise, a fragrance-free version would reach these shoppers.',
       source: 'https://www.acog.org/womens-health/faqs/vulvovaginal-health',
     });
   }
