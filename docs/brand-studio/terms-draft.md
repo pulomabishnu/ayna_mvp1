@@ -11,6 +11,7 @@ Brand Studio provides business information only. It is not legal, regulatory, me
 ## 2. Subscription and payment
 
 - Price: $39 per month, billed monthly in advance through Stripe. There is no free trial.
+- The plan includes up to 3 people per brand and 50 Ask ayna questions per brand per calendar month.
 - The subscription renews each month until canceled. The brand can cancel at any time in Account & billing; access continues to the end of the paid period. Fees already paid are not refunded except where required by law. [Counsel: confirm refund and auto-renewal disclosure requirements by state.]
 - ayna may change the price with at least 30 days' notice before the next renewal.
 - Commission on attributable sales: not active. If ayna and the brand later agree to a commission, the rate, attribution method and payment terms will be set out in a separate written agreement. No commission is charged without one.
