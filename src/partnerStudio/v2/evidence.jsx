@@ -39,7 +39,7 @@ export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetch
   if (!mine.length) {
     return (
       <div className="bs-page">
-        <PageHead title="Evidence & claims" sub="What your product pages claim, and what each page cites behind the claim." />
+        <PageHead title="Evidence & claims" sub="What your product pages claim and what they cite." />
         <EmptyState title="Your product pages are in the research queue">ayna reads each product page, quotes every health or benefit claim and records what the page cites. You will see it here as a draft, then reviewed. <button type="button" className="bs-link" onClick={() => go('edit')}>Send your product pages</button></EmptyState>
       </div>
     );
@@ -50,12 +50,12 @@ export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetch
 
   return (
     <div className="bs-page">
-      <PageHead title="Evidence & claims" sub="What your product pages claim, and what each page cites behind the claim. This describes documentation. It never says whether a product works." />
+      <PageHead title="Evidence & claims" sub="What your product pages claim and what they cite. It never says whether a product works." />
       <p className={`bs-banner is-${reviewed ? 'ok' : 'draft'}`}><Tag tone={reviewed ? 'sky' : 'butter'}>{reviewed ? 'Reviewed' : 'Draft'}</Tag>{reviewed ? `Reviewed by the ayna team${review.at ? ` on ${niceDate(review.at)}` : ''}.${review.note ? ` ${review.note}` : ''}` : `Researched from your ${mine.length === 1 ? 'product page' : `${mine.length} product pages`} on ${meta?.checked ? niceDate(meta.checked) : 'recently'}. Not yet reviewed by the ayna team. Send a correction on any claim.`}</p>
 
       {team && reviewsOn ? <ReviewBar brand={brand} reviewed={reviewed} review={review} fetcher={fetcher} onDone={onReviewed} /> : null}
 
-      <Card title="How much each page documents" right={<span className="bs-muted">None, Limited, Fair, Robust</span>}>
+      <Card id="sec-documents" title="How much each page documents" right={<span className="bs-muted">None, Limited, Fair, Robust</span>}>
         <ul className="bs-levels">
           {mine.map((p) => { const d = documentationLevel(p.claims); return (
             <li key={p.sku}>
