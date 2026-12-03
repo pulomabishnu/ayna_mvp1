@@ -30,6 +30,7 @@ import { ADMIN_DOMAIN } from './_admin.js';
 import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 import { TRAFFIC } from './_partnerStudio/traffic.js';
+import { searchesFor } from './_partnerStudio/searches.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
 import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
@@ -177,6 +178,8 @@ export default async function handler(req, res) {
     discoveryRange: { from: DISC_FROM, to: DISC_TO },
     // Platform-wide ayna traffic (no brand split, no people), shown on the Overview.
     traffic: TRAFFIC,
+    // Search topics (fixed buckets, never typed text) and searches that matched this brand's own products.
+    searches: searchesFor((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id)),
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
