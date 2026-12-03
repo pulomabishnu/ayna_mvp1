@@ -2,8 +2,8 @@
    Built from published listing facts and claim research. Never calls a competitor worse.
    Figma: Brand Studio v2 / Competitors. */
 import React, { useState } from 'react';
-import { PageHead, Card, Stat, Tag, Note, EmptyState, ProductLink, Insight, InfoTip } from './ui.jsx';
-import { categoryStanding, standingInsight, peerBenchmark, PEER_MIN_BRANDS } from '../engine/benchmarks.js';
+import { PageHead, Card, Stat, Tag, Note, EmptyState, ProductLink, Insight, InfoTip, PriceLadder } from './ui.jsx';
+import { categoryStanding, standingInsight, peerBenchmark, PEER_MIN_BRANDS, priceLadder, ladderInsight } from '../engine/benchmarks.js';
 import { DEF, SMALL } from '../engine/definitions.js';
 import { positionOf, factCount, shortName, LEVEL_LABEL, FACT_KEYS, competitorTakeaways } from '../engine/intel.js';
 
@@ -22,6 +22,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
   const tk = competitorTakeaways(product, pos, brand);
   const standing = categoryStanding(data.catalog || [], brand);
   const bench = peerBenchmark(data.catalog || [], brand);
+  const ladder = priceLadder(data.catalog || [], brand, product.category);
 
   return (
     <div className="bs-page">
@@ -74,6 +75,12 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
         <Stat def={`Label facts ayna has confirmed for this product (fragrance, latex, parabens and the rest), out of ${FACT_KEYS.length}. Shoppers with an allergy or preference only see products whose facts are confirmed.`} label="Label facts confirmed" value={`${pos.facts} of ${FACT_KEYS.length}`} caption={pos.peers.length ? (pos.factsRank === 1 ? `Tied for most among the ${pos.peers.length} closest products.` : `Ranks ${pos.factsRank} of ${pos.peers.length + 1}. The closest products confirm ${pos.peerFactsMin} to ${pos.peerFactsMax}.`) : 'No similar products to compare yet.'} />
         <Stat label="Where it sells" value={`${pos.stores} ${pos.stores === 1 ? 'store' : 'stores'}`} caption={pos.peerStoresMax != null ? `Similar products sell in up to ${pos.peerStoresMax}.` : ''} />
       </div>
+      {ladder ? (
+        <Card title={`Prices in ${String(product.category).replace(/-/g, ' ')}`} sub={`All ${ladder.items.length} priced products on ayna in this category. Hover a dot for the brand and price.`}>
+          <PriceLadder ladder={ladder} focusId={product.id} name={(x) => shortName(x.name, brand)} />
+          <Insight>{ladderInsight(ladder, (x) => shortName(x.name, brand))}</Insight>
+        </Card>
+      ) : null}
       <Card className="bs-tablecard">
         <div className="bs-scroll">
           <table className="bs-table">
