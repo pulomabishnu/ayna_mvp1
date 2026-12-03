@@ -305,7 +305,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'recalls') body = <Recalls b={b} fetcher={fetcher} />;
   else if (view === 'needs') body = <Needs data={data} b={b} go={go} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} />;
-  else if (view === 'inbox' && team && data.features?.submissions) body = <div className="ps-bento"><Inbox fetcher={fetcher} brand={b.name} /></div>;
+  else if (view === 'inbox' && team && data.features?.submissions) body = <div className="ps-bento"><Inbox fetcher={fetcher} catalog={data.catalog} go={go} /></div>;
   else if (view === 'market') body = <Market data={fdata} b={b} go={go} />;
   else if (view === 'actions') body = <Actions b={b} actionState={actionState} setAction={setAction} go={go} features={data.features} fetcher={fetcher} />;
   else if (view === 'evidence') body = <Evidence data={data} b={b} openSource={openSource} />;
