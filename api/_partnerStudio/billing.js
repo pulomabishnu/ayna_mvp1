@@ -18,6 +18,10 @@ import Stripe from 'stripe';
 import { getServiceClient } from '../_usageLimit.js';
 
 export const PRICE_USD = 39;
+/** People per brand account on the $39 plan (the ayna team never counts). */
+export const SEAT_LIMIT = 3;
+/** Ask ayna questions per brand per calendar month, shared by its people. */
+export const ASK_MONTHLY_LIMIT = 50;
 export const billingEnforced = () => process.env.BRAND_STUDIO_BILLING_ENFORCED === '1';
 const key = () => String(process.env.BRAND_STUDIO_STRIPE_SECRET_KEY || '').trim();
 export const isTestKey = (k = key()) => k.startsWith('sk_test_') || k.startsWith('rk_test_');
