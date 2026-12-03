@@ -31,7 +31,20 @@ export function Card({ title, sub, right, children, className = '', tone, as = '
 }
 
 /** A headline number. With onClick it becomes a button that opens the page or detail behind it. */
-export function Stat({ label, value, caption, tone, onClick, cta }) {
+/** The (i) next to a number: what it counts, out of what, and over which dates (team sync, Nov 29). */
+export function InfoTip({ label, children }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  if (!children) return null;
+  return (
+    <span className="bs-tip">
+      <button type="button" className="bs-tip-b" aria-expanded={open} aria-controls={id} aria-label={`What ${label || 'this'} means`} onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>i</button>
+      {open ? <span className="bs-tip-p" id={id} role="note">{children}</span> : null}
+    </span>
+  );
+}
+
+export function Stat({ label, value, caption, tone, onClick, cta, def }) {
   const inner = (
     <>
       <span className="bs-stat-l">{label}</span>
@@ -40,8 +53,43 @@ export function Stat({ label, value, caption, tone, onClick, cta }) {
       {onClick ? <span className="bs-stat-go">{cta || 'See details'} <span aria-hidden="true">→</span></span> : null}
     </>
   );
-  if (onClick) return <button type="button" className={`bs-stat is-link${tone ? ` is-${tone}` : ''}`} onClick={onClick}>{inner}</button>;
-  return <div className={`bs-stat${tone ? ` is-${tone}` : ''}`}>{inner}</div>;
+  const box = onClick
+    ? <button type="button" className={`bs-stat is-link${tone ? ` is-${tone}` : ''}`} onClick={onClick}>{inner}</button>
+    : <div className={`bs-stat${tone ? ` is-${tone}` : ''}`}>{inner}</div>;
+  if (!def) return box;
+  return <div className="bs-statwrap">{box}<InfoTip label={label}>{def}</InfoTip></div>;
+}
+
+/** Saw → opened → full page → store, as bars with the share that went on at each step (Amazon Search Catalog Performance). */
+export function Journey({ steps, label = 'Shopper journey' }) {
+  const max = Math.max(1, ...steps.map((s) => s.n));
+  return (
+    <ol className="bs-journey" aria-label={label}>
+      {steps.map((s) => (
+        <li key={s.key}>
+          <span className="bs-journey-l">{s.label}{s.note ? <small> · {s.note}</small> : null}</span>
+          <span className="bs-journey-bar" aria-hidden="true"><i style={{ width: `${Math.max((s.n / max) * 100, s.n ? 2 : 0)}%` }} /></span>
+          <b className="bs-journey-n">{s.n}</b>
+          <span className="bs-journey-r">{s.rate != null ? `${Math.round(s.rate)}% of “${s.from.toLowerCase()}”` : s.small ? 'Rate at 30+ people' : ''}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Shopify-style insight stream: a few plain signals, each one opening where it came from. */
+export function InsightStrip({ items, onOpen }) {
+  if (!items?.length) return null;
+  return (
+    <ul className="bs-istrip" aria-label="Insights">
+      {items.map((it) => (
+        <li key={it.id} className={`is-${it.tone}`}>
+          <span>{it.text}</span>
+          {it.action ? <button type="button" className="bs-link" onClick={() => onOpen?.(it)}>{it.action.label || 'See why'}</button> : null}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** A product name anyone can click to open its full view (matching, evidence, competitors, activity). */
