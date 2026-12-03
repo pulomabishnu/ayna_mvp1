@@ -27,7 +27,7 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
   const [copied, setCopied] = useState('');
   const [q, setQ] = useState('');
   const [emailOn, setEmailOn] = useState(false);
-  const link = typeof window !== 'undefined' ? `${window.location.origin}/partner-studio.html` : '/partner-studio.html';
+  const link = typeof window !== 'undefined' ? `${window.location.origin}/brand-studio` : '/brand-studio';
   const auth = () => { const t = accessTokenFromBrowser(); return t ? { Authorization: `Bearer ${t}` } : {}; };
   const load = useCallback(() => {
     fetcher('/api/partner-members', { headers: auth() })
