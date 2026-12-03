@@ -106,7 +106,8 @@ export function Insight({ children }) {
 }
 
 /** Bars per period for up to three measures, drawn in SVG with a text alternative. */
-export function TrendBars({ points, series, label }) {
+export function TrendBars({ points, series, label, notes = [] }) {
+  const noted = new Map(notes.map((n, i) => [n.label, i + 1]));
   const max = Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key] || 0)));
   const W = 640; const H = 180; const pad = 28; const gw = (W - pad) / Math.max(points.length, 1); const bw = Math.min(26, (gw - 16) / series.length);
   return (
@@ -117,10 +118,12 @@ export function TrendBars({ points, series, label }) {
           <g key={p.label} transform={`translate(${pad + i * gw + (gw - bw * series.length - 4 * (series.length - 1)) / 2},0)`}>
             {series.map((s, j) => { const h = ((p[s.key] || 0) / max) * (H - 10); return <rect key={s.key} x={j * (bw + 4)} y={H - h} width={bw} height={Math.max(h, (p[s.key] || 0) ? 2 : 0)} rx="4" className={`bs-bar is-${s.tone}`}><title>{`${p.label}: ${s.label} ${p[s.key] || 0}`}</title></rect>; })}
             <text x={(bw * series.length + 4 * (series.length - 1)) / 2} y={H + 20} className="bs-axis" textAnchor="middle">{p.label}</text>
+            {noted.has(p.label) ? <g className="bs-note"><circle cx={(bw * series.length + 4 * (series.length - 1)) / 2} cy={8} r={8} /><text x={(bw * series.length + 4 * (series.length - 1)) / 2} y={12} textAnchor="middle">{noted.get(p.label)}</text></g> : null}
           </g>
         ))}
       </svg>
       <figcaption className="bs-legend">{series.map((s) => <span key={s.key}><i className={`bs-key is-${s.tone}`} aria-hidden="true" />{s.label}</span>)}</figcaption>
+      {notes.length ? <ol className="bs-notes" aria-label="What you changed">{notes.map((n, i) => <li key={n.label}><b>{i + 1}</b>{n.label}: {n.text}</li>)}</ol> : null}
     </figure>
   );
 }
