@@ -10,8 +10,9 @@ const CONFIRMED = '2026-10-01T00:00:00Z';
 const USERS = {
   'tok-admin': { id: 'a1', email: 'admin@aynahealth.co', email_confirmed_at: CONFIRMED },
   'tok-member': { id: 'm1', email: 'member@example.com', email_confirmed_at: CONFIRMED },
+  'tok-owner': { id: 'o1', email: 'owner@lava.com', email_confirmed_at: CONFIRMED },
 };
-const ROWS = [{ id: 'r1', email: 'member@example.com', brand: 'Demo Brand', role: 'member', revoked_at: null }];
+const ROWS = [{ id: 'r1', email: 'member@example.com', brand: 'Demo Brand', role: 'member', revoked_at: null }, { id: 'o1', email: 'owner@lava.com', brand: 'Lava', role: 'owner', revoked_at: null }];
 const inserted = [];
 const updated = [];
 vi.mock('@supabase/supabase-js', () => ({
@@ -102,6 +103,30 @@ describe('3-person plan limit', () => {
       expect(inserted).toEqual([]);
       const ok = await call('POST', { body: { email: 'd@example.com', brand: 'Lava', role: 'member' } });
       expect(ok.statusCode).toBe(201);
-    } finally { ROWS.splice(1); }
+    } finally { ROWS.splice(2); }
+  });
+});
+
+describe('brand owners manage their own team', () => {
+  it('an owner sees their brand, invites a member (never an owner) and cannot touch other brands', async () => {
+    const list = await call('GET', { token: 'tok-owner', query: { brand: 'Lava' } });
+    expect(list.statusCode).toBe(200);
+    expect(list.body.canManage).toBe(true);
+    expect(list.body.limit).toBe(3);
+    expect((await call('GET', { token: 'tok-owner', query: { brand: 'Demo Brand' } })).statusCode).toBe(403);
+    const ok = await call('POST', { token: 'tok-owner', body: { email: 'teammate@lava.com', brand: 'Lava', role: 'owner' } });
+    expect(ok.statusCode).toBe(201);
+    expect(inserted[0]).toMatchObject({ email: 'teammate@lava.com', brand: 'Lava', role: 'member', invited_by: 'owner@lava.com' });
+    expect(ok.body.emailed).toBe(false);
+    expect((await call('POST', { token: 'tok-owner', body: { email: 'x@demo.com', brand: 'Demo Brand' } })).statusCode).toBe(403);
+  });
+  it('an owner cannot remove themselves, and resending waits for invite emails to be switched on', async () => {
+    expect((await call('PATCH', { token: 'tok-owner', body: { id: 'o1' } })).body.error).toBe('self');
+    expect((await call('PATCH', { token: 'tok-owner', body: { id: 'o1', action: 'resend' } })).body.error).toBe('sending_off');
+  });
+  it('a member can see the list but not invite', async () => {
+    const list = await call('GET', { token: 'tok-member', query: { brand: 'Demo Brand' } });
+    expect(list.statusCode).toBe(200);
+    expect(list.body.canManage).toBe(false);
   });
 });
