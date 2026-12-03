@@ -45,7 +45,7 @@ export function AccountPage({ brand, fetcher, team, onBilling }) {
 
   return (
     <div className="bs-page">
-      <PageHead title="Account & billing" sub="Your Brand Studio plan, payments and the people on your account." />
+      <PageHead title="Account & billing" sub="Your plan, payments and team." />
       {back ? <p className="bs-banner is-ok" role="status">Thanks. Stripe confirms your payment in a few seconds; refresh if the plan still says not started.</p> : null}
       <div className="bs-split">
         <Card className="bs-plan" tone="hero">
@@ -72,7 +72,7 @@ export function AccountPage({ brand, fetcher, team, onBilling }) {
         ) : <p className="bs-muted">{s?.payments === null ? 'Payment history could not be loaded from Stripe just now.' : 'No payments yet. Receipts and invoices appear here, each with a PDF from Stripe.'}</p>}
       </Card>
       <Card title="People on this account" right={<Tag tone="neutral">Up to 3</Tag>}><p className="bs-muted">Your plan includes up to 3 people. The ayna team invites each person by email; to add or swap a teammate, ask your ayna contact.</p></Card>
-      <Note>Brand Studio gives business information, not legal, regulatory or medical advice. See the Brand Studio terms and data use statement your ayna contact shared with you.</Note>
+      <Note>Business information only, not legal, regulatory or medical advice.</Note>
     </div>
   );
 }
