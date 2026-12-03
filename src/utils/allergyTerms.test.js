@@ -21,14 +21,16 @@ describe('typed allergy words', () => {
     expect(unrecognizedAllergyTerms(intake)).toEqual(['chamomile']);
     expect(unrecognizedAllergyTerms({ allergyStatus: 'No', allergyItems: ['Chamomile'] })).toEqual([]);
   });
-  it('sends each word once per device, and only when switched on', async () => {
+  it('sends each word once per device, only when switched on, and never after Keep off or GPC', async () => {
     const fetcher = vi.fn(async () => ({ ok: true }));
     const intake = { allergyStatus: 'Yes', allergyItems: ['Chamomile', 'Beeswax'] };
     expect(reportAllergyTerms(intake, { fetcher, enabled: false })).toBeNull();
     window.localStorage.clear();
-    await reportAllergyTerms(intake, { fetcher, enabled: true });
+    expect(reportAllergyTerms(intake, { fetcher, enabled: true, blocked: () => true })).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+    await reportAllergyTerms(intake, { fetcher, enabled: true, blocked: () => false });
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ terms: ['chamomile', 'beeswax'], medications: [] });
-    expect(reportAllergyTerms(intake, { fetcher, enabled: true })).toBeNull();
+    expect(reportAllergyTerms(intake, { fetcher, enabled: true, blocked: () => false })).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it('a word the team mapped is matched for future shoppers', () => {
