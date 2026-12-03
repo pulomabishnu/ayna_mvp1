@@ -35,7 +35,7 @@ export function journey(tot, { seenSince = null } = {}) {
 /** The biggest drop in the journey, as one sentence, or null. */
 export function journeyInsight(steps) {
   const rated = (steps || []).filter((s) => s.rate != null && s.key !== 'detail');
-  if (!rated.length) return steps?.[1]?.n ? `${steps[1].n} ${steps[1].n === 1 ? 'person' : 'people'} opened your products. Step rates appear once a step has 30 people.` : null;
+  if (!rated.length) return steps?.[1]?.n ? `${steps[1].n} ${steps[1].n === 1 ? 'person' : 'people'} opened your products. Rates show at 30 people.` : null;
   const worst = [...rated].sort((a, b) => a.rate - b.rate)[0];
   return `The biggest drop is from "${worst.from.toLowerCase()}" to "${worst.label.toLowerCase()}": ${Math.round(worst.rate)}% go on.`;
 }
@@ -101,10 +101,10 @@ export function overviewInsights({ intel, catalog, brand }) {
   if (trend.length >= 3) {
     const v = trend.map((p) => p.opened);
     const last = v.slice(-3);
-    if (last[0] < last[1] && last[1] < last[2]) out.push({ id: 'streak', tone: 'sky', text: `Product views rose 3 months in a row (${last.join(', ')}).`, action: { view: 'performance' } });
+    if (last[0] < last[1] && last[1] < last[2]) out.push({ id: 'streak', tone: 'sky', text: `Product views rose 3 months in a row (${last.join(', ')}).`, action: { view: 'performance', section: 'trend' } });
   }
   const st = categoryStanding(catalog, brand)[0];
-  if (st?.rank) out.push({ id: 'rank', tone: 'sky', text: `#${st.rank} of ${st.activeBrands} brands in ${st.label.toLowerCase()} by product views.`, action: { view: 'competitors' } });
+  if (st?.rank) out.push({ id: 'rank', tone: 'sky', text: `#${st.rank} of ${st.activeBrands} brands in ${st.label.toLowerCase()} by product views.`, action: { view: 'competitors', section: 'share' } });
   const lead = own.map((p) => ({ p, n: engagementOf(p).opened })).sort((a, b) => b.n - a.n);
   const total = lead.reduce((n, x) => n + x.n, 0);
   if (lead.length > 1 && total && lead[0].n / total >= 0.5) out.push({ id: 'lead', tone: 'butter', text: `One product brings ${Math.round((lead[0].n / total) * 100)}% of your product views.`, action: { product: lead[0].p.id } });
