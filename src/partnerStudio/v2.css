@@ -455,3 +455,12 @@
 .bs .bs-lq small { color: var(--bs-ink-2); font-weight: 600; }
 .bs .bs-fixd { display: block; margin-top: 2px; color: var(--bs-ink-2); font-size: 12px; }
 .bs .bs-tagrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; }
+.bs .bs-note circle { fill: var(--bs-pink); }
+.bs .bs-note text { font: 700 10px var(--bs-ui); fill: var(--bs-ink); }
+.bs .bs-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--bs-ink-2); }
+.bs .bs-notes b { display: inline-flex; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; align-items: center; justify-content: center; background: var(--bs-pink); color: var(--bs-ink); font-size: 11px; }
+.bs .bs-goal { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.bs .bs-goal p { margin: 0; white-space: nowrap; }
+.bs .bs-goal-bar { height: 14px; border-radius: 7px; background: var(--bs-track); overflow: hidden; }
+.bs .bs-goal-bar i { display: block; height: 100%; background: var(--bs-ink); border-radius: 7px; }
+@media (max-width: 900px) { .bs .bs-goal { grid-template-columns: 1fr; } .bs .bs-goal p { white-space: normal; } }
