@@ -27,6 +27,7 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
   const [copied, setCopied] = useState('');
   const [q, setQ] = useState('');
   const [emailOn, setEmailOn] = useState(false);
+  const [apps, setApps] = useState(null);
   const link = typeof window !== 'undefined' ? `${window.location.origin}/brand-studio` : '/brand-studio';
   const auth = () => { const t = accessTokenFromBrowser(); return t ? { Authorization: `Bearer ${t}` } : {}; };
   const load = useCallback(() => {
@@ -35,6 +36,28 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
       .catch(() => setError('Couldn’t load who has access. Try again in a minute.'));
   }, [fetcher]);
   useEffect(() => { load(); }, [load]);
+  // Applications from /brand-studio/apply.
+  const loadApps = useCallback(() => {
+    fetcher('/api/brand-applications', { headers: auth() })
+      .then(async (res) => { if (!res.ok) throw new Error(String(res.status)); const j = await res.json(); setApps(j.applications || []); })
+      .catch(() => setApps([]));
+  }, [fetcher]);
+  useEffect(() => { loadApps(); }, [loadApps]);
+  const appCall = async (method, payload) => {
+    const res = await fetcher('/api/brand-applications', { method, headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error(String(res.status));
+  };
+  const inviteFromApp = (a) => {
+    const match = names.find((n) => n.toLowerCase() === String(a.brand).toLowerCase()) || '';
+    setForm({ email: a.email, brand: match, role: 'owner' });
+    setError(match ? '' : `${a.brand} isn’t a brand on ayna yet. Add its products to the catalog first, then pick it here.`);
+    document.getElementById('acc-invite')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+  const setAppStatus = async (a, status) => { try { await appCall('PATCH', { id: a.id, status }); setApps((cur) => cur.map((x) => (x.id === a.id ? { ...x, status } : x))); } catch { setError('Couldn’t update the application. Try again.'); } };
+  const deleteApp = async (a) => {
+    if (!window.confirm(`Delete the application from ${a.brand}? It disappears from this list.`)) return;
+    try { await appCall('DELETE', { id: a.id }); setApps((cur) => cur.filter((x) => x.id !== a.id)); } catch { setError('Couldn’t delete the application. Try again.'); }
+  };
   const names = useMemo(() => [...new Set(brands.map((b) => b.name))].sort((a, b) => a.localeCompare(b)), [brands]);
 
   const invite = async (e) => {
@@ -45,6 +68,8 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(ERR[j.error] || 'Couldn’t give access. Try again.'); return; }
       setDone({ email: form.email.trim().toLowerCase(), brand: form.brand, emailed: Boolean(j.emailed) });
+      const fromApp = (apps || []).find((a) => a.email === form.email.trim().toLowerCase() && a.status === 'new');
+      if (fromApp) setAppStatus(fromApp, 'invited');
       setForm((f) => ({ ...f, email: '' }));
       load();
     } catch { setError('Couldn’t give access. Try again.'); } finally { setBusy(false); }
@@ -72,6 +97,29 @@ export function BrandAccess({ fetcher = fetch, brands = [], current = '' }) {
 
   return (
     <div className="ps-bento">
+      {apps && apps.length ? (
+        <Panel className="b-12" id="acc-apps" analyze={false} title={`Applications (${apps.filter((a) => a.status === 'new').length} new)`} info="Brands that applied at aynahealth.co/brand-studio/apply. Invite as owner fills in the form below.">
+          <ul className="ps-apps">
+            {apps.map((a) => (
+              <li key={a.id} className={a.status !== 'new' ? 'is-done' : ''}>
+                <div className="ps-apps-t">
+                  <span><b>{a.brand}</b>{a.website ? <> · <a href={a.website} target="_blank" rel="noreferrer">{a.website.replace(/^https?:\/\//, '')}</a></> : null}</span>
+                  <small>{a.contact_name}{a.title ? `, ${a.title}` : ''} · {a.email} · {day(a.created_at)}</small>
+                  <small>{(a.categories || []).join(', ')}{a.product_count ? ` · ${a.product_count} products` : ''}{a.sells_at ? ` · Sells at ${a.sells_at}` : ''}</small>
+                  {a.message ? <span className="ps-apps-msg">{a.message}</span> : null}
+                </div>
+                <div className="ps-acc-actions">
+                  {a.status === 'new' ? <>
+                    <button type="button" className="ps-btn ps-btn--sm ps-btn--ink" onClick={() => inviteFromApp(a)}>Invite as owner</button>
+                    <button type="button" className="ps-link" onClick={() => setAppStatus(a, 'declined')}>Decline</button>
+                  </> : <span className="ps-small ps-muted">{a.status === 'invited' ? 'Invited' : 'Declined'}</span>}
+                  <button type="button" className="ps-link" onClick={() => deleteApp(a)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
       <Panel className="b-12" id="acc-invite" analyze={false} title="Invite a brand" info="Gives one email access to one brand and emails them an invite (when invite emails are on). They sign in with that email and see that brand only. Owners can invite up to 3 people from Account & billing.">
         <form className="ps-acc-form" onSubmit={invite}>
           <label className="ps-field-label">Their email
