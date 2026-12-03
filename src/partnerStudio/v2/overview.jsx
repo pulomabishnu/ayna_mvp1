@@ -15,6 +15,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf }) {
   const cats = [...new Set(own.map((p) => p.category))];
   const alerts = alertsFor(data.history || [], brand, { categories: cats }).slice(0, 4);
   const act = (o) => { onOpportunity?.(o); if (o.action?.view) go(o.action.view, o.action.sku ? { sku: o.action.sku } : undefined); };
+  const names = Object.fromEntries(own.map((p) => [p.id, shortName(p.name, brand)]));
   const fallbackEng = own.reduce((a, p) => ({ seen: a.seen + (p.eng?.seen || 0), opened: a.opened + (p.eng?.opened || 0), buy: a.buy + (p.eng?.buy || 0) }), { seen: 0, opened: 0, buy: 0 });
 
   if (!own.length) return <EmptyState title="No products listed yet">When your products are on ayna, this page shows how ayna sees them and what to fix first.</EmptyState>;
@@ -24,19 +25,19 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf }) {
       <PageHead title="Overview" sub={`What ayna knows about your ${own.length === 1 ? 'product' : `${own.length} products`}, and the fixes that matter most.`} right={<Fresh tone="static">Listings and rules checked {data.run?.createdAt ? niceDate(data.run.createdAt) : 'recently'}</Fresh>} />
 
       <div className="bs-row3">
-        <Stat label="Can be recommended to every shopper" value={`${headline.fullReach} of ${headline.products}`} caption={headline.fullReach === headline.products ? 'Nothing is holding any product back.' : `${headline.products - headline.fullReach} ${headline.products - headline.fullReach === 1 ? 'has' : 'have'} limited reach. See Matching for why.`} tone={headline.fullReach < headline.products ? 'attn' : undefined} />
+        <Stat label="Can be recommended to every shopper" value={`${headline.fullReach} of ${headline.products}`} caption={headline.fullReach === headline.products ? 'Nothing is holding any product back.' : `${headline.products - headline.fullReach} ${headline.products - headline.fullReach === 1 ? 'has' : 'have'} limited reach. See Matching for why.`} tone={headline.fullReach < headline.products ? 'attn' : undefined} onClick={() => go('matching')} cta="See what holds them back" />
         {evidence.researched ? (
-          <Stat label="Claims citing a study of the product" value={`${headline.productStudy} of ${headline.claims}`} caption={headline.ingredientStudy ? `${headline.ingredientStudy} cite ingredient research. The rest cite nothing or an unnamed source.` : 'None cite ingredient research either.'} />
+          <Stat label="Claims citing a study of the product" value={`${headline.productStudy} of ${headline.claims}`} caption={headline.ingredientStudy ? `${headline.ingredientStudy} cite ingredient research. The rest cite nothing or an unnamed source.` : 'None cite ingredient research either.'} onClick={() => go('evidence')} cta="See every claim" />
         ) : (
-          <Stat label="Claim research" value="Not yet" caption="Your product pages are queued for research. It appears on Evidence & claims." />
+          <Stat label="Claim research" value="Not yet" caption="Your product pages are queued for research. It appears on Evidence & claims." onClick={() => go('evidence')} />
         )}
-        <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} />
+        <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence')} cta="Compare with your pages" />
       </div>
 
       <div className="bs-split">
         <section className="bs-col" aria-labelledby="ops-h">
           <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
-          {opportunities.length ? opportunities.map((o, i) => <Opportunity key={o.id} o={o} open={i === 0} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
+          {opportunities.length ? opportunities.map((o, i) => <Opportunity key={o.id} o={o} names={names} open={i === 0} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
         </section>
         <aside className="bs-side" aria-label="Updates">
           <Card title="Your edits" right={<button type="button" className="bs-link" onClick={() => go('edit')}>Your products</button>}>
