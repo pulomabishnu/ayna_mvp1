@@ -29,7 +29,7 @@
 
 /* Cards and stats */
 .bs .bs-card { background: var(--bs-cream); border: 1px solid var(--bs-line); border-radius: var(--bs-r-lg); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.bs .bs-card.is-soft { background: var(--bs-cream-2); }
+.bs .bs-card.is-soft { background: var(--bs-cream); }
 .bs .bs-card.is-hero { background: var(--bs-ink); color: var(--bs-butter); border: 0; }
 .bs .bs-card.is-hero h2 { color: var(--bs-butter); }
 .bs .bs-card-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -351,7 +351,7 @@
 .bs .bs-stat-go { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--bs-ink); }
 .bs .bs-plink { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--bs-ink); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(62, 39, 35, .25); text-underline-offset: 3px; }
 .bs .bs-plink:hover { text-decoration-color: var(--bs-ink); }
-.bs .bs-insight { margin: 0; display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; border-radius: var(--bs-r-md); background: var(--bs-sky-1); color: var(--bs-ink); font-size: 14px; }
+.bs .bs-insight { margin: 0; display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; border-radius: var(--bs-r-md); background: var(--bs-cream-2); border-left: 3px solid var(--bs-sky); color: var(--bs-ink); font-size: 14px; }
 .bs .bs-insight b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-sky-7); flex: none; }
 .bs .bs-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 .bs .bs-sort span { color: var(--bs-ink-2); }
@@ -502,3 +502,26 @@
   .bs .bs-status-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .bs .bs-status-k { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 13px; }
 }
+
+/* Entrance animations: cards rise in, bars and charts grow, numbers count up (ui.jsx CountUp).
+   Off for anyone who asks for reduced motion. */
+@keyframes bs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bs-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bs-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .bs .bs-page > * { animation: bs-rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+  .bs .bs-page > *:nth-child(2) { animation-delay: .04s; }
+  .bs .bs-page > *:nth-child(3) { animation-delay: .08s; }
+  .bs .bs-page > *:nth-child(4) { animation-delay: .12s; }
+  .bs .bs-page > *:nth-child(5) { animation-delay: .16s; }
+  .bs .bs-page > *:nth-child(6) { animation-delay: .2s; }
+  .bs .bs-page > *:nth-child(n+7) { animation-delay: .24s; }
+  .bs .bs-journey-bar i, .bs .bs-goal-bar i, .bs .bs-part i, .bs .bs-status-bar i { transform-origin: left center; animation: bs-grow-x .8s cubic-bezier(.2, .7, .2, 1) .2s both; }
+  .bs .bs-trend rect, .bs svg.bs-bars rect { transform-box: fill-box; transform-origin: bottom; animation: bs-grow-y .7s cubic-bezier(.2, .7, .2, 1) .25s both; }
+}
+.bs .bs-drawer.is-wide { width: min(820px, 100%); }
+.bs .bs-drawer .ps-savebar { position: sticky; bottom: 12px; left: auto; transform: none; z-index: 2; justify-self: center; grid-column: 1 / -1; }
+.bs .bs-drawer .ps-bento { grid-template-columns: minmax(0, 1fr); }
+.bs .bs-fab { display: inline-flex; align-items: center; gap: 10px; font: 700 15px var(--bs-ui); box-shadow: 0 12px 30px -10px rgba(62, 39, 35, .55); transform: translateY(140%); opacity: 0; pointer-events: none; transition: transform .3s cubic-bezier(.2, .7, .2, 1), opacity .2s; cursor: pointer; }
+.bs .bs-fab.is-on { transform: none; opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .bs .bs-fab { transition: none; } }
