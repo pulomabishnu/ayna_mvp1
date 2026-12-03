@@ -66,7 +66,7 @@ function Quality({ data, brand, onFix }) {
   );
 }
 
-export function ProductsPage({ data, b, focus: focusIn, fetcher, tab: initial = 'edit' }) {
+export function ProductsPage({ data, b, focus: focusIn, fetcher, tab: initial = 'edit', onFix: fixInPlace }) {
   const [tab, setTab] = useState(initial === 'edit' && !focusIn ? 'quality' : initial);
   const [focus, setFocus] = useState(focusIn);
   const brand = b.brand || b.name;
@@ -74,7 +74,7 @@ export function ProductsPage({ data, b, focus: focusIn, fetcher, tab: initial = 
     <div className="bs-page">
       <PageHead title="Your products" sub="Listing quality, what ayna shows, and recalls. The ayna team reviews every edit before it goes live." />
       <Segmented label="Section" value={tab} onChange={setTab} options={[{ id: 'quality', label: 'Listing quality' }, { id: 'edit', label: 'Listings and edits' }, { id: 'recalls', label: 'Safety and recalls' }]} />
-      {tab === 'quality' ? <Quality data={data} brand={brand} onFix={(sku) => { setFocus({ sku }); setTab('edit'); }} /> : (
+      {tab === 'quality' ? <Quality data={data} brand={brand} onFix={(sku) => { if (fixInPlace) fixInPlace(sku); else { setFocus({ sku }); setTab('edit'); } }} /> : (
         <div className="bs-legacy">{tab === 'edit' ? <EditInfo key={focus?.sku || 'all'} data={data} b={b} focus={focus} fetcher={fetcher} /> : <Recalls b={b} fetcher={fetcher} />}</div>
       )}
     </div>
