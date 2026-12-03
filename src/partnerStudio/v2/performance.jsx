@@ -33,6 +33,25 @@ function usePerf(fetcher, brand, range, on, ids = '') {
   return state.key === key ? { loading: false, data: state.data } : { loading: true, data: null };
 }
 
+/* Month over month from the export (Shopify "compare to previous period"): the last two full months only. */
+const FULL = [['9', 'Sep'], ['10', 'Oct']];
+const monthPair = (own, key) => {
+  const sum = (m) => own.reduce((n, p) => n + (p.months?.[m]?.[key] || 0), 0);
+  const [a, b] = [sum(FULL[0][0]), sum(FULL[1][0])];
+  if (!a && !b) return null;
+  return `Oct ${b} vs Sep ${a}${a && b !== a ? ` (${b > a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%)` : ''}. Small counts move a lot.`;
+};
+
+/* A tiny line of one product's monthly product views (Faire product performance). Sep, Oct, Nov; Nov runs to Nov 27. */
+function Spark({ months, label }) {
+  const keys = ['9', '10', '11'];
+  const v = keys.map((k) => months?.[k]?.opened || 0);
+  if (!v.some(Boolean)) return <span className="bs-muted">None</span>;
+  const max = Math.max(1, ...v); const W = 64; const H = 20;
+  const pts = v.map((n, i) => `${4 + (i * (W - 8)) / (v.length - 1)},${H - 3 - (n / max) * (H - 6)}`).join(' ');
+  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: product views Sep ${v[0]}, Oct ${v[1]}, Nov to the 27th ${v[2]}`}><polyline points={pts} fill="none" stroke="#3e2723" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />{v.map((n, i) => <circle key={keys[i]} cx={4 + (i * (W - 8)) / (v.length - 1)} cy={H - 3 - (n / max) * (H - 6)} r="2.2" fill="#769ebe" />)}</svg>;
+}
+
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };
 
 export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }) {
@@ -81,9 +100,9 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
 
       {now.loading ? <Skeleton rows={4} /> : (
         <div className="bs-row4">
-          <Stat def={DEF.seen} label={t ? 'Shoppers who saw your products' : 'Times your products were seen'} value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own (export)'} />
-          <Stat def={DEF.opened} label={t ? 'Opened a product' : 'Product opens'} value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : 'Each product counted on its own (export)'} />
-          <Stat def={DEF.buy} label={t ? 'Went to your store' : 'Clicks to your store'} value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : 'A store click is not a sale'} />
+          <Stat def={DEF.seen} label={t ? 'Shoppers who saw your products' : 'Times your products were seen'} value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own. Tracked since Oct 28, so no month comparison.'} />
+          <Stat def={DEF.opened} label={t ? 'Opened a product' : 'Product opens'} value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : (monthPair(own, 'opened') || 'Each product counted on its own (export)')} />
+          <Stat def={DEF.buy} label={t ? 'Went to your store' : 'Clicks to your store'} value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : (monthPair(own, 'buy') ? `${monthPair(own, 'buy')} A store click is not a sale.` : 'A store click is not a sale')} />
           <Stat def="Different shoppers who were shown at least one of your products in a recommendation (the matched picks on Explore or after the quiz), out of everyone shown any recommendation in the period." label="Saw you in a recommendation" value={t ? String(t.rec) : '–'} caption={t ? (recShare?.ok ? `${recShare.value}% of shoppers who saw recommendations in your categories` : 'Share appears at 30 shoppers in your categories') : 'Live data only'} />
         </div>
       )}
@@ -97,8 +116,8 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
 
       <Card className="bs-tablecard" title="By product" sub="Click a column to sort. Click a product for everything ayna knows about it.">
         <div className="bs-scroll"><table className="bs-table">
-          <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Saw it', { className: 'num' })}{sorted.th('opened', 'Opened', { className: 'num' })}{sorted.th('store', 'To store', { className: 'num' })}{sorted.th('rate', 'Open rate')}</tr></thead>
-          <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td></tr>)}</tbody>
+          <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Saw it', { className: 'num' })}{sorted.th('opened', 'Opened', { className: 'num' })}{sorted.th('store', 'To store', { className: 'num' })}{sorted.th('rate', 'Open rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
+          <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td>{live ? null : <td><Spark months={own.find((p) => p.id === r.id)?.months} label={r.short} /></td>}</tr>)}</tbody>
         </table></div>
         <Insight>{leaderInsight(rows, { key: 'saw', noun: live ? 'shoppers' : 'views', name: (r) => shortName(r.name, brand) })}</Insight>
       </Card>
