@@ -74,3 +74,14 @@ describe('priceLadder', () => {
     expect(priceLadder(cat.slice(0, 2), 'A', 'pad')).toBeNull();
   });
 });
+
+describe('overviewInsights', () => {
+  it('puts the fix first and a below-category quality score next', async () => {
+    const { overviewInsights } = await import('./benchmarks.js');
+    const catalog = [{ id: 'a', brand: 'A', category: 'pad', facts: {}, safety: {} }, { id: 'b', brand: 'B', category: 'pad', facts: { summary: 'x', price: 3, buyLink: 'u' }, safety: { latex: 'no' } }];
+    const intel = { own: [catalog[0]], opportunities: [{ title: 'Fix this', action: { view: 'edit' } }] };
+    const out = overviewInsights({ intel, catalog, brand: 'A' });
+    expect(out.map((o) => o.id)).toEqual(['fix', 'quality']);
+    expect(out[1].text).toMatch(/below your category/);
+  });
+});
