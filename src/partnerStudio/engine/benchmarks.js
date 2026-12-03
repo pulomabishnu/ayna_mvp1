@@ -8,6 +8,7 @@ import { engagementOf } from './engagement.js';
 import { marketRollup, rate } from './market.js';
 import { SMALL } from './definitions.js';
 import { monthlyTrend } from './scope.js';
+import { brandQuality } from './listingQuality.js';
 
 export const PEER_MIN_BRANDS = 5;
 
@@ -88,6 +89,8 @@ export function peerBenchmark(catalog, brand) {
   return { ok: true, value: mine, median, percentile, peers: peers.length, status: STATUS.find(([cut]) => percentile < cut)[1] };
 }
 
+const gap = (items) => (items.find((i) => i.id === 'quality')?.tone === 'pink' ? -1 : 0);
+
 /** Up to 3 signals for the top of Overview, most useful first. Each one is a fact from real data. */
 export function overviewInsights({ intel, catalog, brand }) {
   const out = [];
@@ -105,7 +108,14 @@ export function overviewInsights({ intel, catalog, brand }) {
   const lead = own.map((p) => ({ p, n: engagementOf(p).opened })).sort((a, b) => b.n - a.n);
   const total = lead.reduce((n, x) => n + x.n, 0);
   if (lead.length > 1 && total && lead[0].n / total >= 0.5) out.push({ id: 'lead', tone: 'butter', text: `One product brings ${Math.round((lead[0].n / total) * 100)}% of your product views.`, action: { product: lead[0].p.id } });
-  return out.slice(0, 3);
+  const q = brandQuality(catalog, brand);
+  if (q.rows.length && q.categoryAverage != null) {
+    const gap = q.average - q.categoryAverage;
+    out.push({ id: 'quality', tone: gap < 0 ? 'pink' : 'sky', text: gap < 0 ? `Your listings score ${q.average} for completeness, ${-gap} below your category (${q.categoryAverage}).` : `Your listings score ${q.average} for completeness, ${gap ? `${gap} above` : 'level with'} your category (${q.categoryAverage}).`, action: { view: 'edit' } });
+  }
+  // The fix comes first; a below-category quality score outranks the other signals.
+  const order = { fix: 0, quality: gap(out) < 0 ? 1 : 4, streak: 2, rank: 3, lead: 5 };
+  return out.sort((a, b) => order[a.id] - order[b.id]).slice(0, 3);
 }
 
 /** Pure: one sentence about the brand's search picture. Exported for tests. */
