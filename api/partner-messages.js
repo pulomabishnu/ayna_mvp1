@@ -5,7 +5,8 @@
  * invited to the brand can read and post. Nobody sees another brand's thread.
  *
  *   GET  /api/partner-messages?brand=X        the latest 200 messages, oldest first
- *   POST /api/partner-messages { brand, body } post a message (1 to 2000 characters)
+ *   POST /api/partner-messages { brand, body, topic } post a message (1 to 2000 characters)
+ *        topic: 'question' (general question), 'feedback' or 'product_update'
  *
  * Off (404) unless PARTNER_STUDIO_ENABLED=1 and PARTNER_STUDIO_MESSAGES=1, and
  * the migration 20261203130000_brand_studio_messages.sql has been applied.
@@ -17,6 +18,7 @@ import { rateLimit } from './_rateLimit.js';
 
 export const messagesOn = () => process.env.PARTNER_STUDIO_ENABLED === '1' && process.env.PARTNER_STUDIO_MESSAGES === '1';
 export const MAX_BODY = 2000;
+export const TOPICS = ['question', 'feedback', 'product_update'];
 
 /** Pure: a clean message body, or null when it is empty or too long. */
 export function cleanBody(raw) {
@@ -27,7 +29,7 @@ export function cleanBody(raw) {
 /** Pure: what the browser receives. The name shown is the part before @; the full email only to the ayna team. */
 export function publicMessage(row, { team }) {
   const email = String(row.author_email || '');
-  return { id: row.id, side: row.author_side, author: email.split('@')[0], email: team ? email : undefined, body: row.body, at: row.created_at };
+  return { id: row.id, side: row.author_side, author: email.split('@')[0], email: team ? email : undefined, topic: TOPICS.includes(row.topic) ? row.topic : 'question', body: row.body, at: row.created_at };
 }
 
 export default async function handler(req, res) {
@@ -43,7 +45,7 @@ export default async function handler(req, res) {
   const team = Boolean(access.team);
 
   if (req.method === 'GET') {
-    const { data, error: e } = await admin.from('brand_studio_messages').select('id, author_email, author_side, body, created_at').eq('brand', brand).is('deleted_at', null).order('created_at', { ascending: false }).limit(200);
+    const { data, error: e } = await admin.from('brand_studio_messages').select('id, author_email, author_side, topic, body, created_at').eq('brand', brand).is('deleted_at', null).order('created_at', { ascending: false }).limit(200);
     if (e) return res.status(502).json({ error: 'load_failed' });
     return res.status(200).json({ messages: (data || []).reverse().map((r) => publicMessage(r, { team })) });
   }
@@ -52,8 +54,9 @@ export default async function handler(req, res) {
   if (!text) return res.status(400).json({ error: 'bad_body', max: MAX_BODY });
   const limit = await rateLimit(`partner-messages:${user.id}`, { max: 30, windowSec: 3600 });
   if (!limit.ok) return res.status(429).json({ error: 'rate_limited' });
-  const row = { brand, author_email: String(user.email).toLowerCase(), author_side: team ? 'ayna' : 'brand', body: text };
-  const { data, error: e } = await admin.from('brand_studio_messages').insert(row).select('id, author_email, author_side, body, created_at');
+  const topic = TOPICS.includes(body.topic) ? body.topic : 'question';
+  const row = { brand, author_email: String(user.email).toLowerCase(), author_side: team ? 'ayna' : 'brand', topic, body: text };
+  const { data, error: e } = await admin.from('brand_studio_messages').insert(row).select('id, author_email, author_side, topic, body, created_at');
   if (e) return res.status(502).json({ error: 'save_failed' });
   return res.status(201).json({ message: publicMessage(data?.[0] || { ...row, created_at: new Date().toISOString() }, { team }) });
 }
