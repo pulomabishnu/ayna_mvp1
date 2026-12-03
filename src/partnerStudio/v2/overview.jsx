@@ -15,7 +15,7 @@ import { rangeLabel } from '../engine/period.js';
 const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
 const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 86400000); return Number.isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
 
-export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, lastMsg, team, openProduct, onInterest }) {
+export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, lastMsg, team, openProduct, onInterest, coverage }) {
   const [interest, setInterest] = useState('');
   const { own, headline, opportunities, evidence } = intel;
   const brand = intel.brand;
@@ -98,9 +98,11 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         </aside>
       </div>
 
-      <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : <Fresh tone="static">{`${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>}>
-        <Journey steps={steps} label="How shoppers moved from seeing your products to your store" />
-        <Insight>{journeyInsight(steps)}</Insight>
+      <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>}>
+        {coverage?.kind === 'none' ? <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div> : <>
+          <Journey steps={steps} label="How shoppers moved from seeing your products to your store" />
+          <Insight>{journeyInsight(steps)}</Insight>
+        </>}
         <div className="bs-standing-row">
           {traffic ? <div className="bs-mini" title={DEF.traffic}><span>Everyone on ayna</span><b>{Number(traffic.people).toLocaleString('en-US')}</b><small className="bs-muted">visitors, {rangeLabel({ from: traffic.from, to: traffic.to })}</small></div> : null}
           {standing ? <div className="bs-mini"><span>{standing.label}: your rank</span><b>{standing.rank ? `#${standing.rank} of ${standing.activeBrands}` : '–'}</b><small className="bs-muted">brands with product views</small></div> : null}
