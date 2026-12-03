@@ -29,6 +29,7 @@ describe('live PostHog activity', () => {
       calls += 1;
       const q = JSON.parse(init.body).query.query;
       expect(init.headers.Authorization).toBe('Bearer phx_test');
+      if (q.includes('GROUP BY bucket')) return { ok: true, json: async () => ({ columns: ['bucket', 'saw', 'opened', 'store'], results: [['2026-11-01T00:00:00Z', 5, 1, 0], ['2026-11-08T00:00:00Z', 7, 2, 1]] }) };
       if (q.includes('GROUP BY pid')) return { ok: true, json: async () => ({ columns: ['pid', 'saw', 'opened', 'store', 'rec'], results: [['p-a', 8, 2, 1, 0], ['p-b', 6, 1, 0, 0]] }) };
       if (q.includes('uniq(person_id) AS people')) return { ok: true, json: async () => ({ columns: ['people'], results: [[12]] }) };
       return { ok: true, json: async () => ({ columns: ['saw', 'opened', 'store', 'rec', 'search', 'browse'], results: [[11, 3, 1, 0, 1, 2]] }) };
@@ -39,9 +40,10 @@ describe('live PostHog activity', () => {
     expect(r.totals.saw).toBeLessThan(8 + 6); // brand-level distinct, not a per-product sum
     expect(r.sources).toEqual({ search: 1, browse: 2, other: 0 });
     expect(r.recommendation).toEqual({ brandPeople: 0, categoryPeople: 12 });
+    expect(r.trend).toEqual({ unit: 'week', points: [{ start: '2026-11-01', saw: 5, opened: 1, store: 0 }, { start: '2026-11-08', saw: 7, opened: 2, store: 1 }] });
     expect(JSON.stringify(r)).not.toMatch(/person_id|distinct_id|email/);
     await livePerformance(q, { fetchImpl, now: 1000 + 60000 });
-    expect(calls).toBe(3);
+    expect(calls).toBe(4);
   });
   it('a PostHog error is reported as unavailable', async () => {
     process.env.POSTHOG_PERSONAL_API_KEY = 'phx_test';
