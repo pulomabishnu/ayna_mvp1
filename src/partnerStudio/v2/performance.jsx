@@ -100,30 +100,30 @@ export function PerformancePage({ data, intel, fetcher, liveOn, onRange, edits }
 
       {now.loading ? <Skeleton rows={4} /> : (
         <div className="bs-row4">
-          <Stat def={DEF.seen} label={t ? 'Shoppers who saw your products' : 'Times your products were seen'} value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own. Tracked since Oct 28, so no month comparison.'} />
-          <Stat def={DEF.opened} label={t ? 'Opened a product' : 'Product opens'} value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : (monthPair(own, 'opened') || 'Each product counted on its own (export)')} />
-          <Stat def={DEF.buy} label={t ? 'Went to your store' : 'Clicks to your store'} value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : (monthPair(own, 'buy') ? `${monthPair(own, 'buy')} A store click is not a sale.` : 'A store click is not a sale')} />
+          <Stat def={DEF.seen} label="Product appearances" value={t ? String(t.saw) : String(exportRows.reduce((a, r) => a + (r.saw || 0), 0))} caption={t ? (change('saw') || `Each shopper counted once across your ${own.length} products`) : 'Each product counted on its own. Tracked since Oct 28, so no month comparison.'} />
+          <Stat def={DEF.opened} label="Product views" value={t ? String(t.opened) : String(exportRows.reduce((a, r) => a + (r.opened || 0), 0))} caption={t ? (change('opened') || rateText(t.opened, t.saw, 'opened')) : (monthPair(own, 'opened') || 'Each product counted on its own (export)')} />
+          <Stat def={DEF.buy} label="Clicks to store" value={t ? String(t.store) : String(exportRows.reduce((a, r) => a + (r.store || 0), 0))} caption={t ? (change('store') || rateText(t.store, t.opened, 'clicked through')) : (monthPair(own, 'buy') ? `${monthPair(own, 'buy')} A store click is not a sale.` : 'A store click is not a sale')} />
           <Stat def="Different shoppers who were shown at least one of your products in a recommendation (the matched picks on Explore or after the quiz), out of everyone shown any recommendation in the period." label="Saw you in a recommendation" value={t ? String(t.rec) : '–'} caption={t ? (recShare?.ok ? `${recShare.value}% of shoppers who saw recommendations in your categories` : 'Share appears at 30 shoppers in your categories') : 'Live data only'} />
         </div>
       )}
 
       {trend.length ? (
         <Card title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
-          <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Saw your products', tone: 'sky' }, { key: 'opened', label: 'Opened one', tone: 'ink' }, { key: 'store', label: 'Went to your store', tone: 'pink' }]} />
+          <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
           <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
         </Card>
       ) : null}
 
       <Card className="bs-tablecard" title="By product" sub="Click a column to sort. Click a product for everything ayna knows about it.">
         <div className="bs-scroll"><table className="bs-table">
-          <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Saw it', { className: 'num' })}{sorted.th('opened', 'Opened', { className: 'num' })}{sorted.th('store', 'To store', { className: 'num' })}{sorted.th('rate', 'Open rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
+          <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Appearances', { className: 'num' })}{sorted.th('opened', 'Product views', { className: 'num' })}{sorted.th('store', 'Clicks to store', { className: 'num' })}{sorted.th('rate', 'View rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
           <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td>{live ? null : <td><Spark months={own.find((p) => p.id === r.id)?.months} label={r.short} /></td>}</tr>)}</tbody>
         </table></div>
         <Insight>{leaderInsight(rows, { key: 'saw', noun: live ? 'shoppers' : 'views', name: (r) => shortName(r.name, brand) })}</Insight>
       </Card>
 
       <div className="bs-row2">
-        <Card title="How shoppers found you" sub={live ? 'Shoppers who opened a product, by where they opened it.' : 'Website opens in the export, by where they came from.'}>
+        <Card title="How shoppers found you" sub={live ? 'Product views, by where shoppers opened the product.' : 'Website product views in the export, by where shoppers came from.'}>
           {(() => {
             const s = live ? live.sources : own.reduce((a, p) => ({ search: a.search + (p.src?.search || 0), browse: a.browse + (p.src?.browse || 0), other: a.other + (p.src?.other || 0) }), { search: 0, browse: 0, other: 0 });
             return <><ul className="bs-kv">{[['Browsing ayna', s.browse], ['Search', s.search], ['App or somewhere else', s.other]].map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul><Insight>{sourceInsight(s)}</Insight></>;
