@@ -279,7 +279,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'matching') body = <MatchingPage intel={intel} go={go} />;
   else if (view === 'competitors') body = <CompetitorsPage data={fdata} intel={intel} watch={watch} />;
   else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} edits={edits} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} onRange={(r) => track('partner_studio_filter_changed', { period: r })} />;
-  else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
+  else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} team={team && !previewing} fetcher={fetcher} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
   else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
