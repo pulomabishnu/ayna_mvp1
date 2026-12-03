@@ -34,7 +34,7 @@ import { searchesFor } from './_partnerStudio/searches.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
 import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
-import { messagesOn } from './partner-messages.js';
+import { messagesOn, alertsOn } from './partner-messages.js';
 import { allergyAsks, collectOn } from './allergy-terms.js';
 import { reviewFor, applyReview, reviewsOn } from './claim-reviews.js';
 import { subscriptionFor, billingEnforced, ASK_MONTHLY_LIMIT } from './_partnerStudio/billing.js';
@@ -183,7 +183,7 @@ export default async function handler(req, res) {
     access: access.team ? 'team' : 'brand',
     // Minimum-people rule: what the brand view shows (and, for the team, what a brand would see).
     privacy: { ...privacyFor(scopeTo), view: brandView ? 'brand' : 'team' },
-    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced(), messages: messagesOn(), allergyTerms: access.team && collectOn(), claimReviews: access.team && reviewsOn() },
+    features: { submissions: submissionsOn(), brandAccess: access.team && brandAccessOn(), livePerformance: liveConfigured(), billingEnforced: billingEnforced(), messages: messagesOn(), alerts: messagesOn() && alertsOn(), allergyTerms: access.team && collectOn(), claimReviews: access.team && reviewsOn() },
     outOfScope: snapshot.outOfScope,
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
