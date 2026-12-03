@@ -7,7 +7,7 @@ import { accessTokenFromBrowser, writeLocal } from '../auth.js';
 import { seenKey } from './store.js';
 
 const MAX = 2000;
-const TOPIC = { question: ['Question', 'sky'], feedback: ['Feedback', 'pink'], product_update: ['Product update', 'butter'] };
+const TOPIC = { question: ['Question', 'sky'], feedback: ['Feedback', 'pink'], product_update: ['Product update', 'butter'], other: ['Other', 'neutral'] };
 const when = (iso) => {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
@@ -21,6 +21,8 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
   const [err, setErr] = useState('');
   const [topic, setTopic] = useState('question');
   const [show, setShow] = useState('all');
+  const [editing, setEditing] = useState(null); // { id, body, topic }
+  const [confirmDel, setConfirmDel] = useState('');
   const end = useRef(null);
   const box = useRef(null);
   const start = (t, prefill) => { setTopic(t); if (prefill != null) setText(prefill); setTimeout(() => box.current?.focus(), 0); };
@@ -47,6 +49,19 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
     setBusy(false);
   };
 
+  const change = async (method, payload) => {
+    setBusy(true); setErr('');
+    try {
+      const r = await fetcher('/api/partner-messages', { method, headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ brand, ...payload }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? 'You can only change your own messages.' : method === 'DELETE' ? 'The message was not deleted. Try again.' : 'Your edit was not saved. Try again.');
+      if (method === 'DELETE') setList((l) => (l || []).filter((m) => m.id !== payload.id));
+      else setList((l) => (l || []).map((m) => (m.id === payload.id ? j.message : m)));
+      setEditing(null); setConfirmDel('');
+    } catch (x) { setErr(x.message); }
+    setBusy(false);
+  };
+
   if (err === 'off') {
     return <div className="bs-page"><PageHead title="Messages" sub={`A shared thread between ${name} and the ayna team.`} /><EmptyState title="Messages are not switched on yet">Until then, email your ayna contact.</EmptyState></div>;
   }
@@ -65,7 +80,21 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
             {list.filter((m) => show === 'all' || m.topic === show).map((m) => (
               <li key={m.id} className={`bs-msg is-${m.side}${(team ? m.side === 'ayna' : m.side === 'brand') ? ' is-mine' : ''}`}>
                 <div className="bs-msg-h"><b title={m.email || undefined}>{m.author}</b>{m.side === 'ayna' ? <Tag tone="dark">ayna</Tag> : <Tag tone="neutral">{name}</Tag>}<Tag tone={(TOPIC[m.topic] || TOPIC.question)[1]}>{(TOPIC[m.topic] || TOPIC.question)[0]}</Tag><time dateTime={m.at}>{when(m.at)}</time></div>
-                <p>{m.body}</p>
+                {editing?.id === m.id ? (
+                  <form className="bs-msg-edit" onSubmit={(e) => { e.preventDefault(); if (editing.body.trim()) change('PATCH', { id: m.id, body: editing.body, topic: editing.topic }); }}>
+                    <Segmented label="Message type" value={editing.topic} onChange={(t) => setEditing((x) => ({ ...x, topic: t }))} options={Object.entries(TOPIC).map(([id, [label]]) => ({ id, label }))} />
+                    <label className="ps-sr" htmlFor={`bs-edit-${m.id}`}>Edit message</label>
+                    <textarea id={`bs-edit-${m.id}`} rows={3} maxLength={MAX} value={editing.body} autoFocus onChange={(e) => setEditing((x) => ({ ...x, body: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(null); }} />
+                    <div className="bs-actions"><button type="submit" className="bs-btn is-ink" disabled={busy || !editing.body.trim()}>Save</button><button type="button" className="bs-btn" onClick={() => setEditing(null)}>Cancel</button></div>
+                  </form>
+                ) : <p>{m.body}{m.edited ? <small className="bs-edited"> (edited)</small> : null}</p>}
+                {editing?.id !== m.id && (m.mine || team) ? (
+                  confirmDel === m.id ? (
+                    <div className="bs-msg-tools" role="group" aria-label="Confirm delete"><span className="bs-small">Delete this message for everyone?</span><button type="button" className="bs-link is-danger" disabled={busy} onClick={() => change('DELETE', { id: m.id })}>Delete</button><button type="button" className="bs-link" onClick={() => setConfirmDel('')}>Keep it</button></div>
+                  ) : (
+                    <div className="bs-msg-tools">{m.mine ? <button type="button" className="bs-link" onClick={() => { setConfirmDel(''); setEditing({ id: m.id, body: m.body, topic: m.topic }); }}>Edit</button> : null}<button type="button" className="bs-link" onClick={() => { setEditing(null); setConfirmDel(m.id); }}>Delete</button></div>
+                  )
+                ) : null}
               </li>
             ))}
             <li ref={end} aria-hidden="true" className="bs-msg-end" />
@@ -74,7 +103,7 @@ export function MessagesPage({ brand, name, fetcher, team, onSend, intel }) {
         <form className="bs-compose" onSubmit={send}>
           <div className="bs-compose-t"><span className="bs-small">This is a</span><Segmented label="Message type" value={topic} onChange={setTopic} options={Object.entries(TOPIC).map(([id, [label]]) => ({ id, label }))} /></div>
           <label htmlFor="bs-msg" className="bs-sr">Message</label>
-          <textarea ref={box} id="bs-msg" rows={3} maxLength={MAX} value={text} placeholder={topic === 'product_update' ? (team ? `Tell ${name} what changed on ayna` : 'New product, reformulation, price or stock change') : topic === 'feedback' ? 'What is working, what is not, what you would like to see' : (team ? `Ask ${name} a question` : 'Ask the ayna team anything')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e); }} />
+          <textarea ref={box} id="bs-msg" rows={3} maxLength={MAX} value={text} placeholder={topic === 'product_update' ? (team ? `Tell ${name} what changed on ayna` : 'New product, reformulation, price or stock change') : topic === 'feedback' ? 'What is working, what is not, what you would like to see' : topic === 'other' ? (team ? `Anything else for ${name}` : 'Anything else you want to tell the ayna team') : (team ? `Ask ${name} a question` : 'Ask the ayna team anything')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e); }} />
           <div className="bs-compose-f">
             <span className="bs-small">{text.length > MAX - 200 ? `${MAX - text.length} characters left · ` : ''}Ctrl or Cmd + Enter to send</span>
             <button type="submit" className="bs-btn is-ink" disabled={busy || !text.trim()}>{busy ? 'Sending…' : 'Send'}</button>
