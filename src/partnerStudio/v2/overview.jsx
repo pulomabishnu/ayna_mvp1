@@ -30,7 +30,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf }) {
         ) : (
           <Stat label="Claim research" value="Not yet" caption="Your product pages are queued for research. It appears on Evidence & claims." />
         )}
-        <Stat label="Facts your pages state that ayna is missing" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} />
+        <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} />
       </div>
 
       <div className="bs-split">
