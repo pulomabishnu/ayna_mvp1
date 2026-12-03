@@ -33,7 +33,7 @@ async function askServer({ fetcher, brand, asBrand, mode, question, context, his
     body: JSON.stringify({ brand, as: asBrand ? 'brand' : undefined, mode, question, context, history }),
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(j.error || 'failed'); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(j.error || 'failed'); e.status = res.status; e.code = j.error; e.limit = j.limit; throw e; }
   return j.answer;
 }
 
@@ -70,7 +70,8 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
       setMsgs((m) => [...m, {
         role: 'assistant',
         note: e.status === 429 || !fallback,
-        text: e.status === 429 ? 'You’ve asked a lot this hour. Try again in a little while.'
+        text: e.code === 'monthly_limit' ? `Your brand has used its ${e.limit || 50} Ask ayna questions for this month. They reset on the 1st. Every page still has its answers and sources.`
+          : e.status === 429 ? 'You’ve asked a lot this hour. Try again in a little while.'
           : fallback ? fallback
             : offline ? 'AI isn’t on for this preview yet. Pick a suggested question, or ask the ayna team to add the AI key.' : 'ayna AI couldn’t answer just now. Try again in a moment.',
       }]);
@@ -119,7 +120,7 @@ export function AskAyna({ open, onClose, data, b, view, pageTitle, filtersText, 
         <div className="ps-ai-body" aria-live="polite">
           {!msgs.length ? (
             <div className="ps-ai-empty">
-              <p className="ps-ai-hello">Ask anything about your products, competitors or recommendations. ayna answers from the numbers on this dashboard and says what to do next.</p>
+              <p className="ps-ai-hello">Ask anything about your products, competitors or recommendations. ayna answers from the numbers on this dashboard and says what to do next. Your plan includes 50 questions a month, shared by your team.</p>
               <span className="ps-ai-label">Try asking</span>
               <div className="ps-ai-chips">
                 {suggestions.map((q) => <button key={q} type="button" className="ps-ai-chip" onClick={() => send({ question: q })}>{q}</button>)}
