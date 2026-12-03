@@ -5,6 +5,7 @@
  * supabase/migrations/20261030120000_gift_box.sql.
  */
 import { SITE_URL, escapeHtml, renderLayout } from './_campaignEmail.js';
+import { headline, lead, photo } from './_emailDesign.js';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const TOKEN_RE = /^[A-Za-z0-9_-]{20,64}$/;
@@ -107,7 +108,7 @@ export const money = (cents) => `$${(Number(cents || 0) / 100).toFixed(2).replac
 
 const INK = '#3e2723';
 const SOFT = '#6b524d';
-const UI = "'DM Sans', Arial, Helvetica, sans-serif";
+const UI = "'Figtree','Helvetica Neue',Arial,sans-serif";
 
 function itemRows(items = []) {
   return items.map((it) => `<tr>
@@ -122,13 +123,13 @@ const itemText = (items = []) => items.map((it) => `- ${[it.brand, it.name].filt
 export function winnerConfirmationEmail({ name, items, totalCents }) {
   const first = String(name || '').split(' ')[0];
   const body = `
-    <h1 style="margin:0 0 16px;font:400 40px/44px 'DM Serif Display', Georgia, serif;color:${INK}">Your gift box is in.</h1>
-    <p style="margin:0 0 18px;font:400 17px/27px ${UI};color:${INK}">${first ? `Thanks, ${escapeHtml(first)}. ` : ''}Here's what you picked. We pack and ship these ourselves, and we'll email you when it's on the way.</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e8d58f;border-bottom:1px solid #e8d58f;margin:0 0 18px">${itemRows(items)}</table>
-    <p style="margin:0 0 18px;font:400 14px/22px ${UI};color:${SOFT}">Value ${escapeHtml(money(totalCents))}. You pay nothing.</p>`;
+    ${headline('Your gift box is in.')}
+    ${lead(`${first ? `Thanks, ${escapeHtml(first)}. ` : ''}Here's what you picked. We'll email you when it ships.`)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;margin:0 auto 14px;text-align:left;border-top:1px solid rgba(62,39,35,.12);border-bottom:1px solid rgba(62,39,35,.12)">${itemRows(items)}</table>
+    <p style="margin:0;font:400 13px/20px ${UI};color:${SOFT};text-align:center">Value ${escapeHtml(money(totalCents))}. You pay nothing.</p>`;
   return {
     subject: 'Your ayna gift box is in',
-    html: renderLayout({ title: 'Your gift box is in', preheader: "Here's what you picked.", body, reason: 'You are getting this because you won the ayna focus group gift box.' }),
+    html: renderLayout({ title: 'Your gift box is in', preheader: "Here's what you picked.", body, hero: photo('gift-box'), reason: 'You are getting this because you won the ayna focus group gift box.' }),
     text: `Your gift box is in.\n\n${itemText(items)}\n\nValue ${money(totalCents)}. You pay nothing. We'll email you when it ships.`,
   };
 }
@@ -188,13 +189,13 @@ export function orderStatusEmail({ status, name, items, carrier, trackingNumber 
   const showTracking = number && (status === 'shipped' || status === 'delivered');
   const trackingLabel = [carrierName, number].filter(Boolean).join(' ');
   const trackingHtml = showTracking
-    ? `<p style="margin:0 0 18px;font:400 17px/27px ${UI};color:${INK}">Tracking: <b>${escapeHtml(trackingLabel)}</b>${url ? `<br /><a href="${escapeHtml(url)}" style="color:${INK};font:600 17px/27px ${UI}">Track your package</a>` : ''}</p>`
+    ? `<p style="margin:0 0 18px;font:400 16px/24px ${UI};color:${INK};text-align:center">Tracking: <b>${escapeHtml(trackingLabel)}</b>${url ? `<br /><a href="${escapeHtml(url)}" style="color:${INK};font:700 16px/24px ${UI}">Track your package</a>` : ''}</p>`
     : '';
   const body = `
-    <h1 style="margin:0 0 16px;font:400 40px/44px 'DM Serif Display', Georgia, serif;color:${INK}">${escapeHtml(copy.title)}</h1>
-    <p style="margin:0 0 18px;font:400 17px/27px ${UI};color:${INK}">${first ? `Hi ${escapeHtml(first)}. ` : ''}${escapeHtml(copy.line)}</p>
+    ${headline(escapeHtml(copy.title))}
+    ${lead(`${first ? `Hi ${escapeHtml(first)}. ` : ''}${escapeHtml(copy.line)}`)}
     ${trackingHtml}
-    ${items?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e8d58f;border-bottom:1px solid #e8d58f;margin:0 0 18px">${itemRows(items)}</table>` : ''}`;
+    ${items?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;margin:0 auto;text-align:left;border-top:1px solid rgba(62,39,35,.12);border-bottom:1px solid rgba(62,39,35,.12)">${itemRows(items)}</table>` : ''}`;
   const text = [
     copy.title,
     `${first ? `Hi ${first}. ` : ''}${copy.line}`,
@@ -203,7 +204,7 @@ export function orderStatusEmail({ status, name, items, carrier, trackingNumber 
   ].filter(Boolean).join('\n\n');
   return {
     subject: copy.subject,
-    html: renderLayout({ title: copy.subject, preheader: copy.line, body, reason: 'You are getting this because you ordered an ayna gift box.' }),
+    html: renderLayout({ title: copy.subject, preheader: copy.line, body, hero: status === 'shipped' || status === 'delivered' ? photo('gift-box') : null, reason: 'You are getting this because you ordered an ayna gift box.' }),
     text,
   };
 }

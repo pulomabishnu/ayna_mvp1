@@ -10,7 +10,7 @@
  * receipt. The rest follow Email settings (public.email_preferences): welcome = Reminders, recalls = Safety alerts.
  * Subjects and preview text never name a product or a health topic.
  */
-import { renderEmail, renderText, para, steps, tiles, note, facts, SITE, PINK, BUTTER, esc } from './_emailDesign.js';
+import { renderEmail, renderText, para, tiles, note, facts, photo, SITE, esc } from './_emailDesign.js';
 import { FROM, REPLY_TO, unsubUrl, sendBatch } from './_email.js';
 import { normalizeEmailPrefs } from '../src/utils/emailPrefs.js';
 
@@ -28,41 +28,36 @@ const groupFooter = (userId, group, groupLabel) => ({ kind: 'group', unsub: unsu
 const groupHeaders = (userId, group) => ({ 'List-Unsubscribe': `<${unsubUrl(userId, group)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
 
 const PRO_TILES = [
-  { title: 'Connect your health data', text: 'See how your cycle, sleep and steps connect.', tint: PINK },
-  { title: 'Smarter matches', text: 'Link your health apps so matches fit you better.', tint: BUTTER },
-  { title: '50 Ask ayna chats', text: 'A month, 10x the free plan.', tint: '#c9ecff' },
+  { title: 'Your health data', text: 'Cycle, sleep and steps in one place.', img: photo('tile-data') },
+  { title: 'Sharper matches', text: 'Picks that use your health apps.', img: photo('tile-matches') },
+  { title: '50 chats a month', text: 'Ask ayna 10x more.', img: photo('tile-chats') },
 ];
 
 function pack({ to, subject, preheader, design, text, headers }) {
   return { to: [to], from: FROM(), reply_to: REPLY_TO(), subject, html: renderEmail({ preheader, ...design }), text: renderText(text), ...(headers ? { headers } : {}) };
 }
 
-/* ---------- ayna Pro: trial and billing (account emails) ---------- */
+const proLink = (label) => `<a href="${SITE}/pro" style="color:#3e2723;font-weight:700">${label}</a>`;
+
+/* ---------- ayna Pro: trial and billing (account emails) ----------
+   Dec 3 (founder): photo-led and short. The billing facts the law asks for stay: price, when it starts, how to cancel. */
 
 export function trialStartedEmail({ to, plan, amount, trialEnd }) {
   const p = planOf(plan); const price = `${money(amount)}/${p.per}`;
-  const reminder = new Date(Number(new Date(trialEnd)) - 3 * 864e5);
   const reason = 'You’re getting this because you started an ayna Pro free trial.';
   return pack({
     to, subject: 'Your 14 days of ayna Pro start now', preheader: `Every Pro feature is yours until ${short(trialEnd)}.`,
     design: {
-      sticker: 'ayna Pro', title: 'Welcome to ayna Pro',
-      blocks: [
-        para(`Your free trial is on. Every Pro feature is yours until <b>${esc(day(trialEnd))}</b>.`),
-        steps([
-          { when: 'Today', what: 'Pro unlocks. $0 today.', on: true },
-          { when: short(reminder), what: 'We email you a reminder.' },
-          { when: short(trialEnd), what: `Your trial ends and ${price} starts, unless you cancel before then.` },
-        ]),
-        para('<b>Three things to try first</b>'),
-        tiles(PRO_TILES),
-        note(`Cancel anytime before ${esc(short(trialEnd))} on your <a href="${SITE}/pro" style="color:#3e2723;font-weight:700">ayna Pro page</a> and you won’t be charged.`),
-      ],
+      sticker: 'ayna Pro', title: 'Pro is on.', hero: photo('pro'),
+      intro: `Free until <b>${esc(day(trialEnd))}</b>. Then ${esc(price)} starts and renews each ${p.per} until you cancel.`,
       cta: { label: 'Connect your health data', href: `${SITE}/health-data` },
-      secondary: { label: 'Manage your trial', href: `${SITE}/pro` },
+      blocks: [
+        tiles(PRO_TILES),
+        note(`Cancel before ${esc(short(trialEnd))} on your ${proLink('ayna Pro page')} and you pay nothing. We’ll remind you 3 days before.`),
+      ],
       footer: account(reason),
     },
-    text: { title: 'Welcome to ayna Pro', lines: [`Your free trial is on. Every Pro feature is yours until ${day(trialEnd)}.`, '', `Today: Pro unlocks. $0 today.`, `${short(reminder)}: we email you a reminder.`, `${short(trialEnd)}: your trial ends and ${price} starts, unless you cancel before then.`, '', `Cancel anytime before ${short(trialEnd)} at ${SITE}/pro and you won't be charged.`], cta: { label: 'Connect your health data', href: `${SITE}/health-data` }, footerLines: accountText(reason) },
+    text: { title: 'Pro is on.', lines: [`Free until ${day(trialEnd)}. Then ${price} starts and renews each ${p.per} until you cancel.`, '', `Cancel before ${short(trialEnd)} at ${SITE}/pro and you pay nothing. We'll remind you 3 days before.`], cta: { label: 'Connect your health data', href: `${SITE}/health-data` }, footerLines: accountText(reason) },
   });
 }
 
@@ -70,19 +65,16 @@ export function trialEndingEmail({ to, plan, amount, trialEnd }) {
   const p = planOf(plan);
   const reason = 'You’re getting this because your ayna Pro free trial is ending.';
   return pack({
-    to, subject: 'Your ayna Pro trial ends in 3 days', preheader: `Nothing to do if you want to keep Pro.`,
+    to, subject: 'Your ayna Pro trial ends in 3 days', preheader: 'Nothing to do if you want to keep Pro.',
     design: {
-      sticker: '3 days left', title: `Your free trial ends ${short(trialEnd)}`,
-      blocks: [
-        para(`On <b>${esc(day(trialEnd))}</b>, ${esc(p.name)} starts and we charge <b>${esc(money(amount))}</b> to the card you added. If you want to keep Pro, there’s nothing to do.`),
-        facts([['Plan', p.name], ['Price', `${money(amount)} per ${p.per}`], ['First charge', day(trialEnd)], ['Renews', `Every ${p.per} until you cancel`]]),
-        note(`Not for you? Cancel before ${esc(short(trialEnd))} on your <a href="${SITE}/pro" style="color:#3e2723;font-weight:700">ayna Pro page</a> and you won’t be charged. It takes one tap.`),
-      ],
+      sticker: '3 days left', title: `Your trial ends ${short(trialEnd)}.`, hero: photo('trial-ending'),
+      intro: `Then we charge <b>${esc(money(amount))}</b> for ${esc(p.name)}. Keeping Pro? Nothing to do.`,
       cta: { label: 'Keep exploring Pro', href: `${SITE}/you` },
       secondary: { label: `Cancel before ${short(trialEnd)}`, href: `${SITE}/pro` },
+      blocks: [facts([['Plan', p.name], ['Price', `${money(amount)} per ${p.per}`], ['First charge', day(trialEnd)]])],
       footer: account(reason),
     },
-    text: { title: `Your free trial ends ${short(trialEnd)}`, lines: [`On ${day(trialEnd)}, ${p.name} starts and we charge ${money(amount)} to the card you added. If you want to keep Pro, there's nothing to do.`, '', `Not for you? Cancel before ${short(trialEnd)} and you won't be charged.`], cta: { label: 'Cancel or manage', href: `${SITE}/pro` }, footerLines: accountText(reason) },
+    text: { title: `Your trial ends ${short(trialEnd)}.`, lines: [`On ${day(trialEnd)}, we charge ${money(amount)} for ${p.name}, then every ${p.per} until you cancel. Keeping Pro? Nothing to do.`, '', `Cancel before ${short(trialEnd)} and you won't be charged.`], cta: { label: 'Cancel or manage', href: `${SITE}/pro` }, footerLines: accountText(reason) },
   });
 }
 
@@ -92,37 +84,29 @@ export function renewalSoonEmail({ to, plan, amount, renewsAt }) {
   return pack({
     to, subject: 'Your ayna Pro year renews in 7 days', preheader: 'A heads-up before your yearly renewal.',
     design: {
-      sticker: 'ayna Pro', title: `Your Pro year renews ${short(renewsAt)}`,
-      blocks: [
-        para(`Thanks for a year with ayna. On <b>${esc(day(renewsAt))}</b>, ${esc(p.name)} renews for another year.`),
-        facts([['Plan', p.name], ['Amount', money(amount)], ['Renews on', day(renewsAt)]]),
-        note(`To stop it, cancel before ${esc(short(renewsAt))} on your <a href="${SITE}/pro" style="color:#3e2723;font-weight:700">ayna Pro page</a>.`),
-      ],
-      cta: { label: 'Open ayna', href: `${SITE}/you` },
-      secondary: { label: 'Manage ayna Pro', href: `${SITE}/pro` },
+      sticker: 'ayna Pro', title: `Your Pro year renews ${short(renewsAt)}.`, hero: photo('renewal'),
+      intro: `Thanks for a year with ayna. On ${esc(day(renewsAt))} we charge <b>${esc(money(amount))}</b> for another year. To stop it, cancel before then.`,
+      cta: { label: 'Manage ayna Pro', href: `${SITE}/pro` },
       footer: account(reason),
     },
-    text: { title: `Your Pro year renews ${short(renewsAt)}`, lines: [`On ${day(renewsAt)}, ${p.name} renews for ${money(amount)}.`, `To stop it, cancel before ${short(renewsAt)}.`], cta: { label: 'Manage ayna Pro', href: `${SITE}/pro` }, footerLines: accountText(reason) },
+    text: { title: `Your Pro year renews ${short(renewsAt)}.`, lines: [`On ${day(renewsAt)}, ${p.name} renews for ${money(amount)}.`, `To stop it, cancel before ${short(renewsAt)}.`], cta: { label: 'Manage ayna Pro', href: `${SITE}/pro` }, footerLines: accountText(reason) },
   });
 }
 
 export function proPaidEmail({ to, plan, amount, periodEnd, receiptUrl, firstCharge }) {
   const p = planOf(plan);
   const reason = 'You’re getting this because you paid for ayna Pro.';
-  const title = firstCharge ? 'You’re officially ayna Pro' : 'Thanks for staying with ayna Pro';
+  const title = firstCharge ? 'You’re officially ayna Pro.' : 'Thanks for staying with Pro.';
   return pack({
     to, subject: firstCharge ? 'You’re officially ayna Pro' : 'Your ayna Pro receipt', preheader: `${money(amount)} paid. Pro runs until ${short(periodEnd)}.`,
     design: {
-      sticker: 'Receipt', stickerTint: BUTTER, title,
-      blocks: [
-        para(firstCharge ? 'Your free trial is over and your plan has started. Thank you for backing ayna.' : 'Your plan renewed. Thank you for another one.'),
-        facts([['Plan', p.name], ['Paid', money(amount)], ['Pro until', day(periodEnd)], ['Then', `Renews at ${money(amount)} unless you cancel`]]),
-      ],
+      sticker: 'Receipt', title, hero: firstCharge ? photo('receipt') : null,
+      intro: firstCharge ? 'Your trial is over and your plan has started. Thank you for backing ayna.' : 'Your plan renewed. Thank you.',
       cta: receiptUrl ? { label: 'View receipt', href: receiptUrl } : { label: 'Open ayna', href: `${SITE}/you` },
-      secondary: { label: 'Manage ayna Pro', href: `${SITE}/pro` },
+      blocks: [facts([['Plan', p.name], ['Paid', money(amount)], ['Pro until', day(periodEnd)], ['Then', `Renews at ${money(amount)} unless you cancel`]])],
       footer: account(reason),
     },
-    text: { title, lines: [`${p.name}: ${money(amount)} paid. Pro until ${day(periodEnd)}.`], cta: receiptUrl ? { label: 'Receipt', href: receiptUrl } : null, footerLines: accountText(reason) },
+    text: { title, lines: [`${p.name}: ${money(amount)} paid. Pro until ${day(periodEnd)}. Renews at ${money(amount)} unless you cancel at ${SITE}/pro.`], cta: receiptUrl ? { label: 'Receipt', href: receiptUrl } : null, footerLines: accountText(reason) },
   });
 }
 
@@ -132,61 +116,55 @@ export function paymentFailedEmail({ to, plan, amount, payUrl }) {
   return pack({
     to, subject: 'We couldn’t charge your card for ayna Pro', preheader: 'Update your card to keep Pro.',
     design: {
-      sticker: 'Action needed', title: 'Your payment didn’t go through',
-      blocks: [
-        para(`We tried to charge <b>${esc(money(amount))}</b> for ${esc(p.name)}, but your card was declined. Update it to keep Pro. We’ll try again over the next few days.`),
-        note('Cards usually fail because they expired or the bank flagged the charge. Your bank can tell you which.'),
-      ],
+      sticker: 'Action needed', title: 'Your payment didn’t go through.',
+      intro: `Your card was declined for <b>${esc(money(amount))}</b> (${esc(p.name)}). Update it to keep Pro. We’ll try again over the next few days.`,
       cta: { label: 'Update your card', href: payUrl || `${SITE}/pro` },
       secondary: { label: 'Or cancel ayna Pro', href: `${SITE}/pro` },
       footer: account(reason),
     },
-    text: { title: 'Your payment didn’t go through', lines: [`We tried to charge ${money(amount)} for ${p.name}, but your card was declined. Update it to keep Pro.`], cta: { label: 'Update your card', href: payUrl || `${SITE}/pro` }, footerLines: accountText(reason) },
+    text: { title: 'Your payment didn’t go through.', lines: [`Your card was declined for ${money(amount)} (${p.name}). Update it to keep Pro.`], cta: { label: 'Update your card', href: payUrl || `${SITE}/pro` }, footerLines: accountText(reason) },
   });
 }
 
 export function canceledEmail({ to, endsAt, inTrial }) {
   const reason = 'You’re getting this because you canceled ayna Pro.';
   const line = inTrial
-    ? `You won’t be charged. You keep every Pro feature until <b>${esc(day(endsAt))}</b>, then your account moves to free ayna.`
-    : `You won’t be charged again. You keep Pro until <b>${esc(day(endsAt))}</b>, then your account moves to free ayna.`;
+    ? `You won’t be charged. Pro stays on until <b>${esc(day(endsAt))}</b>, then you’re on free ayna.`
+    : `You won’t be charged again. Pro stays on until <b>${esc(day(endsAt))}</b>, then you’re on free ayna.`;
   return pack({
     to, subject: 'Your ayna Pro won’t renew', preheader: inTrial ? 'You won’t be charged.' : `Pro stays on until ${short(endsAt)}.`,
     design: {
-      sticker: 'Canceled', stickerTint: BUTTER, title: 'Your ayna Pro won’t renew',
-      blocks: [
-        para(line),
-        para('Your matches, routine, log and Daily Rundown stay free, always.'),
-        note('What would have made Pro worth it? Reply to this email. All three founders read every reply.', { tint: '#fde3ef' }),
-      ],
+      sticker: 'Canceled', title: 'Your ayna Pro won’t renew.', hero: photo('goodbye'),
+      intro: `${line} Your matches, log and Daily Rundown stay free.`,
       cta: { label: 'Back to ayna', href: `${SITE}/you` },
+      band: { title: 'What would have made it worth it?', text: 'Just reply. All three founders read every reply.' },
       footer: account(reason),
     },
-    text: { title: 'Your ayna Pro won’t renew', lines: [line.replace(/<\/?b>/g, ''), '', 'Your matches, routine, log and Daily Rundown stay free, always.', 'What would have made Pro worth it? Reply to this email.'], footerLines: accountText(reason) },
+    text: { title: 'Your ayna Pro won’t renew.', lines: [line.replace(/<\/?b>/g, ''), 'Your matches, log and Daily Rundown stay free.', '', 'What would have made Pro worth it? Just reply.'], footerLines: accountText(reason) },
   });
 }
 
 /* ---------- notification-style emails (follow Email settings) ---------- */
 
 export function welcomeEmail({ to, userId, firstName }) {
-  const hi = firstName ? `Welcome to ayna, ${String(firstName).slice(0, 40)}` : 'Welcome to ayna';
+  const hi = firstName ? `Welcome, ${String(firstName).slice(0, 40)}.` : 'Welcome to ayna.';
   return pack({
-    to, subject: 'Welcome to ayna', preheader: 'Here’s how to get the most out of it.',
+    to, subject: 'Welcome to ayna', preheader: 'Here’s where to start.',
     design: {
-      sticker: 'New here', title: hi,
-      blocks: [
-        para('Women’s health can be complicated. Finding what works for you shouldn’t be. Here’s where to start.'),
-        tiles([
-          { title: 'Take the quiz', text: 'One minute, and every match shows why it fits you.', tint: PINK },
-          { title: 'Log how you feel', text: 'Period, mood, pain and sleep in seconds.', tint: BUTTER },
-          { title: 'Ask ayna', text: 'Clear answers about products and women’s health topics.', tint: '#c9ecff' },
-        ]),
-        para('ayna is general wellness information and product discovery, not medical advice.', { muted: true, size: 13 }),
-      ],
+      sticker: 'You’re in', title: hi, hero: photo('welcome'),
+      intro: 'Women’s health can be complicated. Finding what works for you shouldn’t be.',
       cta: { label: 'Find your matches', href: `${SITE}/quiz` },
+      blocks: [
+        tiles([
+          { title: 'Take the quiz', text: 'One minute. Every match shows why.', img: photo('tile-quiz') },
+          { title: 'Log your day', text: 'Period, mood, pain, sleep.', img: photo('tile-log') },
+          { title: 'Ask ayna', text: 'Clear answers, any time.', img: photo('tile-ask') },
+        ]),
+        para('ayna is wellness information and product discovery, not medical advice.', { muted: true, size: 12 }),
+      ],
       footer: groupFooter(userId, 'reminders', 'Reminders'),
     },
-    text: { title: hi, lines: ['Women’s health can be complicated. Finding what works for you shouldn’t be.', '', '- Take the quiz: one minute, and every match shows why it fits you.', '- Log how you feel: period, mood, pain and sleep in seconds.', '- Ask ayna: clear answers about products and women’s health topics.'], cta: { label: 'Find your matches', href: `${SITE}/quiz` }, footerLines: [`Unsubscribe: ${unsubUrl(userId, 'reminders')}`] },
+    text: { title: hi, lines: ['Women’s health can be complicated. Finding what works for you shouldn’t be.', '', '- Take the quiz: one minute, every match shows why.', '- Log your day: period, mood, pain, sleep.', '- Ask ayna: clear answers, any time.'], cta: { label: 'Find your matches', href: `${SITE}/quiz` }, footerLines: [`Unsubscribe: ${unsubUrl(userId, 'reminders')}`] },
     headers: groupHeaders(userId, 'reminders'),
   });
 }
@@ -196,16 +174,16 @@ export function recallEmail({ to, userId, productId, productName, reason }) {
   return pack({
     to, subject: 'A product you saved has a safety update', preheader: 'Open ayna for the details.',
     design: {
-      sticker: 'Safety alert', title: 'A product you saved has a safety update',
-      blocks: [
-        para(`The FDA posted a recall or warning that matches <b>${esc(productName || 'a product you saved')}</b>.`),
-        reason ? note(`<b>What the FDA says:</b> ${esc(String(reason).slice(0, 300))}`, { tint: '#fde3ef' }) : '',
-        para('Check the product page for the full notice and what to do. If you have questions about your health, ask a clinician or pharmacist.'),
-      ].filter(Boolean),
+      sticker: 'Safety alert', title: 'A product you saved has a safety update.',
+      intro: `The FDA posted a recall or warning that matches <b>${esc(productName || 'a product you saved')}</b>.`,
       cta: { label: 'See the details', href },
+      blocks: [
+        reason ? note(`<b>What the FDA says:</b> ${esc(String(reason).slice(0, 300))}`) : '',
+        para('Questions about your health? Ask a clinician or pharmacist.', { muted: true, size: 13 }),
+      ].filter(Boolean),
       footer: groupFooter(userId, 'safety', 'Safety alert'),
     },
-    text: { title: 'A product you saved has a safety update', lines: [`The FDA posted a recall or warning that matches ${productName || 'a product you saved'}.`, reason ? `What the FDA says: ${String(reason).slice(0, 300)}` : ''], cta: { label: 'See the details', href }, footerLines: [`Unsubscribe from safety alerts: ${unsubUrl(userId, 'safety')}`] },
+    text: { title: 'A product you saved has a safety update.', lines: [`The FDA posted a recall or warning that matches ${productName || 'a product you saved'}.`, reason ? `What the FDA says: ${String(reason).slice(0, 300)}` : ''], cta: { label: 'See the details', href }, footerLines: [`Unsubscribe from safety alerts: ${unsubUrl(userId, 'safety')}`] },
     headers: groupHeaders(userId, 'safety'),
   });
 }

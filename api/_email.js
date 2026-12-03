@@ -10,7 +10,7 @@
  */
 import { renamePcos } from '../src/utils/conditionRename.js';
 import crypto from 'node:crypto';
-import { renderEmail, items as itemRows, para } from './_emailDesign.js';
+import { renderEmail, items as itemRows, photo } from './_emailDesign.js';
 
 export const SITE = 'https://www.aynahealth.co';
 export const FROM = () => process.env.NOTIFY_FROM_EMAIL || 'ayna <notifications@aynahealth.co>';
@@ -80,10 +80,10 @@ export const richToText = (text) => String(text || '').replace(/\*\*([^*\n]+?)\*
 /* ---------- layout ---------- */
 
 // Nov 28: every email shares one design (api/_emailDesign.js).
-function layout({ preheader, title, bodyHtml, cta, userId, group, groupLabel, sticker, blocks }) {
+function layout({ preheader, title, bodyHtml, cta, userId, group, groupLabel, sticker, blocks, intro, hero }) {
   return renderEmail({
-    preheader, title, sticker, cta, signoff: false,
-    blocks: blocks || [`<div style="font:400 16px/1.55 'Figtree','Helvetica Neue',Arial,sans-serif;color:#3e2723">${bodyHtml}</div>`],
+    preheader, title, sticker, cta, intro, hero,
+    blocks: blocks || [`<div style="max-width:420px;margin:0 auto;font:400 16px/1.55 'Figtree','Helvetica Neue',Arial,sans-serif;color:#3e2723;text-align:left">${bodyHtml}</div>`],
     footer: { kind: 'group', unsub: unsubUrl(userId, group), unsubAll: unsubUrl(userId, 'all'), groupLabel },
   });
 }
@@ -142,13 +142,12 @@ export function communityEmail({ to, userId, notes, names, people = new Map(), w
     return { avatar: avatarUrl(who.avatar), initial: names.get(n.actor_id) || 'S', tint: TINTS[k % TINTS.length], text: lines[k], href, linkLabel: n.post_id ? 'See post' : 'Open' };
   });
   const blocks = [
-    weekly ? para('Here is what happened while you were away.') : '',
     itemRows(rows),
-    more > 0 ? para(`And ${more} more in the app.`, { muted: true }) : '',
+    more > 0 ? `<p style="margin:0;font:400 14px/1.5 'Figtree',Arial,sans-serif;color:#3e2723;opacity:.7;text-align:center">And ${more} more in the app.</p>` : '',
   ].filter(Boolean);
   return {
     to: [to], from: FROM(), reply_to: REPLY_TO(), subject,
-    html: layout({ preheader: lines[0] || 'New activity in the ayna Community', title, sticker: 'Community', blocks, cta: { label: 'Open Community', href: `${SITE}/community` }, userId, group: 'community', groupLabel: 'Community activity' }),
+    html: layout({ preheader: lines[0] || 'New activity in the ayna Community', title, sticker: 'Community', intro: weekly ? 'Here’s what happened while you were away.' : null, hero: weekly ? photo('community') : null, blocks, cta: { label: 'Open Community', href: `${SITE}/community` }, userId, group: 'community', groupLabel: 'Community activity' }),
     text: `${title}\n\n${shown.map((n, k) => `- ${lines[k]}${n.post_id ? `: ${SITE}/community/p/${n.post_id}` : ''}`).join('\n')}${more > 0 ? `\nand ${more} more.` : ''}\n\nOpen Community: ${SITE}/community${footerText(userId, 'community')}`,
     headers: headers(userId, 'community'),
   };
