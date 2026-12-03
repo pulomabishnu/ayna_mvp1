@@ -11,7 +11,7 @@ import { shortName, niceDate } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
 import { rangeLabel } from '../engine/period.js';
 
-const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update' };
+const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
 const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 86400000); return Number.isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
 
 export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, lastMsg, team, openProduct }) {
