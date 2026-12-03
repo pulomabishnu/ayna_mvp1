@@ -142,9 +142,13 @@ export default async function handler(req, res) {
   if (query?.recalls === '1') return res.status(200).json(await recallsFor(name));
   // Performance: live PostHog counts for this brand's own products (server-side key, 15-minute cache).
   if (query?.perf === '1') {
-    const own = (snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id);
-    const cats = [...new Set((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.category))];
-    const out = await livePerformance({ brand: name, productIds: own, categoryIds: cats, from: String(query.from || ''), to: String(query.to || '') });
+    // Optional ?ids= narrows to some of the brand's own products (dashboard filters); anything else is ignored.
+    const ownRows = (snapshot.catalog || []).filter((p) => p.brand === name);
+    const want = new Set(String(query.ids || '').split(',').filter(Boolean));
+    const rows = want.size && ownRows.some((p) => want.has(p.id)) ? ownRows.filter((p) => want.has(p.id)) : ownRows;
+    const own = rows.map((p) => p.id);
+    const cats = [...new Set(rows.map((p) => p.category))];
+    const out = await livePerformance({ brand: rows.length === ownRows.length ? name : `${name}|${own.join(',')}`, productIds: own, categoryIds: cats, from: String(query.from || ''), to: String(query.to || '') });
     return res.status(200).json(out);
   }
   // Brand accounts always get the brand view. The ayna team can preview it with ?as=brand.
