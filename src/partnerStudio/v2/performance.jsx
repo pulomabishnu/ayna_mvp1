@@ -2,7 +2,9 @@
    last export, clearly labeled. Rates, trends and comparisons only with 30+ shoppers behind them.
    Unavailable data is never shown as zero. Figma: Brand Studio v2 / Performance. */
 import React, { useEffect, useMemo, useState } from 'react';
-import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton } from './ui.jsx';
+import { PageHead, Card, Stat, Segmented, Fresh, Note, Skeleton, ProductLink, Insight, TrendBars } from './ui.jsx';
+import { useSort } from './useSort.jsx';
+import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
 import { PRESETS, rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE, isIsoDate } from '../engine/period.js';
 import { shortName } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
@@ -11,14 +13,14 @@ import { accessTokenFromBrowser } from '../auth.js';
 const today = () => new Date().toISOString().slice(0, 10);
 const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 
-function usePerf(fetcher, brand, range, on) {
-  const key = on && range ? `${brand}|${range.from}|${range.to}` : null;
+function usePerf(fetcher, brand, range, on, ids = '') {
+  const key = on && range ? `${brand}|${range.from}|${range.to}|${ids}` : null;
   const [state, setState] = useState({ key: null, data: null });
   useEffect(() => {
     if (!key) return undefined;
     let live = true;
     const t = accessTokenFromBrowser();
-    fetcher(`/api/partner-studio?brand=${encodeURIComponent(brand)}&perf=1&from=${range.from}&to=${range.to}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
+    fetcher(`/api/partner-studio?brand=${encodeURIComponent(brand)}&perf=1&from=${range.from}&to=${range.to}${ids ? `&ids=${encodeURIComponent(ids)}` : ''}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
       .then((r) => (r.ok ? r.json() : { available: false, reason: 'unavailable' }))
       .then((j) => { if (live) setState({ key, data: j }); })
       .catch(() => { if (live) setState({ key, data: { available: false, reason: 'unavailable' } }); });
@@ -36,14 +38,17 @@ export function PerformancePage({ intel, fetcher, liveOn, onRange }) {
   const [compare, setCompare] = useState(false);
   const range = useMemo(() => rangeFor(preset, today(), custom), [preset, custom]);
   const prev = useMemo(() => (compare ? previousRange(range) : null), [compare, range]);
-  const now = usePerf(fetcher, intel.brand, range, liveOn);
-  const before = usePerf(fetcher, intel.brand, prev, liveOn && compare);
+  const ids = intel.own.map((p) => p.id).join(',');
+  const now = usePerf(fetcher, intel.brand, range, liveOn, ids);
+  const before = usePerf(fetcher, intel.brand, prev, liveOn && compare, ids);
   const live = now.data?.available ? now.data : null;
   const { own, brand } = intel;
   const byId = Object.fromEntries((live?.products || []).map((p) => [p.id, p]));
   const exportRows = own.map((p) => ({ id: p.id, name: p.name, saw: p.eng ? (p.eng.seen ?? 0) : null, opened: p.eng ? (p.eng.opened ?? 0) : null, store: p.eng ? (p.eng.buy ?? 0) : null }));
   const rows = live ? own.map((p) => ({ id: p.id, name: p.name, saw: byId[p.id]?.saw ?? 0, opened: byId[p.id]?.opened ?? 0, store: byId[p.id]?.store ?? 0 })) : exportRows;
-  rows.sort((a, b) => (b.saw ?? -1) - (a.saw ?? -1));
+  const sorted = useSort(rows.map((r) => ({ ...r, short: shortName(r.name, brand), rate: safeRate(r.opened, r.saw).ok ? safeRate(r.opened, r.saw).value : null })), 'saw');
+  const fmtWeek = (s) => { const d = new Date(`${s}T00:00:00Z`); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ label: live.trend.unit === 'week' ? `Wk of ${fmtWeek(p.start)}` : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
   const t = live?.totals;
   const pt = before.data?.available ? before.data.totals : null;
   const change = (k) => { if (!compare || !t || !pt) return null; const c = safeChange(t[k], pt[k]); return c.ok ? `${c.pct > 0 ? '+' : ''}${c.pct}% vs previous period` : 'Too few shoppers to compare periods'; };
@@ -80,18 +85,26 @@ export function PerformancePage({ intel, fetcher, liveOn, onRange }) {
         </div>
       )}
 
-      <Card className="bs-tablecard" title="By product">
-        <table className="bs-table">
-          <thead><tr><th scope="col">Product</th><th scope="col" className="num">Saw it</th><th scope="col" className="num">Opened</th><th scope="col" className="num">To store</th><th scope="col">Rates</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.id}><th scope="row">{shortName(r.name, brand)}</th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{safeRate(r.opened, r.saw).ok ? `${safeRate(r.opened, r.saw).value}% opened` : 'Too few shoppers to compare'}</td></tr>)}</tbody>
-        </table>
+      {trend.length ? (
+        <Card title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
+          <TrendBars label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Saw your products', tone: 'sky' }, { key: 'opened', label: 'Opened one', tone: 'ink' }, { key: 'store', label: 'Went to your store', tone: 'pink' }]} />
+          <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'views', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
+        </Card>
+      ) : null}
+
+      <Card className="bs-tablecard" title="By product" sub="Click a column to sort. Click a product for everything ayna knows about it.">
+        <div className="bs-scroll"><table className="bs-table">
+          <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Saw it', { className: 'num' })}{sorted.th('opened', 'Opened', { className: 'num' })}{sorted.th('store', 'To store', { className: 'num' })}{sorted.th('rate', 'Open rate')}</tr></thead>
+          <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td></tr>)}</tbody>
+        </table></div>
+        <Insight>{leaderInsight(rows, { key: 'saw', noun: live ? 'shoppers' : 'views', name: (r) => shortName(r.name, brand) })}</Insight>
       </Card>
 
       <div className="bs-row2">
         <Card title="How shoppers found you" sub={live ? 'Shoppers who opened a product, by where they opened it.' : 'Website opens in the export, by where they came from.'}>
           {(() => {
             const s = live ? live.sources : own.reduce((a, p) => ({ search: a.search + (p.src?.search || 0), browse: a.browse + (p.src?.browse || 0), other: a.other + (p.src?.other || 0) }), { search: 0, browse: 0, other: 0 });
-            return <ul className="bs-kv">{[['Browsing ayna', s.browse], ['Search', s.search], ['App or somewhere else', s.other]].map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul>;
+            return <><ul className="bs-kv">{[['Browsing ayna', s.browse], ['Search', s.search], ['App or somewhere else', s.other]].map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul><Insight>{sourceInsight(s)}</Insight></>;
           })()}
         </Card>
         <Card title="Recommendation share" tone="soft">
