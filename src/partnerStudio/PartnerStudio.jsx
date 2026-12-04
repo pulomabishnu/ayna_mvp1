@@ -32,6 +32,7 @@ import { ReportsPage } from './v2/reports.jsx';
 import { AccountPage } from './v2/account.jsx';
 import { ProductsPage } from './v2/products.jsx';
 import { Onboarding } from './v2/onboarding.jsx';
+import { Welcome } from './v2/welcome.jsx';
 import { MessagesPage } from './v2/messages.jsx';
 import { AllergyTermsPage } from './v2/allergyTerms.jsx';
 import { FilterBar } from './v2/filterBar.jsx';
@@ -39,7 +40,7 @@ import { ProductDrawer } from './v2/productDrawer.jsx';
 import { ProductCtx } from './v2/context.js';
 import { scopeData, applyDates } from './engine/scope.js';
 import { rangeFor } from './engine/period.js';
-import { readWatch, onboardDone, seenKey } from './v2/store.js';
+import { readWatch, onboardDone, seenKey, saveOnboarding } from './v2/store.js';
 
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'overview', views: ['overview'] },
@@ -88,9 +89,14 @@ function SignIn({ onDone, switching }) {
   const submit = async (e) => {
     e.preventDefault();
     setError(''); setBusy('email');
+    // Clear messages (founder, Dec 3): no account yet, already have one, or not invited.
+    const lookup = async () => { try { const r = await fetch('/api/brand-studio-account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim() }) }); return r.ok ? (await r.json()).status : null; } catch { return null; } };
     try {
       if (switching) await supabase.auth.signOut();
       if (mode === 'up') {
+        const st = await lookup();
+        if (st === 'has_account') { setMode('in'); setPassword(''); throw new Error('You already have an account with this email. Sign in with your password, or use Continue with Google.'); }
+        if (st === 'not_invited') throw new Error('This email isn’t invited to Brand Studio yet. Use the email your invite went to, or ask the person who manages your brand to invite you.');
         if (password.length < 8) throw new Error('Use at least 8 characters for your password.');
         // First time with this email: create the account. The confirmation link verifies the email.
         const { data: d, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: 'https://www.aynahealth.co/confirmed', data: { account_type: 'brand_studio' } } });
@@ -98,7 +104,14 @@ function SignIn({ onDone, switching }) {
         if (d?.session) onDone(); else setMode('check');
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (err) throw err;
+        if (err) {
+          const st = /invalid login credentials/i.test(err.message || '') ? await lookup() : null;
+          if (st === 'no_account') { setMode('up'); throw new Error('There’s no account with this email yet. Create a password below to make one.'); }
+          if (st === 'not_invited') throw new Error('This email isn’t invited to Brand Studio yet. Use the email your invite went to, or ask the person who manages your brand to invite you.');
+          if (st === 'has_account') throw new Error('Wrong password. Try again, or use Continue with Google if you signed up that way.');
+          if (/email not confirmed/i.test(err.message || '')) throw new Error('Confirm your email first: open the link we sent when you created your password.');
+          throw err;
+        }
         onDone();
       }
     } catch (err) { setError(err?.message || (mode === 'up' ? 'Couldn’t create your account. Try again.' : 'Couldn’t sign in. Check your email and password.')); }
@@ -201,6 +214,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [aiRequest, setAiRequest] = useState(null);
   const [reload, setReload] = useState(0);
   const [onboarding, setOnboarding] = useState(false);
+  const [welcomed, setWelcomed] = useState(false);
   const [obClosed, setObClosed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [editFocus, setEditFocus] = useState(null);
@@ -403,7 +417,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
         <div className="ps-page" key={view}>{body}</div>
       </main>
       {needName || nameOpen ? <NameDialog current={me.name} required={needName} team={team && !previewing} onSave={(n) => me.save(n).then((saved) => { track('partner_studio_name_saved'); return saved; })} onClose={() => setNameOpen(false)} /> : null}
-      {!needName && (onboarding || autoOnboard) ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
+      {!needName && autoOnboard && !onboarding && !welcomed ? <Welcome brand={bname} name={me.name} products={intel.own.length} onStart={() => { setWelcomed(true); track('partner_studio_welcome', { action: 'start' }); }} onSkip={() => { setWelcomed(true); setObClosed(true); saveOnboarding(bname, readWatch(bname)); track('partner_studio_welcome', { action: 'skip' }); }} /> : null}
+      {!needName && (onboarding || (autoOnboard && welcomed)) ? <Onboarding intel={intel} data={data} go={go} onClose={() => { setOnboarding(false); setObClosed(true); }} onStep={(s) => track('partner_studio_onboarding_step', { step: s })} /> : null}
       <AskAyna open={asking} onClose={() => setAsking(false)} data={data} b={b} view={view} pageTitle={section?.label || TITLE_OF[view]} filtersText="" fetcher={fetcher} asBrand={asBrand} request={aiRequest} onRequestDone={() => setAiRequest(null)} />
       <button type="button" className={`ps-ai-fab bs-fab${fab && !asking && !editing && !drawer ? ' is-on' : ''}`} tabIndex={fab ? 0 : -1} aria-hidden={!fab} onClick={() => { setAsking(true); track('partner_studio_ask_opened', { kind: 'float' }); }}>Ask ayna</button>
       {editing ? <EditDrawer data={data} b={b} focus={editing} fetcher={fetcher} onClose={() => setEditing(null)} onAll={() => { const f = editing; setEditing(null); setEditFocus(f); setView('edit'); window.scrollTo?.(0, 0); }} /> : null}
