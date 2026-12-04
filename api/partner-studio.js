@@ -39,6 +39,7 @@ import { allergyAsks, collectOn } from './allergy-terms.js';
 import { reviewFor, applyReview, reviewsOn } from './claim-reviews.js';
 import { subscriptionFor, billingEnforced, ASK_MONTHLY_LIMIT } from './_partnerStudio/billing.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
+import { sendTeamAlert, joinedAlert } from './_partnerStudio/teamAlert.js';
 
 function headers(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -121,7 +122,12 @@ export default async function handler(req, res) {
     }
     // First visit by an invited brand person: mark them joined, so Brand access shows "Joined", not "Invited".
     if (!access.team) {
-      try { await admin.from('partner_brand_members').update({ joined_at: new Date().toISOString() }).eq('email', String(user.email || '').toLowerCase()).is('joined_at', null).is('revoked_at', null); } catch { /* never blocks the page */ }
+      try {
+        const who = String(user.email || '').toLowerCase();
+        const { data: joined } = await admin.from('partner_brand_members').update({ joined_at: new Date().toISOString() }).eq('email', who).is('joined_at', null).is('revoked_at', null).select('brand, role');
+        // Tell the ayna team the first time someone opens their brand's Studio.
+        for (const j of joined || []) await sendTeamAlert(joinedAlert({ brand: j.brand, email: who, role: j.role }), { admin, replyTo: who });
+      } catch { /* never blocks the page */ }
     }
   }
 
