@@ -38,6 +38,12 @@ export function submissionAlert({ brand, actionId, actionTitle, author, body, li
   };
 }
 
+/** Someone opened their brand's Studio for the first time. */
+export function joinedAlert({ brand, email, role }) {
+  const subject = `${brand} joined Brand Studio`;
+  return { subject, ...teamEmail({ title: subject, intro: `${email} just signed in for the first time.`, rows: [['Role', role === 'owner' ? 'Owner' : role ? 'Member' : '']], cta: { label: 'See Brand access', href: studioUrl({ view: 'access' }) } }) };
+}
+
 export async function sendTeamAlert(e, { replyTo, admin = null, fetchImpl = fetch } = {}) {
   try {
     if (!teamAlertsOn()) return false;
