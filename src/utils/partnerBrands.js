@@ -64,29 +64,40 @@
  * 2026-10-27, at its 10th place in the team's order (after Elitone).
  */
 export const PARTNER_BRAND_ORDER = [
-  // Rèsa (2026-10-05), pre-launch; see PRELAUNCH_PARTNER_PATTERNS below.
-  // First "for now" at Eliz's request (2026-10-17), ahead of the team's list.
-  /\br[eè]sa\b/,
+  // Team order from Eliz (2026-12-04), Rèsa first "for now" to promote it.
+  // Featured Shop leads with one product per brand in this order (Discovery.jsx).
+  // Brands with no live products yet keep their slot and appear once they're live.
+  /\br[eè]sa\b/, // Rèsa, pre-launch; see PRELAUNCH_PARTNER_PATTERNS below
   /\bbuni\b/, // BUNI Body
   /\blim method\b/, // LiM Method
-  /\bwinx\b/, // Winx Health
-  /\bmomotaro\b/, // Momotaro Apotheca (partner from 2026-10-17)
+  /\blava\b/, // Lava
+  /\bmomotaro\b/, // Momotaro Apotheca
+  /\bpink ?matter\b/, // Pinkmatter (no products on ayna yet)
   /\bneycher\b/, // Neycher
   /\bsoothe ?her\b/, // SootheHer
-  /\balubri\b/, // Alubri (partner from 2026-10-17)
+  /\balubri\b/, // Alubri
   /\bconnect pelvic floor fitness\b/, // Connect Pelvic Floor Fitness
   /\belitone\b/, // Elitone (includes Elitone URGE)
-  /\bgoodcycle\b/, // GoodCycle, DailyBasis (partner from 2026-10-27; live 2026-11-09)
+  /\bgoodcycle\b/, // GoodCycle (DailyBasis)
+  /^soonr\b/, // Soonr: brand only, so "Surearly ... (works with Soonr)" isn't matched
   /\blola\b/, // LOLA
+  /\bliv labs\b/, // Liv Labs (Pippa; hidden until Liv Labs approves the cards)
   /\bproov\b/, // Proov
   /\bgina\b/, // gina
-  /\btampon tribe\b/, // Tampon Tribe (partner from 2026-10-17)
+  /\baltro ?care\b/, // AltroCare (no products on ayna yet)
+  /\blivi(well)?\b/, // LiviWell (Livi)
+  /\banteros\b/, // Anteros Bio (no products on ayna yet)
+  /\btampon tribe\b/, // Tampon Tribe
+  /\bthe fertility class\b/, // The Fertility Class
   /\bmy pelvic bra\b/, // My Pelvic Bra
-  /\bvio2\b/, // VIO2
-  /\blava\b/, // Lava (affiliate partner from 2026-11-23, near the end at Eliz's request)
-  /\bnaya\b/, // Naya reusable tampon applicator (pre-launch partner from 2026-11-04)
-  /\bthe fertility class\b/, // The Fertility Class (affiliate partner from 2026-11-04)
-  /\blivi\b/, // Livi, LiviWell (affiliate partner from 2026-11-04)
+  /\bvio2\b/, // ViO2
+  /\bcool comforts\b|\bvpod\b/, // Cool Comforts (VPod; hidden)
+  /\bcoconu\b/, // Coconu (no products on ayna yet)
+  /\bnaya\b/, // Naya Applicator, pre-launch
+  /\bclair health\b/, // Clair Health (no products on ayna yet)
+  // Winx Health is a contracted partner but isn't on the Dec 4 list; kept last (with its
+  // partner disclosure) until the team confirms whether it stays a partner.
+  /\bwinx\b/, // Winx Health
 ];
 
 /** Back-compat alias: the redesign's components/tests import this name. */
@@ -98,11 +109,20 @@ export const PARTNER_BRAND_PATTERNS = PARTNER_BRAND_ORDER;
  * (src/components/PartnerStrip.jsx). Keep in sync with PARTNER_BRAND_ORDER.
  * Add a brand only once its partnership is actually contracted.
  */
-export const PARTNER_BRANDS = [
-  'Rèsa', 'BUNI', 'LiM Method', 'Winx Health', 'Momotaro Apotheca', 'Neycher', 'SootheHer', 'Alubri',
-  'Connect Pelvic Floor Fitness', 'Elitone', 'GoodCycle', 'LOLA', 'Proov', 'gina', 'Tampon Tribe',
-  'My Pelvic Bra', 'VIO2', 'Lava', 'Naya', 'The Fertility Class', 'Livi',
-].map((name, i) => ({ name, pattern: PARTNER_BRAND_ORDER[i] }));
+export const PARTNER_BRANDS_ALL = [
+  ['Rèsa', true], ['BUNI', true], ['LiM Method', true], ['Lava', true], ['Momotaro Apotheca', true],
+  ['Pinkmatter', false], ['Neycher', true], ['SootheHer', true], ['Alubri', true],
+  ['Connect Pelvic Floor Fitness', true], ['Elitone', true], ['GoodCycle', true], ['Soonr', true],
+  ['LOLA', true], ['Liv Labs', false], ['Proov', true], ['gina', true], ['AltroCare', false],
+  ['LiviWell', true], ['Anteros Bio', false], ['Tampon Tribe', true], ['The Fertility Class', true],
+  ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', false], ['Naya', true],
+  ['Clair Health', false], ['Winx Health', true],
+]
+  // false = no live products on ayna yet (or hidden): left off the name strip until they are.
+  .map(([name, listed], i) => ({ name, listed, pattern: PARTNER_BRAND_ORDER[i] }));
+
+/** The partners shown in name strips and marquees: only those with products live on ayna. */
+export const PARTNER_BRANDS = PARTNER_BRANDS_ALL.filter((b) => b.listed);
 
 /**
  * Partners whose product hasn't launched yet. Users can only join a waitlist

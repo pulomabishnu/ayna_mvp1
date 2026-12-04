@@ -11,8 +11,8 @@ import { ALL_PRODUCTS } from '../data/products.js';
 import { resolveBuyUrl } from './buyLink';
 
 describe('partnerBrands', () => {
-  it('ranks partners in the team 2026-10-17 display order', () => {
-    const order = ['BUNI Body', 'LiM Method', 'Winx Health', 'Momotaro Apotheca', 'Neycher', 'SootheHer', 'Alubri', 'Connect Pelvic Floor Fitness', 'Elitone', 'LOLA', 'Proov', 'gina', 'Tampon Tribe', 'My Pelvic Bra', 'VIO2'];
+  it('ranks partners in the team 2026-12-04 display order', () => {
+    const order = ['Rèsa', 'BUNI Body', 'LiM Method', 'Lava', 'Momotaro Apotheca', 'Pinkmatter', 'Neycher', 'SootheHer', 'Alubri', 'Connect Pelvic Floor Fitness', 'Elitone', 'GoodCycle', 'Soonr', 'LOLA', 'Liv Labs', 'Proov', 'gina', 'AltroCare', 'LiviWell', 'Anteros Bio', 'Tampon Tribe', 'The Fertility Class', 'My Pelvic Bra', 'VIO2', 'Cool Comforts', 'Coconu', 'Naya', 'Clair Health'];
     const ranks = order.map((brand) => getPartnerBrandRank({ brand, name: 'Some Product' }));
     expect(ranks.every((r) => r !== null)).toBe(true);
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
@@ -39,6 +39,11 @@ describe('partnerBrands', () => {
   it('returns null for a non-partner product', () => {
     expect(getPartnerBrandRank({ brand: 'Tampax', name: 'Tampax Pearl' })).toBeNull();
     expect(isPartnerBrandItem({ brand: 'Tampax', name: 'Tampax Pearl' })).toBe(false);
+  });
+
+  it('matches Soonr by brand only, not a Surearly product that works with the Soonr app', () => {
+    expect(isPartnerBrandItem({ brand: 'Soonr', name: 'Soonr: Fertility App for Couples' })).toBe(true);
+    expect(isPartnerBrandItem({ brand: 'Surearly', name: 'Surearly SMART Ovulation Test Reader (works with Soonr)' })).toBe(false);
   });
 
   it('PARTNER_BRAND_ORDER has no duplicate patterns', () => {
