@@ -73,11 +73,12 @@ const PARTNERS = [
       'Low-impact pelvic floor movement with the LiM Sliding Board and guided sessions.',
   },
   {
-    brand: 'Winx Health',
-    logo: 'https://cdn.shopify.com/s/files/1/0077/8761/0171/files/UTITest_Treat_1.png?v=1771347569',
-    url: 'https://hellowinx.com/',
+    // Affiliate partner from 2026-11-23 (see src/utils/partnerBrands.js).
+    brand: 'Lava',
+    logo: '/products/lava/lava-lube-bottle.webp',
+    url: 'https://mylavalube.com/?ref=AYNA10',
     blurb:
-      'At-home UTI and vaginal health tests paired with telehealth. Formerly Stix.',
+      'Silicone lubricant and intimacy care from a brand founded by a pelvic health physical therapist.',
   },
   {
     // Added 2026-10-17 at Eliz's request. Products use per-product affiliate
@@ -138,6 +139,14 @@ const PARTNERS = [
       'DailyBasis: a daily multi powder with two cycle-aligned formulas, Replenish and Balance.',
   },
   {
+    // Partner from 2026-12-04 (team order, see src/utils/partnerBrands.js).
+    brand: 'Soonr',
+    logo: '/products/soonr/soonr-app.png',
+    url: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515',
+    blurb:
+      'A preconception app built for both partners: each person logs their own health habits and sees the other\'s progress.',
+  },
+  {
     // Confirmed partner since 2026-09-23 (see src/utils/partnerBrands.js).
     // No single shared affiliate link, each LOLA product below has its own.
     brand: 'LOLA',
@@ -161,6 +170,14 @@ const PARTNERS = [
       'Hormone-free vaginal moisturizing glides and applicator refills.',
   },
   {
+    // Affiliate partner from 2026-11-04 (see src/utils/partnerBrands.js).
+    brand: 'Livi',
+    logo: '/products/livi/box.webp',
+    url: 'https://liviwellinc.sjv.io/jR7yr6',
+    blurb:
+      'An FDA-cleared device you insert after sex to absorb semen and discharge.',
+  },
+  {
     // Added 2026-10-17 at the team's request (was catalog-only before).
     // Products use per-product affiliate links (2026-10-18); no brand-wide
     // link, so `url` is the brand site.
@@ -169,6 +186,14 @@ const PARTNERS = [
     url: 'https://tampontribe.com/',
     blurb:
       'Certified organic cotton tampons, pads and liners with no plastic, plus a silicone-free menstrual cup.',
+  },
+  {
+    // Affiliate partner from 2026-11-04 (see src/utils/partnerBrands.js).
+    brand: 'The Fertility Class',
+    logo: '/products/fertility-class/cover.webp',
+    url: 'https://myclass.thefertilityclass.com/a/2148088258/fLawFjD7',
+    blurb:
+      'Online movement classes for cycle health and fertility, built on the Aviva Method.',
   },
   {
     // Confirmed partner since 2026-09-07 (see src/utils/partnerBrands.js) but
@@ -189,14 +214,6 @@ const PARTNERS = [
       'Dentist-designed mouth tape that encourages nasal breathing during sleep.',
   },
   {
-    // Affiliate partner from 2026-11-23 (see src/utils/partnerBrands.js).
-    brand: 'Lava',
-    logo: '/products/lava/lava-lube-bottle.webp',
-    url: 'https://mylavalube.com/?ref=AYNA10',
-    blurb:
-      'Silicone lubricant and intimacy care from a brand founded by a pelvic health physical therapist.',
-  },
-  {
     // Confirmed partner from 2026-11-04, PRE-LAUNCH: waitlist only. waitlistUrl
     // is Naya's waitlist page until ayna's waitlist affiliate link is added.
     brand: 'Naya',
@@ -209,25 +226,15 @@ const PARTNERS = [
       'A reusable tampon applicator in the works, for the comfort of an applicator without the plastic waste.',
   },
   {
-    // Affiliate partner from 2026-11-04 (see src/utils/partnerBrands.js).
-    brand: 'The Fertility Class',
-    logo: '/products/fertility-class/cover.webp',
-    url: 'https://myclass.thefertilityclass.com/a/2148088258/fLawFjD7',
+    brand: 'Winx Health',
+    logo: 'https://cdn.shopify.com/s/files/1/0077/8761/0171/files/UTITest_Treat_1.png?v=1771347569',
+    url: 'https://hellowinx.com/',
     blurb:
-      'Online movement classes for cycle health and fertility, built on the Aviva Method.',
+      'At-home UTI and vaginal health tests paired with telehealth. Formerly Stix.',
   },
-  {
-    // Affiliate partner from 2026-11-04 (see src/utils/partnerBrands.js).
-    brand: 'Livi',
-    logo: '/products/livi/box.webp',
-    url: 'https://liviwellinc.sjv.io/jR7yr6',
-    blurb:
-      'An FDA-cleared device you insert after sex to absorb semen and discharge.',
-  },
-  // Liv Labs (Pippa Resistance Spring) is NOT yet a confirmed partner, its
-  // two products stay in the catalog (src/data/brands.js) so they still
-  // surface in Discovery/search, but intentionally left off this page and
-  // out of partnerBrands.js's allowlist until a partnership is confirmed.
+  // Partners in the team order (2026-12-04) with no live products yet (Pinkmatter,
+  // Liv Labs, AltroCare, Anteros Bio, Cool Comforts, Coconu, Clair Health) get a
+  // card here once their products are on ayna.
 ];
 
 function BrandMark({ partner }) {
