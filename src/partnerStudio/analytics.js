@@ -31,7 +31,7 @@ export function initPartnerAnalytics() {
   ready = true;
 }
 
-const ALLOWED = new Set(['partner_studio_opened', 'partner_studio_filter_changed', 'partner_studio_module_viewed', 'partner_studio_brand_switched', 'partner_studio_source_opened', 'partner_studio_action_updated', 'partner_studio_export_downloaded', 'partner_studio_methodology_opened', 'partner_studio_search_used', 'partner_studio_ask_opened', 'partner_studio_question_asked', 'partner_studio_onboarding_step', 'partner_studio_billing_clicked', 'partner_studio_brand_preview', 'partner_studio_message_sent']);
+const ALLOWED = new Set(['partner_studio_opened', 'partner_studio_filter_changed', 'partner_studio_module_viewed', 'partner_studio_brand_switched', 'partner_studio_source_opened', 'partner_studio_action_updated', 'partner_studio_export_downloaded', 'partner_studio_methodology_opened', 'partner_studio_search_used', 'partner_studio_ask_opened', 'partner_studio_question_asked', 'partner_studio_onboarding_step', 'partner_studio_billing_clicked', 'partner_studio_brand_preview', 'partner_studio_message_sent', 'partner_studio_checkout_interest', 'partner_studio_edit_opened', 'partner_studio_name_saved', 'partner_studio_welcome']);
 
 // Search sends only the result kind and Ask only the preset question id, never typed text.
 /** @param {string} event one of ALLOWED  @param {Record<string, string|number|boolean>} props */

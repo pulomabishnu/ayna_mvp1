@@ -40,7 +40,7 @@ export function ReportsPage({ data, intel, edits, onExport, team, fetcher }) {
         <footer><p>Sources: ayna listings and matching rules, claim research from brand product pages, FDA recall records, and aggregate ayna shopper activity. No individual shopper data. Shopper activity is left out of this report until a product has at least 30 shoppers in a period.</p></footer>
       </article>
 
-      <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Email coming soon'}</Tag>} sub="This week's email. Real changes only.">
+      <Card title="Weekly summary" right={<Tag tone="neutral">{team ? 'Email preview below' : 'Emailed on Mondays'}</Tag>} sub="This week's email. Real changes only.">
         <p className="bs-small"><b>Subject:</b> {digest.subject}</p>
         {digest.empty ? <p>{digest.text}</p> : digest.sections.map((s) => <div key={s.title} className="bs-digest"><b>{s.title}</b><ul>{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></div>)}
         {team && fetcher ? <DigestPanel brand={brand} digest={{ subject: digest.subject, sections: digest.sections, empty: digest.empty, weekOf: digest.weekOf }} milestones={milestones({ intel, catalog: data.catalog || [], edits: (edits || []).map((x) => ({ status: x.status })) }).reached} fetcher={fetcher} /> : null}
