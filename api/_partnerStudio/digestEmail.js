@@ -18,14 +18,16 @@ export function digestEmail(d) {
   const subject = String(d.subject || `Brand Studio: your week at ayna`).slice(0, 90);
   const sections = (d.sections || []).slice(0, 8).map((s) => ({ title: String(s.title || '').slice(0, 80), lines: (s.lines || []).slice(0, 8).map((l) => String(l).slice(0, 400)) }));
   const intro = `Here is ${brand}'s week on ayna${day(d.weekOf) ? `, week of ${day(d.weekOf)}` : ''}.`;
-  const outro = 'Questions? Just reply. Reply "stop" to stop these.';
+  const outro = 'Questions? Just reply.';
+  const off = { label: 'Turn off the weekly email', href: studioUrl({ view: 'account', brand }) };
   const html = simpleEmail({
     preheader: intro, tag: 'Brand Studio',
     title: subject.replace(/^Brand Studio: /, '').replace(/^./, (c) => c.toUpperCase()),
     blocks: [line(esc(intro)), sections.length ? sections.map((s) => box(`<b style="display:block;margin:0 0 6px">${esc(s.title)}</b>${s.lines.map(esc).join('<br>')}`)).join('') : line(`Nothing changed for ${esc(brand)} this week.`, { muted: true })],
     cta: { label: 'Open Brand Studio', href: studioUrl({ brand }) },
     foot: outro,
+    footLink: off,
   });
-  const text = `${intro}\n\n${sections.length ? sections.map((s) => `${s.title}\n${s.lines.map((l) => `- ${l}`).join('\n')}`).join('\n\n') : `Nothing changed for ${brand} this week.`}\n\nOpen Brand Studio: ${studioUrl({ brand })}\n\n${outro}\n\nayna, 312 West 119th St, New York, NY 10026`;
+  const text = `${intro}\n\n${sections.length ? sections.map((s) => `${s.title}\n${s.lines.map((l) => `- ${l}`).join('\n')}`).join('\n\n') : `Nothing changed for ${brand} this week.`}\n\nOpen Brand Studio: ${studioUrl({ brand })}\n\n${outro}\n${off.label}: ${off.href}\n\nayna, 312 West 119th St, New York, NY 10026`;
   return { subject, html, text };
 }

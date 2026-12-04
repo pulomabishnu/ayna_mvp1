@@ -19,12 +19,12 @@ const A_TOPIC = { question: 'a question', feedback: 'feedback', product_update: 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function layout({ title, intro, quote, lines = [], cta, foot }) {
+function layout({ title, intro, quote, lines = [], cta, foot, footLink = null }) {
   const blocks = [line(esc(intro))];
   if (quote) blocks.push(box(`<span style="white-space:pre-wrap">${esc(quote)}</span>`));
   if (lines.length) blocks.push(line(lines.map(esc).join('<br>'), { muted: true, size: 14 }));
-  const html = simpleEmail({ preheader: intro, tag: 'Brand Studio', title, blocks, cta, foot });
-  const text = `${title}\n\n${intro}${quote ? `\n\n"${quote}"` : ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}\n\n${cta.label}: ${cta.href}\n\n${foot}\n${ADDRESS}`;
+  const html = simpleEmail({ preheader: intro, tag: 'Brand Studio', title, blocks, cta, foot, footLink });
+  const text = `${title}\n\n${intro}${quote ? `\n\n"${quote}"` : ''}${lines.length ? `\n\n${lines.join('\n')}` : ''}\n\n${cta.label}: ${cta.href}\n\n${foot}${footLink ? `\n${footLink.label}: ${footLink.href}` : ''}\n${ADDRESS}`;
   return { html, text };
 }
 
@@ -37,8 +37,9 @@ export function messageAlertEmail({ brand, toSide, author, topic, body }) {
   const fromBrand = toSide === 'ayna';
   const subject = fromBrand ? `New ${kind} from ${brand} in Brand Studio` : `New ${kind} from the ayna team`;
   const intro = fromBrand ? `${who || 'Someone'} at ${brand} sent ${aKind}:` : `${who ? `${who} from the ayna team` : 'The ayna team'} sent you ${aKind}:`;
-  const foot = fromBrand ? 'Reply in Brand Studio.' : 'Reply in Brand Studio so your team sees it. Reply "stop" to stop these.';
-  return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'New message', intro, quote: snippet, cta: { label: 'Reply', href: studioUrl({ view: 'messages', brand: fromBrand ? brand : '' }) }, foot }) };
+  const foot = fromBrand ? 'Reply in Brand Studio.' : 'Reply in Brand Studio so your team sees it.';
+  const footLink = { label: 'Turn off these emails', href: studioUrl({ view: 'account', brand: fromBrand ? brand : '' }) };
+  return { subject, ...layout({ title: fromBrand ? `New ${kind} from ${brand}` : 'New message', intro, quote: snippet, cta: { label: 'Reply', href: studioUrl({ view: 'messages', brand: fromBrand ? brand : '' }) }, foot, footLink }) };
 }
 
 /** Invite to a brand's Brand Studio. inviter: the person's name, or '' when the ayna team invites. */

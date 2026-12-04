@@ -7,6 +7,7 @@
 import { teamEmail } from '../_simpleEmail.js';
 import { FROM } from '../_email.js';
 import { studioUrl } from './alertEmails.js';
+import { wantsEmail } from '../partner-profile.js';
 
 export const teamRecipients = () => [...new Set(String(process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))];
 export const teamAlertsOn = () => Boolean(process.env.RESEND_API_KEY) && teamRecipients().length > 0;
@@ -37,10 +38,12 @@ export function submissionAlert({ brand, actionId, actionTitle, author, body, li
   };
 }
 
-export async function sendTeamAlert(e, { replyTo, fetchImpl = fetch } = {}) {
+export async function sendTeamAlert(e, { replyTo, admin = null, fetchImpl = fetch } = {}) {
   try {
     if (!teamAlertsOn()) return false;
-    const r = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: FROM(), to: teamRecipients(), ...(replyTo ? { reply_to: replyTo } : {}), subject: e.subject, html: e.html, text: e.text }) });
+    const to = admin ? await wantsEmail(admin, teamRecipients(), 'messages') : teamRecipients();
+    if (!to.length) return false;
+    const r = await fetchImpl('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: FROM(), to, ...(replyTo ? { reply_to: replyTo } : {}), subject: e.subject, html: e.html, text: e.text }) });
     return r.ok;
   } catch {
     return false;

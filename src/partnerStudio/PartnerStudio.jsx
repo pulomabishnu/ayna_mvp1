@@ -349,7 +349,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   else if (view === 'competitors') body = <CompetitorsPage data={fdata} intel={intel} watch={watch} />;
   else if (view === 'performance') body = <PerformancePage data={fdata} intel={intel} edits={edits} fetcher={fetcher} liveOn={Boolean(data.features?.livePerformance)} range={(scope.dates || 'all') === 'all' ? null : dateRange} dated={(scope.dates || 'all') !== 'all'} />;
   else if (view === 'reports') body = <ReportsPage data={fdata} intel={intel} edits={edits} team={team && !previewing} fetcher={fetcher} onExport={(kind) => track('partner_studio_export_downloaded', { kind })} />;
-  else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
+  else if (view === 'account') body = <AccountPage brand={bname} fetcher={fetcher} team={team && !previewing} free={!data.features?.billingEnforced} onBilling={(a) => track('partner_studio_billing_clicked', { action: a })} />;
   else if (view === 'messages') body = <MessagesPage brand={bname} name={name} intel={intel} fetcher={fetcher} team={team && !previewing} alerts={Boolean(data.features?.alerts)} onNeedName={() => setNameOpen(true)} onSend={() => track('partner_studio_message_sent')} />;
   else if (view === 'allergy' && team && data.features?.allergyTerms) body = <AllergyTermsPage fetcher={fetcher} />;
   else if (view === 'access' && team && data.features?.brandAccess) body = <div className="bs-page"><PageHead title="Brand access" sub="Who can open each brand's Studio." /><BrandAccess fetcher={fetcher} brands={data.brands || []} current={b.name} /></div>;

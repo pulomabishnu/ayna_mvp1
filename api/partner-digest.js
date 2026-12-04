@@ -18,6 +18,7 @@ import { accessFor } from './_partnerStudio/access.js';
 import { rateLimit } from './_rateLimit.js';
 import { digestEmail } from './_partnerStudio/digestEmail.js';
 import { FROM, REPLY_TO } from './_email.js';
+import { wantsEmail } from './partner-profile.js';
 
 export const digestSendOn = () => process.env.BRAND_STUDIO_DIGEST_SEND === '1' && Boolean(process.env.RESEND_API_KEY);
 
@@ -35,7 +36,7 @@ export default async function handler(req, res) {
 
   const { data: members, error: me } = await admin.from('partner_brand_members').select('email').eq('brand', brand).is('revoked_at', null);
   if (me) return res.status(502).json({ error: 'load_failed' });
-  const to = [...new Set((members || []).map((m) => String(m.email || '').toLowerCase()).filter(Boolean))];
+  const to = await wantsEmail(admin, (members || []).map((m) => m.email), 'weekly');
   // Milestones not emailed before. If the notices table can't be read, leave them out rather than repeat them.
   const offered = (Array.isArray(body.milestones) ? body.milestones : []).slice(0, 12).map((m) => ({ key: String(m.key || '').slice(0, 60), title: String(m.title || '').slice(0, 120), detail: String(m.detail || '').slice(0, 200) })).filter((m) => m.key && m.title);
   let fresh = [];

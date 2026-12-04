@@ -49,7 +49,7 @@ describe('weekly digest email', () => {
     const e = digestEmail({ ...digest, brand: 'Demo Brand' });
     expect(e.html).toContain('&lt;b&gt;');
     expect(e.text).toContain('Top fixes');
-    expect(e.text).toMatch(/Reply "stop"/);
+    expect(e.text).toMatch(/Turn off the weekly email/);
     expect(e.text).toContain('312 West 119th St');
   });
   it('previews for the ayna team only and never sends while switched off', async () => {

@@ -23,7 +23,7 @@ export function rowsTable(list) {
 }
 
 /** blocks: trusted HTML strings (build them with line/box/rowsTable, which escape). foot: plain text. */
-export function simpleEmail({ preheader, tag, title, blocks = [], cta, foot = '' }) {
+export function simpleEmail({ preheader, tag, title, blocks = [], cta, foot = '', footLink = null }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${esc(title)}</title>
 <style>@font-face{font-family:'ayna Display';font-weight:700;src:url('${SITE}/fonts/ayna-display-700.woff2') format('woff2')}@font-face{font-family:'Figtree';font-weight:300 900;src:url('${SITE}/fonts/figtree-latin-var.woff2') format('woff2')}a{color:${INK}}@media (max-width:520px){.se-body{padding:22px 22px 32px !important}.se-h1{font-size:28px !important}}</style></head>
 <body style="margin:0;padding:0;background:${BUTTER};-webkit-text-size-adjust:100%">
@@ -37,7 +37,7 @@ ${tag ? `<span style="display:inline-block;margin:0 0 14px;padding:6px 14px;bord
 ${blocks.join('\n')}
 ${cta ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:24px auto 0"><tr><td align="center" style="border-radius:999px;background:${INK}"><a href="${esc(cta.href)}" style="display:inline-block;padding:16px 38px;font:700 15px/1 ${TEXT};color:${BUTTER};text-decoration:none;border-radius:999px">${esc(cta.label)}</a></td></tr></table>` : ''}
 </td></tr>
-<tr><td align="center" style="background:${PINK};padding:22px 30px;font:400 12px/1.6 ${TEXT};color:${INK};text-align:center"><span style="font:700 18px/1 ${DISPLAY};letter-spacing:-.03em">ayna</span><br><span style="display:inline-block;margin-top:8px">${foot ? `${esc(foot)}<br>` : ''}${esc(ADDRESS())}</span></td></tr>
+<tr><td align="center" style="background:${PINK};padding:22px 30px;font:400 12px/1.6 ${TEXT};color:${INK};text-align:center"><span style="font:700 18px/1 ${DISPLAY};letter-spacing:-.03em">ayna</span><br><span style="display:inline-block;margin-top:8px">${foot ? `${esc(foot)}<br>` : ''}${footLink ? `<a href="${esc(footLink.href)}" style="color:${INK}">${esc(footLink.label)}</a><br>` : ''}${esc(ADDRESS())}</span></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

@@ -1,4 +1,4 @@
-/* Account & billing: $39/month, paid only, no free trial. Stripe-hosted checkout and portal
+/* Account & billing: free during early access while billing is off (BRAND_STUDIO_BILLING_ENFORCED), then $39/month, no free trial. Stripe-hosted checkout and portal
    (test mode until approved). Payment history from Stripe. Commission shown as not active.
    Figma: Brand Studio v2 / Account & billing. */
 import React, { useEffect, useState } from 'react';
@@ -18,7 +18,44 @@ const INCLUDED = [
 ];
 const STATUS = { active: ['Active', 'sky'], past_due: ['Payment due', 'pink'], canceled: ['Canceled', 'neutral'], incomplete: ['Incomplete', 'pink'], none: ['Not started', 'pink'], unknown: ['Not started', 'pink'] };
 
-export function AccountPage({ brand, fetcher, team, onBilling }) {
+/** Which emails you get. Saved per person; everything is on until you turn it off. */
+function EmailAlerts({ fetcher, team }) {
+  const [prefs, setPrefs] = useState(null);
+  const [state, setState] = useState('');
+  const auth = () => { const t = accessTokenFromBrowser(); return t ? { Authorization: `Bearer ${t}` } : {}; };
+  useEffect(() => {
+    let live = true;
+    fetcher('/api/partner-profile', { headers: auth() }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (live) setPrefs(j?.emails || { error: true }); }).catch(() => { if (live) setPrefs({ error: true }); });
+    return () => { live = false; };
+  }, [fetcher]);
+  const flip = async (k) => {
+    const next = { ...prefs, [k]: !prefs[k] };
+    setPrefs(next); setState('saving');
+    try {
+      const r = await fetcher('/api/partner-profile', { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ emails: { [k]: next[k] } }) });
+      if (!r.ok) throw new Error(String(r.status));
+      setState('saved');
+    } catch { setPrefs(prefs); setState('error'); }
+  };
+  const rows = team
+    ? [['messages', 'Brand messages and submissions', 'When a brand writes to ayna or sends something for review.']]
+    : [['messages', 'Replies from the ayna team', 'At most one email every 10 minutes.'], ['weekly', 'Weekly summary', 'What changed for your products this week.']];
+  return (
+    <Card title="Email alerts" right={state === 'saved' ? <span className="bs-small bs-muted" role="status">Saved</span> : state === 'error' ? <span className="bs-small" role="alert">Not saved. Try again.</span> : null}>
+      {!prefs ? <p className="bs-muted">Loading…</p> : prefs.error ? <p className="bs-muted">Couldn’t load your email settings just now. Refresh in a minute.</p> : (
+        <ul className="bs-toggles">
+          {rows.map(([k, t, d]) => (
+            <li key={k}>
+              <label><input type="checkbox" checked={prefs[k] !== false} onChange={() => flip(k)} /><span><b>{t}</b><small>{d}</small></span></label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+export function AccountPage({ brand, fetcher, team, onBilling, free = false }) {
   const [s, setS] = useState(null);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -50,29 +87,30 @@ export function AccountPage({ brand, fetcher, team, onBilling }) {
       {back ? <p className="bs-banner is-ok" role="status">Thanks. Stripe confirms your payment in a few seconds; refresh if the plan still says not started.</p> : null}
       <div className="bs-split">
         <Card className="bs-plan" tone="hero">
-          <div className="bs-card-h"><h2>Brand Studio</h2><Tag tone={tone}>{label}</Tag></div>
-          <p className="bs-price"><b>$39</b> per month, billed monthly. Cancel any time.</p>
+          <div className="bs-card-h"><h2>Brand Studio</h2>{free && !active ? <Tag tone="sky">Early access</Tag> : <Tag tone={tone}>{label}</Tag>}</div>
+          {free && !active ? <p className="bs-price"><b>Free</b> during early access. Later $39 per month; we’ll tell you before anything changes.</p> : <p className="bs-price"><b>$39</b> per month, billed monthly. Cancel any time.</p>}
           <ul className="bs-checks">{INCLUDED.map((x) => <li key={x}>{x}</li>)}</ul>
-          <div className="bs-actions">
+          {free && !active ? null : <div className="bs-actions">
             {active ? <button type="button" className="bs-btn is-butter" disabled={Boolean(busy)} onClick={() => go('portal')}>{busy === 'portal' ? 'Opening Stripe…' : 'Manage subscription'}</button>
               : <button type="button" className="bs-btn is-butter" disabled={Boolean(busy) || !s || s.error} onClick={() => go('checkout')}>{busy === 'checkout' ? 'Opening Stripe…' : 'Start subscription'}</button>}
-          </div>
+          </div>}
           {err ? <p role="alert" className="bs-onhero">{err}</p> : null}
-          {s?.error ? <p role="status" className="bs-onhero">Your plan details could not be loaded just now. Refresh in a minute; nothing has been charged.</p> : null}
-          <p className="bs-onhero bs-small">{active ? (s.cancelAtPeriodEnd ? `Ends on ${niceDate(s.renewsOn)}.` : s.renewsOn ? `Renews on ${niceDate(s.renewsOn)}.` : '') : 'Secure payment by Stripe. No free trial: you are charged when you start, then each month.'}{team && s?.billing ? ` Team note: Stripe ${configured ? `${s.billing.mode} mode` : `not configured (${s.billing.reason})`}.` : ''}</p>
+          {s?.error && !free ? <p role="status" className="bs-onhero">Your plan details could not be loaded just now. Refresh in a minute; nothing has been charged.</p> : null}
+          <p className="bs-onhero bs-small">{active ? (s.cancelAtPeriodEnd ? `Ends on ${niceDate(s.renewsOn)}.` : s.renewsOn ? `Renews on ${niceDate(s.renewsOn)}.` : '') : free ? 'No card needed.' : 'Secure payment by Stripe. No free trial: you are charged when you start, then each month.'}{team && s?.billing ? ` Team note: Stripe ${configured ? `${s.billing.mode} mode` : `not configured (${s.billing.reason})`}.` : ''}</p>
         </Card>
         <aside className="bs-side">
-          <Card title="Payment method"><p className="bs-muted">{active ? 'Managed in Stripe. Use Manage subscription to update it.' : 'Added when you start your subscription.'}</p></Card>
+          <Card title="Payment method"><p className="bs-muted">{active ? 'Managed in Stripe. Use Manage subscription to update it.' : free ? 'None needed during early access.' : 'Added when you start your subscription.'}</p></Card>
           <Card title="Sales commission" right={<Tag tone="neutral">Not active</Tag>}><p className="bs-muted">ayna does not charge commission today. If tracked sales through ayna are set up later, any commission rate will be agreed with you in writing first.</p></Card>
         </aside>
       </div>
-      <Card title="Payment history">
+      {free && !active && !s?.payments?.length ? null : <Card title="Payment history">
         {s?.payments?.length ? (
           <table className="bs-table"><thead><tr><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Invoice</th></tr></thead>
             <tbody>{s.payments.map((p) => <tr key={p.id}><td>{p.date}</td><td>${p.amount.toFixed(2)} {p.currency}</td><td>{p.status}</td><td>{p.pdf ? <a href={p.pdf} target="_blank" rel="noreferrer">PDF</a> : '–'}</td></tr>)}</tbody></table>
         ) : <p className="bs-muted">{s?.payments === null ? 'Payment history could not be loaded from Stripe just now.' : 'No payments yet. Receipts and invoices appear here, each with a PDF from Stripe.'}</p>}
-      </Card>
+      </Card>}
       <PeopleCard brand={brand} fetcher={fetcher} />
+      <EmailAlerts fetcher={fetcher} team={team} />
       <Note>Business information only, not legal, regulatory or medical advice.</Note>
     </div>
   );

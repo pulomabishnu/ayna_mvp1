@@ -54,10 +54,20 @@ describe('partner profile names', () => {
   });
   it('lets brand members and the team save a name; nobody else', async () => {
     expect((await call('GET', null, 'tok-stranger')).statusCode).toBe(403);
-    expect((await call('GET', null, 'tok-member')).body).toEqual({ name: '' });
+    expect((await call('GET', null, 'tok-member')).body).toMatchObject({ name: '', emails: { messages: true, weekly: true } });
     expect((await call('POST', { name: 'x@y.com' }, 'tok-member')).statusCode).toBe(400);
     expect((await call('POST', { name: 'Dana Founder' }, 'tok-member')).body).toEqual({ name: 'Dana Founder' });
-    expect((await call('GET', null, 'tok-member')).body).toEqual({ name: 'Dana Founder' });
+    expect((await call('GET', null, 'tok-member')).body).toMatchObject({ name: 'Dana Founder' });
     expect((await call('POST', { name: 'Puloma Bishnu' }, 'tok-admin')).statusCode).toBe(200);
+  });
+});
+
+describe('email choices', () => {
+  it('keeps everyone unless they turned an email off, and keeps everyone if choices cannot be read', async () => {
+    const { wantsEmail } = await import('./partner-profile.js');
+    const admin = { from: () => ({ select: () => ({ in: async () => ({ data: [{ email: 'b@x.co', messages: false }], error: null }) }) }) };
+    expect(await wantsEmail(admin, ['A@x.co', 'b@x.co', 'a@x.co'], 'messages')).toEqual(['a@x.co']);
+    const broken = { from: () => ({ select: () => ({ in: async () => ({ data: null, error: { message: 'no table' } }) }) }) };
+    expect(await wantsEmail(broken, ['a@x.co', 'b@x.co'], 'weekly')).toEqual(['a@x.co', 'b@x.co']);
   });
 });

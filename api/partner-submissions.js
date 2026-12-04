@@ -81,7 +81,7 @@ export default async function handler(req, res) {
     if (insErr) return res.status(502).json({ error: 'save_failed' });
     if (!access.team) {
       const author = await nameFor(admin, row.author_email).catch(() => '') || row.author_email;
-      await sendTeamAlert(submissionAlert({ brand: v.brand, actionId: v.actionId, actionTitle: v.actionTitle, author: `${author} at ${v.brand}`, body: v.body, links: v.links, files }), { replyTo: row.author_email });
+      await sendTeamAlert(submissionAlert({ brand: v.brand, actionId: v.actionId, actionTitle: v.actionTitle, author: `${author} at ${v.brand}`, body: v.body, links: v.links, files }), { replyTo: row.author_email, admin });
     }
     return res.status(201).json({ id, createdAt: new Date().toISOString() });
   }
