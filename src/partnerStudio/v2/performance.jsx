@@ -110,7 +110,12 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
         </Card>
       ) : null}
 
-      <Card className="bs-tablecard" title="By product" sub="Click a column to sort, or a product for details.">
+      <Card className="bs-tablecard" title="By product" sub="Click a column to sort, or a product for details." right={<button type="button" className="bs-btn is-sm" onClick={() => {
+        // Same columns as the table (Faire's product performance export). Quotes doubled, so names with commas stay in one cell.
+        const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [['Product', 'Appearances', 'Product views', 'Clicks to store', 'View rate'].map(q).join(','), ...sorted.rows.map((r) => [r.name, r.saw ?? '', r.opened ?? '', r.store ?? '', r.rate != null ? `${r.rate}%` : ''].map(q).join(','))];
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `ayna-performance-${brand.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }}>Download CSV</button>}>
         <div className="bs-scroll"><table className="bs-table">
           <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Appearances', { className: 'num' })}{sorted.th('opened', 'Product views', { className: 'num' })}{sorted.th('store', 'Clicks to store', { className: 'num' })}{sorted.th('rate', 'View rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
           <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td>{live ? null : <td><Spark months={own.find((p) => p.id === r.id)?.months} label={r.short} /></td>}</tr>)}</tbody>

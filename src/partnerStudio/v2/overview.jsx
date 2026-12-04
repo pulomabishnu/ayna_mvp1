@@ -39,7 +39,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
     <div className="bs-page">
       <PageHead title="Overview" sub={`Your top fixes and how your ${own.length === 1 ? 'product is' : `${own.length} products are`} doing.`} right={<Fresh tone="static">Listings and rules checked {data.run?.createdAt ? niceDate(data.run.createdAt) : 'recently'}</Fresh>} />
 
-      <InsightStrip items={insights.map((it) => ({ ...it, action: it.action ? { ...it.action, label: it.id === 'fix' ? 'Fix it' : it.id === 'lead' ? 'Open product' : it.id === 'quality' ? 'See listing quality' : 'See why' } : null }))} onOpen={openInsight} />
+      <InsightStrip items={insights.filter((it) => !(it.id === 'fix' && opportunities.length)).map((it) => ({ ...it, action: it.action ? { ...it.action, label: it.id === 'fix' ? 'Fix it' : it.id === 'lead' ? 'Open product' : it.id === 'quality' ? 'See listing quality' : 'See why' } : null }))} onOpen={openInsight} />
 
       <div className="bs-row3">
         <Stat label="Can be recommended to every shopper" value={`${headline.fullReach} of ${headline.products}`} caption={headline.fullReach === headline.products ? 'Nothing is holding any product back.' : `${headline.products - headline.fullReach} ${headline.products - headline.fullReach === 1 ? 'has' : 'have'} limited reach. See Matching for why.`} tone={headline.fullReach < headline.products ? 'attn' : undefined} onClick={() => go('matching', { section: 'fixes' })} cta="See what holds them back" def="Products ayna's matching rules can show to every shopper, out of your products listed on ayna. A product loses reach when a safety rule (an allergy, pregnancy, a missing fact) keeps it from some shoppers. Checked against today's listings." />
