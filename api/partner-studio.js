@@ -64,6 +64,24 @@ export function brandList(snap = snapshot) {
 }
 
 /** A catalog-only brand: no benchmark rollup, just the shape the screens expect. */
+/**
+ * What one brand sees, built the same way as the brand view of the dashboard (for the weekly email,
+ * which runs on a schedule with nobody signed in). db: a service client, or null.
+ */
+export async function brandViewData(name, db = null) {
+  const claimReview = db ? await reviewFor(db, name).catch(() => null) : null;
+  const full = (snapshot.catalog || []).map((p) => ({ ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) }));
+  return {
+    run: snapshot.run,
+    categories: scopeCategories(snapshot.categories, [name]),
+    history: snapshot.history || [],
+    catalog: scopeCatalog(applyReview(full, name, claimReview), [name]),
+    traffic: TRAFFIC,
+    searches: searchesFor((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id)),
+    brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
+  };
+}
+
 export function catalogBrand(name) {
   return { brand: name, skus: [], categories: [], competitors: [], simulations: [], feed: [], actions: [], catalogOnly: true };
 }
