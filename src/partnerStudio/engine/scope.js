@@ -50,17 +50,27 @@ export function monthlyTrend(own) {
 
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
-/** One plain sentence about a trend, or null when there is nothing honest to say. */
-export function trendInsight(points, { metric = 'seen', noun = 'views', partialLast = false } = {}) {
+/**
+ * One plain sentence about a trend, or null when there is nothing honest to say.
+ * say(n) words the count ("1 shopper saw your products"); unit 'week' names points "the week of Nov 2".
+ * Example: "1 shopper saw your products in the week of Nov 30 (so far), down from 3 the week before.
+ * Your busiest week was the week of Nov 2, with 6."
+ */
+export function trendInsight(points, { metric = 'seen', noun = 'views', partialLast = false, unit = 'month', say } = {}) {
   const pts = (points || []).filter((p) => p[metric] != null);
   if (pts.length < 2) return null;
   const a = pts[pts.length - 2]; const b = pts[pts.length - 1];
   const peak = pts.reduce((x, y) => (y[metric] > x[metric] ? y : x));
   const total = pts.reduce((n, p) => n + p[metric], 0);
   if (!total) return `No ${noun} in this period yet.`;
-  const dir = b[metric] > a[metric] ? 'up' : b[metric] < a[metric] ? 'down' : 'flat';
-  const move = dir === 'flat' ? `held at ${b[metric]}` : `went ${dir} from ${a[metric]} in ${a.label} to ${b[metric]} in ${b.label}`;
-  return `${noun.charAt(0).toUpperCase() + noun.slice(1)} ${move}${partialLast ? ' (a partial month)' : ''}. The busiest was ${peak.label}, with ${peak[metric]}. Small counts, so read this as direction only.`;
+  const words = say || ((n) => `${n} ${noun}`);
+  const when = (p) => (unit === 'week' ? `the week of ${p.label}` : p.label);
+  const before = unit === 'week' ? 'the week before' : `in ${a.label}`;
+  const dir = b[metric] > a[metric] ? `up from ${a[metric]} ${before}` : b[metric] < a[metric] ? `down from ${a[metric]} ${before}` : `the same as ${before}`;
+  const sofar = partialLast ? (unit === 'week' ? ' (so far)' : ' (a partial month)') : '';
+  const first = `${words(b[metric])} in ${when(b)}${sofar}, ${dir}.`;
+  const best = peak === b ? '' : ` Your busiest ${unit} was ${when(peak)}, with ${peak[metric]}.`;
+  return `${first.charAt(0).toUpperCase() + first.slice(1)}${best} Small numbers, so treat this as a direction, not a trend.`;
 }
 
 /** Which product drives activity, in one sentence. */

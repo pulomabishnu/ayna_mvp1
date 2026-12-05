@@ -69,7 +69,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
   const rows = live ? own.map((p) => ({ id: p.id, name: p.name, saw: byId[p.id]?.saw ?? 0, opened: byId[p.id]?.opened ?? 0, store: byId[p.id]?.store ?? 0 })) : exportRows;
   const sorted = useSort(rows.map((r) => ({ ...r, short: shortName(r.name, brand), rate: safeRate(r.opened, r.saw).ok ? safeRate(r.opened, r.saw).value : null })), 'saw');
   const fmtWeek = (s) => { const d = new Date(`${s}T00:00:00Z`); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
-  const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ start: p.start, label: live.trend.unit === 'week' ? `Wk of ${fmtWeek(p.start)}` : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
+  const trend = live?.trend?.points?.length ? live.trend.points.map((p) => ({ start: p.start, label: live.trend.unit === 'week' ? fmtWeek(p.start) : fmtWeek(p.start).split(' ')[0], seen: p.saw, opened: p.opened, store: p.store })) : monthlyTrend(own);
   const t = live?.totals;
   // Export mode with no activity in the chosen dates: show a dash, never a made-up zero.
   const none = !live && exportRows.every((r) => r.saw == null && r.opened == null && r.store == null);
@@ -106,7 +106,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
       {trend.length && trend.some((p) => p.seen || p.opened || p.store) ? (
         <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
           <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
-          <Insight>{trendInsight(trend, { noun: live ? 'shoppers who saw your products' : 'appearances', partialLast: !live && trend[trend.length - 1]?.key === '11' })}</Insight>
+          <Insight>{trendInsight(trend, live ? { unit: live.trend.unit, partialLast: Boolean(trend.length) && Date.parse(`${trend[trend.length - 1].start}T00:00:00Z`) + (live.trend.unit === 'week' ? 6 : 27) * 86400000 > Date.parse(`${live.range?.to || ''}T00:00:00Z`), say: (n) => `${n} ${n === 1 ? 'shopper' : 'shoppers'} saw your products` } : { noun: 'product appearances', partialLast: trend[trend.length - 1]?.key === '11' })}</Insight>
         </Card>
       ) : null}
 

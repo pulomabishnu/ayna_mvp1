@@ -34,7 +34,9 @@ describe('chart insights', () => {
   });
   it('trend insight says direction and peak in plain words', () => {
     const t = trendInsight([{ label: 'Oct', seen: 6 }, { label: 'Nov', seen: 10 }]);
-    expect(t).toMatch(/went up from 6 in Oct to 10 in Nov/);
+    expect(t).toMatch(/^10 views in Nov, up from 6 in Oct\./);
+    const w = trendInsight([{ label: 'Nov 2', seen: 6 }, { label: 'Nov 23', seen: 1 }, { label: 'Nov 30', seen: 1 }], { unit: 'week', partialLast: true, say: (n) => `${n} ${n === 1 ? 'shopper' : 'shoppers'} saw your products` });
+    expect(w).toMatch(/^1 shopper saw your products in the week of Nov 30 \(so far\), the same as the week before\. Your busiest week was the week of Nov 2, with 6\./);
     expect(trendInsight([{ label: 'Oct', seen: 0 }, { label: 'Nov', seen: 0 }])).toMatch(/No views/);
     expect(trendInsight([{ label: 'Oct', seen: 3 }])).toBeNull();
   });
