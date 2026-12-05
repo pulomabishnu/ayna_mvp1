@@ -44,7 +44,7 @@ export const FREE_TEXT_URL_PARAMS = new Set([
 // Any property whose key looks like it holds a URL.
 const URL_KEY = /(url|referrer|href|pathname)$/i;
 // A gift box winner link is a key (/gift/<token>): never send the token.
-const GIFT_LINK = /(\/gift\/)[A-Za-z0-9_-]{20,64}/;
+const GIFT_LINK = /(\/gift\/(?:swap\/)?)[A-Za-z0-9_-]{20,64}/;
 // Dynamic health-topic, product and content slugs can reveal sensitive interests.
 // /a/<code> is a shared Ask-ayna answer: the code opens someone's question.
 const HEALTH_ITEM_PATH = /^(\/(?:a|read|reads|article|articles|library|playlists|community\/(?:post|thread|topic)))(?:\/[^/?#]+)+\/?$/i;

@@ -51,6 +51,20 @@ export function tokenFromPath(path = typeof window !== 'undefined' ? window.loca
   return m ? m[1] : '';
 }
 
+/** /gift/swap/<token> → token, anything else → '' */
+export function swapTokenFromPath(path = typeof window !== 'undefined' ? window.location.pathname : '') {
+  const m = String(path).match(/^\/gift\/swap\/([A-Za-z0-9_-]{20,64})\/?$/);
+  return m ? m[1] : '';
+}
+
+/** "Don't have it" page: what's left in the box, the room to spend, and the products. */
+export const loadSwap = (swap) => request(`/api/giftbox?swap=${encodeURIComponent(swap)}`);
+/** keep = true: "I'm ok, ship the rest". Otherwise items: [{ id, qty }] to add. */
+export const swapCheckout = (swap, { keep = false, items = [], seen = 0 } = {}) => request('/api/giftbox', {
+  method: 'POST',
+  body: keep ? { swap, seen, keep: true } : { swap, seen, items },
+});
+
 export const loadShop = (token) => (token
   ? request(`/api/giftbox?token=${encodeURIComponent(token)}`)
   : request('/api/giftbox', { auth: true }));

@@ -14,11 +14,16 @@
  *        Saves tracking. If the order is already shipped and the number is new,
  *        emails the customer the tracking link (unless notify === false).
  *   POST { action: 'sync_sheet' }                    re-read the Google Sheet now
+ *   POST { action: 'remove_item', id, productIds: [...], notify? }
+ *        "Don't have it": takes the items off the order (new / preparing only)
+ *        and emails the customer a link to pick something else or say "I'm ok"
+ *        (cc the founders), unless notify === false. api/_giftboxSwap.js.
  */
 import { randomBytes } from 'node:crypto';
 import { verifyUser } from './_usageLimit.js';
 import { isCampaignAdmin, setPrivateHeaders } from './_campaign.js';
 import { sheetEditUrl, syncFromSheet } from './_giftboxSheet.js';
+import { removeItems } from './_giftboxSwap.js';
 import { CARRIERS, EMAILED_STATUSES, EMAIL_RE, ORDER_STATUSES, UUID_RE, cleanTracking, giftboxCcRecipients, orderStatusEmail, safeUrl, sendGiftboxEmail } from './_giftbox.js';
 
 /** Tracking fields from the body. { fields } to save, or { error }. Missing keys are left alone. */
@@ -178,6 +183,18 @@ export default async function handler(req, res) {
       let email = { ok: false, skipped: true };
       if (body.notify !== false && (statusChanged || newTrackingWhileShipped)) email = await emailCustomer(admin, data);
       return res.status(200).json({ ok: true, emailed: Boolean(email.ok), emailError: email.ok || email.skipped ? null : email.error || 'email_failed', emailsOff: Boolean(email.skipped && (statusChanged || newTrackingWhileShipped) && body.notify !== false) });
+    }
+
+    if (body.action === 'remove_item') {
+      const ids = Array.isArray(body.productIds) ? [...new Set(body.productIds.map(String))] : [];
+      if (!UUID_RE.test(String(body.id || '')) || !ids.length || ids.length > 50 || !ids.every((x) => UUID_RE.test(x))) return res.status(400).json({ error: 'bad_request' });
+      const r = await removeItems(admin, body.id, ids, { reason: 'manual', by: user.email, notify: body.notify !== false });
+      if (!r.ok) return res.status(409).json({ error: r.errors[0]?.error || 'not_removed', errors: r.errors });
+      return res.status(200).json({
+        ok: true, removed: r.removed.length, errors: r.errors, roomCents: r.roomCents,
+        emailed: Boolean(r.email.ok), emailError: r.email.ok || r.email.skipped ? null : r.email.error || 'email_failed',
+        emailsOff: Boolean(r.email.skipped && body.notify !== false),
+      });
     }
 
     return res.status(400).json({ error: 'unknown_action' });

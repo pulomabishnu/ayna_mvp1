@@ -78,3 +78,11 @@
 }
 .app-container .gb-sync { display: grid; gap: var(--ay-s12); margin-bottom: var(--ay-s16); }
 .app-container .gb-sync p { margin: 0; font: 500 15px/1.5 var(--ay-sans-stack); }
+
+/* "don't have it": swap page + admin */
+.app-container .gb-swapbox { margin: 0 0 var(--ay-s24); }
+.app-container .gb-swapbox .gb-subhead { margin-top: 0; }
+.app-container .gb-lines .gb-lines__gone span { text-decoration: line-through; opacity: .6; }
+.app-container .gb-lines .gb-lines__gone b { font-weight: 600; opacity: .8; }
+.app-container .gb-lines li .gb-nothave { min-height: 32px; font-size: 13px !important; white-space: nowrap; }
+.app-container .gb-swapnote { margin: 0 0 var(--ay-s8); padding: var(--ay-s8) var(--ay-s12); border-radius: var(--ay-r-tile); background: var(--ay-alert-bg); color: #3e2723; font: 500 14px/1.45 var(--ay-sans-stack); }
