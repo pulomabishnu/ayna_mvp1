@@ -8,7 +8,7 @@ import BrandStrip from './ui/ay/BrandStrip.jsx';
 import { getSupabaseClient } from '../utils/supabaseClient';
 import { installReferralCapture } from '../utils/badges';
 import { WEFUNDER_URL, trackInvestClick } from '../data/invest';
-import { useNextFocusGroup, trackFocusGroupClick } from '../utils/focusGroup.js';
+import { FOCUS_GROUP_URL, trackFocusGroupClick } from '../utils/focusGroup.js';
 
 /**
  * Site footer: brand blurb + Explore / Company / Get in touch columns, a
@@ -115,7 +115,6 @@ export default function SiteFooter({
   useEffect(() => {
     installReferralCapture(getSupabaseClient());
   }, []);
-  const focusGroup = useNextFocusGroup();
 
   return (
     <footer className="ay-foot">
@@ -161,7 +160,7 @@ export default function SiteFooter({
           <a className="ay-foot__link" href="https://form.typeform.com/to/Jt7rx3BS?typeform-source=aynahealth.co" target="_blank" rel="noreferrer">Give Us <span className="ay-foot__nowrap" style={{ whiteSpace: 'nowrap' }}>Feedback <span aria-hidden="true">↗</span></span><span className="sr-only"> (opens in a new tab)</span></a>
           <a className="ay-foot__link" href="https://www.instagram.com/ayna.health/" target="_blank" rel="noreferrer">Instagram <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
           <a className="ay-foot__link" href="https://www.tiktok.com/@aynahealth" target="_blank" rel="noreferrer">TikTok <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
-          <a className="ay-foot__link" href={focusGroup.url} target="_blank" rel="noreferrer" onClick={() => trackFocusGroupClick('footer', focusGroup)}>Win $200+ in Products <span aria-hidden="true">↗</span><span className="sr-only"> (opens our focus group sign-up in a new tab)</span></a>
+          <a className="ay-foot__link" href={FOCUS_GROUP_URL} target="_blank" rel="noreferrer" onClick={() => trackFocusGroupClick('footer')}>Win $200+ in Products <span aria-hidden="true">↗</span><span className="sr-only"> (opens our focus group sign-up in a new tab)</span></a>
         </FooterColumn>
       </div>
 

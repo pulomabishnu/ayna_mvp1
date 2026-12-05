@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motionOff } from '../../utils/motion.js';
 import { countJourneyStep } from '../../utils/journeyStep.js';
-import { useNextFocusGroup, focusGroupWhen, trackFocusGroupClick } from '../../utils/focusGroup.js';
+import { FOCUS_GROUP_URL, trackFocusGroupClick } from '../../utils/focusGroup.js';
 import { BETA_QUOTES, LANDING_FAQ, PAINS } from './landingData.js';
 import './landing-story.css';
 
@@ -66,8 +66,6 @@ export function Testimonials({ cta }) {
     return () => window.clearTimeout(t);
   }, [i, held]);
   const x = BETA_QUOTES[i];
-  const group = useNextFocusGroup();
-  const when = focusGroupWhen(group.startAt);
   return (
     <section className="lb-sec t-ink ls-love" aria-labelledby="ls-love-h" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)}>
       <div className="lb-wrap ls-love__in">
@@ -81,10 +79,10 @@ export function Testimonials({ cta }) {
           {BETA_QUOTES.map((q, n) => <button key={q.q} type="button" aria-label={`Quote ${n + 1} of ${BETA_QUOTES.length}`} aria-pressed={n === i} onClick={() => { setI(n); setHeld(true); }} />)}
         </div>
         {cta && <div className="ls-center"><button type="button" className="ls-btn is-butter" onClick={cta.go}>{cta.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg></button></div>}
-        {/* Dec 5 (founder): an easy way to join the focus group. Opens this week's Luma event (api/focus-group.js). */}
+        {/* Dec 5 (founder): an easy way to join the focus group. Opens the Luma calendar (every Monday listed). */}
         <p className="ls-join">
-          <a href={group.url} target="_blank" rel="noopener noreferrer" onClick={() => trackFocusGroupClick('landing_testimonials', group)}>
-            Join the next focus group{when ? `, ${when}` : ''} <span aria-hidden="true">↗</span><span className="sr-only"> (opens Luma in a new tab)</span>
+          <a href={FOCUS_GROUP_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackFocusGroupClick('landing_testimonials')}>
+            Join our weekly focus group, every Monday at 8 PM ET <span aria-hidden="true">↗</span><span className="sr-only"> (opens Luma in a new tab)</span>
           </a>
         </p>
       </div>
