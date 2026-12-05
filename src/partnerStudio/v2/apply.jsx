@@ -54,6 +54,8 @@ export function ApplyPage({ fetcher = fetch }) {
                 <li>How you compare with similar products</li>
                 <li>Real shopper activity, plus messages with the ayna team</li>
               </ul>
+              {/* Same wording as the Account page, so the price never reads differently in two places. */}
+              <p className="bs-apply-price"><b>Free during early access.</b> Later $39 per month; we’ll tell you before anything changes. No card needed.</p>
             </header>
             <form className="bs-card bs-apply-form" onSubmit={submit} noValidate>
               <div className="bs-apply-grid">

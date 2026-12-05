@@ -46,4 +46,12 @@ describe('Partner Studio AI prompt', () => {
     const bad = await answerAi({ question: 'How am I doing?' }, payload, { call: async () => { throw new Error('down'); } });
     expect(bad.status).toBe(502);
   });
+  it('labels the call for PRISM with what the brand typed, not the rendered prompt', async () => {
+    let seen = null;
+    await answerAi({ question: 'What should I fix first?', conversationId: 'c-123', history: [{ role: 'user', content: 'Hi' }, { role: 'assistant', content: 'Hello' }] }, payload, { call: async (_order, args) => { seen = args.trace; return { text: 'ok' }; } });
+    expect(seen.name).toBe('brand-studio-ask-ask');
+    expect(seen.sessionId).toBe('c-123');
+    expect(seen.messages.at(-1)).toEqual({ role: 'user', content: 'What should I fix first?' });
+    expect(seen.messages).toHaveLength(3);
+  });
 });

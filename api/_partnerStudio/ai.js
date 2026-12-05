@@ -74,7 +74,12 @@ export function buildPrompt(body, payload) {
     page || text ? 'PAGE shows the brand\'s current filters (period, category, comparison). When PAGE and DATA differ, use the PAGE numbers and say which period they cover.' : '',
     `REQUEST: ${ask}`,
   ].filter(Boolean).join('\n\n');
-  return { mode, prompt };
+  // What the brand typed and saw, so PRISM shows the conversation, not the rendered prompt.
+  const said = mode === 'analyze' ? `Explain: ${title || page || 'this page'}${question ? ` (${question})` : ''}` : question;
+  const turns = (Array.isArray(body?.history) ? body.history : []).slice(-MAX_TURNS)
+    .filter((t) => t && (t.role === 'user' || t.role === 'assistant'))
+    .map((t) => ({ role: t.role, content: clip(t.content, 1200) }));
+  return { mode, prompt, messages: [...turns, { role: 'user', content: said }], brand: facts.brand };
 }
 
 export const aiConfigured = () => ['anthropic', 'openai'].some((p) => providerConfigured(p));
@@ -85,7 +90,8 @@ export async function answerAi(body, payload, { call = callWithFallback } = {}) 
   if (!aiConfigured() && call === callWithFallback) return { status: 503, body: { error: 'ai_unavailable' } };
   try {
     const order = parseProviderOrder('PARTNER_STUDIO_LLM_ORDER', 'anthropic,openai');
-    const r = await call(order, { system: SYSTEM, prompt: built.prompt, maxTokens: 700, temperature: 0.2, timeoutMs: 25000, maxAttempts: 2 });
+    const sessionId = typeof body?.conversationId === 'string' && body.conversationId ? body.conversationId.slice(0, 80) : undefined;
+    const r = await call(order, { system: SYSTEM, prompt: built.prompt, maxTokens: 700, temperature: 0.2, timeoutMs: 25000, maxAttempts: 2, trace: { name: `brand-studio-ask-${built.mode}`, sessionId, messages: built.messages } });
     return { status: 200, body: { answer: String(r.text || '').trim(), mode: built.mode } };
   } catch (e) {
     console.error('[partner-studio ai]', e instanceof LlmError ? `${e.provider} ${e.status}` : e?.message);

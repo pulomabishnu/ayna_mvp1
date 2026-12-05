@@ -53,7 +53,7 @@ function Quality({ data, brand, onFix }) {
                 <tr key={r.id}>
                   <th scope="row"><ProductLink id={r.id}>{shortName(r.name, brand)}</ProductLink></th>
                   <td className="num"><span className={`bs-score ${TONE[qualityLabel(r.score)]}`}>{r.score}</span></td>
-                  {PARTS.map((p) => <td key={p.key}>{r.parts[p.key] == null ? <span className="bs-muted">Not researched</span> : <span className="bs-part" title={`${Math.round(r.parts[p.key] * 100)}%`}><i style={{ width: `${Math.round(r.parts[p.key] * 100)}%` }} /></span>}</td>)}
+                  {PARTS.map((p) => <td key={p.key}>{r.parts[p.key] == null ? <span className="bs-muted" title="Claim research not done yet">Not yet</span> : <span className="bs-part" title={`${Math.round(r.parts[p.key] * 100)}%`}><i style={{ width: `${Math.round(r.parts[p.key] * 100)}%` }} /></span>}</td>)}
                   <td>{r.fixes[0] ? <><button type="button" className="bs-link" onClick={() => onFix(r.id)}>{r.fixes[0].text} <small>(+{r.fixes[0].gain})</small></button>{r.fixes[0].detail && r.fixes[0].detail !== r.fixes[0].text ? <small className="bs-fixd">{r.fixes[0].detail}</small> : null}</> : <span className="bs-muted">Nothing to fix</span>}</td>
                 </tr>
               ))}

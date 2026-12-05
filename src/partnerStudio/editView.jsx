@@ -10,6 +10,7 @@ import { ConfirmAll } from './readinessView.jsx';
 import { useSubmissions, REVIEW_LABEL } from './useSubmissions.js';
 import { blobToBase64, MAX_SEND_BYTES } from './engine/submissions.js';
 import { photoCount, PHOTO_GOAL } from './engine/photos.js';
+import { eligibilityAudit } from './engine/eligibility.js';
 
 const short = (name, brand) => (name.toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? name.slice(String(brand).length + 1) : name);
 
@@ -193,6 +194,17 @@ function ShopperPreview({ p, brand, text, changed }) {
   );
 }
 
+/* Same rule as the Matching page (eligibilityAudit), so the drawer never says "ready" while
+   Matching and Overview say the product has limited reach. */
+function ReachTag({ p }) {
+  let audit = p?.match || null; // precomputed on the catalog, as Matching reads it
+  if (!audit) { try { audit = eligibilityAudit(p); } catch { audit = null; } }
+  if (!audit) return null;
+  if (audit.status === 'eligible') return <span className="ps-ed-tag is-ok">Can be recommended to every shopper</span>;
+  if (audit.status === 'not_eligible') return <span className="ps-ed-tag is-warn">Not recommended</span>;
+  return <span className="ps-ed-tag is-warn" title={audit.issues[0]?.effect || ''}>Limited reach{audit.issues[0] ? `: ${audit.issues[0].title.toLowerCase()}` : ''}</span>;
+}
+
 export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => fetch(...a) }) {
   const brand = b.brand || b.name;
   const mine = (data.catalog || []).filter((p) => p.brand === brand && !p.aggregate).sort((x, y) => x.name.localeCompare(y.name));
@@ -328,7 +340,7 @@ export function EditInfo({ data, b, focus, single = false, fetcher = (...a) => f
               <div className="ps-ed-tags">
                 <span className="ps-ed-tag">{options.find((o) => o.id === p.category)?.label || p.category}</span>
                 {p.partner ? <span className="ps-ed-tag">ayna partner</span> : null}
-                {Object.keys(held).length ? <span className="ps-ed-tag is-warn">Held back: {Object.keys(held).map((k) => (SAFETY_FIELDS.find((f) => f.key === k)?.label || k).toLowerCase()).join(', ')}</span> : <span className="ps-ed-tag is-ok">Ready to be recommended</span>}
+                {Object.keys(held).length ? <span className="ps-ed-tag is-warn">Held back: {Object.keys(held).map((k) => (SAFETY_FIELDS.find((f) => f.key === k)?.label || k).toLowerCase()).join(', ')}</span> : <ReachTag p={p} />}
                 {overdue ? <span className="ps-ed-tag is-due">Re-check due</span> : null}
               </div>
             </div>

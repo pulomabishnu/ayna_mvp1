@@ -34,9 +34,11 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
               <div key={c.id} className="bs-standing-cat">
                 <h3 className="bs-h3">{c.label}</h3>
                 <div className="bs-standing-row">
-                  <div className="bs-mini"><span>Your rank</span><b>{c.rank ? `#${c.rank} of ${c.activeBrands}` : '–'}</b><small className="bs-muted">{c.rank ? 'brands with product views' : 'no product views yet'}</small></div>
-                  <div className="bs-mini"><span>Your share of views</span><b>{c.share != null ? `${Math.round(c.share)}%` : '–'}</b><small className="bs-muted">{c.mine} of {c.opened}</small></div>
-                  <div className="bs-mini"><span>Average competitor</span><b>{c.avg ?? '–'}</b><small className="bs-muted">product views per brand</small></div>
+                  {c.early ? <div className="bs-mini"><span>Rank and share</span><b>{c.mine} of 30</b><small className="bs-muted">product views; they show at 30</small></div> : <>
+                    <div className="bs-mini"><span>Your rank</span><b>{c.rank ? `#${c.rank} of ${c.activeBrands}` : '–'}</b><small className="bs-muted">{c.rank ? 'brands with product views' : 'no product views yet'}</small></div>
+                    <div className="bs-mini"><span>Your share of views</span><b>{c.share != null ? `${Math.round(c.share)}%` : '–'}</b><small className="bs-muted">{c.mine} of {c.opened}</small></div>
+                    <div className="bs-mini"><span>Average competitor</span><b>{c.avg ?? '–'}</b><small className="bs-muted">product views per brand</small></div>
+                  </>}
                   <div className="bs-mini"><span>Brands in category</span><b>{c.brands}</b><small className="bs-muted">{c.activeBrands} with views</small></div>
                 </div>
                 {c.top.length ? (

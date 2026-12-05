@@ -6,7 +6,7 @@ import { brandCategories } from '../engine/scope.js';
 import { shortName } from '../engine/intel.js';
 import { DATE_PRESETS, DATA_FROM } from '../engine/period.js';
 
-export function FilterBar({ catalog, brand, scope, onChange, count, coverage, today }) {
+export function FilterBar({ catalog, brand, scope, onChange, count, coverage, today, noDates = false }) {
   const own = (catalog || []).filter((p) => p.brand === brand).sort((a, b) => a.name.localeCompare(b.name));
   const cats = brandCategories(catalog, brand);
   const on = Boolean(scope.product || scope.category);
@@ -15,12 +15,12 @@ export function FilterBar({ catalog, brand, scope, onChange, count, coverage, to
   return (
     <>
     <div className="bs-fbar" role="group" aria-label="Filters">
-      <label>Dates
+      {noDates ? null : <label>Dates
         <select className="bs-select" value={dates} onChange={(e) => setDates({ dates: e.target.value })}>
           {DATE_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-      </label>
-      {dates === 'custom' ? (
+      </label>}
+      {dates === 'custom' && !noDates ? (
         <span className="bs-fbar-dates">
           <label>From<input className="bs-date" type="date" min={DATA_FROM} max={scope.to || today} value={scope.from || ''} onChange={(e) => setDates({ from: e.target.value })} /></label>
           <label>To<input className="bs-date" type="date" min={scope.from || DATA_FROM} max={today} value={scope.to || ''} onChange={(e) => setDates({ to: e.target.value })} /></label>

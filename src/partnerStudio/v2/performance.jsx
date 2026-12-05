@@ -16,7 +16,7 @@ import { accessTokenFromBrowser } from '../auth.js';
 const today = () => new Date().toISOString().slice(0, 10);
 const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 
-function usePerf(fetcher, brand, range, on, ids = '') {
+export function usePerf(fetcher, brand, range, on, ids = '') {
   const key = on && range ? `${brand}|${range.from}|${range.to}|${ids}` : null;
   const [state, setState] = useState({ key: null, data: null });
   useEffect(() => {
@@ -78,6 +78,15 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
   const change = (k) => { if (!compare || !t || !pt) return null; const c = safeChange(t[k], pt[k]); return c.ok ? `${c.pct > 0 ? '+' : ''}${c.pct}% vs previous period` : 'Too few shoppers to compare periods'; };
   const recShare = live?.recommendation?.categoryPeople >= MIN_FOR_RATE ? safeRate(live.recommendation.brandPeople, live.recommendation.categoryPeople) : null;
   const reason = now.data?.reason;
+
+  // Live data on: wait for it rather than drawing the export first and swapping numbers in front of the brand.
+  if (liveOn && now.loading) return (
+    <div className="bs-page">
+      <PageHead title="Performance" sub="Real shopper activity for your products." />
+      <p><Fresh tone="static">Loading live data…</Fresh></p>
+      <Skeleton rows={6} />
+    </div>
+  );
 
   return (
     <div className="bs-page">

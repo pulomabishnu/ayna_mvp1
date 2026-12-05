@@ -635,3 +635,13 @@
 .bs .bs-week-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 4px; }
 .bs .bs-week-link { background: none; border: 0; padding: 0; color: var(--bs-butter); font: 700 14px var(--bs-ui); text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) { .bs .bs-week { padding: 20px 16px 18px; } .bs .bs-week-steps { padding: 4px; } .bs .bs-week-steps button { padding: 10px 8px; } }
+
+/* Fresh-eyes pass (Dec 5): brand rules. No ALL-CAPS labels, 13px floor, nothing floating over content. */
+.bs .bs-h3, .bs .bs-report-h span, .bs .bs-insight b, .bs .bs-drawer h3, .bs-welcome-k, .bs .bs-week-k,
+.ps-ai-label, .ps-next-k, .bs .bs-navlabel, .ps-ed-sec h3, .ps-ed-sec h3 .ps-ed-tag { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; }
+.bs .bs-week-steps small, .bs .bs-small { font-size: 13px; }
+.ps-ai-fab, .bs-fab { display: none !important; }
+.bs .bs-nav-ask { margin-top: 8px; border-top: 1px solid rgba(255, 237, 172, .15); padding-top: 12px; }
+/* Filter bar on one row at laptop widths: selects shrink before the bar wraps. */
+@media (min-width: 900px) { .bs .bs-fbar { flex-wrap: nowrap; } .bs .bs-fbar .bs-select { min-width: 0; max-width: 260px; } }
+.bs .bs-apply-price { margin: 12px 0 0; font-size: 15px; color: var(--bs-ink); }

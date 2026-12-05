@@ -5,6 +5,7 @@ import { compareSet } from './compare.js';
 import { marketRollup } from './market.js';
 import { groupActions } from './actionGroups.js';
 import { missingFact } from './definitions.js';
+import { brandQuality } from './listingQuality.js';
 
 const pct = (v) => (v == null ? '–' : `${Math.round(v)}%`);
 const short = (name, brand) => (String(name).toLowerCase().startsWith(`${String(brand).toLowerCase()} `) ? String(name).slice(String(brand).length + 1) : String(name));
@@ -56,6 +57,31 @@ const ANSWERS = {
     const best = mine.filter((p) => p.opened).sort((p, q) => (q.ctr ?? 0) - (p.ctr ?? 0) || q.opened - p.opened)[0];
     if (!best) return fmt('No product has views yet', [], 'Name the need each product is for in its listing.');
     return fmt(`${best.label}: best click-through rate`, [`${pct(best.ctr)} click-through from ${best.opened} product views (${plural(best.buy, 'click')}).`, best.catCtr != null ? `Category average: ${pct(best.catCtr)}.` : null, small(best.opened)], `Feature ${best.label} first; it turns views into clicks best.`);
+  },
+  // Listing questions: answered from the listing score, so they work with no shopper traffic.
+  'Which listing should I fix first?': (data, b) => {
+    const brand = b.brand || b.name;
+    const r = brandQuality(data.catalog, brand).rows[0];
+    if (!r) return fmt('No listings to score yet', [], null);
+    const f = r.fixes[0];
+    return fmt(`${short(r.name, brand)} (score ${r.score})`, [f ? `${f.text}: +${f.gain} points.` : 'Nothing missing.', f?.detail ? `Missing: ${f.detail}.` : null], f ? `${f.text} in Your products.` : null);
+  },
+  'What is holding back my lowest-scoring product?': (data, b) => {
+    const brand = b.brand || b.name;
+    const r = brandQuality(data.catalog, brand).rows[0];
+    if (!r) return fmt('No listings to score yet', [], null);
+    return fmt(`${short(r.name, brand)} scores ${r.score} of 100`, r.fixes.slice(0, 3).map((f) => `${f.text}${f.detail ? ` (${f.detail})` : ''}: +${f.gain}.`), r.fixes[0] ? `${r.fixes[0].text} first.` : null);
+  },
+  'Which safety facts are missing, and why do they matter?': (data, b) => {
+    const brand = b.brand || b.name;
+    const rows = brandQuality(data.catalog, brand).rows.filter((r) => r.fixes.some((f) => f.part === 'safety'));
+    return fmt(rows.length ? `${plural(rows.length, 'product')} missing label facts` : 'No label facts missing', [...rows.slice(0, 4).map((r) => `${short(r.name, brand)}: ${r.fixes.find((f) => f.part === 'safety').detail}.`), rows.length ? 'Shoppers with these allergies or preferences are held back until each fact is confirmed.' : null], rows.length ? 'Mark each one as contains or free, using the label.' : null);
+  },
+  'How do my listings compare with my category?': (data, b) => {
+    const q = brandQuality(data.catalog, b.brand || b.name);
+    if (q.average == null) return fmt('No listings to score yet', [], null);
+    const gap = q.categoryAverage == null ? null : q.average - q.categoryAverage;
+    return fmt(`Your listings average ${q.average} of 100`, [q.categoryAverage != null ? `Your categories average ${q.categoryAverage}, so you are ${gap > 0 ? `${gap} above` : gap < 0 ? `${-gap} below` : 'level with'} them.` : null, `${q.rows.filter((r) => r.score < 70).length} of ${q.rows.length} listings are under 70.`], 'Start with the lowest score in Your products.');
   },
   'Which product has the best click-through rate, and why?': (data, b) => {
     const { mine } = activity(data, b);
