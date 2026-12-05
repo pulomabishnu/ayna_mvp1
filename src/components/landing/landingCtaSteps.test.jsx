@@ -19,7 +19,8 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => root?.unmount()); host?.remove(); root = null; vi.unstubAllGlobals(); });
 const mount = (el) => { host = document.createElement('div'); document.body.append(host); root = createRoot(host); act(() => root.render(el)); };
-const steps = () => fetchMock.mock.calls.map(([, o]) => JSON.parse(o.body).s);
+// Only the step counter's posts (the focus group button also reads /api/focus-group).
+const steps = () => fetchMock.mock.calls.filter(([u]) => String(u).includes('/api/step')).map(([, o]) => JSON.parse(o.body).s);
 const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })); });
 const byText = (sel, text) => [...host.querySelectorAll(sel)].filter((n) => n.textContent.trim().startsWith(text));
 
