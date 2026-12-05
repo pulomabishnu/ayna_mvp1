@@ -12,7 +12,7 @@ import { Icon } from './ui.jsx';
 import { Inbox } from './inboxView.jsx';
 import { BrandAccess } from './accessView.jsx';
 import { accessTokenFromBrowser, readLocal } from './auth.js';
-import { initPartnerAnalytics, track } from './analytics.js';
+import { initPartnerAnalytics, setPartnerContext, track } from './analytics.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { SearchBox } from './searchBox.jsx';
 import { AskAyna } from './askAyna.jsx';
@@ -232,7 +232,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const [asBrand, setAsBrand] = useState(() => new URLSearchParams(window.location.search).get('as') === 'brand');
   const analyze = useCallback((req) => { setAiRequest(req); setAsking(true); track('partner_studio_ask_opened', { kind: 'analyze' }); }, []);
 
-  useEffect(() => { initPartnerAnalytics(); track('partner_studio_opened'); }, []);
+  useEffect(() => { initPartnerAnalytics(); }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -262,6 +262,8 @@ export default function PartnerStudio({ fetcher = fetch }) {
   const bname = b?.name || '';
   const team = data ? data.access !== 'brand' : false;
   const previewing = team && data?.privacy?.view === 'brand';
+  // Usage is counted per company (brand) and per kind of viewer, so the team's own clicks can be left out.
+  useEffect(() => { setPartnerContext({ brand: bname, viewer: !team ? 'brand' : previewing ? 'team_preview' : 'team' }); }, [bname, team, previewing]);
   // Global filters: one product or one category, applied to every page, export and Ask ayna.
   const scopedBase = useMemo(() => (data && bname ? scopeData(data, bname, scope) : null), [data, bname, scope]);
   // Global date filter: every page, chart and export uses the same dates.
