@@ -86,6 +86,7 @@ describe('gift box links', () => {
     const { scrubUrl } = await import('./analyticsSanitize.js');
     expect(scrubUrl('https://www.aynahealth.co/gift/AbCdEfGhIjKlMnOpQrStUvWx')).toBe('https://www.aynahealth.co/gift/link');
     expect(scrubUrl('/gift/AbCdEfGhIjKlMnOpQrStUvWx')).toBe('/gift/link');
+    expect(scrubUrl('https://www.aynahealth.co/gift/swap/AbCdEfGhIjKlMnOpQrStUvWx?ok=1')).toBe('https://www.aynahealth.co/gift/swap/link?ok=1');
     expect(scrubUrl('/gift')).toBe('/gift');
   });
 });
