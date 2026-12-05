@@ -16,6 +16,41 @@ import { needPhotos, PHOTO_GOAL } from '../engine/photos.js';
 const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
 const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 86400000); return Number.isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
 
+/* "This week" (Figma: Design pass, Dec 4 / Overview v3): the top fixes as a numbered checklist with
+   progress, so a brand knows what to do first. A step counts as sent once an edit for one of its
+   products is with the ayna team; it leaves the list when ayna's rules no longer flag it. */
+function ThisWeek({ top, edits, onStep, onAll, own }) {
+  if (!top.length) return null;
+  const pending = new Set((edits || []).filter((e) => e.status !== 'done').map((e) => String(e.actionId || '').replace(/^(edit|photos|research)-/, '')));
+  const sent = (o) => (o.products || []).some((id) => pending.has(id));
+  const n = top.filter(sent).length;
+  const first = top.find((o) => !sent(o)) || top[0];
+  const reach = top.some((o) => o.severity === 'fix' || o.severity === 'high');
+  return (
+    <section className="bs-week" aria-labelledby="bs-week-t">
+      <p className="bs-week-k">This week</p>
+      <h2 id="bs-week-t">{top.length === 1 ? 'One fix' : `${top.length} fixes`} {reach ? `would help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'to strengthen your listings'}</h2>
+      <div className="bs-week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={top.length} aria-valuenow={n} aria-label="Fixes sent for review"><i style={{ width: `${Math.round((n / top.length) * 100)}%` }} /></div>
+      <p className="bs-week-n">{n} of {top.length} sent for review</p>
+      <ol className="bs-week-steps">
+        {top.map((o, i) => (
+          <li key={o.id}>
+            <button type="button" onClick={() => onStep(o)} className={sent(o) ? 'is-sent' : ''}>
+              <span className="bs-week-num" aria-hidden="true">{sent(o) ? '✓' : i + 1}</span>
+              <span className="bs-week-t"><b>{o.title}</b><small>{sent(o) ? 'Sent. The ayna team is reviewing it.' : String(o.todo || '').split(/(?<=\.)\s/)[0]}</small></span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className="bs-week-actions">
+        <button type="button" className="bs-btn" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start with fix 1'}</button>
+        <button type="button" className="bs-week-link" onClick={onAll}>See all opportunities</button>
+      </div>
+    </section>
+  );
+}
+
 export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, lastMsg, team, openProduct, onInterest, coverage }) {
   const [interest, setInterest] = useState('');
   const { own, headline, opportunities, evidence } = intel;
@@ -39,6 +74,8 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
     <div className="bs-page">
       <PageHead title="Overview" sub={`Your top fixes and how your ${own.length === 1 ? 'product is' : `${own.length} products are`} doing.`} right={<Fresh tone="static">Listings and rules checked {data.run?.createdAt ? niceDate(data.run.createdAt) : 'recently'}</Fresh>} />
 
+      <ThisWeek top={opportunities.slice(0, 3)} edits={edits} own={own.length} onStep={act} onAll={() => document.getElementById('ops-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+
       <InsightStrip items={insights.filter((it) => !(it.id === 'fix' && opportunities.length)).map((it) => ({ ...it, action: it.action ? { ...it.action, label: it.id === 'fix' ? 'Fix it' : it.id === 'lead' ? 'Open product' : it.id === 'quality' ? 'See listing quality' : 'See why' } : null }))} onOpen={openInsight} />
 
       <div className="bs-row3">
@@ -54,7 +91,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
       <div className="bs-split">
         <section className="bs-col" aria-labelledby="ops-h">
           <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
-          {opportunities.length ? opportunities.map((o, i) => <Opportunity key={o.id} o={o} names={names} open={i === 0} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
+          {opportunities.length ? opportunities.map((o) => <Opportunity key={o.id} o={o} names={names} open={false} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
         </section>
         <aside className="bs-side" aria-label="Updates">
           {lastMsg !== undefined ? (
