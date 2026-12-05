@@ -5,11 +5,12 @@
  *   GET /api/status                    -> cheap checks (catalog, tables, provider keys), no model call
  *   GET /api/status  + cron secret     -> also one tiny model call through the normal fallback order
  *
- * Runs daily from vercel.json. Failures are logged as `[status] FAIL <check>` (no user data, no
+ * Runs daily from vercel.json, and the cron run also sends the daily totals to PostHog (api/analytics-daily.js). Failures are logged as `[status] FAIL <check>` (no user data, no
  * profile content), so they show in Vercel logs. Nothing here reads anyone's health data.
  */
 import { createClient } from '@supabase/supabase-js';
 import { callWithFallback, parseProviderOrder, providerConfigured } from './_llm.js';
+import { runDailyTotals } from './analytics-daily.js';
 
 function client() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
@@ -64,6 +65,9 @@ export default async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
   const withModel = Boolean(secret) && (req.headers.authorization || '') === `Bearer ${secret}`;
   const out = await runChecks({ withModel });
+  // Dec 4: the daily cron also copies yesterday's anonymous totals into PostHog (api/analytics-daily.js).
+  // Its result is reported but never fails the health check.
+  if (withModel) out.dailyTotals = await runDailyTotals().catch((e) => { console.error('[status] daily totals:', e?.message); return { error: 'failed' }; });
   out.checks.filter((c) => !c.ok).forEach((c) => console.error(`[status] FAIL ${c.name}: ${c.detail}`));
   res.setHeader('Cache-Control', 'no-store');
   return res.status(out.ok ? 200 : 503).json(out);
