@@ -300,7 +300,7 @@ const VIEW_TO_PATH = {
   'free-product': '/free-product',
   'free-product-reward': '/free-product/reward',
   'admin-campaign': '/admin/campaign',
-  // Focus group winner's gift box. Winners open /gift/<one-time link>; admins shop /gift.
+  // Focus group winner's gift box. Winners open /gift/<one-time link> (and /gift/swap/<link> when an item ran out); admins shop /gift.
   // Real gate is server-side: api/giftbox.js and api/giftbox-admin.js.
   gift: '/gift',
   'admin-gift': '/admin/gift',
@@ -449,7 +449,7 @@ function youSectionFromPath(path) {
   return YOU_SECTION_KEYS.includes(key) ? key : null;
 }
 function viewFromSubPath(path) {
-  if (/^\/gift\/[A-Za-z0-9_-]{20,64}\/?$/.test(path)) return 'gift';
+  if (/^\/gift\/(?:swap\/)?[A-Za-z0-9_-]{20,64}\/?$/.test(path)) return 'gift';
   if (slugFromPath(path)) return 'shared-answer';
   if (articleIdFromPath(path)) return 'articles';
   if (communityHandleFromPath(path) || communityPostFromPath(path)) return 'community';
@@ -711,6 +711,8 @@ function App() {
       : currentView === 'product' && /^#[a-z-]{2,20}$/.test(window.location.hash) ? `${path}${window.location.hash}`
       // The medical note on the opening pages links to Terms, section 2 (#medical).
       : currentView === 'terms-of-use' && window.location.hash === '#medical' ? `${path}#medical`
+      // A gift box "I'm ok, ship the rest" email link (/gift/swap/<link>?ok=1) opens that confirmation.
+      : currentView === 'gift' && window.location.search === '?ok=1' ? `${path}?ok=1`
       : communityQ ? `${path}?q=${encodeURIComponent(communityQ)}`
       // Explore keeps its search (?q=) so a shared search opens with it.
       : exploreQ ? `${path}?q=${encodeURIComponent(exploreQ)}` : path;

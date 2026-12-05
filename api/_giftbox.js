@@ -5,7 +5,7 @@
  * supabase/migrations/20261030120000_gift_box.sql.
  */
 import { SITE_URL, escapeHtml, renderLayout } from './_campaignEmail.js';
-import { headline, lead, photo } from './_emailDesign.js';
+import { button, headline, lead, photo } from './_emailDesign.js';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const TOKEN_RE = /^[A-Za-z0-9_-]{20,64}$/;
@@ -206,6 +206,63 @@ export function orderStatusEmail({ status, name, items, carrier, trackingNumber 
     subject: copy.subject,
     html: renderLayout({ title: copy.subject, preheader: copy.line, body, hero: status === 'shipped' || status === 'delivered' ? photo('gift-box') : null, reason: 'You are getting this because you ordered an ayna gift box.' }),
     text,
+  };
+}
+
+/** The winner's page for answering a "don't have it" email. */
+export const swapUrl = (token, { ok = false } = {}) => `${SITE_URL}/gift/swap/${encodeURIComponent(token)}${ok ? '?ok=1' : ''}`;
+
+/**
+ * To the customer when an item comes off their order ("don't have it", by an
+ * admin or because it sold out). Both buttons open their swap page; "I'm ok"
+ * still needs one click there, so a mail scanner opening links can't answer for them.
+ */
+export function outOfStockEmail({ name, removed = [], roomCents, budgetCents, token }) {
+  const first = String(name || '').split(' ')[0];
+  const room = money(roomCents);
+  const roomLine = budgetCents ? `You have ${room} left of your ${money(budgetCents)} to pick something else.` : `You have ${room} to pick something else.`;
+  const one = removed.length === 1;
+  const line = `We're out of ${one ? 'this one' : 'these'}, so we took ${one ? 'it' : 'them'} off your box. ${roomLine}`;
+  const rows = removed.map((it) => `<tr>
+    <td style="padding:6px 12px 6px 0;font:500 15px/22px ${UI};color:${INK};text-decoration:line-through;opacity:.6">${escapeHtml([it.brand, it.name].filter(Boolean).join(' · '))}${it.qty > 1 ? ` × ${it.qty}` : ''}</td>
+    <td style="padding:6px 0;font:600 15px/22px ${UI};color:${INK};text-align:right;white-space:nowrap">${escapeHtml(money(it.priceCents * (it.qty || 1)))}</td>
+  </tr>`).join('');
+  const okUrl = swapUrl(token, { ok: true });
+  const body = `
+    ${headline(one ? 'One pick ran out.' : 'Some picks ran out.')}
+    ${lead(`${first ? `Hi ${escapeHtml(first)}. ` : ''}${escapeHtml(line)}`)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;margin:0 auto 26px;text-align:left;border-top:1px solid rgba(62,39,35,.12);border-bottom:1px solid rgba(62,39,35,.12)">${rows}</table>
+    ${button('Pick something else', swapUrl(token))}
+    <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:10px auto 0"><tr><td align="center" style="border:1.5px solid ${INK};border-radius:999px">
+<a href="${escapeHtml(okUrl)}" style="display:inline-block;padding:14px 30px;font:700 15px/1 ${UI};color:${INK};text-decoration:none;border-radius:999px;letter-spacing:.02em">I'm ok, ship the rest</a></td></tr></table>`;
+  const subject = one ? 'One of your ayna picks ran out' : 'Some of your ayna picks ran out';
+  return {
+    subject,
+    html: renderLayout({ title: subject, preheader: `${roomLine} Or we ship the rest as is.`, body, reason: 'You are getting this because you ordered an ayna gift box.' }),
+    text: [
+      one ? 'One pick ran out.' : 'Some picks ran out.',
+      `${first ? `Hi ${first}. ` : ''}${line}`,
+      removed.map((it) => `- ${[it.brand, it.name].filter(Boolean).join(' · ')}${it.qty > 1 ? ` x${it.qty}` : ''} (${money(it.priceCents * (it.qty || 1))})`).join('\n'),
+      `Pick something else: ${swapUrl(token)}`,
+      `I'm ok, ship the rest: ${okUrl}`,
+    ].join('\n\n'),
+  };
+}
+
+/** To the team when a winner answers the swap email. */
+export function teamSwapEmail({ order, kept, added = [] }) {
+  const who = order.ship_name || order.placed_by;
+  const subject = kept ? `Gift box: ${who} is ok without the missing item` : `Gift box: ${who} picked a replacement`;
+  const lines = kept ? 'Ship the rest as is.' : `Added:\n${itemText(added)}`;
+  const adminUrl = `${SITE_URL}/admin/gift`;
+  return {
+    subject,
+    html: `<div style="background:#ffedac;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid ${INK};border-radius:16px;padding:24px">
+      <p style="margin:0 0 12px;color:${INK};font:600 16px/24px ${UI}">${escapeHtml(subject)}</p>
+      ${kept ? `<p style="margin:0 0 12px;color:${INK};font:400 15px/22px ${UI}">Ship the rest as is.</p>` : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px">${itemRows(added)}</table>`}
+      <p style="margin:12px 0 0"><a href="${adminUrl}" style="color:${INK};font:600 15px/22px ${UI}">Open gift box admin</a></p>
+    </div></div>`,
+    text: `${subject}\n\n${lines}\n\n${adminUrl}`,
   };
 }
 

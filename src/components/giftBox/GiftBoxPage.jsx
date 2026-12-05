@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './gift-box.css';
-import { cartTotal, checkout, loadShop, money, tokenFromPath } from './giftBoxClient';
+import { cartTotal, checkout, loadShop, money, swapTokenFromPath, tokenFromPath } from './giftBoxClient';
+import GiftSwapPage from './GiftSwapPage.jsx';
+import { Sheet, Tile } from './GiftBoxParts.jsx';
 
 /**
  * /gift/<link>: the monthly focus group winner picks their gift box, up to
@@ -17,38 +19,13 @@ const LINK_MESSAGES = {
 const EMPTY_SHIP = { name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', postal: '', note: '' };
 const FIELD_ERRORS = { name: 'Add your name.', email: 'Add a valid email.', line1: 'Add your street address.', city: 'Add your city.', state: 'Add your state.', postal: 'Add your ZIP code.' };
 
-function Tile({ product }) {
-  // Images are hotlinked from brand sites; if one won't load, show the brand name instead of a broken icon.
-  const [broken, setBroken] = useState(false);
-  return (
-    <div className="ay-product-card__tile">
-      {product.imageUrl && !broken
-        ? <img src={product.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
-        : <span className="gb-nophoto">{product.brand || 'ayna'}</span>}
-    </div>
-  );
+/** /gift/swap/<link> is the "pick something else" page; everything else is the shop. */
+export default function GiftBoxPage(props) {
+  const swap = useMemo(() => swapTokenFromPath(), []);
+  return swap ? <GiftSwapPage swap={swap} /> : <GiftBoxShop {...props} />;
 }
 
-function Sheet({ label, onClose, children }) {
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="ay-sheet-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="ay-sheet gb-sheet" role="dialog" aria-modal="true" aria-label={label}>
-        <div className="ay-sheet__strip" aria-hidden="true">{label}</div>
-        <button type="button" className="ay-sheet__close" aria-label="Close" onClick={onClose}>
-          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export default function GiftBoxPage({ user, authLoading, onSignIn }) {
+function GiftBoxShop({ user, authLoading, onSignIn }) {
   const token = useMemo(() => tokenFromPath(), []);
   const [state, setState] = useState({ status: 'loading' });
   const [cart, setCart] = useState({});

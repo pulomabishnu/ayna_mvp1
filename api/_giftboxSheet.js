@@ -18,6 +18,7 @@ import { safeUrl } from './_giftbox.js';
 export const DEFAULT_SHEET_ID = '1O0SYPPDQpnq7_U5LjDI98ED5jJDLourfblzalwtgVeM';
 export const SYNC_EVERY_MS = 5 * 60 * 1000;
 const SHEET_ID_RE = /^[A-Za-z0-9_.-]{1,80}$/;
+const HQ_ID_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 export function sheetCsvUrl() {
   if (process.env.GIFTBOX_SHEET_CSV_URL) return process.env.GIFTBOX_SHEET_CSV_URL;
@@ -100,11 +101,19 @@ export function rowsToProducts(rows) {
       image_url: imageUrl(get(r, 'image')),
       product_url: safeUrl(get(r, 'link')),
       max_per_order: Number.isInteger(max) && max >= 1 && max <= 20 ? max : 1,
+      // Reselling HQ "Item ID" (hq_id column), so the hourly sweep can spot items that sold out on a resale platform.
+      hq_id: HQ_ID_RE.test(get(r, 'hq_id')) ? get(r, 'hq_id') : null,
       is_active: show && price !== null,
       sort_order: products.length,
     });
   });
   return { products, skipped };
+}
+
+/** PostgREST / Postgres "no such column" for the given column. */
+export function isMissingColumn(err, column) {
+  const text = [err?.code, err?.message, err?.details, err?.hint].filter(Boolean).join(' ');
+  return (err?.code === 'PGRST204' || err?.code === '42703' || /column/i.test(text)) && text.includes(column);
 }
 
 let lastSyncAt = 0;
@@ -136,8 +145,13 @@ export async function syncFromSheet(db, { force = false, fetchImpl = fetch, now 
       if (!products.length) return { ok: false, error: 'sheet_empty' };
 
       const stamp = new Date(now).toISOString();
-      const { error: upErr } = await db.from('giftbox_products')
+      let { error: upErr } = await db.from('giftbox_products')
         .upsert(products.map((p) => ({ ...p, updated_at: stamp })), { onConflict: 'sheet_id' });
+      // Before 20261205120000_giftbox_swap.sql is run there's no hq_id column: sync without it rather than fail.
+      if (upErr && isMissingColumn(upErr, 'hq_id')) {
+        ({ error: upErr } = await db.from('giftbox_products')
+          .upsert(products.map((p) => { const row = { ...p, updated_at: stamp }; delete row.hq_id; return row; }), { onConflict: 'sheet_id' }));
+      }
       if (upErr) throw upErr;
 
       const { data: existing, error: selErr } = await db.from('giftbox_products').select('id, sheet_id, is_active').not('sheet_id', 'is', null);
@@ -159,4 +173,34 @@ export async function syncFromSheet(db, { force = false, fetchImpl = fetch, now 
     }
   })();
   return inFlight;
+}
+
+/**
+ * Reselling HQ status per Item ID, from the gift box sheet's "hq_link" tab (a
+ * mirror of Reselling HQ's INVENTORY tab: "Item ID" and "Item status" columns).
+ * Returns { ok, statuses: Map<itemId, status> } or { ok: false, error }. Never throws.
+ */
+export async function fetchHqStatuses({ fetchImpl = fetch } = {}) {
+  const id = process.env.GIFTBOX_SHEET_ID || DEFAULT_SHEET_ID;
+  const url = process.env.GIFTBOX_HQ_CSV_URL || `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=hq_link`;
+  try {
+    const res = await fetchImpl(url, { redirect: 'follow', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+    const body = res.ok ? await res.text() : '';
+    if (!res.ok || /^\s*<(!doctype|html)/i.test(body)) return { ok: false, error: 'hq_not_readable' };
+    const rows = parseCsv(body);
+    const headAt = rows.findIndex((r) => r.map((c) => c.trim().toLowerCase()).includes('item id'));
+    if (headAt < 0) return { ok: false, error: 'hq_no_header' };
+    const head = rows[headAt].map((c) => c.trim().toLowerCase());
+    const idCol = head.indexOf('item id');
+    const statusCol = head.indexOf('item status');
+    if (statusCol < 0) return { ok: false, error: 'hq_no_status' };
+    const statuses = new Map();
+    for (const r of rows.slice(headAt + 1)) {
+      const itemId = String(r[idCol] ?? '').trim();
+      if (itemId) statuses.set(itemId, String(r[statusCol] ?? '').trim());
+    }
+    return statuses.size ? { ok: true, statuses } : { ok: false, error: 'hq_empty' };
+  } catch (e) {
+    return { ok: false, error: e?.name === 'TimeoutError' ? 'hq_timeout' : 'hq_network' };
+  }
 }

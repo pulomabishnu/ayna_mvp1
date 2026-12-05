@@ -47,6 +47,10 @@
       "schedule": "17 * * * *"
     },
     {
+      "path": "/api/giftbox-sweep",
+      "schedule": "41 * * * *"
+    },
+    {
       "path": "/api/today-reminders?sweep=1",
       "schedule": "*/15 * * * *"
     },

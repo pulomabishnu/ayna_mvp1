@@ -51,18 +51,61 @@ function CopyButton({ text, label = 'Copy link' }) {
   );
 }
 
+const OPEN_ORDER = ['new', 'preparing'];
+const SWAP_STATUS = {
+  waiting: 'Waiting for the winner to pick something else or say they’re ok.',
+  picked: 'The winner picked a replacement (in the list above).',
+  kept: 'The winner is ok without it: ship the rest.',
+};
+
+function SwapNote({ o }) {
+  if (!o.swap_status || o.swap_status === 'none') return null;
+  const emailed = o.swap_emailed_at ? ` Emailed ${new Date(o.swap_emailed_at).toLocaleString()}.` : '';
+  return <p className="gb-swapnote" role="status">{SWAP_STATUS[o.swap_status]}{o.swap_status === 'waiting' ? emailed : ''}</p>;
+}
+
+/** "Don't have it": confirm, take it off, email the customer. */
+async function dontHaveIt(act, o, it, notify) {
+  const what = [it.brand, it.name].filter(Boolean).join(' · ');
+  const ask = notify
+    ? `Take “${what}” off ${o.ship_name}'s order and email ${o.ship_email} to pick something else (cc Ameera, Puloma, Eliz)?`
+    : `Take “${what}” off ${o.ship_name}'s order without emailing them?`;
+  if (!window.confirm(ask)) return;
+  const r = await act({ action: 'remove_item', id: o.id, productIds: [it.id], notify });
+  if (!r) return;
+  if (r.emailed) window.alert(`Taken off. Emailed ${o.ship_email}.`);
+  else if (r.emailError) window.alert(`Taken off, but the email to ${o.ship_email} didn’t go through.`);
+  else if (r.emailsOff && notify) window.alert('Taken off. Emails are switched off on the site, so no email went out.');
+}
+
 function Orders({ orders, act }) {
+  const [notify, setNotify] = useState(true);
+  const dontHave = (o, it) => dontHaveIt(act, o, it, notify);
   if (!orders.length) return <p className="ay-meta">No orders yet.</p>;
   return (
     <>
-      <div className="gb-admin__tools"><button type="button" className="ay-btn ay-btn--secondary gb-small" onClick={() => downloadCsv(orders)}>Download CSV</button></div>
+      <div className="gb-admin__tools">
+        <label className="ay-meta gb-tracking__notify"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Email the winner when I click “Don’t have it”</label>
+        <button type="button" className="ay-btn ay-btn--secondary gb-small" onClick={() => downloadCsv(orders)}>Download CSV</button>
+      </div>
       <ul className="gb-admin__list">
         {orders.map((o) => (
           <li key={o.id} className="ay-group is-padded gb-order">
             <OrderControls o={o} act={act} />
+            <SwapNote o={o} />
             <ul className="gb-lines">
               {(o.items || []).map((it) => (
-                <li key={it.id}><span>{[it.brand, it.name].filter(Boolean).join(' · ')}{it.qty > 1 ? ` × ${it.qty}` : ''}</span><b className="ay-num">{money(it.priceCents * it.qty)}</b></li>
+                <li key={it.id}>
+                  <span>{[it.brand, it.name].filter(Boolean).join(' · ')}{it.qty > 1 ? ` × ${it.qty}` : ''}</span>
+                  <b className="ay-num">{money(it.priceCents * it.qty)}</b>
+                  {OPEN_ORDER.includes(o.status) ? <button type="button" className="ay-btn ay-btn--text gb-nothave" onClick={() => dontHave(o, it)}>Don’t have it</button> : null}
+                </li>
+              ))}
+              {(o.removed_items || []).map((it, i) => (
+                <li key={`x-${it.id}-${i}`} className="gb-lines__gone">
+                  <span>{[it.brand, it.name].filter(Boolean).join(' · ')}{it.qty > 1 ? ` × ${it.qty}` : ''}</span>
+                  <b className="ay-num">{it.reason === 'sold_out' ? 'Sold out' : 'Don’t have it'}</b>
+                </li>
               ))}
               <li className="gb-lines__total"><span>Total</span><b className="ay-num">{money(o.total_cents)}{o.budget_cents ? ` of ${money(o.budget_cents)}` : ''}</b></li>
             </ul>
