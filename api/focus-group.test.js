@@ -43,7 +43,8 @@ describe('next weekly focus group', () => {
       const res = mockRes();
       await handler({ method: 'GET' }, res, { fetchImpl });
       expect(res.statusCode).toBe(200);
-      expect(res.body).toEqual({ url: CALENDAR_URL, fallback: true });
+      expect(res.body).toMatchObject({ url: CALENDAR_URL, fallback: true });
+      expect(res.body.reason).toMatch(/^luma /);
     }
   });
 });

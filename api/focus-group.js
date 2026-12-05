@@ -35,14 +35,17 @@ export default async function handler(req, res, { fetchImpl = fetch } = {}) {
   // The iPhone app (capacitor://localhost) can read this too.
   res.setHeader('Access-Control-Allow-Origin', '*');
   let next = null;
+  let reason = '';
   try {
     const r = await fetchImpl(LIST_URL, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
-    if (r.ok) next = pickNext(await r.json());
-    else console.error('[focus-group] luma', r.status);
+    if (r.ok) { next = pickNext(await r.json()); if (!next) reason = 'no upcoming weekly group'; }
+    else reason = `luma ${r.status}`;
   } catch (e) {
-    console.error('[focus-group] luma', e?.message);
+    reason = `luma ${String(e?.name || 'error')}`;
   }
+  if (reason) console.error('[focus-group]', reason);
   // Cached at the edge for 10 minutes, so Luma sees a handful of requests an hour at most.
   res.setHeader('Cache-Control', next ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'public, s-maxage=60');
-  return res.status(200).json(next || { url: CALENDAR_URL, fallback: true });
+  // `reason` only says why the calendar link is used (a status code), nothing about anyone.
+  return res.status(200).json(next || { url: CALENDAR_URL, fallback: true, reason });
 }
