@@ -40,6 +40,7 @@ import { reviewFor, applyReview, reviewsOn } from './claim-reviews.js';
 import { subscriptionFor, billingEnforced, ASK_MONTHLY_LIMIT } from './_partnerStudio/billing.js';
 import { rateLimit, getClientIp } from './_rateLimit.js';
 import { sendTeamAlert, joinedAlert } from './_partnerStudio/teamAlert.js';
+import { recordVisit } from './_partnerStudio/usage.js';
 
 function headers(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -216,7 +217,11 @@ export default async function handler(req, res) {
     brands,
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
   };
-  if (!body) return res.status(200).json(payload);
+  if (!body) {
+    // Count one Brand Studio visit for this company (works without cookies; see _partnerStudio/usage.js).
+    if (!localDemo) await recordVisit({ userId: who, brand: name, viewer: !access.team ? 'brand' : brandView ? 'team_preview' : 'team' });
+    return res.status(200).json(payload);
+  }
 
   // Ask ayna / Analyze: the model sees only this brand-view payload (aggregate counts) and the page text.
   const limit = await rateLimit(`partner-studio-ai:${who}`, { max: 40, windowSec: 3600 });
