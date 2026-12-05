@@ -56,6 +56,7 @@ export function Welcome({ brand, name, products, onStart, onSkip }) {
           <button type="button" ref={btn} className="bs-btn is-ink" onClick={onStart}>Show me around</button>
           <button type="button" className="bs-btn" onClick={onSkip}>Skip</button>
         </div>
+        <p className="bs-welcome-note">We keep track of which pages your team uses, by company, to make Brand Studio better. More in Account.</p>
       </div>
     </div>
   );

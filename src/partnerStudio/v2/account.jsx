@@ -111,6 +111,9 @@ export function AccountPage({ brand, fetcher, team, onBilling, free = false }) {
       </Card>}
       <PeopleCard brand={brand} fetcher={fetcher} />
       <EmailAlerts fetcher={fetcher} team={team} />
+      <Card title="How we track usage">
+        <p className="bs-muted">{team ? 'Brands see this note too. ' : ''}We keep track of how your team uses Brand Studio, like which pages you open and when, grouped by company. It shows us what is useful so we can make it better. It never includes what you type, and we never sell it or share it with other brands.</p>
+      </Card>
       <Note>Business information only, not legal, regulatory or medical advice.</Note>
     </div>
   );
