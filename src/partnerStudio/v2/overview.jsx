@@ -37,7 +37,7 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
           <li key={o.id}>
             <button type="button" onClick={() => onStep(o)} className={sent(o) ? 'is-sent' : ''}>
               <span className="bs-week-num" aria-hidden="true">{sent(o) ? '✓' : i + 1}</span>
-              <span className="bs-week-t"><b>{o.title}</b><small>{sent(o) ? 'Sent. The ayna team is reviewing it.' : String(o.todo || '').split(/(?<=\.)\s/)[0]}</small></span>
+              <span className="bs-week-t"><b>{o.title}</b><small>{sent(o) ? 'Sent. The ayna team is reviewing it.' : (String(o.todo || '').match(/^[^.]*\./) || [String(o.todo || '')])[0]}</small></span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </li>
