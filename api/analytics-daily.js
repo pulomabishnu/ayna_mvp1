@@ -11,6 +11,15 @@
  *     Event: daily_step_total { day, step, platform, count }.
  *  2. New accounts per day from the accounts table itself (the source of truth), by sign-in method,
  *     team accounts left out. Event: daily_accounts_total { day, method, count }.
+ *  3. Pro members right now (Dec 5, founder: "how many pro members, how many yearly, how many monthly,
+ *     who started their free trial"), from the Pro tables (the source of truth, not the banner):
+ *     daily_pro_members { day, source, plan, status, count }, one row per kind, team left out.
+ *       source: app_store (Apple Production) | testflight (Apple Sandbox: TestFlight, App Review, Xcode)
+ *               | website (Stripe, or an early-access purchase) | given_free (a team-given pass)
+ *       plan: month | year | none;  status: paying | canceling (paid, renewal off) | free_trial | free_pass
+ *     Each member is counted once (a paid plan wins over a trial).
+ *  4. Free trials started per day (pro_trials, one per account ever), by where: daily_trials_started
+ *     { day, source, count }.
  *
  * Only finished UTC days are sent; the daily run sends yesterday only, so each day is sent once. Each
  * (day, step, platform) or (day, method) also has a fixed event uuid, so a day sent twice by hand is merged
@@ -21,6 +30,7 @@
  */
 import { createHash } from 'node:crypto';
 import { getServiceClient } from './_usageLimit.js';
+import { isFounderEmail } from '../src/utils/founderAnalytics.js';
 
 const DISTINCT_ID = 'ayna_daily_totals';
 const HOST = 'server.aynahealth.co';
@@ -49,11 +59,12 @@ export function stepEvents(rows = []) {
   }));
 }
 
-/** Team accounts: any @aynahealth.co address, plus ANALYTICS_TEAM_EMAILS (comma list of the team's personal test accounts). */
+/** Team accounts: any @aynahealth.co address, the founders' personal accounts (founderAnalytics.js), plus
+ *  ANALYTICS_TEAM_EMAILS (comma list of any other test accounts). */
 export function isTeamEmail(email, env = process.env) {
   const e = String(email || '').trim().toLowerCase();
   if (!e) return false;
-  if (e.endsWith('@aynahealth.co')) return true;
+  if (e.endsWith('@aynahealth.co') || isFounderEmail(e)) return true;
   return String(env.ANALYTICS_TEAM_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean).includes(e);
 }
 
@@ -91,6 +102,104 @@ async function newAccounts(admin, from, to) {
   return out;
 }
 
+const ACTIVE_STRIPE = ['trialing', 'active', 'past_due'];
+const appleSource = (env) => (env === 'Production' ? 'app_store' : 'testflight');
+
+/**
+ * One membership per account from the Pro tables, as of `now`. Exported for tests.
+ * rows: { apple, stripe, purchases, revocations, grants } as read from Supabase.
+ */
+export function proMemberships({ apple = [], stripe = [], purchases = [], revocations = [], grants = [] } = {}, now = Date.now()) {
+  const byUser = new Map();
+  const rank = { paying: 3, canceling: 3, free_trial: 2, free_pass: 1 };
+  const offer = (userId, m) => {
+    if (!userId) return;
+    const had = byUser.get(userId);
+    if (!had || rank[m.status] > rank[had.status]) byUser.set(userId, m);
+  };
+  for (const a of apple) {
+    if (a.revoked_at || !(Date.parse(a.expires_at) > now)) continue;
+    const trial = a.plan === 'trial';
+    offer(a.user_id, { source: appleSource(a.environment), plan: trial ? 'none' : a.plan, status: trial ? 'free_trial' : (a.auto_renew === false ? 'canceling' : 'paying') });
+  }
+  for (const s of stripe) {
+    if (!ACTIVE_STRIPE.includes(s.status)) continue;
+    offer(s.user_id, { source: 'website', plan: s.plan, status: s.status === 'trialing' ? 'free_trial' : (s.cancel_at_period_end ? 'canceling' : 'paying') });
+  }
+  const revoked = new Set(revocations.map((r) => r.payment_intent_id));
+  for (const p of purchases) {
+    if (revoked.has(p.payment_intent_id)) continue;
+    if (p.term_ends_at && !(Date.parse(p.term_ends_at) > now)) continue;
+    offer(p.user_id, { source: 'website', plan: p.plan, status: 'paying' });
+  }
+  for (const g of grants) if (Date.parse(g.expires_at) > now) offer(g.user_id, { source: 'given_free', plan: 'none', status: 'free_pass' });
+  return byUser;
+}
+
+/** daily_pro_members events for `day` from memberships (Map userId -> membership), skipping team ids. */
+export function proMemberEvents(day, memberships, teamIds = new Set()) {
+  const counts = new Map();
+  for (const [userId, m] of memberships) {
+    if (teamIds.has(userId)) continue;
+    const key = `${m.source}|${m.plan}|${m.status}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].map(([key, count]) => {
+    const [source, plan, status] = key.split('|');
+    return { ...base(day), event: 'daily_pro_members', uuid: stableUuid(`pro:${day}:${key}`), properties: { ...common, day, source, plan, status, count } };
+  });
+}
+
+/** daily_trials_started events: trials (pro_trials) started per day, by where (the app's $0 trial row says app_store/testflight). */
+export function trialEvents(trials = [], appleTrials = [], teamIds = new Set()) {
+  const where = new Map(appleTrials.map((a) => [a.user_id, appleSource(a.environment)]));
+  const counts = new Map();
+  for (const t of trials) {
+    if (!t?.started_at || teamIds.has(t.user_id)) continue;
+    const key = `${String(t.started_at).slice(0, 10)}|${where.get(t.user_id) || 'website'}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].map(([key, count]) => {
+    const [day, source] = key.split('|');
+    return { ...base(day), event: 'daily_trials_started', uuid: stableUuid(`trial:${day}:${source}`), properties: { ...common, day, source, count } };
+  });
+}
+
+async function read(admin, table, columns) {
+  const { data, error } = await admin.from(table).select(columns);
+  if (error) throw new Error(`${table}: ${error.message}`);
+  return data || [];
+}
+
+/** Ids of team accounts among `ids` (looked up one by one; Pro members are few). */
+async function teamIdsOf(admin, ids) {
+  const team = new Set();
+  for (const id of ids) {
+    const { data } = await admin.auth.admin.getUserById(id);
+    if (isTeamEmail(data?.user?.email)) team.add(id);
+  }
+  return team;
+}
+
+/** Pro members today, plus trials started in [from, to]. Errors here never stop the other totals. */
+async function proTotals(admin, from, to, now = new Date()) {
+  const [apple, stripe, purchases, revocations, grants, trials] = await Promise.all([
+    read(admin, 'pro_apple_subscriptions', 'user_id, plan, expires_at, revoked_at, auto_renew, environment'),
+    read(admin, 'pro_subscriptions', 'user_id, plan, status, cancel_at_period_end'),
+    read(admin, 'pro_purchases', 'user_id, plan, payment_intent_id, term_ends_at'),
+    read(admin, 'pro_payment_revocations', 'payment_intent_id'),
+    read(admin, 'pro_focus_grants', 'user_id, expires_at'),
+    read(admin, 'pro_trials', 'user_id, started_at'),
+  ]);
+  const memberships = proMemberships({ apple, stripe, purchases, revocations, grants }, now.getTime());
+  const inRange = trials.filter((t) => { const d = String(t.started_at || '').slice(0, 10); return d >= from && d <= to; });
+  const teamIds = await teamIdsOf(admin, new Set([...memberships.keys(), ...inRange.map((t) => t.user_id)]));
+  return [
+    ...proMemberEvents(isoDay(now), memberships, teamIds),
+    ...trialEvents(inRange, apple.filter((a) => a.plan === 'trial'), teamIds),
+  ];
+}
+
 async function sendToPosthog(batch, fetchImpl) {
   const key = process.env.POSTHOG_PROJECT_KEY || process.env.VITE_PUBLIC_POSTHOG_KEY;
   const host = (process.env.POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, '');
@@ -108,8 +217,12 @@ export async function runDailyTotals({ days, admin = getServiceClient(), fetchIm
   const { data: rows, error } = await admin.from('journey_step_daily').select('day, step, platform, count').gte('day', from).lte('day', to);
   if (error) throw new Error(`journey_step_daily: ${error.message}`);
   const events = [...stepEvents(rows || []), ...accountEvents(await newAccounts(admin, from, to))];
+  let pro = [];
+  let proError = null;
+  try { pro = await proTotals(admin, from, to); } catch (e) { proError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] pro:', proError); }
+  events.push(...pro);
   if (events.length) await sendToPosthog(events, fetchImpl);
-  return { from, to, steps: (rows || []).length, sent: events.length };
+  return { from, to, steps: (rows || []).length, pro: pro.length, ...(proError ? { proError } : {}), sent: events.length };
 }
 
 /** Manual run or backfill: GET /api/analytics-daily?days=N with the cron secret. */

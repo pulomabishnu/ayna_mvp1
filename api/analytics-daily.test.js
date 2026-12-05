@@ -1,17 +1,23 @@
 /* global process */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const state = { rows: [], users: [] };
+const state = { rows: [], users: [], tables: {}, emails: {} };
 const admin = {
-  from: () => { const q = { select: () => q, gte: () => q, lte: async () => ({ data: state.rows, error: null }) }; return q; },
-  auth: { admin: { listUsers: async () => ({ data: { users: state.users }, error: null }) } },
+  from: (table) => {
+    if (table !== 'journey_step_daily') return { select: async () => ({ data: state.tables[table] || [], error: null }) };
+    const q = { select: () => q, gte: () => q, lte: async () => ({ data: state.rows, error: null }) }; return q;
+  },
+  auth: { admin: {
+    listUsers: async () => ({ data: { users: state.users }, error: null }),
+    getUserById: async (id) => ({ data: { user: { id, email: state.emails[id] || `${id}@example.com` } }, error: null }),
+  } },
 };
 vi.mock('./_usageLimit.js', () => ({ getServiceClient: () => admin }));
-const { default: handler, dayRange, stepEvents, accountEvents, stableUuid } = await import('./analytics-daily.js');
+const { default: handler, dayRange, stepEvents, accountEvents, stableUuid, proMemberships, proMemberEvents, trialEvents, isTeamEmail } = await import('./analytics-daily.js');
 const res = () => ({ statusCode: 200, body: null, setHeader() {}, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } });
 
 describe('daily totals into PostHog', () => {
-  beforeEach(() => { process.env.CRON_SECRET = 's'; process.env.VITE_PUBLIC_POSTHOG_KEY = 'phc_x'; state.rows = []; state.users = []; });
+  beforeEach(() => { process.env.CRON_SECRET = 's'; process.env.VITE_PUBLIC_POSTHOG_KEY = 'phc_x'; state.rows = []; state.users = []; state.tables = {}; state.emails = {}; });
 
   it('sends finished days only, yesterday by default', () => {
     const now = new Date('2026-12-04T15:00:00Z');
@@ -63,5 +69,91 @@ describe('daily totals into PostHog', () => {
     expect(fetchImpl.mock.calls[0][0]).toBe('https://us.i.posthog.com/batch/');
     expect(body.api_key).toBe('phc_x');
     expect(body.batch.map((e) => e.event).sort()).toEqual(['daily_accounts_total', 'daily_step_total']);
+  });
+});
+
+describe('Pro members and trials', () => {
+  beforeEach(() => { process.env.CRON_SECRET = 's'; process.env.VITE_PUBLIC_POSTHOG_KEY = 'phc_x'; state.rows = []; state.users = []; state.tables = {}; state.emails = {}; });
+  const now = Date.parse('2026-12-05T12:00:00Z');
+  const later = '2027-01-01T00:00:00Z', past = '2026-12-01T00:00:00Z';
+
+  it('counts each member once, by where, plan and status', () => {
+    const m = proMemberships({
+      apple: [
+        { user_id: 'a', plan: 'year', expires_at: later, revoked_at: null, auto_renew: true, environment: 'Production' },
+        { user_id: 'b', plan: 'month', expires_at: later, revoked_at: null, auto_renew: false, environment: 'Production' },
+        { user_id: 'c', plan: 'trial', expires_at: later, revoked_at: null, auto_renew: false, environment: 'Sandbox' },
+        { user_id: 'd', plan: 'month', expires_at: past, revoked_at: null, auto_renew: true, environment: 'Production' },
+        { user_id: 'e', plan: 'year', expires_at: later, revoked_at: past, auto_renew: true, environment: 'Production' },
+        { user_id: 'f', plan: 'trial', expires_at: later, revoked_at: null, auto_renew: false, environment: 'Production' },
+      ],
+      stripe: [
+        { user_id: 'f', plan: 'year', status: 'active', cancel_at_period_end: false },
+        { user_id: 'g', plan: 'month', status: 'trialing', cancel_at_period_end: false },
+        { user_id: 'h', plan: 'month', status: 'canceled', cancel_at_period_end: false },
+      ],
+      purchases: [{ user_id: 'i', plan: 'year', payment_intent_id: 'pi_1', term_ends_at: null }, { user_id: 'j', plan: 'month', payment_intent_id: 'pi_2', term_ends_at: null }],
+      revocations: [{ payment_intent_id: 'pi_2' }],
+      grants: [{ user_id: 'k', expires_at: later }, { user_id: 'l', expires_at: past }],
+    }, now);
+    expect(Object.fromEntries(m)).toEqual({
+      a: { source: 'app_store', plan: 'year', status: 'paying' },
+      b: { source: 'app_store', plan: 'month', status: 'canceling' },
+      c: { source: 'testflight', plan: 'none', status: 'free_trial' },
+      f: { source: 'website', plan: 'year', status: 'paying' }, // paid beats the app trial
+      g: { source: 'website', plan: 'month', status: 'free_trial' },
+      i: { source: 'website', plan: 'year', status: 'paying' },
+      k: { source: 'given_free', plan: 'none', status: 'free_pass' },
+    });
+  });
+
+  it('one event per kind, team left out, no ids sent', () => {
+    const m = new Map([['a', { source: 'app_store', plan: 'year', status: 'paying' }], ['b', { source: 'app_store', plan: 'year', status: 'paying' }], ['t', { source: 'app_store', plan: 'year', status: 'paying' }]]);
+    const [e, ...rest] = proMemberEvents('2026-12-05', m, new Set(['t']));
+    expect(rest).toHaveLength(0);
+    expect(e).toMatchObject({ event: 'daily_pro_members', distinct_id: 'ayna_daily_totals', properties: { day: '2026-12-05', source: 'app_store', plan: 'year', status: 'paying', count: 2, $process_person_profile: false } });
+    expect(JSON.stringify(e)).not.toMatch(/"a"|"b"|"t"/);
+  });
+
+  it('trials started per day, app trials by environment', () => {
+    const ev = trialEvents(
+      [{ user_id: 'a', started_at: '2026-12-04T10:00:00Z' }, { user_id: 'b', started_at: '2026-12-04T11:00:00Z' }, { user_id: 'c', started_at: '2026-12-04T12:00:00Z' }, { user_id: 't', started_at: '2026-12-04T12:00:00Z' }],
+      [{ user_id: 'a', environment: 'Production' }, { user_id: 'b', environment: 'Sandbox' }],
+      new Set(['t']),
+    );
+    expect(ev.map((e) => [e.properties.day, e.properties.source, e.properties.count])).toEqual([['2026-12-04', 'app_store', 1], ['2026-12-04', 'testflight', 1], ['2026-12-04', 'website', 1]]);
+  });
+
+  it('the founders personal accounts count as team', () => {
+    expect(isTeamEmail('O.Ameera24@gmail.com', {})).toBe(true);
+    expect(isTeamEmail('someone@gmail.com', {})).toBe(false);
+  });
+
+  it('the daily run sends Pro totals too and leaves out the team', async () => {
+    const day = dayRange().from;
+    state.tables.pro_apple_subscriptions = [
+      { user_id: 'u1', plan: 'year', expires_at: '2099-01-01T00:00:00Z', revoked_at: null, auto_renew: true, environment: 'Production' },
+      { user_id: 'u2', plan: 'trial', expires_at: '2099-01-01T00:00:00Z', revoked_at: null, auto_renew: false, environment: 'Production' },
+    ];
+    state.tables.pro_trials = [{ user_id: 'u2', started_at: `${day}T08:00:00Z` }];
+    state.emails.u1 = 'puloma@aynahealth.co';
+    const fetchImpl = vi.fn(async () => ({ ok: true }));
+    const r = res(); await handler({ headers: { authorization: 'Bearer s' }, query: {} }, r, { fetchImpl });
+    expect(r.body).toMatchObject({ ok: true, pro: 2 });
+    const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    const pro = body.batch.filter((e) => e.event === 'daily_pro_members');
+    expect(pro.map((e) => [e.properties.source, e.properties.status, e.properties.count])).toEqual([['app_store', 'free_trial', 1]]);
+    expect(body.batch.find((e) => e.event === 'daily_trials_started').properties).toMatchObject({ day, source: 'app_store', count: 1 });
+  });
+
+  it('a Pro table error never stops the other totals', async () => {
+    const orig = admin.from;
+    admin.from = (t) => (t === 'pro_trials' ? { select: async () => ({ data: null, error: { message: 'boom' } }) } : orig(t));
+    state.rows = [{ day: dayRange().from, step: 'landed', platform: 'web', count: 1 }];
+    const fetchImpl = vi.fn(async () => ({ ok: true }));
+    const r = res(); await handler({ headers: { authorization: 'Bearer s' }, query: {} }, r, { fetchImpl });
+    admin.from = orig;
+    expect(r.body).toMatchObject({ ok: true, sent: 1, pro: 0 });
+    expect(r.body.proError).toContain('pro_trials');
   });
 });
