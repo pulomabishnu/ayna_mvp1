@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import './app-only-sheet.css';
 import { useProCta } from '../pro/useTrialAvailable.js';
 
-// The ayna iPhone beta (TestFlight public link); same QR as ProLock.
-export const AYNA_APP_URL = 'https://testflight.apple.com/join/f3C9PypD';
+// The ayna iPhone app on the App Store (released Dec 4, 2026); same QR as ProLock.
+export const AYNA_APP_URL = 'https://apps.apple.com/us/app/ayna-health/id6811648781';
 
 /**
  * Something that only works in the ayna app, opened on the website
@@ -33,7 +33,7 @@ export default function AppOnlySheet({ open, onClose, pro = false, onGetPro, onU
         <p className="ay-apponly__line">Apple Health, Health Connect and Oura connect from the ayna app. Download it, sign in, and connect there.{pro ? '' : ' Connecting is part of ayna Pro.'}</p>
         <div className="ay-apponly__qr">
           <a href={AYNA_APP_URL} target="_blank" rel="noopener noreferrer" aria-label="Download the ayna app">
-            <img src="/images/testflight-qr.svg" alt="QR code to download the ayna app" width="112" height="112" />
+            <img src="/images/app-store-qr.svg" alt="QR code to download the ayna app" width="112" height="112" />
           </a>
           <p>Scan with your iPhone camera.</p>
         </div>
