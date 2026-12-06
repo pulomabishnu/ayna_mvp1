@@ -16,15 +16,20 @@ describe('journey', () => {
 });
 
 describe('categoryStanding', () => {
-  const catalog = [P('a1', 'A', 'pad', 10), P('a2', 'A', 'pad', 2), P('b1', 'B', 'pad', 20), P('c1', 'C', 'pad', 0), P('d1', 'D', 'cup', 5)];
+  const catalog = [P('a1', 'A', 'pad', 25), P('a2', 'A', 'pad', 5), P('b1', 'B', 'pad', 50), P('c1', 'C', 'pad', 0), P('d1', 'D', 'cup', 5)];
   it('ranks among brands with views and gives share and average competitor', () => {
     const [pad] = categoryStanding(catalog, 'A');
     expect(pad.rank).toBe(2);
     expect(pad.activeBrands).toBe(2);
     expect(pad.share).toBe(37.5);
-    expect(pad.avg).toBe(20);
+    expect(pad.avg).toBe(50);
     expect(pad.top.map((t) => t.id)).toEqual(['b1', 'a1', 'a2']);
     expect(standingInsight([pad])).toMatch(/#2 of 2/);
+  });
+  it('hides rank, share and average under 30 product views', () => {
+    const [pad] = categoryStanding([P('a1', 'A', 'pad', 3), P('b1', 'B', 'pad', 13), P('c1', 'C', 'pad', 9)], 'A');
+    expect(pad).toMatchObject({ rank: null, share: null, avg: null, early: true, need: 27, mine: 3 });
+    expect(standingInsight([pad])).toMatch(/reach 30 product views \(you have 3\)/);
   });
   it('has no rank without views', () => {
     const [cup] = categoryStanding([...catalog, P('z1', 'Z', 'cup', 0)], 'Z');

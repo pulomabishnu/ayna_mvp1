@@ -9,6 +9,7 @@ import { accessTokenFromBrowser } from './auth.js';
 import { track } from './analytics.js';
 import { QUESTIONS, answer, matchQuestion } from './assistant.js';
 import { quickAnswer } from './engine/quickAnswers.js';
+import { getAppSessionId } from '../utils/conversationId.js';
 
 /** Bold (**x**) and bullet (- x) lines into React elements. Never injects HTML. */
 function Rich({ text }) {
@@ -30,7 +31,8 @@ async function askServer({ fetcher, brand, asBrand, mode, question, context, his
   const res = await fetcher('/api/partner-studio', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ brand, as: asBrand ? 'brand' : undefined, mode, question, context, history }),
+    // conversationId: one id per browser tab, so one visit is one PRISM session (CLAUDE.md).
+    body: JSON.stringify({ brand, as: asBrand ? 'brand' : undefined, mode, question, context, history, conversationId: getAppSessionId() }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(j.error || 'failed'); e.status = res.status; e.code = j.error; e.limit = j.limit; throw e; }

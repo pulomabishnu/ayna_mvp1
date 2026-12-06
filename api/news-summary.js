@@ -51,6 +51,8 @@ export async function summarize(a, { call = callWithFallback, allowModel = true 
       temperature: 0.2,
       maxAttempts: 2,
       timeoutMs: 12_000,
+      // PRISM: what triggered it (an announcement the user opened) and the summary they see.
+      trace: { name: 'news-summary', messages: [{ role: 'user', content: `Summarize the announcement "${String(a.title || '').slice(0, 120)}"` }] },
     });
     summary = noEmDash(String(text || '').replace(/^["'\s]+|["'\s]+$/g, '').replace(/[*_`#]/g, '').trim());
     if (!summary || summary.length > 260) summary = null;

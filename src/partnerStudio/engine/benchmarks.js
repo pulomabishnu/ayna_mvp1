@@ -49,11 +49,15 @@ export function categoryStanding(catalog, brand) {
     const me = c.byBrand.get(brand);
     const others = active.filter((b) => b.brand !== brand);
     const avg = others.length ? Math.round((others.reduce((n, b) => n + b.opened, 0) / others.length) * 10) / 10 : null;
-    const rank = me && me.opened > 0 ? active.filter((b) => b.opened > me.opened).length + 1 : null;
+    const mine = me?.opened || 0;
+    // Same rule as rates: no rank, share or average until you have SMALL (30) product views.
+    // With 3 views, one extra visit moves the rank, so it would read as a result when it is noise.
+    const early = mine > 0 && mine < SMALL;
+    const rank = mine > 0 && !early ? active.filter((b) => b.opened > me.opened).length + 1 : null;
     const top = (catalog || []).filter((p) => p.category === c.id && !p.aggregate)
       .map((p) => ({ id: p.id, name: p.name, brand: p.brand, partner: !!p.partner, opened: engagementOf(p).opened, you: p.brand === brand }))
       .filter((p) => p.opened > 0).sort((a, b) => b.opened - a.opened).slice(0, 5);
-    return { id: c.id, label: catName(c.id), opened: c.opened, myOpened: c.myOpened, share: c.myShare, rank, activeBrands: active.length, brands: c.brandCount, avg, mine: me?.opened || 0, top };
+    return { id: c.id, label: catName(c.id), opened: c.opened, myOpened: c.myOpened, share: early ? null : c.myShare, rank, activeBrands: active.length, brands: c.brandCount, avg: early ? null : avg, mine, early, need: early ? SMALL - mine : 0, top };
   }).sort((a, b) => b.myOpened - a.myOpened || b.opened - a.opened);
 }
 
@@ -61,6 +65,7 @@ export function categoryStanding(catalog, brand) {
 export function standingInsight(rows) {
   const r = (rows || []).find((x) => x.opened > 0);
   if (!r) return null;
+  if (r.early) return `Rank, share and the average competitor show once your ${r.label.toLowerCase()} products reach ${SMALL} product views (you have ${r.mine}).`;
   if (!r.rank) return `No shopper opened your ${r.label.toLowerCase()} products in this period, while ${r.activeBrands} ${r.activeBrands === 1 ? 'brand' : 'brands'} in the category had views.`;
   const vs = r.avg == null ? '' : r.mine > r.avg ? `, above the average competitor (${r.avg})` : r.mine < r.avg ? `, below the average competitor (${r.avg})` : ', level with the average competitor';
   return `In ${r.label.toLowerCase()} you rank #${r.rank} of ${r.activeBrands} brands with views and hold ${Math.round(r.share)}% of product views${vs}.`;

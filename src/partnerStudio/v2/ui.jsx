@@ -125,16 +125,33 @@ export function Insight({ children }) {
   return <p className="bs-insight"><b>Insight</b><span>{children}</span></p>;
 }
 
+/**
+ * Whole-number axis ticks that always land on their gridline. Small counts get
+ * every number (0, 1, 2, 3); bigger ones get a round step (0, 5, 10, 15). The
+ * last tick is the top of the chart, so bars are drawn against it.
+ */
+export function axisTicks(highest) {
+  const top = Math.max(1, Math.ceil(highest));
+  if (top <= 5) return Array.from({ length: top + 1 }, (_, i) => i);
+  const rough = top / 4;
+  const mag = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v >= rough && Number.isInteger(v)) || Math.ceil(rough);
+  const out = [];
+  for (let v = 0; v < top + step; v += step) { out.push(v); if (v >= top) break; }
+  return out;
+}
+
 /** Bars per period for up to three measures, drawn in SVG with a text alternative. */
 export function TrendBars({ points, series, label, notes = [] }) {
   if (!points?.length || !points.some((p) => series.some((s) => p[s.key]))) return <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div>;
   const noted = new Map(notes.map((n, i) => [n.label, i + 1]));
-  const max = Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key] || 0)));
+  const ticks = axisTicks(Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key] || 0))));
+  const max = ticks[ticks.length - 1];
   const W = 640; const H = 180; const pad = 28; const gw = (W - pad) / Math.max(points.length, 1); const bw = Math.min(26, (gw - 16) / series.length);
   return (
     <figure className="bs-trend">
       <svg className="bs-bars" viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={`${label}: ${points.map((p) => `${p.label} ${series.map((s) => `${s.label} ${p[s.key] || 0}`).join(', ')}`).join('; ')}`}>
-        {[0, 0.5, 1].map((f) => <g key={f}><line x1={pad} x2={W} y1={H - f * (H - 10)} y2={H - f * (H - 10)} className="bs-grid" /><text x={pad - 6} y={H - f * (H - 10) + 4} className="bs-axis" textAnchor="end">{Math.round(max * f)}</text></g>)}
+        {ticks.map((t) => { const y = H - (t / max) * (H - 10); return <g key={t}><line x1={pad} x2={W} y1={y} y2={y} className="bs-grid" /><text x={pad - 6} y={y + 4} className="bs-axis" textAnchor="end">{t}</text></g>; })}
         {points.map((p, i) => (
           <g key={p.label} transform={`translate(${pad + i * gw + (gw - bw * series.length - 4 * (series.length - 1)) / 2},0)`}>
             {series.map((s, j) => { const h = ((p[s.key] || 0) / max) * (H - 10); return <rect key={s.key} x={j * (bw + 4)} y={H - h} width={bw} height={Math.max(h, (p[s.key] || 0) ? 2 : 0)} rx="4" className={`bs-bar is-${s.tone}`}><title>{`${p.label}: ${s.label} ${p[s.key] || 0}`}</title></rect>; })}

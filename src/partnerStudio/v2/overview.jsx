@@ -1,7 +1,7 @@
 /* Overview: the brand's most important opportunities first, then edits, safety and what changed.
    Valuable with zero traffic: everything above the activity strip comes from listings, product
    pages and ayna's matching rules. Figma: "Brand Studio v2 (Dec 3)" / Overview. */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PageHead, Fresh, Card, Stat, Opportunity, Note, EmptyState, InsightStrip, Journey, Insight } from './ui.jsx';
 import { overviewInsights, journey, journeyInsight, categoryStanding } from '../engine/benchmarks.js';
 import { DEF } from '../engine/definitions.js';
@@ -10,7 +10,8 @@ import { REVIEW_LABEL } from '../useSubmissions.js';
 import { alertsFor } from '../engine/history.js';
 import { shortName, niceDate } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
-import { rangeLabel } from '../engine/period.js';
+import { rangeLabel, rangeFor } from '../engine/period.js';
+import { usePerf } from './performance.jsx';
 import { needPhotos, PHOTO_GOAL } from '../engine/photos.js';
 
 const TOPIC_LABEL = { question: 'Question', feedback: 'Feedback', product_update: 'Product update', other: 'Other' };
@@ -26,10 +27,11 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
   const n = top.filter(sent).length;
   const first = top.find((o) => !sent(o)) || top[0];
   const reach = top.some((o) => o.severity === 'fix' || o.severity === 'high');
+  const done = n === top.length; // every step sent: say so, and don't offer "Start with fix 1" again
   return (
     <section className="bs-week" aria-labelledby="bs-week-t">
       <p className="bs-week-k">This week</p>
-      <h2 id="bs-week-t">{top.length === 1 ? 'One fix' : `${top.length} fixes`} {reach ? `would help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'to strengthen your listings'}</h2>
+      <h2 id="bs-week-t">{done ? `${top.length === 1 ? 'Your fix is' : `All ${top.length} fixes are`} with the ayna team for review` : <>{top.length === 1 ? 'One fix' : `${top.length} fixes`} {reach ? `would help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'to strengthen your listings'}</>}</h2>
       <div className="bs-week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={top.length} aria-valuenow={n} aria-label="Fixes sent for review"><i style={{ width: `${Math.round((n / top.length) * 100)}%` }} /></div>
       <p className="bs-week-n">{n} of {top.length} sent for review</p>
       <ol className="bs-week-steps">
@@ -44,7 +46,7 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
         ))}
       </ol>
       <div className="bs-week-actions">
-        <button type="button" className="bs-btn" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start with fix 1'}</button>
+        {done ? null : <button type="button" className="bs-btn" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start with fix 1'}</button>}
         <button type="button" className="bs-week-link" onClick={onAll}>See all opportunities</button>
       </div>
     </section>
@@ -148,13 +150,23 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         </>}
         <div className="bs-standing-row">
           {traffic ? <div className="bs-mini" title={DEF.traffic}><span>Everyone on ayna</span><b>{Number(traffic.people).toLocaleString('en-US')}</b><small className="bs-muted">visitors, {rangeLabel({ from: traffic.from, to: traffic.to })}</small></div> : null}
-          {standing ? <div className="bs-mini"><span>{standing.label}: your rank</span><b>{standing.rank ? `#${standing.rank} of ${standing.activeBrands}` : '–'}</b><small className="bs-muted">brands with product views</small></div> : null}
-          {standing ? <div className="bs-mini"><span>Your share of views</span><b>{standing.share != null ? `${Math.round(standing.share)}%` : '–'}</b><small className="bs-muted">of {standing.label.toLowerCase()}</small></div> : null}
-          {standing ? <div className="bs-mini"><span>Average competitor, {standing.label.toLowerCase()}</span><b>{standing.avg ?? '–'}</b><small className="bs-muted">product views vs your {standing.mine}</small></div> : null}
+          {standing?.early ? <div className="bs-mini"><span>{standing.label}: rank and share</span><b>{standing.mine} of 30</b><small className="bs-muted">product views; they show at 30</small></div> : null}
+          {standing && !standing.early ? <div className="bs-mini"><span>{standing.label}: your rank</span><b>{standing.rank ? `#${standing.rank} of ${standing.activeBrands}` : '–'}</b><small className="bs-muted">brands with product views</small></div> : null}
+          {standing && !standing.early ? <div className="bs-mini"><span>Your share of views</span><b>{standing.share != null ? `${Math.round(standing.share)}%` : '–'}</b><small className="bs-muted">of {standing.label.toLowerCase()}</small></div> : null}
+          {standing && !standing.early ? <div className="bs-mini"><span>Average competitor, {standing.label.toLowerCase()}</span><b>{standing.avg ?? '–'}</b><small className="bs-muted">product views vs your {standing.mine}</small></div> : null}
         </div>
         <p className="bs-small">Each count is different people, ayna team and bots excluded. Clicks to a store are not purchases. <button type="button" className="bs-link" onClick={() => go('performance', { section: 'trend' })}>See Performance</button> · <button type="button" className="bs-link" onClick={() => go('competitors')}>See your category</button></p>
       </Card>
       <Note>Real data only. No individual shopper is ever shown.</Note>
     </div>
   );
+}
+
+/* Overview reads the same live numbers as Performance when live data is on, so the two pages never
+   show different totals (export vs live). While it loads, the card shows the export, labelled as such. */
+export function LiveOverviewPage({ fetcher, liveOn, range, ...props }) {
+  const r = useMemo(() => range || rangeFor('all', new Date().toISOString().slice(0, 10)), [range]);
+  const ids = (props.intel?.own || []).map((p) => p.id).join(',');
+  const live = usePerf(fetcher, props.intel?.brand, r, Boolean(liveOn), ids);
+  return <OverviewPage {...props} perf={live.data?.available ? live.data : null} />;
 }
