@@ -645,3 +645,4 @@
 /* Filter bar on one row at laptop widths: selects shrink before the bar wraps. */
 @media (min-width: 900px) { .bs .bs-fbar { flex-wrap: nowrap; } .bs .bs-fbar .bs-select { min-width: 0; max-width: 260px; } }
 .bs .bs-apply-price { margin: 12px 0 0; font-size: 15px; color: var(--bs-ink); }
+.bs-edits-tip { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(62,39,35,.12); }
