@@ -226,7 +226,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
             </div>
             <div id={billingId} className="pro-sheet__billing" hidden={!billingOpen}>
               <p>Pay securely with Stripe. Pro unlocks here as soon as you're done.</p>
-              <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p>
+              {trialOpen ? <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p> : <p><b>Free trial used.</b> This account has already had its free trial, so your plan starts and is charged today.</p>}
               <p><b>Yearly.</b> $89.99 a year. <b>Monthly.</b> $8.99 a month. Both renew automatically until you cancel.</p>
               <p>Cancel anytime on your ayna Pro page. You keep Pro through the end of the period you already paid for.</p>
             </div>
@@ -266,7 +266,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <div id={billingId} className="pro-sheet__billing" hidden={!billingOpen}>
-            <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p>
+            {trialOpen ? <p><b>Free trial.</b> New members get {TRIAL_DAYS} days free. You add a card, but nothing is charged today. Cancel before the trial ends and you pay nothing. One free trial per account.</p> : <p><b>Free trial used.</b> This account has already had its free trial, so your plan starts and is charged today.</p>}
             <p><b>Yearly.</b> $89.99 a year. <b>Monthly.</b> $8.99 a month. Both renew automatically until you cancel.</p>
             <p>Cancel anytime on your ayna Pro page. You keep Pro through the end of the period you already paid for.</p>
           </div>
