@@ -2708,7 +2708,6 @@ function App() {
         >
           <a className="ay-nav__logo" href="/" aria-label="ayna home" {...linkProps(navigateHome)}>
             ayna
-            <span className="ay-nav__beta">beta</span>
           </a>
 
           {/* Home leads the desktop navigation; mobile keeps the familiar centre Home tab. */}
