@@ -7,7 +7,7 @@ import '../styles/pro-v4.css';
 import { healthSourcesText } from '../utils/platformCopy.js';
 import { usesAppleIap } from '../pro/appleIap.js';
 
-const TESTFLIGHT_URL = 'https://testflight.apple.com/join/f3C9PypD';
+const APP_STORE_URL = 'https://apps.apple.com/us/app/ayna-health/id6811648781';
 
 
 // What Pro adds, three short lines with icons (Oct 29: the lock was one long paragraph). Same facts as src/pro/plans.js.
@@ -136,12 +136,12 @@ export default function ProLock({
           id={`${uid}-install`}
           style={{ width: '100%', paddingTop: 16, borderTop: '1px solid var(--pro-rule)' }}
         >
-          <p className="pro-lock__line" style={{ marginBottom: 12 }}>Scan with your iPhone camera or open TestFlight directly.</p>
+          <p className="pro-lock__line" style={{ marginBottom: 12 }}>Scan with your iPhone camera or open the App Store.</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-            <a href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer" aria-label="Open ayna in TestFlight" style={{ display: 'block', width: 116, textDecoration: 'none' }}>
-              <img src="/images/testflight-qr.svg" alt="QR code to install ayna through TestFlight" width="116" height="116" style={{ display: 'block', width: '116px', height: '116px' }} />
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get ayna on the App Store" style={{ display: 'block', width: 116, textDecoration: 'none' }}>
+              <img src="/images/app-store-qr.svg" alt="QR code to get ayna on the App Store" width="116" height="116" style={{ display: 'block', width: '116px', height: '116px' }} />
             </a>
-            <a href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', fontWeight: 600, textUnderlineOffset: 4 }}>Open TestFlight ↗</a>
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', fontWeight: 600, textUnderlineOffset: 4 }}>Open the App Store ↗</a>
           </div>
         </div>}
       </div>
