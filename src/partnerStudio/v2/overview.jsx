@@ -90,59 +90,6 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence', { section: 'documents' })} cta="Compare with your pages" def="Facts where your product page and ayna's listing say different things (for example, fragrance or latex). ayna's listing is what matching uses, so a disagreement can hide a product from shoppers." />
       </div>
 
-      <div className="bs-split">
-        <section className="bs-col" aria-labelledby="ops-h">
-          <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
-          {opportunities.length ? opportunities.map((o) => <Opportunity key={o.id} o={o} names={names} open={false} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
-        </section>
-        <aside className="bs-side" aria-label="Updates">
-          {lastMsg !== undefined ? (
-            <Card className="bs-msgcard" title={team ? 'Latest message' : 'Messages with ayna'} right={<button type="button" className="bs-link" onClick={() => go('messages')}>{lastMsg?.count ? 'Open thread' : 'Start'}</button>}>
-              {lastMsg == null ? <p className="bs-muted">Loading…</p> : lastMsg.count ? (
-                <blockquote>{String(lastMsg.body).slice(0, 160)}{String(lastMsg.body).length > 160 ? '…' : ''}<cite>{lastMsg.side === 'ayna' ? 'ayna team' : lastMsg.author} · {TOPIC_LABEL[lastMsg.topic] || 'Question'} · {ago(lastMsg.at)}</cite></blockquote>
-              ) : <p className="bs-muted">Message the ayna team: a question, feedback or a product update.</p>}
-            </Card>
-          ) : null}
-          {needPhotos(own).length ? (
-            <Card title="Photos" className="bs-photocard" right={<button type="button" className="bs-link" onClick={() => go('edit', { sku: needPhotos(own)[0].id, section: 'photos' })}>Add photos</button>}>
-              <p className="bs-small"><b>{own.length - needPhotos(own).length} of {own.length}</b> {own.length === 1 ? 'product has' : 'products have'} {PHOTO_GOAL} or more photos. Shoppers look for the product, plus the label or it in use.</p>
-            </Card>
-          ) : null}
-          {onInterest && !team ? (
-            <Card title="Coming soon: checkout on ayna" className="bs-soon">
-              <p className="bs-small">Shoppers buy your products without leaving ayna.</p>
-              {interest === 'sent' ? <p className="bs-small" role="status"><b>Thanks. The ayna team will be in touch.</b></p> : (
-                <button type="button" className="bs-btn is-ink" disabled={interest === 'busy'} onClick={async () => { setInterest('busy'); setInterest((await onInterest()) ? 'sent' : 'error'); }}>{interest === 'busy' ? 'Sending…' : 'I’m interested'}</button>
-              )}
-              {interest === 'error' ? <p className="bs-small" role="alert">Not sent. Try again.</p> : null}
-            </Card>
-          ) : null}
-          <Card title="Milestones" className="bs-ms">
-            {ms.next[0] ? (
-              <div className="bs-ms-next">
-                <p className="bs-small">Next: <b>{ms.next[0].title}</b></p>
-                <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ms.next[0].need} aria-valuenow={ms.next[0].have} aria-label={`${ms.next[0].have} of ${ms.next[0].need} ${ms.next[0].unit}`}><i style={{ width: `${Math.min(100, Math.round((ms.next[0].have / ms.next[0].need) * 100))}%` }} /></div>
-                <p className="bs-small">{ms.next[0].have} of {ms.next[0].need} {ms.next[0].unit}</p>
-              </div>
-            ) : null}
-            {ms.reached.length ? <ul className="bs-list is-plain">{ms.reached.slice(0, 3).map((m) => <li key={m.key}><span className="bs-ms-tick" aria-hidden="true">✓</span>{m.title}</li>)}</ul> : <p className="bs-muted">Your first milestone is {ms.next[0]?.title.toLowerCase() || 'on its way'}.</p>}
-          </Card>
-          <Card title="Your edits" right={<button type="button" className="bs-link" onClick={() => go('edit')}>Your products</button>}>
-            {edits == null ? <p className="bs-muted">Loading…</p> : edits.length ? (
-              <ul className="bs-list">{edits.slice(0, 4).map((e) => <li key={e.id}><span>{String(e.actionTitle || '').replace(/^(Product information update|Research summary request): /, '')}</span><span className={`bs-tag is-${e.status === 'done' ? 'sky' : e.status === 'in_review' ? 'butter' : 'neutral'}`}>{REVIEW_LABEL[e.status] || e.status}</span></li>)}</ul>
-            ) : <p className="bs-muted">No edits yet. Sent edits show here until they go live.</p>}
-          </Card>
-          <Card title="Safety and recalls" right={<button type="button" className="bs-link" onClick={() => go('recalls')}>Check now</button>}>
-            <p className="bs-muted">FDA recalls are checked live on Your products.</p>
-          </Card>
-          <Card title="What changed">
-            {alerts.length ? <ul className="bs-list is-plain">{alerts.map((a, i) => <li key={i}>{a.text}</li>)}</ul> : null}
-            {evidence.checked ? <p className="bs-small">{niceDate(evidence.checked)} · Claim research added for {evidence.researched} {evidence.researched === 1 ? 'product' : 'products'} ({evidence.review === 'reviewed' ? 'reviewed' : 'draft'}).</p> : null}
-            {!alerts.length ? <p className="bs-muted">Competitor price changes and new products show here.</p> : null}
-          </Card>
-        </aside>
-      </div>
-
       <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>}>
         {coverage?.kind === 'none' ? <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div> : <>
           <Journey steps={steps} label="How shoppers moved from seeing your products to your store" />
@@ -157,6 +104,53 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         </div>
         <p className="bs-small">Each count is different people, ayna team and bots excluded. Clicks to a store are not purchases. <button type="button" className="bs-link" onClick={() => go('performance', { section: 'trend' })}>See Performance</button> · <button type="button" className="bs-link" onClick={() => go('competitors')}>See your category</button></p>
       </Card>
+      <div className="bs-split">
+        <section className="bs-col" aria-labelledby="ops-h">
+          <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
+          {opportunities.length ? opportunities.map((o) => <Opportunity key={o.id} o={o} names={names} open={false} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
+        </section>
+        <aside className="bs-side" aria-label="Updates">
+          {lastMsg !== undefined ? (
+            <Card className="bs-msgcard" title={team ? 'Latest message' : 'Messages with ayna'} right={<button type="button" className="bs-link" onClick={() => go('messages')}>{lastMsg?.count ? 'Open thread' : 'Start'}</button>}>
+              {lastMsg == null ? <p className="bs-muted">Loading…</p> : lastMsg.count ? (
+                <blockquote>{String(lastMsg.body).slice(0, 160)}{String(lastMsg.body).length > 160 ? '…' : ''}<cite>{lastMsg.side === 'ayna' ? 'ayna team' : lastMsg.author} · {TOPIC_LABEL[lastMsg.topic] || 'Question'} · {ago(lastMsg.at)}</cite></blockquote>
+              ) : <p className="bs-muted">Message the ayna team: a question, feedback or a product update.</p>}
+            </Card>
+          ) : null}
+          <Card title="Your edits" right={<button type="button" className="bs-link" onClick={() => go('edit')}>Your products</button>}>
+            {edits == null ? <p className="bs-muted">Loading…</p> : edits.length ? (
+              <ul className="bs-list">{edits.slice(0, 4).map((e) => <li key={e.id}><span>{String(e.actionTitle || '').replace(/^(Product information update|Research summary request): /, '')}</span><span className={`bs-tag is-${e.status === 'done' ? 'sky' : e.status === 'in_review' ? 'butter' : 'neutral'}`}>{REVIEW_LABEL[e.status] || e.status}</span></li>)}</ul>
+            ) : <p className="bs-muted">No edits yet. Sent edits show here until they go live.</p>}
+            {needPhotos(own).length ? <p className="bs-small bs-edits-tip"><b>{own.length - needPhotos(own).length} of {own.length}</b> {own.length === 1 ? 'product has' : 'products have'} {PHOTO_GOAL}+ photos. <button type="button" className="bs-link" onClick={() => go('edit', { sku: needPhotos(own)[0].id, section: 'photos' })}>Add photos</button></p> : null}
+          </Card>
+          <Card title="What changed">
+            {alerts.length ? <ul className="bs-list is-plain">{alerts.map((a, i) => <li key={i}>{a.text}</li>)}</ul> : null}
+            {evidence.checked ? <p className="bs-small">{niceDate(evidence.checked)} · Claim research added for {evidence.researched} {evidence.researched === 1 ? 'product' : 'products'} ({evidence.review === 'reviewed' ? 'reviewed' : 'draft'}).</p> : null}
+            {!alerts.length ? <p className="bs-muted">Competitor price changes and new products show here.</p> : null}
+            <p className="bs-small"><button type="button" className="bs-link" onClick={() => go('recalls')}>Check FDA recalls</button></p>
+          </Card>
+          <Card title="Milestones" className="bs-ms">
+            {ms.next[0] ? (
+              <div className="bs-ms-next">
+                <p className="bs-small">Next: <b>{ms.next[0].title}</b></p>
+                <div className="bs-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ms.next[0].need} aria-valuenow={ms.next[0].have} aria-label={`${ms.next[0].have} of ${ms.next[0].need} ${ms.next[0].unit}`}><i style={{ width: `${Math.min(100, Math.round((ms.next[0].have / ms.next[0].need) * 100))}%` }} /></div>
+                <p className="bs-small">{ms.next[0].have} of {ms.next[0].need} {ms.next[0].unit}</p>
+              </div>
+            ) : null}
+            {ms.reached.length ? <ul className="bs-list is-plain">{ms.reached.slice(0, 3).map((m) => <li key={m.key}><span className="bs-ms-tick" aria-hidden="true">✓</span>{m.title}</li>)}</ul> : <p className="bs-muted">Your first milestone is {ms.next[0]?.title.toLowerCase() || 'on its way'}.</p>}
+          </Card>
+          {onInterest && !team ? (
+            <Card title="Coming soon: checkout on ayna" className="bs-soon">
+              <p className="bs-small">Shoppers buy your products without leaving ayna.</p>
+              {interest === 'sent' ? <p className="bs-small" role="status"><b>Thanks. The ayna team will be in touch.</b></p> : (
+                <button type="button" className="bs-btn is-ink" disabled={interest === 'busy'} onClick={async () => { setInterest('busy'); setInterest((await onInterest()) ? 'sent' : 'error'); }}>{interest === 'busy' ? 'Sending…' : 'I’m interested'}</button>
+              )}
+              {interest === 'error' ? <p className="bs-small" role="alert">Not sent. Try again.</p> : null}
+            </Card>
+          ) : null}
+        </aside>
+      </div>
+
       <Note>Real data only. No individual shopper is ever shown.</Note>
     </div>
   );
