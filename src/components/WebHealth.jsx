@@ -37,9 +37,9 @@ import '../styles/unique-b.css';
  * Signed out, or signed in with nothing yet: a locked preview pointing to the app.
  */
 
-// The ayna iPhone beta (TestFlight public link). public/ayna-beta-qr.svg is
+// The ayna iPhone app on the App Store. public/images/app-store-qr.svg is
 // a QR code of this same address: regenerate it if the link changes.
-const BETA_URL = 'https://testflight.apple.com/join/f3C9PypD';
+const APP_URL = 'https://apps.apple.com/us/app/ayna-health/id6811648781';
 
 const fmtLongDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -80,7 +80,7 @@ function ConnectNote({ signedIn, onSignIn, onOpenConnections }) {
   return (
     <section className="ay-wh-connect" aria-labelledby="ay-wh-connect-h">
       <h3 id="ay-wh-connect-h">Want a more personal rundown?</h3>
-      <p>Connect health data, or keep using quick check-ins on Today. Either works. Apple Health connects in the ayna iPhone app (beta).</p>
+      <p>Connect health data, or keep using quick check-ins on Today. Either works. Apple Health connects in the ayna iPhone app.</p>
       {/* What the dashboard will hold, in words only (dashboard audit 9.3): nothing here is anyone's data. */}
       <dl className="ay-db-facts is-preview">
         {DASH_PARTS.map((p) => <div key={p.k}><dt>{p.t}</dt><dd>{p.d}</dd></div>)}
@@ -89,7 +89,7 @@ function ConnectNote({ signedIn, onSignIn, onOpenConnections }) {
         {signedIn
           ? <button type="button" className="ay-wh-btn is-quiet" onClick={onOpenConnections}>Upload a file or connect Oura</button>
           : <button type="button" className="ay-wh-btn is-quiet" onClick={onSignIn}>Sign in to connect</button>}
-        <a className="ay-wh-btn is-quiet" href={BETA_URL} target="_blank" rel="noopener noreferrer">Join the iPhone beta<span className="sr-only"> (opens in a new tab)</span></a>
+        <a className="ay-wh-btn is-quiet" href={APP_URL} target="_blank" rel="noopener noreferrer">Get the iPhone app<span className="sr-only"> (opens in a new tab)</span></a>
       </div>
     </section>
   );
@@ -171,11 +171,11 @@ function Locked({ signedIn, connected, onSignIn, onOpenConnections }) {
             <p><b>Want a more personalized rundown?</b> Connect health data or keep using quick check-ins on Today. Either works.</p>
             <div className="ay-wh-lockjoin">
               <figure className="ay-wh-qr">
-                <img src="/ayna-beta-qr.svg" width="132" height="132" alt={`QR code for the ayna beta on TestFlight: ${BETA_URL}`} />
+                <img src="/images/app-store-qr.svg" width="132" height="132" alt="QR code for the ayna app on the App Store" />
                 <figcaption>Scan with your iPhone camera</figcaption>
               </figure>
               <div className="ay-wh-lockactions">
-                <a className="ay-wh-btn" href={BETA_URL} target="_blank" rel="noopener noreferrer">Join the beta</a>
+                <a className="ay-wh-btn" href={APP_URL} target="_blank" rel="noopener noreferrer">Get the app</a>
                 {signedIn
                   ? <button type="button" className="ay-wh-btn is-quiet" onClick={onOpenConnections}>Upload a file or connect Oura</button>
                   : <button type="button" className="ay-wh-btn is-quiet" onClick={onSignIn}>Sign in</button>}
@@ -183,11 +183,11 @@ function Locked({ signedIn, connected, onSignIn, onOpenConnections }) {
             </div>
             <p className="ay-wh-locknote">
               {signedIn
-                ? 'Already testing? Connect Apple Health in the app with this same account, and your dashboard shows up here.'
-                : 'Already testing? Connect Apple Health in the app, then sign in here with the same account.'}
+                ? 'Already have the app? Connect Apple Health there with this same account, and your dashboard shows up here.'
+                : 'Already have the app? Connect Apple Health there, then sign in here with the same account.'}
             </p>
             {/* TODO: link "On Android?" to an Android waitlist page once one exists (none in the site yet). */}
-            <p className="ay-wh-locknote is-small">On Android? The beta is iPhone only for now.</p>
+            <p className="ay-wh-locknote is-small">On Android? The app is iPhone only for now.</p>
           </>
         )}
       </div>
