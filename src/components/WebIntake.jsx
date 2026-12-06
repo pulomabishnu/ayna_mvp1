@@ -595,10 +595,10 @@ export default function WebIntake({ onComplete, onBrowseLibrary, onExplore = nul
           <span className="qz-conn__n" aria-hidden="true">2</span>
           <div>
             <b>Get the ayna app on your iPhone</b>
-            <small>Scan this with your phone camera, or open the link on your iPhone. It installs through TestFlight, Apple’s app for beta apps.</small>
+            <small>Scan this with your phone camera, or open the link on your iPhone.</small>
             <div className="qz-conn__app">
-              <img src="/testflight-qr.svg" alt="QR code for the ayna iPhone app on TestFlight" width="132" height="132" />
-              <a className="qz-conn__link" href="https://testflight.apple.com/join/f3C9PypD" target="_blank" rel="noopener noreferrer">Open the TestFlight link<span className="sr-only"> (opens in a new tab)</span></a>
+              <img src="/images/app-store-qr.svg" alt="QR code for the ayna iPhone app on the App Store" width="132" height="132" />
+              <a className="qz-conn__link" href="https://apps.apple.com/us/app/ayna-health/id6811648781" target="_blank" rel="noopener noreferrer">Open in the App Store<span className="sr-only"> (opens in a new tab)</span></a>
             </div>
           </div>
         </li>
