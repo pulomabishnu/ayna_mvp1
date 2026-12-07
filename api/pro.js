@@ -5,6 +5,7 @@ import { rateLimit } from './_rateLimit.js';
 import { proFeatureRules } from './_proFeatures.js';
 import { verifyAppTransactions } from './_proApple.js';
 import { PRO_FLOW_V2, PRO_PRICES, PRO_TRIAL_DAYS, proConfig, proStatus, proStripe, syncProSubscription } from './_pro.js';
+import { PLAY_TOKEN_PATTERN, playConfigured, playTokenMetadata } from './_playExternal.js';
 
 function isAdminUser(user) {
   const email = String(user?.email || '').trim().toLowerCase();
@@ -41,6 +42,22 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && req.query?.action === 'features') {
     try { return res.status(200).json(await proFeatureRules(getServiceClient())); }
     catch { return res.status(503).json({ error: 'pro_temporarily_unavailable' }); }
+  }
+
+  // Android (Dec 6): Google Play opens this link (ayna's own domain, as the external content links program
+  // expects), and it forwards to that checkout. Only open checkouts started from the Android app's Play link.
+  if (req.method === 'GET' && req.query?.action === 'go') {
+    const sessionId = String(req.query.s || '');
+    if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) return res.status(400).json({ error: 'invalid_link' });
+    try {
+      const session = await proStripe().checkout.sessions.retrieve(sessionId);
+      if (session.metadata?.flow !== PRO_FLOW_V2 || session.metadata?.gp !== '1' || session.status !== 'open' || !session.url) {
+        res.setHeader('Location', `${proConfig().origin}/pro`);
+        return res.status(302).end();
+      }
+      res.setHeader('Location', session.url);
+      return res.status(302).end();
+    } catch { return res.status(503).json({ error: 'pro_temporarily_unavailable' }); }
   }
 
   if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ error: 'method_not_allowed' });
@@ -234,6 +251,13 @@ export default async function handler(req, res) {
     if (!limit.ok) return res.status(429).json({ error: 'try_again_later' });
     if (!Object.hasOwn(PRO_PRICES, body.plan)) return res.status(400).json({ error: 'invalid_plan' });
     if (!/^[0-9a-f-]{36}$/i.test(body.requestId || '')) return res.status(400).json({ error: 'invalid_request_id' });
+    // Android app, Google Play external content links (Dec 6): the Play token must be reportable.
+    let play = null;
+    if (body.playToken !== undefined) {
+      if (typeof body.playToken !== 'string' || !PLAY_TOKEN_PATTERN.test(body.playToken)) return res.status(400).json({ error: 'invalid_play_token' });
+      if (!playConfigured()) return res.status(503).json({ error: 'pro_temporarily_unavailable' });
+      play = playTokenMetadata(body.playToken);
+    }
     // A live website subscription she canceled but that hasn't ended yet still counts as Pro (active above).
     const { data: liveSubs, error: subsError } = await admin.from('pro_subscriptions').select('subscription_id')
       .eq('user_id', user.id).in('status', ['trialing', 'active', 'past_due']).limit(1);
@@ -254,10 +278,10 @@ export default async function handler(req, res) {
       }],
       payment_method_collection: 'always',
       client_reference_id: user.id,
-      metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, trial: trial ? '1' : '0' },
+      metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, trial: trial ? '1' : '0', ...(play ? { gp: '1' } : {}) },
       subscription_data: {
         ...(trial ? { trial_period_days: TRIAL_DAYS, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {}),
-        metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan },
+        metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, ...(play || {}) },
       },
       integration_identifier: `ayna_pro_${createHash('sha256').update(body.requestId).digest().subarray(0, 8).reduce((s, b) => s + String.fromCharCode(97 + b % 26), '')}`,
       success_url: `${config.origin}/pro?checkout=success`,
@@ -271,6 +295,7 @@ export default async function handler(req, res) {
       },
     }, { idempotencyKey: `pro2:${user.id}:${body.plan}:${body.requestId}` });
 
+    if (play) return res.status(200).json({ url: session.url, link: `https://www.aynahealth.co/api/pro?action=go&s=${encodeURIComponent(session.id)}` });
     return res.status(200).json({ url: session.url });
   } catch (e) {
     console.error('[pro] request failed', {
