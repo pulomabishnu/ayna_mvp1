@@ -10,7 +10,7 @@ const proPage = readFileSync(new URL('../../public/pro.html', import.meta.url), 
 const proApi = readFileSync(new URL('../../api/pro.js', import.meta.url), 'utf8');
 const proLockSource = readFileSync(new URL('../components/ProLock.jsx', import.meta.url), 'utf8');
 const proHostSource = readFileSync(new URL('../components/ProPaywallHost.jsx', import.meta.url), 'utf8');
-const testflightQr = readFileSync(new URL('../../public/images/testflight-qr.svg', import.meta.url), 'utf8');
+const appStoreQr = readFileSync(new URL('../../public/images/app-store-qr.svg', import.meta.url), 'utf8');
 
 describe('the one locked state', () => {
   it('frames the lock in the checker, names the feature and has one Get ayna Pro button and a quiet Not now', () => {
@@ -37,10 +37,10 @@ describe('the one locked state', () => {
     expect(html).not.toContain('Download on TestFlight');
     expect(html).not.toContain('/images/testflight-qr.svg');
     expect(html).toContain('Paid access stays active through the end of your purchased period');
-    expect(proLockSource).toContain('https://testflight.apple.com/join/f3C9PypD');
-    expect(proLockSource).toContain('/images/testflight-qr.svg');
-    expect(proLockSource).toContain('Scan with your iPhone camera or open TestFlight directly.');
-    expect(testflightQr).toContain('ayna TestFlight QR code');
+    expect(proLockSource).toContain('https://apps.apple.com/us/app/ayna-health/id6811648781');
+    expect(proLockSource).toContain('/images/app-store-qr.svg');
+    expect(proLockSource).toContain('Scan with your iPhone camera or open the App Store.');
+    expect(appStoreQr).toContain('ayna App Store QR code');
   });
   it('names gates from the Pro features list', () => {
     expect(proFeatureName('trial')).toBe('Advanced tracking');
