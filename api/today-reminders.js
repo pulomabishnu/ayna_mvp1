@@ -21,6 +21,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyUser } from './_usageLimit.js';
 import { apnsConfigured, pushToUser } from './_apns.js';
 import { communitySweep } from './_communityPush.js';
+import { announcementSweep } from './_announcementPush.js';
 
 export const KINDS = new Set(['tonight', 'follow_up', 'rundown', 'saved']);
 export const PUSH_MESSAGE = Object.freeze({ title: 'ayna', body: 'Your ayna check-in is ready', data: { route: 'today' } });
@@ -194,7 +195,15 @@ export default async function handler(req, res) {
           inQuiet: (p, t) => Boolean(p.quietHoursEnabled) && inQuietHours(localParts(t, 'America/New_York').hhmm, p.quietHoursStart, p.quietHoursEnd),
         });
       } catch (e) { console.error('[today-reminders] community push failed:', e?.message); }
-      return res.status(200).json({ ok: true, ...today, community });
+      // Dec 8: new ayna announcements go out as phone notifications too.
+      let announcements = null;
+      try {
+        announcements = await announcementSweep(admin, {
+          prefsFor,
+          inQuiet: (p, t) => Boolean(p.quietHoursEnabled) && inQuietHours(localParts(t, 'America/New_York').hhmm, p.quietHoursStart, p.quietHoursEnd),
+        });
+      } catch (e) { console.error('[today-reminders] announcement push failed:', e?.message); }
+      return res.status(200).json({ ok: true, ...today, community, announcements });
     } catch (e) {
       console.error('[today-reminders] sweep failed:', e?.message);
       return res.status(500).json({ error: 'sweep_failed' });

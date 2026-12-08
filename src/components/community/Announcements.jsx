@@ -295,8 +295,17 @@ export default function Announcements({ supabase, user, products = [], productsB
       setReplyBody('');
     } catch (e) { setError(community.friendlyError(e)); } finally { setBusy(false); }
   };
+  // Dec 8 (founder: "way too easy to delete, I keep deleting by accident"): Delete asks first, inline.
+  // The question goes away by itself after 6 seconds, so a stray tap never leaves it armed.
+  const [confirmId, setConfirmId] = useState(null);
+  useEffect(() => {
+    if (!confirmId) return undefined;
+    const t = setTimeout(() => setConfirmId(null), 6000);
+    return () => clearTimeout(t);
+  }, [confirmId]);
   const remove = async (row) => {
     if (!canPost || busy) return;
+    setConfirmId(null);
     setBusy(true);
     try { await ann.deleteAnnouncement(supabase, row.id); setRefresh((v) => v + 1); } catch (e) { setError(community.friendlyError(e)); } finally { setBusy(false); }
   };
@@ -329,8 +338,13 @@ export default function Announcements({ supabase, user, products = [], productsB
             <header className="cr-ann-head">
               <Initials name={nameFor(row.author_id)} />
               <div className="cr-ann-meta">{author(row.author_id)}<RelativeTime at={row.created_at} /></div>
-              {canPost && <button type="button" className="cr-text-btn" disabled={busy} onClick={() => remove(row)}>Delete</button>}
+              {canPost && confirmId !== row.id && <button type="button" className="cr-text-btn" disabled={busy} onClick={() => setConfirmId(row.id)}>Delete</button>}
             </header>
+            {canPost && confirmId === row.id && <div className="cr-ann-confirm" role="alert">
+              <span>Delete this for everyone? Its email won&apos;t go out if it hasn&apos;t yet.</span>
+              <button type="button" className="cr-text-btn" onClick={() => setConfirmId(null)} autoFocus>Keep it</button>
+              <button type="button" className="cr-text-btn is-danger" disabled={busy} onClick={() => remove(row)}>Yes, delete</button>
+            </div>}
             <h3 className="cr-ann-title">{row.title}</h3>
             {row.body && <RichText text={row.body} className="cr-ann-body" />}
             {media.length > 0 && <div className={`cr-ann-photos is-${Math.min(media.length, 4)}`}>{media.slice(0, 4).map((m) => <img key={m.path} src={publicMediaUrl(m.path)} alt="" loading="lazy" />)}</div>}

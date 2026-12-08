@@ -332,6 +332,8 @@ function hasSavedIntakeDraft() {
 
 // Screens where the feedback survey may appear (never the quiz, sign-in or a sheet).
 const APP_FEEDBACK_SCREENS = new Set(['landing', 'ayna', 'explore', 'eco', 'browse', 'library', 'saved']);
+// The analytics question waits for a main screen (Dec 8), never the landing page, quiz or sign-in.
+const APP_CONSENT_SCREENS = new Set(['ayna', 'today', 'explore', 'eco', 'browse', 'library', 'saved', 'community']);
 
 // What an account adds, said before asking her to sign in (team direction 56).
 const AUTH_VALUE = {
@@ -797,7 +799,7 @@ export default function MobileApp() {
     setAskAynaOpen(false);
     if (route.screen === 'today') { setOverlay(null); setScreen('today'); return; }
     // Nov 16: community pushes open her Community updates (who followed, replied, sent a friend request).
-    if (route.screen === 'community') { setOverlay(null); setCommunitySeed(null); setScreen('community'); setTimeout(() => { try { window.dispatchEvent(new CustomEvent('ayna:open-community-notifications')); } catch { /* old browser */ } }, 350); return; }
+    if (route.screen === 'community') { setOverlay(null); setCommunitySeed(null); setScreen('community'); setTimeout(() => { try { window.dispatchEvent(new CustomEvent(route.tab === 'announcements' ? 'ayna:open-community-announcements' : 'ayna:open-community-notifications')); } catch { /* old browser */ } }, 350); return; }
     if (route.screen === 'product') {
       const item = getProductById(route.productId) || ALL_PRODUCTS.find((p) => String(p.id) === route.productId);
       if (item) setOverlay({ type: 'product', item: hydrateCatalogProduct(item) });
@@ -2340,8 +2342,9 @@ export default function MobileApp() {
       <FeedbackPrompts key={realAuthUser?.id || 'guest'} user={realAuthUser} authLoading={authLoading} currentView={overlayType || askAynaOpen ? 'busy' : screen} safeViews={APP_FEEDBACK_SCREENS} />
       {splash && <AppSplash onDone={endSplash} />}
       <OfflineBanner rootRef={rootRef} />
-      {/* Nov 19: ask once, like the website. Without a yes, app users stay anonymous in PostHog. */}
-      {!splash && <ConsentBanner app />}
+      {/* Nov 19: ask once. Dec 8 (founder): not as a website bar on the first screen; an app card once she is on a
+          normal screen (not the landing page or sign-in), nothing else open, and the "where did you hear" step done. */}
+      {!splash && <ConsentBanner app ready={APP_CONSENT_SCREENS.has(screen) && !overlayType && !askAynaOpen && !(authUser && !heardDismissed && shouldAskHeardAbout(authUser))} />}
       <GlobalToast variant="app" />
       {/* "Where did you hear about us?" once after sign-up, optional (onboarding audit #1). */}
       {authUser && !heardDismissed && screen !== 'signin' && shouldAskHeardAbout(authUser) && <HeardAboutPrompt variant="app" onDone={() => setHeardDismissed(true)} />}

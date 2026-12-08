@@ -245,3 +245,8 @@ button.cr-ann-name:hover { text-decoration: underline; text-underline-offset: 3p
 :is(#an1, html):is(#an2, html):is(#an3, html):is(#an4, html):is(#an5, html):is(#an6, html):is(#an7, html) body :is(.app-container, .ayna-mobile) .cr-ann-photos img { aspect-ratio: auto !important; height: auto !important; max-height: 520px; object-fit: contain !important; background: #fff; }
 :is(#an1, html):is(#an2, html):is(#an3, html):is(#an4, html):is(#an5, html):is(#an6, html):is(#an7, html) body :is(.app-container, .ayna-mobile) .cr-ann-head .cr-text-btn { font-size: 13px; opacity: .6; }
 :is(#an1, html):is(#an2, html):is(#an3, html):is(#an4, html):is(#an5, html):is(#an6, html):is(#an7, html) body :is(.app-container, .ayna-mobile) .cr-ann-actions { padding-top: 8px; border-top: 1px solid rgba(62, 39, 35, .14); }
+
+/* Dec 8: Delete asks first (Announcements.jsx). */
+.cr-ann-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 10px; padding: 10px 12px; border: 1.5px solid #f7badd; border-radius: 14px; background: #fde3ef; color: #3e2723; font-size: 14px; line-height: 1.35; }
+.cr-ann-confirm span { flex: 1 1 100%; }
+.cr-ann-confirm .cr-text-btn.is-danger { color: #a3122a; font-weight: 700; }

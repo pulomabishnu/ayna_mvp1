@@ -735,7 +735,13 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
   useEffect(() => {
     const go = () => openNotesRef.current?.();
     window.addEventListener('ayna:open-community-notifications', go);
-    return () => window.removeEventListener('ayna:open-community-notifications', go);
+    // Dec 8: a tapped announcement notification opens the Announcements tab.
+    const announcements = () => setTab('announcements');
+    window.addEventListener('ayna:open-community-announcements', announcements);
+    return () => {
+      window.removeEventListener('ayna:open-community-notifications', go);
+      window.removeEventListener('ayna:open-community-announcements', announcements);
+    };
   }, []);
 
   const openFriends = () => {

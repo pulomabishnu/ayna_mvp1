@@ -43,6 +43,8 @@ describe('aynaRoute (old screens keep working)', () => {
 describe('routeForPush', () => {
   it('opens Today for a Today reminder and the product for a recall alert', () => {
     expect(routeForPush({ route: 'today' })).toEqual({ screen: 'today' });
+    expect(routeForPush({ route: 'community', tab: 'announcements' })).toEqual({ screen: 'community', tab: 'announcements' });
+    expect(routeForPush({ route: 'community' })).toEqual({ screen: 'community' });
     expect(routeForPush({ type: 'recall', productId: 42 })).toEqual({ screen: 'product', productId: '42' });
     expect(routeForPush({ type: 'broadcast' })).toBe(null);
     expect(routeForPush(null)).toBe(null);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, isMandatoryGpcVisitor, isGpcActive, PRIVACY_CHOICES_EVENT } from '../utils/analyticsConsent'
+import '../styles/consent-app.css'
 
 /**
  * Bottom-of-screen analytics consent bar.
@@ -31,7 +32,17 @@ const PRIVACY_URL = 'https://www.aynahealth.co/privacy-policy#analytics'
 
 // Nov 19: `app` = the iPhone app. It never asked, so every new app user stayed
 // anonymous (identify is ignored until opt-in) and missed every app chart.
-export default function ConsentBanner({ app = false }) {
+// Dec 8 (founder: "why would we ask that on an app", "there shouldn't be cookies on the app"): the app no
+// longer gets the website's bottom bar on its first screen. It asks once, in an app-style card, after she is
+// settled on a normal screen (`ready`) for a few seconds with no other sheet open. Same two equal choices,
+// same meaning; Settings > Privacy & data has the switch to change it later.
+const APP_SETTLE_MS = 4000
+function otherDialogOpen(self) {
+  if (typeof document === 'undefined') return false
+  return [...document.querySelectorAll('[aria-modal="true"]')].some((el) => el !== self && !self?.contains(el))
+}
+
+export default function ConsentBanner({ app = false, ready = true }) {
   // main.jsx assigns window.posthog inside posthog.init's `loaded` callback,
   // which can resolve after this component first renders. Rendering the bar
   // before then would give us buttons that call methods on `undefined`, so
@@ -40,6 +51,19 @@ export default function ConsentBanner({ app = false }) {
   const [ph, setPh] = useState(() => (typeof window !== 'undefined' ? window.posthog : undefined))
   const [visible, setVisible] = useState(false)
   const bannerRef = useRef(null)
+  // App: shown only after `ready` holds for a few seconds (or right away when reopened from Settings).
+  const [settled, setSettled] = useState(false)
+  const [forced, setForced] = useState(false)
+  useEffect(() => {
+    if (!app || !visible || settled) return undefined
+    if (!ready) return undefined
+    let calm = 0
+    const id = setInterval(() => {
+      calm = otherDialogOpen(bannerRef.current) ? 0 : calm + 500
+      if (calm >= APP_SETTLE_MS) { setSettled(true); clearInterval(id) }
+    }, 500)
+    return () => clearInterval(id)
+  }, [app, visible, ready, settled])
 
   // The Ask Ayna launcher (ProfileChatbot.jsx) sits fixed bottom-right and
   // would otherwise land underneath this bar while it's up — .ayna-ask-
@@ -96,18 +120,21 @@ export default function ConsentBanner({ app = false }) {
   // Footer "Privacy choices" (openPrivacyChoices) reopens the banner, even
   // after a choice, so anyone can change their mind.
   useEffect(() => {
-    const reopen = () => { setPh(window.posthog); setVisible(true) }
+    const reopen = () => { setPh(window.posthog); setVisible(true); setForced(true) }
     window.addEventListener(PRIVACY_CHOICES_EVENT, reopen)
     return () => window.removeEventListener(PRIVACY_CHOICES_EVENT, reopen)
   }, [])
 
   if (!visible) return null
+  if (app && !settled && !forced) return null
 
   const close = () => setVisible(false)
   const keepAnalyticsOff = () => { if (ph) denyConsent(ph); close() }
 
   // Global Privacy Control (or PostHog blocked/unavailable): nothing to choose,
   // so confirm the opt-out instead of offering Turn on.
+  // The app has no browser privacy signal and nothing to ask without PostHog: just stay out of the way.
+  if (app && !ph) return null
   if (isGpcActive() || !ph) {
     return (
       <div ref={bannerRef} role="dialog" aria-live="polite" aria-label="Privacy choices" className="consent-banner">
@@ -124,8 +151,33 @@ export default function ConsentBanner({ app = false }) {
     )
   }
 
+  if (app) {
+    const accept = () => { acknowledgeAnalytics(ph); close() }
+    return (
+      <div className="consent-app" role="presentation">
+        <div ref={bannerRef} role="dialog" aria-modal="true" aria-labelledby="consent-app-title" className="consent-app__card">
+          <h2 id="consent-app-title" className="consent-app__title">Help make ayna better for you</h2>
+          <p className="consent-app__text">
+            Share how you use the app, like which screens and products you open. Never your quiz or health
+            answers, and never sold or used for ads.
+          </p>
+          <p className="consent-app__fine">
+            Until you choose, we only count anonymous totals. No thanks stops that too. You can change this
+            anytime in Settings, Privacy &amp; data.{' '}
+            <a href={PRIVACY_URL} target="_blank" rel="noreferrer">What we share</a>
+          </p>
+          {/* Equal buttons: same size, colour and weight. */}
+          <div className="consent-app__actions">
+            <button type="button" data-testid="consent-decline" onClick={keepAnalyticsOff}>No thanks</button>
+            <button type="button" data-testid="consent-accept" onClick={accept}>Sure</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div ref={bannerRef} role="dialog" aria-live="polite" aria-label="Analytics choice" className="consent-banner" style={app ? { paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' } : undefined}>
+    <div ref={bannerRef} role="dialog" aria-live="polite" aria-label="Analytics choice" className="consent-banner">
       <button
         type="button"
         className="consent-banner__close"

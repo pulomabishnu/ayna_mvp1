@@ -1,0 +1,32 @@
+/* Dec 8: the app's one-time analytics question (ConsentBanner app). A centred card over a soft scrim,
+   like an app permission screen, not a website cookie bar. ayna colours: espresso, cream, pink. */
+.consent-app {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(62, 39, 35, 0.32);
+  animation: consent-app-in 220ms ease-out both;
+}
+.consent-app__card {
+  width: 100%; max-width: 420px; box-sizing: border-box;
+  background: #fffaf0; color: #3e2723;
+  border: 1.5px solid #f7badd; border-radius: 24px;
+  padding: 24px 20px 18px; text-align: left;
+  box-shadow: 0 18px 40px rgba(62, 39, 35, 0.18);
+  font-family: var(--f-ui, 'Figtree', 'Helvetica Neue', Arial, sans-serif);
+}
+.consent-app__title { margin: 0 0 8px; font-family: var(--f-display, inherit); font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: #3e2723; }
+.consent-app__text { margin: 0 0 10px; font-size: 16px; line-height: 1.45; }
+.consent-app__fine { margin: 0 0 18px; font-size: 13px; line-height: 1.45; color: #6d4c41; }
+.consent-app__fine a { color: #3e2723; font-weight: 700; text-decoration: underline; }
+.consent-app__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Both choices look the same on purpose (no nudged "accept"). */
+.consent-app__actions button {
+  min-height: 48px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid #3e2723; background: #fffaf0; color: #3e2723;
+  font-family: var(--f-ui, inherit); font-size: 16px; font-weight: 700; line-height: 1;
+}
+.consent-app__actions button:active { background: #fde3ef; }
+.consent-app__actions button:focus-visible { outline: 3px solid #f7badd; outline-offset: 2px; }
+@keyframes consent-app-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .consent-app { animation: none; } }
