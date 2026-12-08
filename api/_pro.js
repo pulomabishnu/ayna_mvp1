@@ -1,5 +1,6 @@
 /* global process */
 import Stripe from 'stripe';
+import { reportPlayInvoice, reportPlayRefund } from './_playExternal.js';
 import { getServiceClient } from './_usageLimit.js';
 
 export const PRO_FLOW = 'ayna_pro_early_access_v1';
@@ -206,6 +207,9 @@ async function fulfillV2Invoice(stripe, admin, invoice, sub, paidAt) {
   await saveGrant(admin, { session_id: invoice.id, payment_intent_id: intent?.id || `invoice_${invoice.id}`, user_id: sub.metadata.user_id,
     subscription_id: sub.id, plan, paid_at: paidAt, price_id: bought.id, livemode: invoice.livemode,
     term_starts_at: new Date(line.period.start * 1000).toISOString(), term_ends_at: new Date(line.period.end * 1000).toISOString() });
+  // Bought through the Android app's Google Play link (Dec 6): report it to Google. Granted first, so a
+  // Google outage never holds back her Pro; a failure here fails the webhook and Stripe retries (repeats are safe).
+  await reportPlayInvoice(invoice, sub, paidAt);
 }
 
 export async function fulfillProInvoice(stripe, admin, invoiceId, paidAt) {
@@ -227,6 +231,17 @@ export async function fulfillProInvoice(stripe, admin, invoiceId, paidAt) {
   await saveGrant(admin, { session_id: invoice.id, payment_intent_id: intent?.id || `invoice_${invoice.id}`, user_id: sub.metadata.user_id,
     subscription_id: sub.id, plan, paid_at: paidAt, price_id: process.env[offer.recurringEnv], livemode: invoice.livemode,
     term_starts_at: new Date(line.period.start * 1000).toISOString(), term_ends_at: new Date(line.period.end * 1000).toISOString() });
+}
+/** A full refund of an invoice from the Android Google Play link: tell Google (Dec 6). */
+export async function reportRefundToPlay(stripe, admin, paymentIntent, refundedAt) {
+  if (!paymentIntent) return;
+  const { data, error } = await admin.from('pro_purchases').select('session_id, subscription_id').eq('payment_intent_id', paymentIntent).maybeSingle();
+  if (error) throw new Error('Could not resolve refunded purchase');
+  if (!data?.subscription_id || !String(data.session_id || '').startsWith('in_')) return;
+  const sub = await stripe.subscriptions.retrieve(data.subscription_id);
+  if (sub.metadata?.gp !== '1') return;
+  const invoice = await stripe.invoices.retrieve(data.session_id);
+  await reportPlayRefund(invoice, sub, refundedAt);
 }
 export async function cancelRefundedSubscription(stripe, admin, paymentIntent) {
   const { data, error } = await admin.from('pro_purchases').select('subscription_id').eq('payment_intent_id', paymentIntent).maybeSingle();

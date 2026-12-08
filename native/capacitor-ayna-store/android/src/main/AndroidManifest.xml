@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Play Billing Library adds com.android.vending.BILLING itself. -->
+</manifest>

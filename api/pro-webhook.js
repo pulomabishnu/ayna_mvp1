@@ -1,7 +1,7 @@
 /* global Buffer, process */
 import { createHash } from 'node:crypto';
 import { trialStartedEmail, proPaidEmail, paymentFailedEmail, canceledEmail, sendOnce } from './_lifecycleEmail.js';
-import { PRO_FLOW_V2, PRO_FLOWS, proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription } from './_pro.js';
+import { PRO_FLOW_V2, PRO_FLOWS, proConfig, proStripe, proAdmin, fulfillProSession, revokeProPayment, fulfillProInvoice, syncProSubscription, cancelRefundedSubscription, reportRefundToPlay } from './_pro.js';
 
 export const config = { api: { bodyParser: false } };
 const id = value => typeof value === 'string' ? value : value?.id;
@@ -185,6 +185,7 @@ export default async function handler(req, res) {
     } else if (event.type === 'charge.refunded' && object.refunded) {
       await revokeProPayment(admin, id(object.payment_intent), 'refund', at);
       await cancelRefundedSubscription(stripe, admin, id(object.payment_intent));
+      await reportRefundToPlay(stripe, admin, id(object.payment_intent), at);
     } else if (event.type === 'charge.dispute.created') {
       const charge = await stripe.charges.retrieve(id(object.charge));
       await revokeProPayment(admin, id(charge.payment_intent), 'dispute', at);

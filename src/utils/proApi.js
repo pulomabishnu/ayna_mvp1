@@ -44,7 +44,7 @@ async function fetchWithRetry(url, init, tries = 3) {
   throw last;
 }
 
-export async function requestPro({ plan, requestId, action, userId, minutes, readId, buildId, signal } = {}) {
+export async function requestPro({ plan, requestId, action, userId, minutes, readId, buildId, playToken, signal } = {}) {
   const client = getSupabaseClient();
   const { data } = client ? await client.auth.getSession() : { data: null };
   if (!data?.session?.access_token) throw Object.assign(new Error('Sign in to your ayna account first.'), { code: 'sign_in_required' });
@@ -58,7 +58,7 @@ export async function requestPro({ plan, requestId, action, userId, minutes, rea
       Authorization: `Bearer ${data.session.access_token}`,
       ...(plan || action ? { 'Content-Type': 'application/json' } : {}),
     },
-    ...(plan || action ? { body: JSON.stringify({ plan, requestId, action, userId, minutes, readId, buildId }) } : {}),
+    ...(plan || action ? { body: JSON.stringify({ plan, requestId, action, userId, minutes, readId, buildId, playToken }) } : {}),
   };
 
   let response;

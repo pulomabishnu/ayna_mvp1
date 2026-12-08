@@ -1,0 +1,46 @@
+// ayna Pro on Android: Google Play's US "external content links" program (Play Billing Library 8.2.1+).
+// The app links to ayna's own checkout; Google shows its notice first and gives a token we report.
+// Same Kotlin/AGP toolchain as capacitor-ayna-cycle.
+ext {
+    kotlinVersion = '2.4.21'
+}
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = "co.aynahealth.store"
+    compileSdk = 36
+    defaultConfig {
+        minSdk 26
+        targetSdk 36
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_21.toString()
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'com.android.billingclient:billing:9.1.0'
+}
