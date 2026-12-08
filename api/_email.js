@@ -47,11 +47,48 @@ export function unsubUrl(userId, group) {
 
 /* ---------- light formatting (announcement bodies: **bold**, __underline__, *italic*, lists) ---------- */
 
-function inline(t) {
+function format(t) {
   return esc(t)
     .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__([^_\n]+?)__/g, '<u>$1</u>')
     .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+}
+
+// Dec 8 (founder): web addresses in an announcement are real links in the email too, the same
+// pattern the Community page uses (src/components/community/richText.jsx).
+const URL_RE = /((?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,!?)])/g;
+const LINK_STYLE = 'color:#3e2723;font-weight:700;text-decoration:underline';
+export function safeHref(u) {
+  const href = /^https?:\/\//i.test(u) ? u : `https://${u}`;
+  try { const url = new URL(href); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; } catch { return null; }
+}
+function inline(t) {
+  return String(t ?? '').split(URL_RE).map((bit, i) => {
+    if (i % 2 === 0) return format(bit);
+    const href = safeHref(bit);
+    return href ? `<a href="${esc(href)}" style="${LINK_STYLE}">${esc(bit.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a>` : format(bit);
+  }).join('');
+}
+
+/** An announcement's attachments (links, library reads, products, playlists), at most 8. */
+export function announcementAttachments(list) {
+  const out = [];
+  for (const a of Array.isArray(list) ? list.slice(0, 8) : []) {
+    if (!a || typeof a !== 'object') continue;
+    if (a.type === 'link') {
+      const href = safeHref(String(a.url || ''));
+      if (href) out.push({ title: String(a.title || new URL(href).hostname.replace(/^www\./, '')).slice(0, 140), sub: new URL(href).hostname.replace(/^www\./, ''), href });
+    } else if (a.type === 'read' && a.id) {
+      out.push({ title: String(a.title || 'Library read').slice(0, 140), sub: 'Library read', href: `${SITE}/library/${encodeURIComponent(a.id)}` });
+    } else if (a.type === 'product' || a.type === 'playlist') {
+      out.push({ title: String(a.title || (a.type === 'product' ? 'Product' : 'Playlist')).slice(0, 140), sub: a.type === 'product' ? 'Product' : 'Playlist', href: `${SITE}/community?tab=announcements` });
+    }
+  }
+  return out;
+}
+function attachmentsHtml(atts) {
+  if (!atts.length) return '';
+  return atts.map((a) => `<p style="margin:0 0 10px;padding:12px 14px;border:1.5px solid #f7badd;border-radius:14px"><a href="${esc(a.href)}" style="${LINK_STYLE}">${esc(a.title)}</a><br><span style="font-size:13px;color:#6d4c41">${esc(a.sub)}</span></p>`).join('');
 }
 
 export function richToHtml(text) {
@@ -155,10 +192,12 @@ export function communityEmail({ to, userId, notes, names, people = new Map(), w
 
 export function announcementEmail({ to, userId, ann }) {
   const title = String(ann.title || 'News from ayna').slice(0, 120);
+  const atts = announcementAttachments(ann.attachments);
+  const attsText = atts.length ? `\n\n${atts.map((a) => `- ${a.title}: ${a.href}`).join('\n')}` : '';
   return {
     to: [to], from: FROM(), reply_to: REPLY_TO(), subject: title,
-    html: layout({ sticker: 'From the ayna team', preheader: richToText(ann.body || '').replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, '').replace(/\s+/g, ' ').trim().slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || ''), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
-    text: `${title}\n\n${richToText(ann.body || '')}\n\nRead it in Community: ${SITE}/community${footerText(userId, 'announcements')}`,
+    html: layout({ sticker: 'From the ayna team', preheader: richToText(ann.body || '').replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, '').replace(/\s+/g, ' ').trim().slice(0, 120) || title, title, bodyHtml: richToHtml(ann.body || '') + attachmentsHtml(atts), cta: { label: 'Read it in Community', href: `${SITE}/community?tab=announcements` }, userId, group: 'announcements', groupLabel: 'ayna announcements' }),
+    text: `${title}\n\n${richToText(ann.body || '')}${attsText}\n\nRead it in Community: ${SITE}/community${footerText(userId, 'announcements')}`,
     headers: headers(userId, 'announcements'),
   };
 }

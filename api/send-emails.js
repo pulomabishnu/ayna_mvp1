@@ -106,7 +106,7 @@ export async function runEmailJob(admin, { mode, dry, now = Date.now(), send = s
   // Announcements go out once, within about 15 minutes of posting (5-minute room for a quick edit; the job runs every 10 minutes).
   let anns = [];
   if (mode === 'instant') {
-    const { data, error } = await admin.from('community_announcements').select('id, title, body, created_at')
+    const { data, error } = await admin.from('community_announcements').select('id, title, body, attachments, created_at')
       .gte('created_at', new Date(now - 48 * HOUR).toISOString()).lte('created_at', new Date(now - 5 * 60 * 1000).toISOString())
       .order('created_at', { ascending: true }).limit(5);
     if (error && !/does not exist|schema cache/i.test(error.message || '')) throw error;

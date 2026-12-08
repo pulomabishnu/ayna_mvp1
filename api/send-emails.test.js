@@ -1,7 +1,7 @@
 /* global process */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { runEmailJob } from './send-emails.js';
-import { unsubToken, verifyUnsubToken, richToHtml, communityEmail } from './_email.js';
+import { unsubToken, verifyUnsubToken, richToHtml, communityEmail, announcementEmail, announcementAttachments } from './_email.js';
 
 // Tiny in-memory stand-in for the Supabase admin client: just the query
 // shapes send-emails.js uses.
@@ -125,6 +125,27 @@ describe('email helpers', () => {
   });
   it('formats announcements safely', () => {
     expect(richToHtml('Hi <b>x</b>\n- **one**\n- two')).toBe('<p style="margin:0 0 14px">Hi &lt;b&gt;x&lt;/b&gt;</p><ul style="margin:0 0 14px;padding-left:22px"><li style="margin:4px 0"><strong>one</strong></li><li style="margin:4px 0">two</li></ul>');
+  });
+  it('web addresses in announcements are links in the email (Dec 8)', () => {
+    const h = richToHtml('Join us **Monday**: https://luma.com/aynafocusgroup. Or www.aynahealth.co/pro');
+    expect(h).toContain('<a href="https://luma.com/aynafocusgroup" style="color:#3e2723;font-weight:700;text-decoration:underline">luma.com/aynafocusgroup</a>.');
+    expect(h).toContain('<a href="https://www.aynahealth.co/pro"');
+    expect(h).toContain('<strong>Monday</strong>');
+    expect(richToHtml('https://x.co/"><script>')).not.toContain('<script>');
+    expect(richToHtml('javascript:alert(1)')).not.toContain('<a ');
+  });
+  it('announcement attachments are in the email, html and text', () => {
+    const e = announcementEmail({ to: 'a@example.com', userId: U1, ann: { id: 'a1', title: 'Focus group', body: 'See below', attachments: [
+      { type: 'link', url: 'https://luma.com/aynafocusgroup', title: 'RSVP on Luma' },
+      { type: 'link', url: 'javascript:alert(1)' },
+      { type: 'read', id: 'pcos-101', title: 'PCOS 101' },
+    ] } });
+    expect(e.html).toContain('href="https://luma.com/aynafocusgroup"');
+    expect(e.html).toContain('RSVP on Luma');
+    expect(e.html).toContain('/library/pcos-101');
+    expect(e.html).not.toContain('javascript:');
+    expect(e.text).toContain('- RSVP on Luma: https://luma.com/aynafocusgroup');
+    expect(announcementAttachments(null)).toEqual([]);
   });
   it('subjects carry no health details', () => {
     const e = communityEmail({ to: 'a@example.com', userId: U1, notes: [{ actor_id: U2, type: 'comment' }], names: new Map([[U2, 'Eliz']]), weekly: false });
