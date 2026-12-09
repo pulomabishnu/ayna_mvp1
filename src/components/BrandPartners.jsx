@@ -178,6 +178,14 @@ const PARTNERS = [
       'An FDA-cleared device you insert after sex to absorb semen and discharge.',
   },
   {
+    // Partner from 2026-12-09 (see src/utils/partnerBrands.js).
+    brand: 'Anteros Bio',
+    logo: '/products/anteros/partner-test-kit.webp',
+    url: 'https://anterosbio.com/AYNA20',
+    blurb:
+      'At-home genital microbiome tests for one person or both partners, with results side by side.',
+  },
+  {
     // Added 2026-10-17 at the team's request (was catalog-only before).
     // Products use per-product affiliate links (2026-10-18); no brand-wide
     // link, so `url` is the brand site.
@@ -234,7 +242,7 @@ const PARTNERS = [
       'Red-light devices and intimate-care gels, melts and serums for vaginal and pelvic wellness, especially around menopause.',
   },
   // Partners in the team order (2026-12-04) with no live products yet (Pinkmatter,
-  // Liv Labs, AltroCare, Anteros Bio, Cool Comforts, Coconu, Clair Health) get a
+  // Liv Labs, AltroCare, Cool Comforts, Coconu, Clair Health) get a
   // card here once their products are on ayna.
 ];
 

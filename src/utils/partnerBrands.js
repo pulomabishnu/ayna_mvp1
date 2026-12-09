@@ -60,6 +60,7 @@
  * Added 2026-12-11: Joylux (Eliz), affiliate partner through Impact; last, after the Dec 4 list.
  *
  * Removed 2026-12-09: Winx Health, no longer a partner (Eliz); its products stay in the catalog.
+ * Added 2026-12-09: Anteros Bio (partner, products live).
  *
  * Added 2026-11-23: Lava (mylavalube.com), affiliate partner (Eliz). Eliz: rank it
  * toward the end, so it sits after VIO2 and before the Nov 4 brands she put last.
@@ -90,7 +91,7 @@ export const PARTNER_BRAND_ORDER = [
   /\bgina\b/, // gina
   /\baltro ?care\b/, // AltroCare (no products on ayna yet)
   /\blivi(well)?\b/, // LiviWell (Livi)
-  /\banteros\b/, // Anteros Bio (no products on ayna yet)
+  /\banteros\b/, // Anteros Bio (partner from 2026-12-09)
   /\btampon tribe\b/, // Tampon Tribe
   /\bthe fertility class\b/, // The Fertility Class
   /\bmy pelvic bra\b/, // My Pelvic Bra
@@ -116,7 +117,7 @@ export const PARTNER_BRANDS_ALL = [
   ['Pinkmatter', false], ['Neycher', true], ['SootheHer', true], ['Alubri', true],
   ['Connect Pelvic Floor Fitness', true], ['Elitone', true], ['GoodCycle', true], ['Soonr', true],
   ['LOLA', true], ['Liv Labs', false], ['Proov', true], ['gina', true], ['AltroCare', false],
-  ['LiviWell', true], ['Anteros Bio', false], ['Tampon Tribe', true], ['The Fertility Class', true],
+  ['LiviWell', true], ['Anteros Bio', true], ['Tampon Tribe', true], ['The Fertility Class', true],
   ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', false], ['Naya', true],
   ['Clair Health', false], ['Joylux', true],
 ]
