@@ -148,10 +148,25 @@ function AppServiceCard({ service, index = 0, where = 'app_services', onOpenProd
   );
 }
 
+// iPhone Duo's inner display shows three cards per row (app-compact.css, min-width 600px).
+const WIDE = '(min-width: 600px)';
+function useWideGrid() {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(WIDE).matches));
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(WIDE) : null;
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return wide;
+}
+
 function ProductGrid({ products, onOpenProduct, layout = 'grid', quizAnswers = null, onOpenWhyMatch, onStartQuiz, showOnboarding = false, savedProducts = {}, onToggleSaved, matchOpts, onPickPhrase = null, afterFirstRow = null, services = false }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loadingMore, setLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
+  const wide = useWideGrid();
   // Card CTR (all-pages brief v3): views of the cards on screen, and taps below.
   const gridRef = useRef(null);
   useCardViews(gridRef, 'app_products', [products.length, visibleCount, products[0]?.id]);
@@ -205,7 +220,7 @@ function ProductGrid({ products, onOpenProduct, layout = 'grid', quizAnswers = n
           <Fragment key={p.id}>
             <ProductCard product={p} variant={layout} onClick={() => { trackCardClicked({ surface: eventSurface(), where: 'app_products', product_id: p.id, position: index }); if (onOpenProduct) onOpenProduct(p); }} quizAnswers={quizAnswers} onOpenWhyMatch={onOpenWhyMatch} onSeeMatch={quizAnswers ? null : onStartQuiz} isSaved={!!savedProducts[p.id]} onToggleSaved={onToggleSaved} matchOpts={matchOpts} />
             {showOnboarding && index === Math.min(3, visibleProducts.length - 1) && <section className="ayna-figma-discover-cta"><button type="button" onClick={onStartQuiz}>Get matched <span aria-hidden="true">→</span></button></section>}
-            {afterFirstRow && index === Math.min(isList ? 0 : 1, visibleProducts.length - 1) && <div className="ay-grid-note" style={{ gridColumn: '1 / -1' }}>{afterFirstRow}</div>}
+            {afterFirstRow && index === Math.min(isList ? 0 : wide ? 2 : 1, visibleProducts.length - 1) && <div className="ay-grid-note" style={{ gridColumn: '1 / -1' }}>{afterFirstRow}</div>}
             {onPickPhrase && index === 7 && <div className="ay-app-ribbon"><Ribbon items={FAMILIAR_PHRASES} label="Searches people make" onPick={onPickPhrase} tab={<span className="ay-ribbon__tab is-label">Does this sound familiar?</span>} className="ay-ribbon--pink" /></div>}
           </Fragment>
         ))}
