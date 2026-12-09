@@ -11359,4 +11359,171 @@ export const BRAND_PRODUCTS = [
         badges: ['FDA-Cleared'],
         isEmergingBrand: true,
     },
+    // Anteros Bio (anterosbio.com): ayna brand partner, added 2026-12-09 at Eliz's
+    // request. Sources, all read that day: the brand's suggested card copy and its
+    // "please avoid" list (email to Eliz), anterosbio.com (products.json and both
+    // product pages), Eliz's photos of the Partner Test kit, and the six studies the
+    // brand pointed to, each read as its PubMed abstract (NCBI E-utilities).
+    // Wording follows Anteros' list: no diagnostic, treatment, accuracy or
+    // "clinically proven" language, nothing about using results for health
+    // decisions or linking results to ayna, and the research kept hedged.
+    // The ayna discount code (AYNA20, $20 off) is in each price line and discountCode.
+    // Photos under public/products/anteros/ (Partner Test: Eliz's; Solo Test and the
+    // dashboard: anterosbio.com).
+    {
+        id: 'p-anterosbio-solo-test',
+        name: 'Anteros Bio Solo Test (Eros)',
+        brand: 'Anteros Bio',
+        category: 'diagnostics',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['vaginal-health', 'sexual-health'],
+        tags: ['privacy'],
+        price: '$180 per anterosbio.com; $20 off with ayna\'s code AYNA20',
+        whereToBuy: ['anterosbio.com'],
+        url: 'https://anterosbio.com/products/eros-self-test-kit',
+        affiliateUrl: 'https://anterosbio.com/AYNA20', // ayna affiliate link (Anteros Bio, 2026-12-09)
+        discountCode: { code: 'AYNA20', amountOff: 20, live: true, note: '$20 off for ayna users (Anteros Bio, 2026-12-09).' },
+        image: '/products/anteros/solo-test-kit.webp',
+        gallery: ['/products/anteros/solo-test-open.webp', '/products/anteros/results-dashboard.webp'],
+        summary: 'An at-home genital microbiome test for one person, from Anteros, which makes the first at-home genital microbiome test built for couples, per Anteros Bio. You collect a simple swab at home (vaginal or penile), and the sample is sequenced with 16S rRNA in a CLIA-certified lab; results arrive in 10 to 14 days. Results give you context and a clearer picture of your intimate health, and you can link them with a partner\'s results later if you choose.',
+        safety: {
+            fdaStatus: 'Per Anteros Bio, a wellness test for research use only, not FDA-cleared. It is not in the FDA\'s 510(k) clearance or device registration databases (openFDA, checked December 9, 2026).',
+            materials: 'Per anterosbio.com: a sample collection kit (swab and tube, as shown in Anteros\' photos), sterile collection materials and specimen packaging, step-by-step instructions, a prepaid return label (U.S.), laboratory processing with DNA sequencing in a CLIA-, CAP- and CLEP-certified lab, and a personal results dashboard.',
+            recalls: 'No recalls are mentioned on anterosbio.com; check current FDA recall notices.',
+            sideEffects: 'A swab you collect yourself at home; anterosbio.com lists no side effects.',
+            opinionAlerts: 'Anteros says its testing is "not a diagnosis or a substitute for care from your clinician." Kits can\'t be returned once shipped; a damaged kit is replaced free, per anterosbio.com.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'From Anteros Bio and the published studies it points to, each read by ayna as its PubMed abstract. The studies are about genital bacteria in couples in general, not about the Anteros test.',
+        doctorOpinion: 'Why look at partners: research suggests genital bacteria are shared between sexual partners. In 165 uncircumcised men in Uganda, the bacteria on the penis were linked to whether their female partner had bacterial vaginosis (BV); the authors say this supports the idea that BV-associated bacteria are exchanged during sex (Liu et al., mBio, 2015). Whole-genome sequencing in a sexual-network study of 138 people found matching strains of several BV-associated bacteria in sexual partners, which the authors say strongly supports their passing between partners, though the study could not show that BV itself is transmitted (Carter et al., mSphere, 2024). Over one year, the composition of 218 Kenyan men\'s genital microbiomes was associated with their female partners\' vaginal microbiome and BV status (Mehta et al., Frontiers in Cellular and Infection Microbiology, 2022).\n\nBV affects about one in three reproductive-aged women, and recurrence is common. In a randomized, open-label trial of 164 monogamous couples, BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics, compared with 63% of women treated alone (Vodstrcil et al., New England Journal of Medicine, 2025). That trial tested antibiotic treatment, not testing. A review by the same group lays out the evidence for, and the challenges of, considering both partners in BV recurrence (Vodstrcil et al., BMC Medicine, 2021).\n\nThese studies looked at couples\' bacteria in research and clinical settings; none of them studied the Anteros test.',
+        doctorOpinionShort: 'Research suggests genital bacteria are shared between sexual partners, and in a 164-couple trial, BV came back less often when both partners were treated. Anteros shows the microbiome for context; these studies didn\'t study the Anteros test itself.',
+        doctorOpinionCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', label: 'PubMed (NIH): Penile microbiota and female partner BV, 165 men (mBio, 2015)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', label: 'PubMed (NIH): Strain-level sharing of urogenital bacteria in a sexual network, 138 people (mSphere, 2024)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', label: 'PubMed (NIH): Male-partner treatment and BV recurrence, randomized trial of 164 couples (NEJM, 2025)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', label: 'PubMed (NIH): Penile microbiome and female partner microbiome over 1 year, 218 men (Front Cell Infect Microbiol, 2022)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', label: 'PubMed (NIH): BV recurrence and partner treatment, review (BMC Medicine, 2021)' },
+        ],
+        whoItsFor: [
+            'Anyone curious about their own genital microbiome, with a vaginal or penile sample',
+            'Starting on your own, with the option to compare with a partner\'s results later (per Anteros Bio)',
+            'Testing as a couple from the start? See the Anteros Partner Test',
+        ],
+        howToUse: {
+            intro: 'Per anterosbio.com:',
+            steps: [
+                'Collect your sample at home with the included sterile swab, following the step-by-step instructions.',
+                'Package the specimen as instructed and mail it back with the prepaid return label.',
+                'The lab sequences the DNA in your sample to characterize its microbial community.',
+                'See your results on your Anteros dashboard, typically in 10 to 14 days.',
+            ],
+            sourceUrl: 'https://anterosbio.com/products/eros-self-test-kit',
+            sourceLabel: 'anterosbio.com: The Solo Test',
+        },
+        warnings: [
+            'Not a diagnosis or a substitute for care from your clinician (Anteros Bio).',
+            'If you have symptoms such as unusual discharge, odor, itching, burning or pain, see a clinician.',
+            'Kits can\'t be returned once shipped (anterosbio.com).',
+        ],
+        communityReview: 'anterosbio.com shows quotes from customers it marks as verified. One writes that understanding which microbes were present was "extremely validating"; another found it "easy to use" and liked seeing results side by side with a partner. Anteros notes these are individual experiences and that results vary. ayna found no reviews outside Anteros\' own site yet.',
+        effectiveness: 'Anteros describes sequencing a swab with 16S rRNA in a CLIA-certified lab to give context on your genital microbiome. No study of the Anteros test itself is published; the research on its page is about genital bacteria in couples in general.',
+        ingredients: 'Home swab collection kit; lab DNA sequencing (16S rRNA, per Anteros) and a results dashboard.',
+        scientificCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', text: 'Penile Microbiota and Female Partner Bacterial Vaginosis in Rakai, Uganda (mBio, 2015)', summary: '165 uncircumcised men: penile bacteria were linked to whether their female partner had BV. The authors say this supports the exchange of BV-associated bacteria during sex. Not a study of Anteros.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', text: 'Sexual transmission of urogenital bacteria: whole metagenome sequencing evidence from a sexual network study (mSphere, 2024)', summary: '138 participants, most recruited after a chlamydia diagnosis: matching strains of several BV-associated bacteria were found in sexual partners (7 of 115 strain matches were between partners). The authors say this strongly supports these bacteria passing between partners, but the study could not show that BV itself is transmitted.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', text: 'Male-Partner Treatment to Prevent Recurrence of Bacterial Vaginosis (NEJM, 2025)', summary: 'Randomized, open-label trial of 164 monogamous couples: BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics vs 63% of women treated alone. A treatment trial, not a study of testing.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', text: 'Longitudinal changes in the penile microbiome and female partner microbiome (Front Cell Infect Microbiol, 2022)', summary: '218 men in Kenya over 1 year: penile microbiome composition was associated with the female partner\'s vaginal microbiome and BV status. An observational study.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', text: 'Bacterial vaginosis: drivers of recurrence and challenges and opportunities in partner treatment (BMC Medicine, 2021)', summary: 'A review of the evidence for, and the challenges of, considering both partners in BV recurrence.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/42795674/', text: 'Association Between Vaginal Microbiota and Female Infertility: A Systematic Review and Meta-Analysis (Microorganisms, 2026)', summary: 'In 31 observational studies, a vaginal microbiome low in Lactobacillus and BV were linked to higher odds of infertility. The authors rated the certainty of this evidence as very low.' },
+        ],
+        integrations: [],
+        badges: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [
+                { platform: 'website', url: 'https://anterosbio.com/products/eros-self-test-kit', text: 'anterosbio.com: The Solo Test', summary: 'Anteros\' product page, with what\'s included, how it works and customer quotes.' },
+            ] },
+        },
+        isEmergingBrand: true,
+    },
+    {
+        id: 'p-anterosbio-partner-test',
+        name: 'Anteros Bio Partner Test',
+        brand: 'Anteros Bio',
+        category: 'diagnostics',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['vaginal-health', 'sexual-health'],
+        tags: ['privacy'],
+        price: '$350 for two people per anterosbio.com; $20 off with ayna\'s code AYNA20',
+        whereToBuy: ['anterosbio.com'],
+        url: 'https://anterosbio.com/products/anteros-partner-test-kit',
+        affiliateUrl: 'https://anterosbio.com/AYNA20', // ayna affiliate link (Anteros Bio, 2026-12-09)
+        discountCode: { code: 'AYNA20', amountOff: 20, live: true, note: '$20 off for ayna users (Anteros Bio, 2026-12-09).' },
+        image: '/products/anteros/partner-test-kit.webp',
+        gallery: ['/products/anteros/partner-test-contents.webp', '/products/anteros/partner-test-open.webp', '/products/anteros/results-dashboard.webp'],
+        summary: 'Anteros is the first at-home genital microbiome test built for couples, per Anteros Bio. Each partner collects a simple swab at home. Both samples are sequenced with 16S rRNA in a CLIA-certified lab, and you see both microbiomes side by side in 10 to 14 days. The Partner Test covers both partners (vaginal and penile samples). Results give you context and a clearer picture of your intimate health as a two-person system.',
+        safety: {
+            fdaStatus: 'Per Anteros Bio, a wellness test for research use only, not FDA-cleared. It is not in the FDA\'s 510(k) clearance or device registration databases (openFDA, checked December 9, 2026).',
+            materials: 'Per anterosbio.com: two sample collection kits (swabs and tubes) for vaginal and penile sampling, sterile collection materials and specimen packaging, step-by-step instructions, a prepaid return label (U.S.), laboratory processing with DNA sequencing in a CLIA-, CAP- and CLEP-certified lab, a results dashboard, and a partner comparison with an exportable PDF report.',
+            recalls: 'No recalls are mentioned on anterosbio.com; check current FDA recall notices.',
+            sideEffects: 'Swabs you collect yourselves at home; anterosbio.com lists no side effects.',
+            opinionAlerts: 'Anteros says its testing is "not a diagnosis or a substitute for care from your clinician." Kits can\'t be returned once shipped; a damaged kit is replaced free, per anterosbio.com.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'From Anteros Bio and the published studies it points to, each read by ayna as its PubMed abstract. The studies are about genital bacteria in couples in general, not about the Anteros test.',
+        doctorOpinion: 'Why couples: research suggests genital bacteria are shared between sexual partners. In 165 uncircumcised men in Uganda, the bacteria on the penis were linked to whether their female partner had bacterial vaginosis (BV); the authors say this supports the idea that BV-associated bacteria are exchanged during sex (Liu et al., mBio, 2015). Whole-genome sequencing in a sexual-network study of 138 people found matching strains of several BV-associated bacteria in sexual partners, which the authors say strongly supports their passing between partners, though the study could not show that BV itself is transmitted (Carter et al., mSphere, 2024). Over one year, the composition of 218 Kenyan men\'s genital microbiomes was associated with their female partners\' vaginal microbiome and BV status (Mehta et al., Frontiers in Cellular and Infection Microbiology, 2022).\n\nBV affects about one in three reproductive-aged women, and recurrence is common. In a randomized, open-label trial of 164 monogamous couples, BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics, compared with 63% of women treated alone (Vodstrcil et al., New England Journal of Medicine, 2025). That trial tested antibiotic treatment, not testing. A review by the same group lays out the evidence for, and the challenges of, considering both partners in BV recurrence (Vodstrcil et al., BMC Medicine, 2021).\n\nThese studies looked at couples\' bacteria in research and clinical settings; none of them studied the Anteros test.',
+        doctorOpinionShort: 'Research suggests genital bacteria are shared between sexual partners, and in a 164-couple trial, BV came back less often when both partners were treated. Anteros shows both partners\' microbiomes side by side for context; these studies didn\'t study the Anteros test itself.',
+        doctorOpinionCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', label: 'PubMed (NIH): Penile microbiota and female partner BV, 165 men (mBio, 2015)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', label: 'PubMed (NIH): Strain-level sharing of urogenital bacteria in a sexual network, 138 people (mSphere, 2024)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', label: 'PubMed (NIH): Male-partner treatment and BV recurrence, randomized trial of 164 couples (NEJM, 2025)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', label: 'PubMed (NIH): Penile microbiome and female partner microbiome over 1 year, 218 men (Front Cell Infect Microbiol, 2022)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', label: 'PubMed (NIH): BV recurrence and partner treatment, review (BMC Medicine, 2021)' },
+        ],
+        whoItsFor: [
+            'Couples who want to see both partners\' genital microbiomes side by side',
+            'Two collection kits for vaginal and penile samples (per anterosbio.com)',
+            'Testing on your own first? See the Anteros Solo Test',
+        ],
+        howToUse: {
+            intro: 'Per anterosbio.com:',
+            steps: [
+                'Each partner collects a sample at home with the designated sterile swab, following the step-by-step instructions.',
+                'Package both specimens as instructed and mail them back with the prepaid return label.',
+                'The lab sequences the DNA in each sample to characterize its microbial community.',
+                'See both results and the partner comparison on your Anteros dashboard, typically in 10 to 14 days.',
+            ],
+            sourceUrl: 'https://anterosbio.com/products/anteros-partner-test-kit',
+            sourceLabel: 'anterosbio.com: The Partner Test',
+        },
+        warnings: [
+            'Not a diagnosis or a substitute for care from your clinician (Anteros Bio).',
+            'If you have symptoms such as unusual discharge, odor, itching, burning or pain, see a clinician.',
+            'Kits can\'t be returned once shipped (anterosbio.com).',
+        ],
+        communityReview: 'anterosbio.com shows quotes from customers it marks as verified. One found it "easy to use" and said syncing results with a partner made it easier to compare them side by side; another writes that understanding which microbes were present was "extremely validating." Anteros notes these are individual experiences and that results vary. ayna found no reviews outside Anteros\' own site yet.',
+        effectiveness: 'Anteros describes sequencing both partners\' swabs with 16S rRNA in a CLIA-certified lab and showing them side by side for context. No study of the Anteros test itself is published; the research on its page is about genital bacteria in couples in general.',
+        ingredients: 'Two home swab collection kits; lab DNA sequencing (16S rRNA, per Anteros), a results dashboard and a partner comparison report.',
+        scientificCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', text: 'Penile Microbiota and Female Partner Bacterial Vaginosis in Rakai, Uganda (mBio, 2015)', summary: '165 uncircumcised men: penile bacteria were linked to whether their female partner had BV. The authors say this supports the exchange of BV-associated bacteria during sex. Not a study of Anteros.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', text: 'Sexual transmission of urogenital bacteria: whole metagenome sequencing evidence from a sexual network study (mSphere, 2024)', summary: '138 participants, most recruited after a chlamydia diagnosis: matching strains of several BV-associated bacteria were found in sexual partners (7 of 115 strain matches were between partners). The authors say this strongly supports these bacteria passing between partners, but the study could not show that BV itself is transmitted.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', text: 'Male-Partner Treatment to Prevent Recurrence of Bacterial Vaginosis (NEJM, 2025)', summary: 'Randomized, open-label trial of 164 monogamous couples: BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics vs 63% of women treated alone. A treatment trial, not a study of testing.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', text: 'Longitudinal changes in the penile microbiome and female partner microbiome (Front Cell Infect Microbiol, 2022)', summary: '218 men in Kenya over 1 year: penile microbiome composition was associated with the female partner\'s vaginal microbiome and BV status. An observational study.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', text: 'Bacterial vaginosis: drivers of recurrence and challenges and opportunities in partner treatment (BMC Medicine, 2021)', summary: 'A review of the evidence for, and the challenges of, considering both partners in BV recurrence.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/42795674/', text: 'Association Between Vaginal Microbiota and Female Infertility: A Systematic Review and Meta-Analysis (Microorganisms, 2026)', summary: 'In 31 observational studies, a vaginal microbiome low in Lactobacillus and BV were linked to higher odds of infertility. The authors rated the certainty of this evidence as very low.' },
+        ],
+        integrations: [],
+        badges: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [
+                { platform: 'website', url: 'https://anterosbio.com/products/anteros-partner-test-kit', text: 'anterosbio.com: The Partner Test', summary: 'Anteros\' product page, with what\'s included, how it works and customer quotes.' },
+            ] },
+        },
+        isEmergingBrand: true,
+    },
 ];

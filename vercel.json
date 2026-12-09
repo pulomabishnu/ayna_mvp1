@@ -391,6 +391,16 @@
       "permanent": true
     },
     {
+      "source": "/product/p-anterosbio-partner-test",
+      "destination": "/product/anteros-bio-partner-test",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-anterosbio-solo-test",
+      "destination": "/product/anteros-bio-solo-test-eros",
+      "permanent": true
+    },
+    {
       "source": "/product/p-arrae-mb-1",
       "destination": "/product/arrae-mb-1-metabolism-support",
       "permanent": true
