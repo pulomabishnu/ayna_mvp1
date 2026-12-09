@@ -20,6 +20,7 @@ public class AynaStorePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AynaStore"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "storefront", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "environment", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "currentEntitlements", returnType: CAPPluginReturnPromise),
@@ -68,6 +69,22 @@ public class AynaStorePlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             let code: String? = await Storefront.current?.countryCode
             if let code = code { call.resolve(["countryCode": code]) } else { call.resolve(["countryCode": NSNull()]) }
+        }
+    }
+
+    /// Where this install came from, for analytics: "Production" (App Store), "Sandbox" (TestFlight,
+    /// App Review) or "Xcode". Reads the cached app transaction; never shows a sign-in prompt.
+    @objc func environment(_ call: CAPPluginCall) {
+        Task {
+            guard #available(iOS 16.0, *) else { call.resolve(["environment": NSNull()]); return }
+            do {
+                switch try await AppTransaction.shared {
+                case .verified(let t): call.resolve(["environment": t.environment.rawValue, "verified": true])
+                case .unverified(let t, _): call.resolve(["environment": t.environment.rawValue, "verified": false])
+                }
+            } catch {
+                call.resolve(["environment": NSNull()])
+            }
         }
     }
 

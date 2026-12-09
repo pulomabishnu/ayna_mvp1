@@ -54,7 +54,7 @@ export const KNOWN_SECTIONS = new Set([
 // dropped. token/distinct_id/$cookieless_mode are needed for PostHog to
 // accept and count the event.
 const KEEP = new Set([
-  'token', 'distinct_id', 'platform', '$cookieless_mode', '$insert_id', '$time', '$lib',
+  'token', 'distinct_id', 'platform', '$app_version', '$app_build', 'app_store_env', '$cookieless_mode', '$insert_id', '$time', '$lib',
   '$lib_version', '$lib_custom_api_host', '$sdk_dist_channel', '$pageview_id', '$prev_pageview_id',
   '$prev_pageview_duration', '$host', '$os', '$os_version', '$browser', '$browser_version',
   '$device_type', '$raw_user_agent', '$browser_language', '$browser_language_prefix', '$timezone',

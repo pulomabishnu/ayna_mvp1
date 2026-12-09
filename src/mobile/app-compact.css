@@ -244,3 +244,9 @@
   .ay-you-recent-title { padding: 0 6px; font: 600 calc(15px * var(--ayna-text-scale, 1))/1.3 var(--cx-ui) !important; height: 2.6em; color: var(--cx-ink) !important; }
   .ay-you-recent small { padding: 0 6px; font: 500 calc(13px * var(--ayna-text-scale, 1))/1.3 var(--cx-ui) !important; color: var(--cx-soft) !important; opacity: 1 !important; }
 }
+
+/* iPhone Duo inner display (about 669pt wide, Dec 8): three product cards per row instead of
+   two oversized ones. Phones (up to about 440pt) keep two. Matches the compact grid's root above. */
+@media (min-width: 600px) {
+  .ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile.ayna-mobile .ayna-editorial-product-grid:not(.is-list-layout) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}

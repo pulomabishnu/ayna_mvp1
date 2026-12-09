@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { firstTouch } from './utils/campaignAttribution.js';
 import { Capacitor } from '@capacitor/core'
+import { NATIVE_APP_INFO, saveNativeAppInfo, storeEnvLabel } from './utils/nativeAppInfo.js'
 import './styles/fonts.css'
 import './styles/ay-tokens.css'
 import './index.css'
@@ -224,6 +225,9 @@ function sanitizePosthogEvent(event) {
   // event. Keep the capacitor:// URL, but give native events a distinct host.
   if (Capacitor.isNativePlatform() && clean?.properties) {
     clean.properties.$host = 'native.aynahealth.co';
+    // Build and store on every app event, even ones sent before the async lookups finish
+    // (Dec 8: 30% of app opens had no build, and TestFlight and App Store share one build).
+    for (const [k, v] of Object.entries(NATIVE_APP_INFO)) if (v && !clean.properties[k]) clean.properties[k] = v;
   }
   return applyConsentTier(clean, { optedIn, gpc: GPC_ENABLED, stored });
 }
@@ -303,7 +307,7 @@ function registerNativeAppAnalytics(ph) {
   import('@capacitor/app').then(({ App: CapApp }) => {
     try {
       CapApp.getInfo().then((info) => {
-        ph.register({ $app_version: info?.version || '', $app_build: info?.build || '' });
+        saveNativeAppInfo({ $app_version: info?.version || '', $app_build: info?.build || '' }, ph);
       }).catch(() => {});
     } catch { /* app info unavailable */ }
     try {
@@ -312,6 +316,10 @@ function registerNativeAppAnalytics(ph) {
       });
     } catch { /* listener unavailable */ }
   }).catch(() => { /* plugin missing in this build */ });
+  // Which store this install came from. Older builds without the method just skip it.
+  import('capacitor-ayna-store').then(({ AynaStore }) => AynaStore.environment?.())
+    .then((r) => { const env = storeEnvLabel(r?.environment); if (env) saveNativeAppInfo({ app_store_env: env }, ph); })
+    .catch(() => { /* method missing or StoreKit unavailable */ });
 }
 
 // Vite's lazy-loaded chunks are hashed per deploy. A tab left open across a
