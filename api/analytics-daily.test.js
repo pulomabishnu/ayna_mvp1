@@ -107,6 +107,36 @@ describe('Pro members and trials', () => {
     });
   });
 
+  it('free trials count as Pro until they end or she cancels, and never as paying', () => {
+    const intro = (user_id, extra = {}) => ({ user_id, plan: 'year', expires_at: '2026-12-15T00:00:00Z', purchased_at: '2026-12-01T00:00:00Z',
+      original_transaction_id: `o_${user_id}`, last_transaction_id: `o_${user_id}`, revoked_at: null, auto_renew: true, environment: 'Production', ...extra });
+    const m = proMemberships({
+      apple: [
+        intro('a'), // App Store free-trial offer on the yearly plan
+        intro('b', { auto_renew: false }), // canceled during the trial
+        intro('c', { last_transaction_id: 't2', purchased_at: '2026-11-15T00:00:00Z', expires_at: '2027-11-15T00:00:00Z' }), // trial turned paid
+        intro('d', { expires_at: '2027-12-01T00:00:00Z' }), // first transaction, but a full paid year
+      ],
+      stripe: [
+        { user_id: 'w1', plan: 'month', status: 'trialing', cancel_at_period_end: false },
+        { user_id: 'w2', plan: 'year', status: 'trialing', cancel_at_period_end: true }, // canceled during the trial
+        { user_id: 'ea', plan: 'year', status: 'trialing', cancel_at_period_end: true }, // Early Access: prepaid, renewal off
+      ],
+      purchases: [
+        { user_id: 'w1', plan: 'month', payment_intent_id: 'invoice_in_1', term_ends_at: later }, // the $0 trial invoice
+        { user_id: 'w2', plan: 'year', payment_intent_id: 'invoice_in_2', term_ends_at: later },
+        { user_id: 'ea', plan: 'year', payment_intent_id: 'pi_ea', term_ends_at: later },
+      ],
+    }, now);
+    expect(Object.fromEntries(m)).toEqual({
+      a: { source: 'app_store', plan: 'year', status: 'free_trial' },
+      c: { source: 'app_store', plan: 'year', status: 'paying' },
+      d: { source: 'app_store', plan: 'year', status: 'paying' },
+      w1: { source: 'website', plan: 'month', status: 'free_trial' },
+      ea: { source: 'website', plan: 'year', status: 'paying' },
+    });
+  });
+
   it('one event per kind, team left out, no ids sent', () => {
     const m = new Map([['a', { source: 'app_store', plan: 'year', status: 'paying' }], ['b', { source: 'app_store', plan: 'year', status: 'paying' }], ['t', { source: 'app_store', plan: 'year', status: 'paying' }]]);
     const [e, ...rest] = proMemberEvents('2026-12-05', m, new Set(['t']));
