@@ -18,6 +18,7 @@ let package = Package(
         .package(name: "CapacitorLocalNotifications", path: "../../../node_modules/@capacitor/local-notifications"),
         .package(name: "CapacitorPushNotifications", path: "../../../node_modules/@capacitor/push-notifications"),
         .package(name: "CapgoCapacitorHealth", path: "../../../node_modules/@capgo/capacitor-health"),
+        .package(name: "CapacitorAynaAttribution", path: "../../../native/capacitor-ayna-attribution"),
         .package(name: "CapacitorAynaCycle", path: "../../../native/capacitor-ayna-cycle"),
         .package(name: "CapacitorAynaStore", path: "../../../native/capacitor-ayna-store")
     ],
@@ -33,6 +34,7 @@ let package = Package(
                 .product(name: "CapacitorLocalNotifications", package: "CapacitorLocalNotifications"),
                 .product(name: "CapacitorPushNotifications", package: "CapacitorPushNotifications"),
                 .product(name: "CapgoCapacitorHealth", package: "CapgoCapacitorHealth"),
+                .product(name: "CapacitorAynaAttribution", package: "CapacitorAynaAttribution"),
                 .product(name: "CapacitorAynaCycle", package: "CapacitorAynaCycle"),
                 .product(name: "CapacitorAynaStore", package: "CapacitorAynaStore")
             ]

@@ -1,0 +1,7 @@
+// TikTok App Events SDK keys. Copy this file to ios/tiktok.xcconfig (gitignored) and fill in.
+// Where to find them: TikTok Ads Manager > Events Manager > Data sources > ayna health.
+//   AYNA_TIKTOK_APP_ID: "Copy the TikTok App ID" under Tracking Settings.
+//   AYNA_TIKTOK_ACCESS_TOKEN: the app secret shown in the SDK setup guide (Initialize app step).
+// If either is empty the app builds and runs normally, without the TikTok SDK started.
+AYNA_TIKTOK_APP_ID =
+AYNA_TIKTOK_ACCESS_TOKEN =

@@ -89,5 +89,9 @@
 	<string>ayna uses the microphone only while you tap the mic to ask a question by voice. ayna never records or keeps the audio.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>ayna turns what you say into text for your question when you tap the mic. Apple's speech recognition does the transcription; ayna never keeps the audio.</string>
+	<key>AynaTikTokAppId</key>
+	<string>$(AYNA_TIKTOK_APP_ID)</string>
+	<key>AynaTikTokAccessToken</key>
+	<string>$(AYNA_TIKTOK_ACCESS_TOKEN)</string>
 </dict>
 </plist>
