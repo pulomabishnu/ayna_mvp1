@@ -78,3 +78,10 @@ export function trackQuizAction(action, { stepId, part = 'core', surface = 'web'
   if (action === 'invalid') props.reason = QUIZ_REASONS.has(reason) ? reason : 'incomplete';
   try { client.capture(event, props); } catch { /* never blocks */ }
 }
+
+/** Milestones distinct from numbered questions and saved intake. No answers or health data. */
+const QUIZ_MILESTONES = new Set(['quiz_core_completed', 'quiz_results_clicked']);
+export function trackQuizMilestone(event, surface = 'web') {
+  if (!QUIZ_MILESTONES.has(event)) return;
+  try { client.capture(event, { surface: SURFACES.has(surface) ? surface : 'web' }); } catch { /* never blocks */ }
+}
