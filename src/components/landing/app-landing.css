@@ -78,3 +78,7 @@ html body #ay-landing.alx .alx__title { font-size: clamp(32px, 9cqw, 38px) !impo
 #ay-landing.alx .alx__free { margin: 0; text-align: center; font: 500 14px/1.4 var(--ay-font-ui, 'Figtree'), sans-serif; color: var(--alx-fg, #3e2723); }
 #ay-landing.alx .alx__draft-over { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 #ay-landing.alx .alx__draft-over:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Room at the sides so the headline never touches the screen edge (iPhone Duo's outer display
+   is 466pt wide: one line ran edge to edge, Dec 8). */
+html body #ay-landing.alx .alx__copy { padding-inline: 20px; box-sizing: border-box; max-width: 100%; }
