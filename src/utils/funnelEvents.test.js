@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { setFunnelClient, trackLandingCta, trackQuizStep, trackQuizAction, landingCtaCopy } from './funnelEvents.js';
+import { setFunnelClient, trackLandingCta, trackQuizStep, trackQuizAction, trackQuizMilestone, landingCtaCopy } from './funnelEvents.js';
 
 const sent = [];
 beforeEach(() => { sent.length = 0; setFunnelClient({ capture: (n, p) => sent.push([n, p]) }); });
@@ -46,5 +46,17 @@ describe('quiz detail events (Nov 19)', () => {
     trackQuizAction('answered', { stepId: 'age' });
     trackQuizAction('completed', { stepId: 'I have PCOS' });
     expect(sent).toEqual([]);
+  });
+});
+
+describe('quiz reveal milestones', () => {
+  it('records core completion and results clicks separately from question views', () => {
+    trackQuizMilestone('quiz_core_completed');
+    trackQuizMilestone('quiz_results_clicked');
+    trackQuizMilestone('unrecognized');
+    expect(sent).toEqual([
+      ['quiz_core_completed', { surface: 'web' }],
+      ['quiz_results_clicked', { surface: 'web' }],
+    ]);
   });
 });
