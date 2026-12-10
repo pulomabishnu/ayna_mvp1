@@ -3115,3 +3115,8 @@ html body :is(#pdp-v4, #ay-pdp, #ay-psheet, #ay-tabs):is(#pdp-v4, #ay-pdp, #ay-p
 #ay-tabs#ay-tabs#ay-tabs .ayq-sects > div:not([hidden]) { display: grid; gap: 16px; }
 #ay-tabs#ay-tabs#ay-tabs .ayq-sect { display: grid; gap: 8px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 #ay-tabs#ay-tabs#ay-tabs .ayq-sect__h { margin: 0 0 2px !important; font-family: var(--v-ui) !important; font-weight: 700 !important; font-size: calc(var(--t-m, 1rem) * 1.08) !important; line-height: 1.35 !important; max-width: 62ch; color: inherit; }
+
+/* Dec 10 (Eliz: "why can't I see anything"): in dark mode, a dark-theme text rule turned these cream on
+   their cream backgrounds. The Reviews "What people say online" box and the "Read all reviews" pill keep espresso text. */
+html body :is([data-theme='dark'], [data-theme='brand-dark']) :is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs) .ayq-panel.is-reviews .ayq-prose :is(p, span, b, button, a) { color: #3E2723 !important; }
+html body :is([data-theme='dark'], [data-theme='brand-dark']) :is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs):is(#pdp-v4, #ay-tabs) .ayg-all { color: #3E2723 !important; }
