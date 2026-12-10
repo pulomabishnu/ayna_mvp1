@@ -6,6 +6,8 @@ import { CATEGORY_LABELS } from '../../data/catalogTaxonomy.js';
 import { sentenceCase } from '../../utils/sentenceCase.js';
 
 export function categoryLabel(product) {
+  // A product can name its own label (e.g. Anteros' tests read "At-home tests", not "Diagnostics").
+  if (product?.categoryLabel) return sentenceCase(String(product.categoryLabel));
   return sentenceCase(String(CATEGORY_LABELS[product?.category] || product?.category || '')
     .replace(/^[^\w]+\s*/, '')
     .replace(/-/g, ' ')

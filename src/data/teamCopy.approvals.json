@@ -1908,6 +1908,18 @@
   "note": "p-anterosbio-solo-test, p-anterosbio-partner-test"
  },
  {
+  "at": "2026-12-10T00:39:21.878Z",
+  "by": "Eliz",
+  "what": "p-anterosbio-solo-test.doctorOpinion",
+  "note": "Eliz asked for a clearer explanation of each study (2026-12-10)"
+ },
+ {
+  "at": "2026-12-10T00:39:22.107Z",
+  "by": "Eliz",
+  "what": "p-anterosbio-partner-test.doctorOpinion",
+  "note": "Eliz asked for a clearer explanation of each study (2026-12-10)"
+ },
+ {
   "at": "2026-12-11T00:56:03.770Z",
   "by": "Eliz",
   "what": "added 3 new products",
