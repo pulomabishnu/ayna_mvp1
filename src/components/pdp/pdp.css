@@ -3110,3 +3110,8 @@ html body [data-theme*='dark'] .ayna-mobile:is(#s1, .ayna-mobile):is(#s2, .ayna-
 /* Nov 17 (founder: "is the spacing off with the words in the box?"): the summary line fills the box instead of
    balancing into short lines with a gap on the right. */
 html body :is(#pdp-v4, #ay-pdp, #ay-psheet, #ay-tabs):is(#pdp-v4, #ay-pdp, #ay-psheet, #ay-tabs):is(#pdp-v4, #ay-pdp, #ay-psheet, #ay-tabs):is(#pdp-v4, #ay-pdp, #ay-psheet, #ay-tabs) .ayv-oneline { text-wrap: pretty !important; max-width: none !important; }
+
+/* Numbered sections in long clinical text (Dec 10, Eliz: "separate the numbers … have more gaps"). */
+#ay-tabs#ay-tabs#ay-tabs .ayq-sects > div:not([hidden]) { display: grid; gap: 16px; }
+#ay-tabs#ay-tabs#ay-tabs .ayq-sect { display: grid; gap: 8px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+#ay-tabs#ay-tabs#ay-tabs .ayq-sect__h { margin: 0 0 2px !important; font-family: var(--v-ui) !important; font-weight: 700 !important; font-size: calc(var(--t-m, 1rem) * 1.08) !important; line-height: 1.35 !important; max-width: 62ch; color: inherit; }
