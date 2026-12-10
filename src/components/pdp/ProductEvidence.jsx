@@ -107,9 +107,55 @@ function Paras({ list, leadIn = false, className = '' }) {
  * rest in place (Oct 25: no sideways shelves; people scroll down, not across).
  * Every word stays in the page.
  */
+const SECTION_HEAD = /^\d{1,2}\.\s+\S.{0,200}$/;
+const LABELLED = /^([A-Z][A-Za-z' ]{2,28}):\s+(.+)$/s;
+
+/**
+ * Numbered sections ("1. Title" on its own line, then "What they did: …" lines), Dec 10
+ * (Eliz: "separate the numbers … have more gaps and section it off"). Each number is a
+ * heading with space around it; a leading label is bold. Intro + first section show, the rest open in place.
+ */
+function sectionsOf(list) {
+  const heads = list.filter((p) => SECTION_HEAD.test(p) && !/[.!?]$/.test(p));
+  if (heads.length < 2) return null;
+  const intro = []; const out = [];
+  list.forEach((p) => {
+    if (SECTION_HEAD.test(p) && !/[.!?]$/.test(p)) out.push({ head: p, body: [] });
+    else (out.length ? out[out.length - 1].body : intro).push(p);
+  });
+  return { intro, sections: out };
+}
+
+function Section({ s }) {
+  return (
+    <section className="ayq-sect">
+      <h5 className="ayq-sect__h"><Tx>{s.head}</Tx></h5>
+      {s.body.map((p, i) => {
+        const m = p.match(LABELLED);
+        return <p key={`${i}-${p.slice(0, 24)}`} className="ayq-p">{m ? <><b className="ayq-leadin">{m[1]}:</b> <Tx>{m[2]}</Tx></> : <Tx>{p}</Tx>}</p>;
+      })}
+    </section>
+  );
+}
+
+function SectionShelf({ intro, sections, label }) {
+  const [open, setOpen] = useState(false);
+  const first = sections.slice(0, 1); const rest = sections.slice(1);
+  return (
+    <div className="ayq-prose ayq-sects" aria-label={label}>
+      <Paras list={intro} />
+      {first.map((s) => <Section key={s.head} s={s} />)}
+      <div hidden={!open || undefined}>{rest.map((s) => <Section key={s.head} s={s} />)}</div>
+      {rest.length > 0 && <button type="button" className="ayv-showall" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : `Show all ${sections.length}`}</button>}
+    </div>
+  );
+}
+
 function ReadShelf({ list, label, leadIn = false, min = 3 }) {
   const [open, setOpen] = useState(false);
   if (!list?.length) return null;
+  const sec = sectionsOf(list);
+  if (sec) return <SectionShelf {...sec} label={label} />;
   if (list.length < min) return <div className="ayq-prose"><Paras list={list} leadIn={leadIn} /></div>;
   const first = list.slice(0, 2);
   const rest = list.slice(2);

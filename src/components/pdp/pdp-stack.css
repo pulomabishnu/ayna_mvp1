@@ -78,6 +78,7 @@
 html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead :is(p, span, b, .ayv-oneline, .ayv-lead-more) { color: #3e2723 !important; }
 html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead { padding: 0 0 4px !important; }
 html body :is([data-theme='dark'], [data-theme='brand-dark']) #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead :is(p, span, b, .ayv-oneline, .ayv-lead-more) { color: #ffedac !important; }
+html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead .ay-gloss { color: inherit !important; } /* Dec 10: glossary words (e.g. "Lactobacillus") were cream on the light panel, so invisible */
 html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead .ayv-lead-more, html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead .ayv-lead-more :is(p, span) { font: 400 16px/1.55 var(--ay-font-ui, 'Figtree'), sans-serif !important; letter-spacing: 0 !important; }
 html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayv-sec--lead .ayv-oneline { font: 700 19px/1.35 var(--ay-font-ui, 'Figtree'), sans-serif !important; }
 html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack__panel .ayq-step.is-flat:first-child { margin-top: 8px !important; }
