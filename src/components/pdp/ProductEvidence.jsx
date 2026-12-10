@@ -1052,6 +1052,9 @@ export default function ProductEvidence({ product: baseProduct, glance = null, a
     </>
   );
   const statItems = (stats || []).filter((x) => x && x.value).slice(0, 4);
+  // The bold line already shows the summary's first sentence: drop only that sentence, not the rest of its
+  // paragraph (Dec 10: Anteros' swab sentence vanished because its whole paragraph was dropped).
+  const summaryRest = m.summary.map((x) => (teamShort && x.startsWith(leadParts.used) ? x.slice(leadParts.used.length).trim() : x)).filter(Boolean);
   const summaryLead = (
     <>
       {(lead || m.summary.length > 0) && (
@@ -1059,8 +1062,8 @@ export default function ProductEvidence({ product: baseProduct, glance = null, a
           {lead && <p className={`ayv-oneline${String(lead).length > 140 ? ' is-long' : ''}`}><Tx>{brandVoice(lead, m.brand || glance?.brand)}</Tx></p>}
           {/* Glance first (founder, Oct 26 16:54): the one line shows; the team's full write-up is one tap away. */}
           {m.summary.length > 0 && (layout === 'stack'
-            ? <div className="ayq-prose ayv-lead-more"><Paras list={m.summary.filter((x) => !(teamShort && x.startsWith(leadParts.used)))} /></div>
-            : <ReadMore label="Read more" className="ayq-prose"><Paras list={m.summary.filter((x) => !(teamShort && x.startsWith(leadParts.used)))} /></ReadMore>)}
+            ? <div className="ayq-prose ayv-lead-more"><Paras list={summaryRest} /></div>
+            : <ReadMore label="Read more" className="ayq-prose"><Paras list={summaryRest} /></ReadMore>)}
         </section>
       )}
       {statItems.length >= 2 && (
