@@ -429,23 +429,13 @@
   "need": "cycle.irregular",
   "strength": "none",
   "grade": null,
-  "rationale": "Couples preconception habit-logging app, not a cycle tracker or evaluation tool for irregular periods.",
+  "rationale": "Tracks periods and predicts the fertile window, but does not evaluate why periods are irregular.",
   "source_url": null,
   "reviewer": "research",
   "reviewed": "2026-10-24",
   "prior_grade_unverified": "C",
   "prior_source_unverified": "https://www.nhs.uk/symptoms/irregular-periods/",
   "grade_status": "draft_unverified"
- },
- {
-  "product": "d-soonr",
-  "need": "cycle.missed",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "Habit-logging app; does not detect or evaluate a missed period (pregnancy test is the first step).",
-  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/pregnancy",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
  },
  {
   "product": "p-winx-pregnancy-tests",
@@ -1140,26 +1130,6 @@
   "reviewed": "2026-10-17"
  },
  {
-  "product": "p-mypelvicbra-sports",
-  "need": "fitness.strength",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "A pelvic support garment does not build strength; no credible evidence found.",
-  "source_url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
- },
- {
-  "product": "p-resa-rhythm-bracelet",
-  "need": "fitness.strength",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "A wellness-tracking bracelet does not itself improve strength; no credible evidence found.",
-  "source_url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
- },
- {
   "product": "p-zinc",
   "need": "skin.acne",
   "strength": "secondary",
@@ -1375,14 +1345,11 @@
   "product": "d-soonr",
   "need": "fertility.ttc",
   "strength": "secondary",
-  "grade": null,
-  "rationale": "Logging habits for both partners matches ASRM lifestyle advice (no smoking, limit alcohol/caffeine, folic acid), but the app's effect is unstudied.",
-  "source_url": null,
+  "grade": "C",
+  "rationale": "MedlinePlus advises steps before pregnancy (stop smoking, alcohol and drugs, limit caffeine, take folic acid, reach a healthy weight), the habits Soonr has couples log; no study shows an app like this improves the chance of pregnancy.",
+  "source_url": "https://medlineplus.gov/ency/patientinstructions/000513.htm",
   "reviewer": "research",
-  "reviewed": "2026-10-24",
-  "prior_grade_unverified": "B",
-  "prior_source_unverified": "https://www.asrm.org/practice-guidance/practice-committee-documents/optimizing-natural-fertility-a-committee-opinion-2021",
-  "grade_status": "draft_unverified"
+  "reviewed": "2026-12-10"
  },
  {
   "product": "d-soonr",
