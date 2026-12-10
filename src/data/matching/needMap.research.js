@@ -1448,27 +1448,21 @@ export default [
   "product": "p-surearly-smart-ovulation-test",
   "need": "fertility.ovulation_tracking",
   "strength": "primary",
-  "grade": null,
-  "rationale": "Measures LH (predicts ovulation) plus PdG/P3G (confirms ovulation) from urine; LH testing is established per ASRM/FDA.",
-  "source_url": null,
+  "grade": "A",
+  "rationale": "Measures urine LH, which surges about 1 to 1.5 days before ovulation; FDA says these tests detect it reliably about 9 times out of 10 and help find the most fertile part of the cycle. Also measures PdG/P3G.",
+  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
   "reviewer": "research",
-  "reviewed": "2026-10-24",
-  "prior_grade_unverified": "A",
-  "prior_source_unverified": "https://integration.reproductivefacts.org/globalassets/_rf/news-and-publications/bookletsfact-sheets/english-pdf/ovulation_detection_factsheet.pdf",
-  "grade_status": "draft_unverified"
+  "reviewed": "2026-12-10"
  },
  {
   "product": "p-surearly-smart-ovulation-test",
   "need": "fertility.ttc",
   "strength": "primary",
-  "grade": null,
-  "rationale": "LH-timed intercourse probably improves live birth and pregnancy rates (Cochrane 2023).",
-  "source_url": null,
+  "grade": "B",
+  "rationale": "FDA says ovulation tests can help you plan to become pregnant by finding your most fertile days, but cannot tell you that you will become pregnant.",
+  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
   "reviewer": "research",
-  "reviewed": "2026-10-24",
-  "prior_grade_unverified": "A",
-  "prior_source_unverified": "https://www.cochrane.org/evidence/CD011345_timed-intercourse-couples-trying-conceive",
-  "grade_status": "draft_unverified"
+  "reviewed": "2026-12-10"
  },
  {
   "product": "p-surearly-smart-ovulation-test",
@@ -1482,16 +1476,6 @@ export default [
   "prior_grade_unverified": "B",
   "prior_source_unverified": "https://integration.reproductivefacts.org/globalassets/_rf/news-and-publications/bookletsfact-sheets/english-pdf/ovulation_detection_factsheet.pdf",
   "grade_status": "draft_unverified"
- },
- {
-  "product": "p-surearly-smart-ovulation-test",
-  "need": "pregnancy.safe_discovery",
-  "strength": "none",
-  "grade": "C",
-  "rationale": "Ovulation test, not relevant to pregnancy product safety.",
-  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
-  "reviewer": "research",
-  "reviewed": "2026-10-17"
  },
  {
   "product": "d-glow",
