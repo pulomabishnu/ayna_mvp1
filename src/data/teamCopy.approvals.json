@@ -1942,5 +1942,17 @@
   "by": "Eliz",
   "what": "p-anterosbio-partner-test.doctorOpinion",
   "note": "Dec 10: Eliz asked to say what the test looks at, and to separate each numbered study into its own section"
+ },
+ {
+  "at": "2026-12-10T01:03:40.765Z",
+  "by": "Eliz",
+  "what": "p-anterosbio-solo-test.summary",
+  "note": "Dec 10: Eliz rewrote the summary to cut repetition"
+ },
+ {
+  "at": "2026-12-10T01:03:40.981Z",
+  "by": "Eliz",
+  "what": "p-anterosbio-partner-test.summary",
+  "note": "Dec 10: Eliz rewrote the summary to cut repetition"
  }
 ]
