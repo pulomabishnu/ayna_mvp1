@@ -222,6 +222,14 @@ const PARTNERS = [
       'Dentist-designed mouth tape that encourages nasal breathing during sleep.',
   },
   {
+    // Partner (team order 2026-12-04); products added 2026-12-10. ayna link from Eliz.
+    brand: 'Coconu',
+    logo: '/products/coconu/water-based-lubricant.webp',
+    url: 'https://coconu.com/ayna',
+    blurb:
+      'Coconut-based lubricants made with organic ingredients, plus a fragrance-free intimate wash and toy cleaner.',
+  },
+  {
     // Confirmed partner from 2026-11-04, PRE-LAUNCH: waitlist only. waitlistUrl
     // is Naya's waitlist page until ayna's waitlist affiliate link is added.
     brand: 'Naya',
@@ -234,7 +242,7 @@ const PARTNERS = [
       'A reusable tampon applicator in the works, for the comfort of an applicator without the plastic waste.',
   },
   // Partners in the team order (2026-12-04) with no live products yet (Pinkmatter,
-  // Liv Labs, AltroCare, Cool Comforts, Coconu, Clair Health) get a
+  // Liv Labs, AltroCare, Cool Comforts, Clair Health) get a
   // card here once their products are on ayna.
 ];
 

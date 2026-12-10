@@ -531,6 +531,26 @@
       "permanent": true
     },
     {
+      "source": "/product/p-coconu-oil-based-lubricant",
+      "destination": "/product/coconu-oil-based-lubricant",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-coconu-pure-toy-cleaner",
+      "destination": "/product/coconu-pure-toy-cleaner",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-coconu-refresh-intimate-wash",
+      "destination": "/product/coconu-refresh-intimate-wash",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-coconu-water-based-lubricant",
+      "destination": "/product/coconu-water-based-lubricant",
+      "permanent": true
+    },
+    {
       "source": "/product/p-cool-jams-women-s-nightcool-v-neck-nightshirt",
       "destination": "/product/cool-jams-women-s-nightcool-v-neck-nightshirt",
       "permanent": true

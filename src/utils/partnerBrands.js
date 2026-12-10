@@ -95,7 +95,7 @@ export const PARTNER_BRAND_ORDER = [
   /\bmy pelvic bra\b/, // My Pelvic Bra
   /\bvio2\b/, // ViO2
   /\bcool comforts\b|\bvpod\b/, // Cool Comforts (VPod; hidden)
-  /\bcoconu\b/, // Coconu (no products on ayna yet)
+  /\bcoconu\b/, // Coconu (products added 2026-12-10)
   /\bnaya\b/, // Naya Applicator, pre-launch
   /\bclair health\b/, // Clair Health (no products on ayna yet)
 ];
@@ -115,7 +115,7 @@ export const PARTNER_BRANDS_ALL = [
   ['Connect Pelvic Floor Fitness', true], ['Elitone', true], ['GoodCycle', true], ['Soonr', true],
   ['LOLA', true], ['Liv Labs', false], ['Proov', true], ['gina', true], ['AltroCare', false],
   ['LiviWell', true], ['Anteros Bio', true], ['Tampon Tribe', true], ['The Fertility Class', true],
-  ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', false], ['Naya', true],
+  ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', true], ['Naya', true],
   ['Clair Health', false],
 ]
   // false = no live products on ayna yet (or hidden): left off the name strip until they are.
