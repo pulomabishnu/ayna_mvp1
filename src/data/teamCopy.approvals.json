@@ -2098,5 +2098,23 @@
   "by": "Eliz",
   "what": "p-surearly-smart-ovulation-test.price",
   "note": "Dec 10: price text reworded to display cleanly"
+ },
+ {
+  "at": "2026-12-10T02:20:07.852Z",
+  "by": "Eliz",
+  "what": "p-surearly-smart-ovulation-test.summary",
+  "note": "Dec 10: Eliz asked for sources on the clinical text and a plainer summary of what the test does and how to use it"
+ },
+ {
+  "at": "2026-12-10T02:20:08.291Z",
+  "by": "Eliz",
+  "what": "p-surearly-smart-ovulation-test.doctorOpinion",
+  "note": "Dec 10: Eliz asked for sources on the clinical text and a plainer summary of what the test does and how to use it"
+ },
+ {
+  "at": "2026-12-10T02:20:51.816Z",
+  "by": "Eliz",
+  "what": "p-surearly-smart-ovulation-test.doctorOpinion",
+  "note": "Dec 10: sources added, shorter paragraphs"
  }
 ]
