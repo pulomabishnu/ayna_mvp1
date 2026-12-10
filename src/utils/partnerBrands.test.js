@@ -49,6 +49,8 @@ describe('partnerBrands', () => {
   it('matches Soonr by brand only, not a Surearly product that works with the Soonr app', () => {
     expect(isPartnerBrandItem({ brand: 'Soonr', name: 'Soonr: Fertility App for Couples' })).toBe(true);
     expect(isPartnerBrandItem({ brand: 'Surearly', name: 'Surearly SMART Ovulation Test Reader (works with Soonr)' })).toBe(false);
+    // Dec 10: the starter kit Soonr sells is listed under brand Soonr, so it carries the partner label.
+    expect(isPartnerBrandItem({ brand: 'Soonr', name: 'Surearly SMART Starter Kit' })).toBe(true);
   });
 
   it('PARTNER_BRAND_ORDER has no duplicate patterns', () => {

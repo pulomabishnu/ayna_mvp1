@@ -285,7 +285,8 @@ export const PRODUCT_IMAGE_OVERRIDES = Object.freeze({
   'p-sootheher-gel-pad-refills': '/products/catalog/p-sootheher-gel-pad-refills.webp',
   'p-spearmint-pcos': '/products/catalog/p-spearmint-pcos.webp',
   'p-stayfree-ultra': '/products/catalog/p-stayfree-ultra.webp',
-  'p-surearly-smart-ovulation-test': '/products/catalog/p-surearly-smart-ovulation-test.webp',
+  // Soonr's own photos (Dec 2026, Soonr partner doc): the kit box and reader, then sticks, in hand, with the app.
+  'p-surearly-smart-ovulation-test': { cover: '/products/soonr/surearly-smart-kit.webp', gallery: ['/products/soonr/surearly-smart-sticks.webp', '/products/soonr/surearly-smart-in-hand.webp', '/products/soonr/surearly-smart-with-app.webp', '/products/soonr/soonr-app-hormone-chart.webp'] },
   'p-sweet-spot-wipes': '/products/catalog/p-sweet-spot-wipes.webp',
   'p-sweetspot-buff-brighten': '/products/catalog/p-sweetspot-buff-brighten.webp',
   'p-tampax-pure': '/products/catalog/p-tampax-pure.webp',

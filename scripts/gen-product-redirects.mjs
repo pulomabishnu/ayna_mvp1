@@ -10,6 +10,8 @@ import { productRouteKey } from '../src/utils/productRoute.js';
 export const RENAMED_SLUGS = {
   // "The Lava Ritual Bundle" -> "Lava Ritual Bundle" (Eliz, 2026-11-24); the old URL was in the sitemap for a day.
   'lava-the-lava-ritual-bundle': 'p-lava-ritual-bundle',
+  // "Surearly SMART Ovulation Test Reader" -> "Surearly SMART Starter Kit", brand Soonr (Eliz, 2026-12-10).
+  'surearly-smart-ovulation-test-reader-works-with-soonr': 'p-surearly-smart-ovulation-test',
 };
 
 export function productRedirects() {

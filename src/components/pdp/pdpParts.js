@@ -336,6 +336,8 @@ const FORM_WORD = /\b(capsules?|softgels?|tablets?|gummies|powder|tea|drink mix|
 export function keyFormat(product, brand = '') {
   if (!product) return '';
   if (product.type === 'digital') return product.category === 'telehealth' ? 'Virtual care service' : 'Digital service';
+  // A product can say what it is when its name doesn't (Dec 10: the Soonr-sold Surearly kit read "Surearly smart starter kit").
+  if (product.format) return String(product.format);
   const m = `${product.name || ''} ${product.price || ''}`.match(FORM_WORD);
   // A solid "oil bar" (e.g. a massage bar) is a bar, not a liquid oil.
   if (m && /^oil$/i.test(m[1]) && /\boil bar\b/i.test(String(product.name || ''))) return 'Solid oil bar';

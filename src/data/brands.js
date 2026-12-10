@@ -6713,12 +6713,14 @@ export const BRAND_PRODUCTS = [
         badges: [],
         isEmergingBrand: false,
     },
-    // Soonr (soonr.health, Vespexx Inc.), catalog entries only, NOT an ayna
-    // brand partner. Soonr sells two things, listed as two linked entries:
-    // the Soonr couples' preconception app (digital tracker) and the Surearly
-    // SMART hormone test reader it recommends, which is made by a different
-    // company (Sugentech / Surearly), sold separately on Amazon, and syncs
-    // to the app. soonr.health is a JavaScript app, so facts were read from
+    // Soonr (soonr.health, Vespexx Inc.). ayna brand partner (Dec 2026 ranking).
+    // Two linked entries: the Soonr couples' app (digital tracker) and the
+    // Surearly SMART Starter Kit (reader + 20 sticks) that Soonr sells at
+    // shop.soonr.health and on Amazon; the device is made by Sugentech,
+    // Vespexx's strategic investor. Dec 10, 2026 (Eliz): updated from Soonr's
+    // "Ayna Requests" doc (affiliate link, pricing, privacy summary, lab study,
+    // customer quotes, photos), checked against the App Store, the Shopify
+    // listing, openFDA and the award page. Earlier facts: soonr.health is a JavaScript app, so facts were read from
     // its page bundle (2026-09-30), plus the App Store listing, its privacy
     // policy, and the device's FDA GUDID record. App icon and device photo
     // supplied by ayna, stored under public/products/soonr/.
@@ -6731,8 +6733,8 @@ export const BRAND_PRODUCTS = [
         internal: false,
         healthFunctions: ['cycle-tracking', 'fertility'],
         tags: ['fertility', 'pregnancy', 'privacy'],
-        price: 'Free; Premium $12.99/month or $9.16/month billed yearly (launch price $5.50/month billed yearly)',
-        userRating: 4.7,
+        price: 'Free to download; Soonr Premium is $12.99/month or $65.99/year, and one subscription covers both partners (per Soonr)',
+        userRating: 4.8,
         userRatingSourceUrl: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515',
         whereToBuy: ['App Store', 'Google Play'],
         platform: 'iOS, Android',
@@ -6740,9 +6742,11 @@ export const BRAND_PRODUCTS = [
         // opens the App Store listing; whereToBuyLinks adds Google Play.
         url: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515',
         website: 'https://soonr.health/',
+        affiliateUrl: 'https://link.soonr.health/affiliate_ayna', // ayna affiliate link (Soonr, Dec 2026)
         whereToBuyLinks: { 'App Store': 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515', 'Google Play': 'https://play.google.com/store/apps/details?id=com.health.soonr' },
-        image: '/products/soonr/soonr-app.png',
-        summary: 'A preconception app built for both partners. Each person logs their own health habits (exercise, meals, supplements, symptoms, and habits they’re avoiding), and both see each other’s progress; consistent logging fills a shared "Momentum Orb." It also tracks periods, discharge, ovulation test results, and basal body temperature, predicts the fertile window, and can sync Apple Watch wrist temperature through Apple Health. For hormone readings, it pairs with the separately sold Surearly SMART test reader.',
+        image: '/products/soonr/soonr-app-partner.webp',
+        gallery: ['/products/soonr/soonr-app-hormone-chart.webp', '/products/soonr/soonr-app-calendar.webp', '/products/soonr/soonr-couple.webp'], // Soonr's photos (Dec 2026)
+        summary: 'A fertility app built for couples trying to conceive. Both partners use it under one subscription, and each sees what the other chooses to share. The free version tracks your cycle and fertile window, and with the Surearly SMART reader (sold separately) it logs your LH and P3G hormone results as a chart, shows ovulation status and shares it with your partner, per Soonr. Premium adds couples’ wellness: each of you logs meals, exercise, supplements and habits to grow a shared progress goal. It also logs periods, discharge, ovulation tests and basal body temperature, and can sync Apple Watch wrist temperature through Apple Health.',
         safety: {
             fdaStatus: 'Not FDA-cleared. Soonr describes itself as a wellness tool, not medical advice.',
             materials: 'N/A (app)',
@@ -6752,10 +6756,10 @@ export const BRAND_PRODUCTS = [
             opinionAlerts: 'Fertile-window predictions from period and symptom logs are estimates; Soonr suggests the Surearly SMART reader for actual hormone readings. The app is new (App Store release February 2026), so there’s little long-term user feedback yet.',
         },
         privacy: {
-            dataStorage: 'AWS servers in the United States and other countries, per Soonr’s privacy policy. Operated by Vespexx Inc.',
-            sellsData: 'Says it does not sell personal data or share it for cross-context behavioral advertising.',
-            hipaa: 'Not described as HIPAA-covered; consumer wellness app.',
-            keyPolicy: 'Health data is shared with a connected partner only with your explicit consent, and disconnecting removes previously shared data from the partner’s app.',
+            dataStorage: 'Encrypted in transit (SSL/TLS) and at rest (AES-256) on AWS servers, per Soonr. Data is kept while your account is active and deleted or anonymized on request or after 3 years of inactivity. Operated by Vespexx Inc.',
+            sellsData: 'Soonr says it does not sell personal data and never uses health data for advertising or ad targeting. Apple Health and Google Health Connect data are never shared with advertisers, data brokers or resellers.',
+            hipaa: 'Not described as HIPAA-covered; consumer wellness app for adults only.',
+            keyPolicy: 'Partner sharing is opt-in: your partner sees selected items (mood, cycle phase, temperature as a relative change, and hormone data as trends rather than raw values). Either of you can disconnect, which removes the shared records from the partner’s app. Hormone readings are processed by Sugentech, the device maker, to interpret results; analytics and marketing partners don’t receive health data. You can access, export or delete your data, with requests handled within 30 days (per Soonr’s privacy policy).',
         },
         clinicianOpinionSource: 'independent',
         clinicianAttribution: 'ayna synthesis of ACOG guidance and a Cochrane review; not a direct clinician quote. App details are from soonr.health, its App Store listing, and its privacy policy.',
@@ -6783,7 +6787,7 @@ export const BRAND_PRODUCTS = [
             'Not a form of birth control.',
             'See a clinician if you haven’t conceived after 1 year of trying (6 months if you’re over 35), per ACOG.',
         ],
-        communityReview: 'On the App Store, Soonr has a 4.7-star average from 21 ratings (as of September 30, 2026), a small number since the app launched in February 2026. Read the reviews directly on the App Store and Google Play listings linked below.',
+        communityReview: 'On the App Store, Soonr has a 4.8-star average from 25 ratings (as of December 10, 2026), a small number since the app launched in February 2026. Soonr has no US user reviews of the app to share yet. Read the reviews directly on the App Store and Google Play listings linked below.',
         effectiveness: 'No independent study of the Soonr app was found. Its fertile-window predictions are estimates; urine ovulation testing, which it can log and sync, has moderate-quality Cochrane evidence for improving pregnancy rates.',
         integrations: ['Apple Health', 'Surearly SMART'],
         badges: [],
@@ -6799,9 +6803,11 @@ export const BRAND_PRODUCTS = [
             },
             community: {
                 links: [
-                    { url: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515', text: 'App Store: Soonr: Fertility for Couples', summary: 'The app’s App Store listing: 4.7 stars from 21 ratings as of September 30, 2026.' },
+                    { url: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515', text: 'App Store: Soonr: Fertility for Couples', summary: 'The app’s App Store listing: 4.8 stars from 25 ratings as of December 10, 2026.' },
                     { url: 'https://play.google.com/store/apps/details?id=com.health.soonr', text: 'Google Play: Soonr', summary: 'The app’s Google Play listing, with Android user reviews.' },
                     { url: 'https://soonr.health/', text: 'soonr.health', summary: 'Soonr’s own site, with features and pricing.' },
+                    { url: 'https://soonr.health/policies/privacy-policy/', text: 'Soonr privacy policy', summary: 'How Soonr collects, uses and shares your data, and how to export or delete it.' },
+                    { url: 'https://www.digitalhealthhub.org/awards/2026/finalists', text: 'Digital Health & AI Awards 2026 finalists', summary: 'Vespexx, the company behind Soonr, is listed as a Rising Star finalist.' },
                 ],
             },
         },
@@ -6809,25 +6815,29 @@ export const BRAND_PRODUCTS = [
     },
     {
         id: 'p-surearly-smart-ovulation-test',
-        name: 'Surearly SMART Ovulation Test Reader (works with Soonr)',
-        brand: 'Surearly',
+        name: 'Surearly SMART Starter Kit',
+        brand: 'Soonr', // sold by Soonr (shop.soonr.health, Amazon); made by Sugentech
         category: 'diagnostics',
+        categoryLabel: 'At-home tests', // breadcrumb reads "At-home tests", as for Anteros (Dec 10); matching still uses 'diagnostics'
+        format: 'Digital ovulation test reader + 20 test sticks',
         type: 'physical',
         internal: false,
         healthFunctions: ['fertility', 'cycle-tracking'],
         tags: ['fertility', 'pregnancy'],
-        price: 'See Amazon for current price (reader + 20 test sticks)',
-        whereToBuy: ['Amazon'],
-        // Buy Now goes to Amazon, so it carries ayna's Associates tag (see buyLink.test.js).
-        url: 'https://www.amazon.com/dp/B0H1BCL6NB?tag=aynahealth-20',
-        image: '/products/soonr/surearly-smart-reader.webp',
-        summary: 'A digital at-home urine test reader that measures two hormones from one stick: LH, whose surge predicts your fertile window, and P3G (a progesterone marker, also called PdG), which confirms ovulation happened. Results appear on the reader in about 5 minutes and sync by Bluetooth to the Soonr app (or Surearly’s own app), where you can see hormone trends across cycles and share them with a partner. Comes with 20 test sticks. Made by Sugentech (Surearly); Soonr sells it as its recommended hormone tester.',
+        price: '$99 (1 reader and 20 test sticks, regularly $119 per Soonr, FSA/HSA-eligible on Amazon only per Soonr)',
+        whereToBuy: ['Soonr shop', 'Amazon'],
+        // Buy Now opens Soonr's shop (Soonr's ayna Shopify link is still to come); Amazon keeps ayna's Associates tag.
+        url: 'https://shop.soonr.health/products/surearly-smart-starter-kit',
+        whereToBuyLinks: { 'Soonr shop': 'https://shop.soonr.health/products/surearly-smart-starter-kit', Amazon: 'https://www.amazon.com/dp/B0H1BCL6NB?tag=aynahealth-20' },
+        image: '/products/soonr/surearly-smart-kit.webp',
+        gallery: ['/products/soonr/surearly-smart-sticks.webp', '/products/soonr/surearly-smart-in-hand.webp', '/products/soonr/surearly-smart-with-app.webp', '/products/soonr/soonr-app-hormone-chart.webp'], // Soonr's photos (Dec 2026)
+        summary: 'A digital at-home urine test reader that measures two hormones from one test stick: LH, which rises before ovulation and points to your fertile window, and P3G (a progesterone marker, also called PdG), which rises after ovulation. Per Soonr, it reports LH in three levels (+, ++, +++) rather than a single positive. Results show on the reader in about 5 minutes and sync to the free Soonr app, which charts your hormone trends and can share them with a partner. The starter kit has 1 reader and 20 test sticks, meant for your first full cycle. Made by Sugentech in South Korea; per Soonr, Surearly tests have been used more than 700,000 times.',
         safety: {
-            fdaStatus: 'Listed in the FDA’s device database (GUDID) as an over-the-counter LH test (product code NGE) made by Sugentech; no 510(k) clearance is listed. Soonr also describes it as CE-IVD marked.',
-            materials: 'Digital test reader with Bluetooth, plus 20 single-use urine test sticks. Detects LH at 10 mIU/mL or above and progesterone metabolite (P3G) at 5 µg/mL or above, per its FDA device listing.',
+            fdaStatus: 'FDA-listed, not FDA-cleared. Sugentech lists Surearly SMART with the FDA as a Class I over-the-counter LH test (product code NGE, listed since 2014) and, since October 27, 2026, under a progesterone test code (QKE) too. No 510(k) clearance is on file (openFDA, checked December 10, 2026). Soonr gives its FDA listing number as D598526 (openFDA doesn’t show listing numbers) and says it is EU IVDR-certified.',
+            materials: 'Digital test reader with Bluetooth, plus 20 single-use urine test sticks. Detects LH at 10 mIU/mL or above and progesterone metabolite (P3G) at 5 µg/mL or above, per its FDA device listing. Made in South Korea in an MDSAP- and ISO-certified facility, per Soonr.',
             recalls: 'No recalls are listed in its FDA device record; check current FDA and manufacturer notices.',
             sideEffects: 'None expected (urine test). Full notes are listed below.',
-            opinionAlerts: 'Accuracy figures (the box claims over 99% accuracy at detecting the LH surge) are the manufacturer’s. Surearly and Soonr are separate companies; Soonr promotes the device and its app syncs with it.',
+            opinionAlerts: 'Accuracy figures are the manufacturer’s: Sugentech, which is an investor in Soonr’s parent company, ran the lab study behind the 99% figure, and it isn’t published. It measured agreement with another ovulation test, not pregnancy rates.',
         },
         clinicianOpinionSource: 'independent',
         clinicianAttribution: 'ayna synthesis of ACOG guidance, a Cochrane review, and the device’s FDA listing; not a direct clinician quote.',
@@ -6845,16 +6855,16 @@ export const BRAND_PRODUCTS = [
                 'Read the result on the reader in about 5 minutes.',
                 'Results sync by Bluetooth to the Soonr app (or the Surearly SMART app), where you can track LH and P3G across cycles.',
             ],
-            sourceUrl: 'https://soonr.health/',
-            sourceLabel: 'soonr.health: Surearly SMART',
+            sourceUrl: 'https://shop.soonr.health/products/surearly-smart-starter-kit',
+            sourceLabel: 'Soonr shop: Surearly SMART Starter Kit',
         },
         warnings: [
             'Follow the package insert for when in your cycle to start testing and what time of day to test.',
             'Ovulation tests predict and confirm ovulation; they can’t diagnose infertility or confirm pregnancy.',
             'See a clinician if you haven’t conceived after 1 year of trying (6 months if you’re over 35), per ACOG.',
         ],
-        communityReview: 'Customer reviews for this reader are on its Amazon listing (linked below). Amazon blocks automated access, so ayna hasn’t pulled a rating; read them directly.',
-        effectiveness: 'Urine LH testing probably improves pregnancy and live-birth rates when used to time sex (Cochrane 2023, moderate-quality evidence). No independent study of the Surearly SMART reader was found.',
+        communityReview: 'Soonr shared two customer quotes. Amy: “Better than OPKs because it shows a graph of my two key ovulation hormones and tells me what they mean. It showed me where I am in my cycle, and the Soonr app keeps my history automatically.” Christina: “Getting results in just 5 minutes made it easy to fit into my daily routine.” These come from the brand, not verified by ayna. More customer reviews are on the Amazon listing linked below.',
+        effectiveness: 'Urine LH testing probably improves pregnancy and live-birth rates when used to time sex (Cochrane 2023, moderate-quality evidence). For this reader, Soonr shared a lab study run by Sugentech in July 2023: on 150 urine samples tested under the CLSI EP12-A2 guideline, it agreed with an FDA-registered LH strip test (One Step LH Urine Ovulation Test) 99.3% of the time overall, caught 98% of the LH surges that test caught, and matched 100% of its negatives. The study isn’t published or peer-reviewed, and no independent study of the reader was found.',
         integrations: ['Soonr', 'Surearly SMART app'],
         badges: [],
         verificationLinks: {
@@ -6869,6 +6879,7 @@ export const BRAND_PRODUCTS = [
             community: {
                 links: [
                     { platform: 'amazon', url: 'https://www.amazon.com/dp/B0H1BCL6NB', text: 'Amazon: Surearly Digital Fertility Monitor, LH + PdG Ovulation Tracker with App', summary: 'This reader’s Amazon listing (reader + 20 test sticks), with customer reviews. Amazon blocks automated access, so no rating is quoted here; read the reviews directly.' },
+                    { url: 'https://shop.soonr.health/products/surearly-smart-starter-kit', text: 'Soonr shop: Surearly SMART Starter Kit', summary: 'Soonr’s listing for the kit, with what’s inside and how the app works with it.' },
                     { url: 'https://accessgudid.nlm.nih.gov/devices/08809408863482', text: 'FDA device listing (GUDID): Surearly SMART Ovulation Test', summary: 'The device’s entry in the FDA/NIH device database: over-the-counter LH test by Sugentech, in commercial distribution.' },
                 ],
             },

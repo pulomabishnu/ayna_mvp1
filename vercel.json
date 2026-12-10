@@ -1617,7 +1617,7 @@
     },
     {
       "source": "/product/p-surearly-smart-ovulation-test",
-      "destination": "/product/surearly-smart-ovulation-test-reader-works-with-soonr",
+      "destination": "/product/soonr-surearly-smart-starter-kit",
       "permanent": true
     },
     {
@@ -1898,6 +1898,11 @@
     {
       "source": "/product/p-zinc",
       "destination": "/product/garden-of-life-vitamin-code-raw-zinc-30-mg",
+      "permanent": true
+    },
+    {
+      "source": "/product/surearly-smart-ovulation-test-reader-works-with-soonr",
+      "destination": "/product/soonr-surearly-smart-starter-kit",
       "permanent": true
     }
   ],
