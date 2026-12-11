@@ -57,6 +57,8 @@
  * the site yet, so it's left out until its products are live; slot it back in
  * at that position then.
  *
+ * Added 2026-12-11: Joylux (Eliz), affiliate partner through Impact; last, after the Dec 4 list.
+ *
  * Removed 2026-12-09: Winx Health, no longer a partner (Eliz); its products stay in the catalog.
  * Added 2026-12-09: Anteros Bio (partner, products live).
  *
@@ -98,6 +100,7 @@ export const PARTNER_BRAND_ORDER = [
   /\bcoconu\b/, // Coconu (products added 2026-12-10)
   /\bnaya\b/, // Naya Applicator, pre-launch
   /\bclair health\b/, // Clair Health (no products on ayna yet)
+  /\bjoylux\b/, // Joylux (partner from 2026-12-11, Impact affiliate link; after the Dec 4 list)
 ];
 
 /** Back-compat alias: the redesign's components/tests import this name. */
@@ -116,7 +119,7 @@ export const PARTNER_BRANDS_ALL = [
   ['LOLA', true], ['Liv Labs', false], ['Proov', true], ['gina', true], ['AltroCare', false],
   ['LiviWell', true], ['Anteros Bio', true], ['Tampon Tribe', true], ['The Fertility Class', true],
   ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', true], ['Naya', true],
-  ['Clair Health', false],
+  ['Clair Health', false], ['Joylux', true],
 ]
   // false = no live products on ayna yet (or hidden): left off the name strip until they are.
   .map(([name, listed], i) => ({ name, listed, pattern: PARTNER_BRAND_ORDER[i] }));
