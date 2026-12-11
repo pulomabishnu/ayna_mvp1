@@ -91,10 +91,10 @@ export function Testimonials({ cta }) {
 }
 
 /* ---------- questions she has before starting ---------- */
-export function Faq() {
+export function Faq({ tone = 't-pink' }) {
   const [open, setOpen] = useState(0);
   return (
-    <section className="lb-sec t-pink ls-faq" aria-labelledby="ls-faq-h">
+    <section className={`lb-sec ${tone} ls-faq`} aria-labelledby="ls-faq-h">
       <div className="lb-wrap ls-faq__in">
         <div className="ls-faq__side">
           <p className="ls-kick">Before you start</p>

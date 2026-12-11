@@ -6,12 +6,13 @@
      - nav links are plain text; the current page gets a short underline (no Home pill, no icon)
      - Ask ayna, Saved and the account are quiet: no outlined circles, no badges in outlines
      - "beta" is a small word beside the logo, not a pill */
-html body .app-container.app-container.app-container .app-nav-wrap:not(.is-landing) {
+html body .app-container.app-container.app-container .app-nav-wrap {
   --paper-header: #ffedac; --ay-text: #3e2723; --ay-text-2: #3e2723; --ay-outline-color: #3e2723;
   --ay-feature-bg: #3e2723; --ay-feature-fg: #ffedac; --hc-soft: rgba(62, 39, 35, .62); --hc-hover: rgba(62, 39, 35, .07);
   color: #3e2723; background: #ffedac !important; border-bottom: 1px solid rgba(62, 39, 35, .1) !important;
 }
-html body .app-container.app-container.app-container .app-nav-wrap.is-landing,
+/* Dec 11 (Website Update #1): the landing hero is now a rounded espresso card on the butter page,
+   so the landing's bar is butter like every other page. Dark mode keeps the espresso bar. */
 html body .app-container.app-container.app-container[data-theme='brand-dark'] .app-nav-wrap {
   --paper-header: #3e2723; --ay-text: #ffedac; --ay-text-2: #ffedac; --ay-outline-color: #ffedac;
   --ay-feature-bg: #ffedac; --ay-feature-fg: #3e2723; --hc-soft: rgba(255, 237, 172, .7); --hc-hover: rgba(255, 237, 172, .1);
@@ -71,3 +72,9 @@ html body .app-container.app-container[data-theme='brand-dark'] .ay-ecosystem-en
 @media (max-width: 600px) { html body .app-container.app-container .ay-ecosystem-entry { margin: 32px 16px 64px; padding: 32px 20px; } }
 /* A clicked nav link kept a box around it (mouse focus). The box shows for keyboard focus only. */
 html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper :is(a, button):focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+
+/* Dec 11: the signed-out home page bar is short: logo on the left; For brands and Use ayna on the
+   web sit with Log in and Get the app on the right (Alinea, Spotify). */
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__links.is-landing-min { margin-left: auto; }
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__webquiz { all: unset; position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--ay-text) !important; font: 500 15px/1 var(--ay-sans-stack, sans-serif) !important; }
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__webquiz:focus-visible { outline: 3px solid #f7badd; outline-offset: 3px; }
