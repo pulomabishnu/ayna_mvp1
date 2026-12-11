@@ -93,7 +93,7 @@ export function HeroPhone() {
   // (inspo 1, 2, 5, 19, 37, 43): the home screen in front, the matches and why-it-fits behind it.
   return (
     <div className="af-stage" aria-hidden="true">
-      <span className="af-phone is-back is-left"><img src="/landing/app/matches.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
+      <span className="af-phone is-back is-left"><img src="/landing/app/your-products.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
       <span className="af-phone is-front"><img src="/landing/app/health-together.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
       <span className="af-phone is-back is-right"><img src="/landing/app/why-it-fits.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
     </div>
@@ -101,7 +101,7 @@ export function HeroPhone() {
 }
 
 const FEATURES = [
-  { img: 'matches', h: 'Products matched to you', p: 'Tell us about your body, goals and medicines. Get products ranked for you, with a match % for each.', card: 'p-thermacare', cap: 'Your top match' },
+  { img: 'your-products', h: 'Products matched to you', p: 'Tell us about your body, goals and medicines. Get products ranked for you, with a match % for each.', card: 'p-thermacare', cap: 'Your top match' },
   { img: 'why-it-fits', h: 'See why it fits', p: 'The research and the safety notes for each product, in plain English.', card: 'p-saalt-cup', cap: 'Why it fits' },
   { img: 'health-together', h: 'Your cycle, sleep and steps, together', p: 'Log how you feel each day and see highlights from Apple Health, all in one place.', card: 'p-magnesium-glycinate', cap: 'Today', pro: true },
 ];

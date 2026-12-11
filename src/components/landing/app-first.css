@@ -205,3 +205,11 @@ html body #ay-landing.wl .af-stage .af-phone.is-right { transform: translateX(ca
 }
 /* feature rows: bigger phones too */
 html body #ay-landing.wl .af-feat .af-phone.is-sm { width: clamp(260px, 24vw, 320px); border-width: 10px; border-radius: 48px; }
+
+/* Dec 11 (founder: "the top is cut off"): each phone gets its status bar and Dynamic Island back,
+   like a real iPhone (Apple's product-marketing frames show the whole device). The app screenshots
+   start under the status bar, so the bar is drawn here in the screen's butter. */
+html body #ay-landing.wl .af-phone { position: relative; display: flex; flex-direction: column; background: var(--af-butter); }
+html body #ay-landing.wl .af-phone::before { content: ''; flex: none; display: block; height: 11%; max-height: 40px; min-height: 26px; background: var(--af-butter); }
+html body #ay-landing.wl .af-phone::after { content: ''; position: absolute; top: 9px; left: 50%; width: 30%; height: 22px; transform: translateX(-50%); border-radius: 999px; background: var(--af-ink); }
+html body #ay-landing.wl .af-phone img { flex: 1 1 auto; min-height: 0; height: auto; }
