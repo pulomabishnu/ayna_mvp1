@@ -811,6 +811,11 @@
       "permanent": true
     },
     {
+      "source": "/product/p-joylux-ilyeo-recovery",
+      "destination": "/product/joylux-ilyeotm-recovery",
+      "permanent": true
+    },
+    {
       "source": "/product/p-joylux-juicy-like-a-peach",
       "destination": "/product/joylux-juicy-like-a-peach-vaginal-gel",
       "permanent": true
@@ -818,6 +823,16 @@
     {
       "source": "/product/p-joylux-lets-spin",
       "destination": "/product/joylux-let-s-spin-intimacy-gel",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-joylux-photonic-gel",
+      "destination": "/product/joylux-photonic-geltm",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-joylux-photonic-wipes",
+      "destination": "/product/joylux-photonic-wipestm",
       "permanent": true
     },
     {
