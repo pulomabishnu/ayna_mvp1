@@ -188,16 +188,18 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
   if (stage === 'personal' && ready && total > 0) {
     // Signed in: her ayna Wrapped (results), then Home. Signed out: Wrapped, ending with "Save to a free account".
     const seeGo = onWatchWrapped || (signedIn ? onSeeToday : onCreateAccount) || (() => setStage('matches'));
-    // Nov 17 (founder): while a step is still open, the main button says it skips them.
-    const stepsLeft = (onConnect && !connected) || (canMore && (safetyLeft > 0 || remaining > 0));
+    // Dec 10 (iOS Update #1, Ruth: "Skip and view my 6 matches" read like skipping the matches): one plain main
+    // button, first, on the app and the website (PR #189 did the website). The extra steps sit under it, optional.
     const isWeb = variant === 'web';
+    // Safety questions are part of the extra questions; count the rest separately so each row says its real number.
+    const otherLeft = Math.max(0, remaining - safetyLeft);
     const onViewMatches = () => {
       if (isWeb) trackQuizMilestone('quiz_results_clicked', 'web');
       seeGo();
     };
     const seeBtn = (
       <div className="ay-pz__go">
-        <button type="button" className="ay-pz__see" onClick={onViewMatches}>{`${!isWeb && stepsLeft ? 'Skip and view' : 'View'} ${total === 1 ? 'my match' : `my ${total} matches`}`} <Arrow /></button>
+        <button type="button" className="ay-pz__see" onClick={onViewMatches}>{total === 1 ? 'See my match' : `See my ${total} matches`} <Arrow /></button>
       </div>
     );
     return (
@@ -241,9 +243,10 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
             clear main step right under her matches. The extra steps below are optional. */}
         {/* Nov 17 (founder: "really crowded, you should see everything without scrolling, we don't need all the
             subtext"): one line per thing, no notes. */}
-        {isWeb && seeBtn}
-        <h2 id="ay-pz-h" className="ay-pz__h">{isWeb ? 'Optional: make your matches more personal' : 'Make your matches more personal'}</h2>
-        {isWeb && safetyLeft > 0 && canMore && <p className="ay-pz__gonote">Some products need additional safety checks before we can recommend them.</p>}
+        {isWeb ? <>
+        {seeBtn}
+        <h2 id="ay-pz-h" className="ay-pz__h">Optional: make your matches more personal</h2>
+        {safetyLeft > 0 && canMore && <p className="ay-pz__gonote">Some products need additional safety checks before we can recommend them.</p>}
         <ul className="ay-pz__list">
           {/* Focus group, Nov 16 (Alyssa, Puloma agreed): linking her health data is the one step that matters most
               here, so it comes first. */}
@@ -256,20 +259,77 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
               </button>
             </li>
           )}
-          {canMore && (
+          {canMore && safetyLeft > 0 && (
             <li style={{ '--i': 1 }}>
-              <button type="button" onClick={safetyLeft > 0 ? (onSafety || onMorePersonal) : onMorePersonal}>
+              <button type="button" onClick={onSafety || onMorePersonal}>
+                <span className="ay-pz__blob is-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z" /><path d="M9 12l2 2 4-4" /></svg></span>
+                <span className="ay-pz__txt"><b>{`Answer ${safetyLeft} safety ${safetyLeft === 1 ? 'question' : 'questions'}`}</b></span><em className="ay-pz__min is-rec">Recommended</em>
+                <Arrow />
+              </button>
+            </li>
+          )}
+          {canMore && (safetyLeft === 0 || otherLeft > 0) && (
+            <li style={{ '--i': 2 }}>
+              <button type="button" onClick={onMorePersonal}>
                 <span className="ay-pz__blob is-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9.5a4 4 0 1 1 5.5 3.7c-.9.4-1.5 1.2-1.5 2.2V16" /><circle cx="12" cy="19.5" r=".6" /></svg></span>
-                <span className="ay-pz__txt"><b>{safetyLeft > 0 ? 'Answer the safety questions' : remaining > 0 ? `Answer ${remaining} more ${remaining === 1 ? 'question' : 'questions'}` : 'Review your answers'}</b></span>{(safetyLeft > 0 || remaining > 0) && <em className="ay-pz__min">2 min</em>}
+                <span className="ay-pz__txt"><b>{otherLeft > 0 ? `Answer ${otherLeft} more ${otherLeft === 1 ? 'question' : 'questions'}` : 'Review your answers'}</b></span>{otherLeft > 0 && <em className="ay-pz__min">{`${Math.max(1, Math.ceil(otherLeft / 4))} min`}</em>}
                 <Arrow />
               </button>
             </li>
           )}
         </ul>
+        </> : <>
+        {/* Dec 10 (founder: "these need to be more obvious so people know it's there and don't skip through it").
+            Setup-checklist research (Chameleon, Appcues, Atticus Li; screensdesign on post-quiz personalization):
+            a short list with the finished quiz already ticked (endowed progress), "1 of 4 done", each step saying
+            what it gets her and how long it takes, the next step highlighted as the main action, and "See my
+            matches" still visible below as the quieter way on. */}
+        {(() => {
+          const tick = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>;
+          const items = [{ id: 'quiz', done: true, title: 'Take the quiz', sub: `${total} ${total === 1 ? 'match' : 'matches'} found` }];
+          if (canMore) items.push(safetyLeft > 0
+            ? { id: 'safety', title: `Answer ${safetyLeft} safety ${safetyLeft === 1 ? 'question' : 'questions'}`, sub: 'So nothing clashes with your health', time: '1 min', rec: true, go: onSafety || onMorePersonal }
+            : { id: 'safety', done: true, title: 'Safety questions', sub: 'Answered' });
+          if (onConnect) items.push(connected
+            ? { id: 'connect', done: true, title: 'Health data linked', sub: 'Your matches follow your sleep and cycle', go: onConnect }
+            : { id: 'connect', title: 'Link your health data', sub: 'Picks that follow your sleep and cycle', time: '1 min', go: onConnect });
+          if (canMore) items.push(otherLeft > 0
+            ? { id: 'more', title: `Answer ${otherLeft} more ${otherLeft === 1 ? 'question' : 'questions'}`, sub: 'Budget, brands and formats', time: `${Math.max(1, Math.ceil(otherLeft / 4))} min`, go: onMorePersonal }
+            : { id: 'more', done: true, title: 'Extra questions', sub: 'Review your answers', go: onMorePersonal });
+          const doneCount = items.filter((it) => it.done).length;
+          const next = items.find((it) => !it.done);
+          return (
+            <section className="ay-pz__setup" aria-labelledby="ay-pz-h">
+              <div className="ay-pz__setuphead">
+                <h2 id="ay-pz-h" className="ay-pz__h">Make your matches fit you better</h2>
+                <span className="ay-pz__count">{`${doneCount} of ${items.length} done`}</span>
+              </div>
+              <div className="ay-pz__meter" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / items.length) * 100)}%` }} /></div>
+              <ol className="ay-pz__steps">
+                {items.map((it, k) => {
+                  const inner = <>
+                    <span className="ay-pz__check" aria-hidden="true">{it.done ? tick : k + 1}</span>
+                    <span className="ay-pz__txt">
+                      {it.rec && !it.done && <em className="ay-pz__rec">Recommended</em>}
+                      <b>{it.title}</b>
+                      <small>{it.time && !it.done ? `${it.sub} · ${it.time}` : it.sub}</small>
+                    </span>
+                    {it.go && <Arrow />}
+                  </>;
+                  const cls = `ay-pz__step${it.done ? ' is-done' : ''}${it === next ? ' is-next' : ''}`;
+                  return <li key={it.id} style={{ '--i': k }}>{it.go
+                    ? <button type="button" className={cls} onClick={it.go} aria-label={`${it.title}${it.done ? ', done' : ''}${it.time ? `, ${it.time}` : ''}`}>{inner}</button>
+                    : <div className={cls}>{inner}<span className="sr-only">Done</span></div>}</li>;
+                })}
+              </ol>
+            </section>
+          );
+        })()}
+        {seeBtn}
+        </>}
         {/* Nov 17 (founder: "have people click link your wearables and answer the safety questions, but it's still
             intuitive that you don't have to and can skip"): the two steps sit right under her matches, and the main
             button, last on the screen, skips them. */}
-        {!isWeb && seeBtn}
       </Tag>
     );
   }
@@ -357,8 +417,8 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Team run-through, Nov 11: "nothing right now" still feels personal: one tap to her personalized Shop. */}
         {everydayBasics && onExplore && <button type="button" className="ay-ob-next__link" onClick={onExplore}>See my personalized Shop</button>}
         {onWatchWrapped && total > 0 && (signedIn
-          ? <button type="button" className="ay-ob-next__link" onClick={onSeeToday}>Skip to my matches</button>
-          : onCreateAccount && <button type="button" className="ay-ob-next__link" onClick={onCreateAccount}>Skip, save my matches</button>)}
+          ? <button type="button" className="ay-ob-next__link" onClick={onSeeToday}>Go straight to my matches</button>
+          : onCreateAccount && <button type="button" className="ay-ob-next__link" onClick={onCreateAccount}>Save my matches now</button>)}
       </div>
     </Tag>
   );

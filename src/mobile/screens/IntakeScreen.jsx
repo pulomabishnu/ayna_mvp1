@@ -49,6 +49,7 @@ import {
   LIFE_STAGE_LABELS,
   LIFE_STAGE_VALUE_BY_LABEL,
   MEDICATION_SUGGESTIONS,
+  medicationKind,
   MEDICATION_QUICK_PICKS,
   MIDLIFE_LIFE_STAGES,
   PERIMENOPAUSE_LAST_PERIOD,
@@ -284,15 +285,34 @@ function Segmented({ options, value, onChange, labels }) {
 // itself, and an × to remove, same values/suggestions/onChange contract.
 const keepFocus = (e) => e.preventDefault();
 
-function SuggestList({ draft, matches, onPick }) {
+// Dec 10 (iOS Update #1, Baymard autocomplete): the part she hasn't typed is bold, so the suggestion reads at a glance.
+function Completion({ option, draft }) {
+  const q = draft.trim();
+  const at = q ? option.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (at < 0) return <b>{option}</b>;
+  return <>{option.slice(0, at) && <b>{option.slice(0, at)}</b>}<span>{option.slice(at, at + q.length)}</span>{option.slice(at + q.length) && <b>{option.slice(at + q.length)}</b>}</>;
+}
+// Dec 10: a tap adds the suggestion the moment the finger lifts (pointerup), before the iPhone keyboard closes and
+// moves the list; scrolling the list cancels the pointer, so a scroll never picks. Keyboard Enter still uses click.
+const pickHandlers = (value, onPick) => ({
+  onPointerDown: keepFocus,
+  onMouseDown: keepFocus,
+  onPointerUp: (e) => { if (e.button === 0 || e.pointerType !== 'mouse') { e.preventDefault(); onPick(value); } },
+  onClick: (e) => { if (e.detail === 0) onPick(value); },
+});
+
+function SuggestList({ draft, matches, onPick, kindOf = null }) {
   if (!draft.trim()) return null;
   return (
     <div className="ip-suggest" role="listbox">
-      {/* Focus group, Nov 16 (Alyssa typed "Olly gummies" and thought it wasn't allowed): add-your-own comes first. */}
+      {/* Focus group, Nov 16 (Alyssa typed "Olly gummies" and thought it wasn't allowed): add-your-own is always shown.
+          Dec 10 (iOS Update #1, approved design D): real matches first, then "Add as typed" last. OLLY and other
+          gummies are now in the list. */}
       {/* Focus group, Nov 17 + 23 (Elizabeth, Ruth): on iPhone the field lost focus first and saved the half-typed
           letters, so the suggestion she tapped never landed. Pressing a suggestion now keeps focus in the field. */}
-      {!matches.some((m) => m.toLowerCase() === draft.trim().toLowerCase()) && <button type="button" className="is-add" onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={() => onPick(draft)}>+ Add “{draft.trim()}”</button>}
-      {matches.map((option) => <button type="button" key={option} onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={() => onPick(option)}>{option}</button>)}
+      {matches.map((option) => <button type="button" key={option} className="ip-suggest__opt" {...pickHandlers(option, onPick)}><span className="ip-suggest__name"><Completion option={option} draft={draft} /></span>{kindOf?.(option) && <small className="ip-suggest__kind">{kindOf(option)}</small>}</button>)}
+      {/* Her own words stay one tap away, last, so a near match above is the easy pick. */}
+      {!matches.some((m) => m.toLowerCase() === draft.trim().toLowerCase()) && <button type="button" className="is-add" {...pickHandlers(draft, onPick)}>+ Add “{draft.trim()}” as typed</button>}
     </div>
   );
 }
@@ -311,7 +331,7 @@ function TokenList({ values, onRemove }) {
   );
 }
 
-function TokenInput({ values, onChange, placeholder, suggestions = [], suggestionLimit = 6, quick = [] }) {
+function TokenInput({ values, onChange, placeholder, suggestions = [], suggestionLimit = 6, quick = [], kindOf = null }) {
   const [draft, setDraft] = useState('');
   const matches = useMemo(
     () => rankedSuggestions(draft, suggestions.filter((option) => !values.some((v) => normalizeSuggestion(v) === normalizeSuggestion(option))), suggestionLimit),
@@ -338,7 +358,7 @@ function TokenInput({ values, onChange, placeholder, suggestions = [], suggestio
         <SmartSearchInput vocabulary={suggestions} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={(e) => { if (draft.trim() && !(e.relatedTarget && wrapRef.current?.contains(e.relatedTarget))) { window.clearTimeout(blurTimer.current); blurTimer.current = window.setTimeout(() => { if (draftRef.current.trim()) addValue(draftRef.current); }, 250); } }} onKeyDown={(e) => { if (e.key === 'Enter' && draft.trim()) addValue(matches[0] || draft); }} placeholder={placeholder} aria-label={placeholder} />
         {draft && <button type="button" aria-label="Clear" onClick={() => setDraft('')}>×</button>}
       </label>
-      <SuggestList draft={draft} matches={matches} onPick={addValue} />
+      <SuggestList draft={draft} matches={matches} onPick={addValue} kindOf={kindOf} />
       {!draft && quick.some((q) => !values.includes(q)) && <div className="ip-quick" aria-label="Common picks">{quick.filter((q) => !values.includes(q)).map((q) => <button type="button" key={q} className="ip-quick__chip" onClick={() => addValue(q)}>+ {q}</button>)}</div>}
       <TokenList values={values} onRemove={(index) => onChange(values.filter((_, idx) => idx !== index))} />
     </div>
@@ -935,7 +955,7 @@ export default function IntakeScreen({ onBack, onComplete, onDraftChange, initia
         <Segmented options={MEDICATION_STATUS} labels={SAFETY_ANSWER_LABELS} value={intake.takesCurrent} onChange={(value) => setIntake((prev) => ({ ...prev, takesCurrent: value, currentMedicationItems: value === 'Yes' ? prev.currentMedicationItems : [] }))} />
         {intake.takesCurrent === 'Yes' && (
           <div className="ip-gap">
-            <TokenInput values={intake.currentMedicationItems} onChange={(v) => set('currentMedicationItems', v)} placeholder="Medicine or supplement" suggestions={MEDICATION_SUGGESTIONS} suggestionLimit={10} quick={MEDICATION_QUICK_PICKS} />
+            <TokenInput values={intake.currentMedicationItems} onChange={(v) => set('currentMedicationItems', v)} placeholder="Medicine or supplement" suggestions={MEDICATION_SUGGESTIONS} suggestionLimit={6} quick={MEDICATION_QUICK_PICKS} kindOf={medicationKind} />
           </div>
         )}
       </>
@@ -1044,8 +1064,7 @@ export default function IntakeScreen({ onBack, onComplete, onDraftChange, initia
   // Focus group, Nov 23 (Vinita, Ruth): Continue looked dead on an optional question with nothing entered.
   // An optional question can always move on: left empty it counts as skipped, and a shown default counts.
   const ready = step.optional ? !minorBlocked : (requiredReady(step.id, intake) && !minorBlocked && (step.id !== 'zip' || String(intake.zipcode || '').length > 0));
-  // An optional question with nothing entered says Skip on its main button, so moving on is obvious.
-  const ctaSkips = step.optional && !isStepAnswered(step.id, intake) && !['trust', 'recommendationCount'].includes(step.id);
+  // Dec 10: optional questions always allow Continue (nothing picked = skipped); Skip sits beside it.
   if (minorGate) {
     return <MinorGateScreen onChangeAge={() => setMinorGate(false)} onBrowseLibrary={onBack} />;
   }
@@ -1068,6 +1087,7 @@ export default function IntakeScreen({ onBack, onComplete, onDraftChange, initia
     // Nov 4: one explanation, not two near-identical paragraphs (the onboarding why wins).
     step.info && !step.why ? step.info : '',
     step.type === 'lifeStage' && showMidlifeFirst ? 'Midlife stages moved up. You can pick Perimenopause and Regular periods together.' : '',
+    HOLD_TIP_TYPES.has(step.type) ? 'Not sure what a word means? Press and hold it.' : '',
     { helpTopics: 'Not sure? Tap Continue and we will show everything.', medications: 'Check with a clinician before starting anything new.', zip: 'Only used to find care near you.' }[step.id] || '',
   ];
   const progress = onboarding
@@ -1077,12 +1097,14 @@ export default function IntakeScreen({ onBack, onComplete, onDraftChange, initia
   return (
     <QuizFrame
       surface="app" stepKey={step.id} direction={direction} progress={progress}
-      onBack={goBack} onSkip={step.optional || step.type === 'topics' ? skipStep : null}
+      onBack={goBack} onSkip={step.optional || step.type === 'topics' ? skipStep : null} skipInFoot
       title={step.title} helper={helperShort || (multi ? 'Pick all that apply' : '')} why={why}
       flag={!onboarding && flaggedStepIds.has(step.id) ? 'Not answered yet' : null}
       lead={onboarding && obPart === 'core' && currentIndex === 0 ? <MedicalNote href={MEDICAL_TERMS_URL} className="ip-med-note" /> : null}
       hint={!ready ? missingAnswerHint(step.id, intake) : null}
-      cta={{ label: isLast && phase === 'optional' ? 'See my results' : ctaSkips ? 'Skip' : 'Continue', onClick: goNext, disabled: !ready, count: countForStep }}
+      // Dec 10 (iOS Update #1): the main button always says Continue. On an optional question Continue with nothing
+      // picked counts as skipped, and Skip sits beside it.
+      cta={{ label: isLast && phase === 'optional' ? 'See my results' : 'Continue', onClick: goNext, disabled: !ready, count: countForStep }}
       below={(termCount > 0 || (phase === 'optional' && !isLast)) ? <>
         {/* Ameera, Nov 15: a short hint instead of a list of every word. Screen readers still get the list. */}
         {termCount > 0 && <p className="aq-terms aq-terms--hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.01" /></svg><span aria-hidden="true">Not sure what one means? Press and hold it.</span><button type="button" className="sr-only" onClick={() => setTermList(termsOnScreen())}>What these words mean</button></p>}

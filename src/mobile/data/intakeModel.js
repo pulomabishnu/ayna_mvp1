@@ -219,7 +219,34 @@ export const MEDICATION_SUGGESTIONS = [
   'Red clover', 'St. John’s wort', 'Valerian', 'Chamomile', 'Saw palmetto', 'Spearmint tea', 'Berberine',
   'Cranberry', 'D-mannose', 'Coenzyme Q10', 'L-theanine', 'Rhodiola', 'NAC (N-acetylcysteine)', 'DIM',
   'Vitamin K2', 'Methylfolate', 'Choline', 'Lactoferrin',
+  // Dec 10 (iOS Update #1, focus group asked for OLLY): gummy supplements, by form and common brand.
+  ...GUMMY_SUGGESTIONS(),
 ];
+
+function GUMMY_SUGGESTIONS() {
+  return [
+    'Multivitamin gummies', 'Melatonin gummies', 'Vitamin D gummies', 'Vitamin B12 gummies', 'Biotin gummies', 'Iron gummies',
+    'Magnesium gummies', 'Prenatal gummies', 'Probiotic gummies', 'Fiber gummies', 'Collagen gummies', 'Omega-3 gummies',
+    'Ashwagandha gummies', 'Apple cider vinegar gummies', 'Elderberry gummies', 'Zinc gummies',
+    'OLLY gummies', 'SmartyPants gummies', 'Vitafusion gummies', 'Nature Made gummies',
+  ];
+}
+
+// Supplements in the list above (the rest are medicines), so each suggestion can say which it is.
+const SUPPLEMENT_NAMES = new Set([
+  'Melatonin', 'Magnesium', 'Vitamin D', 'Vitamin B12', 'Iron', 'Folic acid', 'Prenatal vitamin', 'Omega-3', 'Probiotic',
+  'Multivitamin', 'Biotin', 'Inositol', 'Myo-inositol', 'Calcium', 'Vitamin C', 'Vitamin E', 'Vitamin B6', 'B complex',
+  'Zinc', 'Selenium', 'Potassium', 'Fish oil', 'Collagen', 'Fiber supplement', 'Psyllium', 'Creatine', 'Protein powder',
+  'Electrolytes', 'Ashwagandha', 'Turmeric', 'Ginger', 'Evening primrose oil', 'Black cohosh', 'Chasteberry (vitex)', 'Maca',
+  'Red clover', 'St. John’s wort', 'Valerian', 'Chamomile', 'Saw palmetto', 'Spearmint tea', 'Berberine', 'Cranberry',
+  'D-mannose', 'Coenzyme Q10', 'L-theanine', 'Rhodiola', 'NAC (N-acetylcysteine)', 'DIM', 'Vitamin K2', 'Methylfolate',
+  'Choline', 'Lactoferrin', ...GUMMY_SUGGESTIONS(),
+]);
+/** 'Supplement' or 'Medicine' for a name from MEDICATION_SUGGESTIONS; '' for anything she typed herself. */
+export function medicationKind(name) {
+  if (SUPPLEMENT_NAMES.has(name)) return 'Supplement';
+  return MEDICATION_SUGGESTIONS.includes(name) ? 'Medicine' : '';
+}
 
 export const COMMON_BRAND_SUGGESTIONS = [
   'LOLA', 'Cora', 'The Honey Pot', 'Rael', 'Saalt', 'August', 'Always', 'Tampax', 'U by Kotex',
