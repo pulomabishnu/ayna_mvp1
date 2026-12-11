@@ -155,3 +155,14 @@ html body #ay-landing.wl .lb > .lb-sec.t-pink .ls-btn { box-shadow: 4px 4px 0 va
 #ay-landing.wl .af-stage .af-phone { box-shadow: 0 0 0 2px var(--af-butter), 0 24px 48px rgba(0, 0, 0, .25); }
 /* centred section titles (a site-wide h2 rule pins them left) */
 html body .app-container #ay-landing.wl .af-h2.af-center { display: block; text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+
+/* ---- Dec 11 (founder: "I'm overstimulated"): a quieter hero ----
+   One column of falling products per side (the outer ones), products only (no app widgets), further
+   back; no floating cards beside the phone. The words, one button and the phone lead. */
+@media (min-width: 900px) {
+  html body #ay-landing.wl .wl-hero .wl-rain .lk-rain__col:nth-child(2),
+  html body #ay-landing.wl .wl-hero .wl-rain .lk-rain__col:nth-child(3) { display: none !important; }
+}
+html body #ay-landing.wl .wl-hero .wl-rain .lk-w { display: none !important; }
+html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { opacity: .35; }
+html body #ay-landing.wl .af-float { display: none !important; }
