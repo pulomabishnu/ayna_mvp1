@@ -225,6 +225,14 @@ const PARTNERS = [
     blurb:
       'A reusable tampon applicator in the works, for the comfort of an applicator without the plastic waste.',
   },
+  {
+    // Partner from 2026-12-11 (Eliz). ayna's Impact affiliate link.
+    brand: 'Joylux',
+    logo: '/products/joylux/photonic-gel.webp',
+    url: 'https://joylux.pxf.io/ZVg4Z1',
+    blurb:
+      'Red-light devices and intimate-care gels, melts and serums for vaginal and pelvic wellness, especially around menopause.',
+  },
   // Partners in the team order (2026-12-04) with no live products yet (Pinkmatter,
   // Liv Labs, AltroCare, Anteros Bio, Cool Comforts, Coconu, Clair Health) get a
   // card here once their products are on ayna.

@@ -12,7 +12,7 @@ import { resolveBuyUrl } from './buyLink';
 
 describe('partnerBrands', () => {
   it('ranks partners in the team 2026-12-04 display order', () => {
-    const order = ['Rèsa', 'BUNI Body', 'LiM Method', 'Lava', 'Momotaro Apotheca', 'Pinkmatter', 'Neycher', 'SootheHer', 'Alubri', 'Connect Pelvic Floor Fitness', 'Elitone', 'GoodCycle', 'Soonr', 'LOLA', 'Liv Labs', 'Proov', 'gina', 'AltroCare', 'LiviWell', 'Anteros Bio', 'Tampon Tribe', 'The Fertility Class', 'My Pelvic Bra', 'VIO2', 'Cool Comforts', 'Coconu', 'Naya', 'Clair Health'];
+    const order = ['Rèsa', 'BUNI Body', 'LiM Method', 'Lava', 'Momotaro Apotheca', 'Pinkmatter', 'Neycher', 'SootheHer', 'Alubri', 'Connect Pelvic Floor Fitness', 'Elitone', 'GoodCycle', 'Soonr', 'LOLA', 'Liv Labs', 'Proov', 'gina', 'AltroCare', 'LiviWell', 'Anteros Bio', 'Tampon Tribe', 'The Fertility Class', 'My Pelvic Bra', 'VIO2', 'Cool Comforts', 'Coconu', 'Naya', 'Clair Health', 'Joylux'];
     const ranks = order.map((brand) => getPartnerBrandRank({ brand, name: 'Some Product' }));
     expect(ranks.every((r) => r !== null)).toBe(true);
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
