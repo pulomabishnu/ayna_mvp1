@@ -56,10 +56,16 @@ function appTap(place) {
   return () => { countJourneyStep(APP_STEPS[place]); trackLandingCta('get_app', 'web', `Get the app (${place})`); };
 }
 
-/** The hero's buttons and members line. `webCta` is the page's web action ({ label, go }). */
+/** The members pill above the hero title (her inspo: FoodHue, "Loved by 2.4M users"). */
+export function MembersPill() {
+  const members = membersLine(useMembers());
+  if (!members) return null;
+  return <p className="af-members"><span className="af-faces" aria-hidden="true"><i>A</i><i>M</i><i>J</i></span>{members}</p>;
+}
+
+/** The hero's buttons. `webCta` is the page's web action ({ label, go }). */
 export function HeroActions({ webCta, home = false, place = 'hero' }) {
   const device = useDevice();
-  const members = membersLine(useMembers());
   const appBtn = (label) => (
     <a className="af-btn af-btn--app" href={APP_LINK} target="_blank" rel="noopener noreferrer" data-tour={place === 'hero' ? 'landing-start' : undefined} onClick={appTap(place)}>
       {label}<Arrow />
@@ -77,9 +83,6 @@ export function HeroActions({ webCta, home = false, place = 'hero' }) {
       {main}
       {second}
       {note && <p className="af-note">{note}</p>}
-      {members && place === 'hero' && (
-        <p className="af-members"><span className="af-faces" aria-hidden="true"><i>A</i><i>M</i><i>J</i></span>{members}</p>
-      )}
     </div>
   );
 }

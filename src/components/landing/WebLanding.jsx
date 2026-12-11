@@ -9,7 +9,7 @@ import { ScallopEdge } from '../ui/ay';
 import { Rain, BrandBar } from './kit.jsx';
 import './web-landing.css';
 import { Problem, Faq } from './LandingStory.jsx';
-import { HeroActions, HeroPhone, AppFeatures, MoreInApp, QuoteGrid, MoneyLine, ForBrands, AppClose } from './AppFirst.jsx';
+import { MembersPill, HeroActions, HeroPhone, AppFeatures, MoreInApp, QuoteGrid, MoneyLine, ForBrands, AppClose } from './AppFirst.jsx';
 import { useAfReveal } from './appFirstUtils.js';
 import './landing-story.css';
 import { wideRainCols, seededRandom, rainSeed } from './rainData.js';
@@ -50,6 +50,7 @@ function Hero({ cta, home = false, banner = null, draftLine = null }) {
       <div className="wl-hero__band has-stage">
         <Rain cols={4} layout={rain} onInk className="wl-rain" />
         <div className="wl-hero__in">
+          <MembersPill />
           {/* One promise on the website and the app (landing audit 4 and 9). */}
           <h1 id="hm-hero-title" className="wl-title">Women’s health products, <span>matched to you.</span></h1>
           <p className="wl-one">Take a 1-minute quiz. See which products fit your body, and why.</p>

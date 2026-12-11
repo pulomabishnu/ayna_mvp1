@@ -156,13 +156,27 @@ html body #ay-landing.wl .lb > .lb-sec.t-pink .ls-btn { box-shadow: 4px 4px 0 va
 /* centred section titles (a site-wide h2 rule pins them left) */
 html body .app-container #ay-landing.wl .af-h2.af-center { display: block; text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
 
-/* ---- Dec 11 (founder: "I'm overstimulated"): a quieter hero ----
-   One column of falling products per side (the outer ones), products only (no app widgets), further
-   back; no floating cards beside the phone. The words, one button and the phone lead. */
+/* ---- Dec 11 (founder: "it's not good, did you use the inspo"): the hero as her inspo builds it
+   (Chatassist, Mercurius, Crave, FoodHue): a rounded espresso card set in from the page edges on the
+   butter page, a members pill above a centred title, one button and a link, and the phone sitting at
+   the bottom of the card, cut off by its edge. The falling products stay (founder, Dec 10), one quiet
+   column a side. No floating cards, no app widgets in the rain. Butter top bar over a butter page. ---- */
+html body #ay-landing.wl .wl-hero { background: var(--af-butter) !important; padding: 8px clamp(12px, 2vw, 24px) 0; }
+html body #ay-landing.wl .wl-hero__band.has-stage { border-radius: clamp(24px, 3vw, 40px); padding-top: clamp(40px, 6vw, 72px); }
+html body #ay-landing.wl .wl-hero + .lk-bar { margin-top: 28px; }
 @media (min-width: 900px) {
   html body #ay-landing.wl .wl-hero .wl-rain .lk-rain__col:nth-child(2),
   html body #ay-landing.wl .wl-hero .wl-rain .lk-rain__col:nth-child(3) { display: none !important; }
 }
 html body #ay-landing.wl .wl-hero .wl-rain .lk-w { display: none !important; }
-html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { opacity: .35; }
+html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { opacity: .3; }
 html body #ay-landing.wl .af-float { display: none !important; }
+html body #ay-landing.wl .wl-hero__in { gap: 18px; }
+html body #ay-landing.wl .wl-hero .af-members { margin: 0; padding: 6px 16px 6px 8px; border: 1.5px solid rgba(255, 237, 172, .45); border-radius: 999px; color: var(--af-butter); font-size: 15px; }
+html body #ay-landing.wl .wl-hero .af-faces i { width: 28px; height: 28px; font-size: 12px; }
+html body #ay-landing.wl .af-stage { height: 400px; margin-top: 36px; }
+html body #ay-landing.wl .af-stage .af-phone { width: 290px; }
+@media (max-width: 699px) { html body #ay-landing.wl .af-stage { height: 300px; } html body #ay-landing.wl .af-stage .af-phone { width: 220px; } }
+html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { opacity: .6; }
+/* phones: no strip of products above the words (it read as stray tiles); the card starts with the pill */
+@media (max-width: 899px) { html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { display: none; } html body #ay-landing.wl .wl-hero__band.has-stage { padding-top: 36px; } }
