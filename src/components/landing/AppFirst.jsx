@@ -50,7 +50,6 @@ function useMembers() {
 
 
 const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>;
-const AppleMark = () => <svg className="af-apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.6-1.9-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8-1.7 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z" /></svg>;
 
 const APP_STEPS = { hero: 'cta_app_hero', hero_link: 'cta_app_hero_link', end: 'cta_app_end', end_link: 'cta_app_end_link' };
 function appTap(place) {
@@ -63,7 +62,7 @@ export function HeroActions({ webCta, home = false, place = 'hero' }) {
   const members = membersLine(useMembers());
   const appBtn = (label) => (
     <a className="af-btn af-btn--app" href={APP_LINK} target="_blank" rel="noopener noreferrer" data-tour={place === 'hero' ? 'landing-start' : undefined} onClick={appTap(place)}>
-      <AppleMark />{label}
+      {label}<Arrow />
     </a>
   );
   const webBtn = <button type="button" className="af-btn af-btn--web" data-tour={place === 'hero' ? 'landing-start' : undefined} onClick={webCta.go}>{webCta.label}<Arrow /></button>;
