@@ -26,6 +26,8 @@ const NOT_TAGGED_ON_PURPOSE = {
   'p-cbb-perfect-ph-probiotic-gummies': 'claims: gut strain (B. coagulans) with no vaginal-health evidence',
   'p-estherformula-ceramide-strips': 'claims: oral ceramide strips; skin-hydration evidence too thin to match a need',
   'p-queen-of-the-thrones-ritual-starter-liver-castor': 'claims: castor oil packs; no evidence for the marketed uses',
+  'p-joylux-photonic-wipes': 'accessory: cleaning wipes for Joylux devices, not for the body',
+  'p-joylux-ilyeo-recovery': 'accessory: skin-care patch for the ILYEO body device; wellness claims only, no study',
   'p-coconu-pure-toy-cleaner': 'everyday: cleaner for sex toys, not a health product',
   'p-coconu-refresh-intimate-wash': 'everyday: external intimate wash; warm water is enough for the vulva (womenshealth.gov), no symptom claim',
   // Founder decision (Ameera, Nov 15): 5,000 IU is above the NIH adult upper limit; never matched automatically.

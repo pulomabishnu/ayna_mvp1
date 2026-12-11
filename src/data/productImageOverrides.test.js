@@ -20,6 +20,7 @@ const PACKSHOT_PENDING = new Set([
   'p-ostrichpillow-eye-mask', 'p-voltaren-arthritis-pain-gel', 'p-theralogix-theracran-one', 'p-this-works-deep-sleep-heavenly-candle', 'p-upup-hot-cold-reusable-pack',
   'p-lava-lube', 'p-lava-lit-intimacy-balm', 'p-lava-lush-massage-oil-bar', 'p-lava-to-go', 'p-lava-ritual-bundle', // Lava (2026-11-23): Eliz's and mylavalube.com photos, no studio packshot yet
   'p-coconu-oil-based-lubricant', 'p-coconu-water-based-lubricant', 'p-coconu-refresh-intimate-wash', 'p-coconu-pure-toy-cleaner', 'p-coconu-wave-body-massager', // Coconu (2026-12-10): coconu.com photos, no studio packshot yet
+  'p-joylux-photonic-gel', 'p-joylux-photonic-wipes', 'p-joylux-ilyeo-recovery', // Joylux (2026-12-11): joylux.com photos, no studio packshot yet
   'p-anterosbio-solo-test', 'p-anterosbio-partner-test', // Anteros Bio (2026-12-09): Eliz's and anterosbio.com photos, no studio packshot yet
   'p-goodcycle-dailybasis', // GoodCycle (2026-10-27): brand photos from takegoodcycle.com, no studio packshot yet
   // Livi (Nov 4, Eliz's photo): brand photo until a packshot is shot.
