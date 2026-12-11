@@ -3753,6 +3753,7 @@ export const BRAND_PRODUCTS = [
         price: '$395',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/vfit',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fvfit', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/vfit' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/vfit-plus-upgraded-device-259789.jpg?v=1745343867',
         summary: 'An at-home intimate wellness device that you insert into the vagina. It combines red light (six 662 nm LEDs), gentle heat, and vibration in sessions of 6 to 10 minutes. Joylux markets it to midlife women for more natural lubrication, sensation, and confidence, and says it supports pelvic floor strength.',
@@ -3821,6 +3822,7 @@ export const BRAND_PRODUCTS = [
         price: '$494',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/vfit-plus',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fvfit-plus', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/vfit-plus' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/vfit-plus-upgraded-device-259789.jpg?v=1745343867',
         summary: 'The same red-light, heat, and vibration intimate wellness device as vFit, with the PLUS upgrade included: brighter LEDs, a 12-minute session option, and 4 more vibration modes, per Joylux.',
@@ -3860,6 +3862,7 @@ export const BRAND_PRODUCTS = [
         price: '$59 for 30 applications',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/juicy-like-a-peach',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fjuicy-like-a-peach', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/juicy-like-a-peach' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/juicy-like-a-peach-3736266.jpg?v=1781733740',
         summary: 'A hormone-free vaginal gel (pH 3.8) applied inside the vagina once a day with an applicator. Joylux markets it for menopausal dryness and pain during sex, saying it forms a moisture barrier on vaginal tissue.',
@@ -3909,6 +3912,7 @@ export const BRAND_PRODUCTS = [
         price: '$45 for 60 mL',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/lets-spin-intimacy-gel',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Flets-spin-intimacy-gel', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/lets-spin-intimacy-gel' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/lets-spin-intimacy-gel-422294.jpg?v=1727172815',
         summary: 'A water-based intimacy gel with hyaluronic acid and aloe, made with Respin (Halle Berry\'s brand). Joylux markets it to moisturize, supplement natural lubrication, and make sex more comfortable when dryness or hormonal changes get in the way.',
@@ -3953,6 +3957,7 @@ export const BRAND_PRODUCTS = [
         price: '$49 for 10 melts',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/reliefher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Freliefher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/reliefher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/reliefHER_10pack_HERO.jpg?v=1782326170',
         summary: 'Non-hormonal vaginal melts made with coconut oil, cocoa butter, vitamin E, and hyaluronic acid (15 mg per melt, per Joylux). You insert one at bedtime every 2 to 3 days for vaginal hydration.',
@@ -4002,6 +4007,7 @@ export const BRAND_PRODUCTS = [
         price: '$49 for 30 mL',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/revitalizher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Frevitalizher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/revitalizher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/revitalizher-hydrating-serum-987054.jpg?v=1742591593',
         summary: 'An oil-based serum for the external vulva, made with coconut, sea buckthorn, and jojoba oils plus beeswax, vitamin E, vitamin C, and mandarin orange peel oil. Joylux markets it to shield against dryness.',
@@ -4044,6 +4050,7 @@ export const BRAND_PRODUCTS = [
         price: '$13 for 3.2 oz',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/shebar',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fshebar', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/shebar' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/SHEbar_Packshot_2.jpg?v=1778785371',
         summary: 'A soap-free cleansing bar for intimate areas (pH about 4.5, per Joylux) with coconut, argan, and avocado oils. It contains added fragrance.',
@@ -4083,6 +4090,7 @@ export const BRAND_PRODUCTS = [
         fsaHsaEligible: true,
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/ilyeo-body',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Filyeo-body', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/ilyeo-body' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/ilyeo-body-8041504.jpg?v=1789522687',
         summary: 'A flexible, cordless silicone wrap that combines red light, heat, and vibration for muscle and joint pain. Joylux markets it to midlife women; it is used for 10-minute sessions on areas like the shoulders or knees. Listed as a pre-order shipping the week of October 5 at time of writing.',
@@ -4126,6 +4134,7 @@ export const BRAND_PRODUCTS = [
         price: '$21 for 2 pads',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/coldher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fcoldher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/coldher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/coldher-cooling-bra-inserts-9258458.jpg?v=1753846926',
         summary: 'Reusable cooling pads made with phase-change material, which absorbs body heat as it melts. You tuck them into your bra for hot flashes, breast or nipple soreness, or cooling down after exercise. They re-harden at room temperature in about 30 minutes, or faster in the fridge.',
@@ -4164,8 +4173,8 @@ export const BRAND_PRODUCTS = [
     // own reasons, directions, FAQs, precautions). FDA (openFDA, 2026-12-11):
     // Joylux's 510(k)s and listings cover LET'S SPIN (K242958), JUICY LIKE A
     // PEACH (K200098), ILYEO body and coldHER; nothing for Photonic Gel,
-    // Photonic Wipes or ILYEO recovery. No affiliate link yet (Joylux isn't a
-    // partner), so links go to joylux.com. Not added: kits, duos and bundles
+    // Photonic Wipes or ILYEO recovery. ayna's Joylux link is through Impact
+    // (joylux.pxf.io/ZVg4Z1, Eliz 2026-12-11), deep-linked per product. Not added: kits, duos and bundles
     // of existing products, the membership, cables, straps, applicators.
     {
         id: 'p-joylux-photonic-gel',
@@ -4181,6 +4190,7 @@ export const BRAND_PRODUCTS = [
         whereToBuy: ['Joylux'],
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/photonic-gel' },
         url: 'https://joylux.com/products/photonic-gel',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fphotonic-gel', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         image: '/products/joylux/photonic-gel.webp',
         gallery: [
             '/products/joylux/photonic-gel-1.webp',
@@ -4255,6 +4265,7 @@ export const BRAND_PRODUCTS = [
         whereToBuy: ['Joylux'],
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/photonic-wipes' },
         url: 'https://joylux.com/products/photonic-wipes',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fphotonic-wipes', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         image: '/products/joylux/photonic-wipes.webp',
         gallery: [
             '/products/joylux/photonic-wipes-1.webp',
@@ -4328,6 +4339,7 @@ export const BRAND_PRODUCTS = [
         whereToBuy: ['Joylux'],
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/ilyeo-recovery' },
         url: 'https://joylux.com/products/ilyeo-recovery',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Filyeo-recovery', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         image: '/products/joylux/ilyeo-recovery.webp',
         gallery: [
             '/products/joylux/ilyeo-recovery-1.webp',
