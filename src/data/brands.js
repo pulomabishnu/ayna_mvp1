@@ -11560,8 +11560,9 @@ export const BRAND_PRODUCTS = [
     // 510(k), K210814 (Coconu, LLC, cleared 2021-06-14, NUC, Class II); summary
     // PDF read in full. No 510(k) found for the oil-based lube.
     // Not added as products: wholesale 24-packs and 50-count samples, bundles,
-    // the Connect card game, Roll dice game, play towel, gift card, Massage Oil
-    // and the Wave body massager (can be added if the team wants them). Hemp
+    // the Connect card game, Roll dice game, play towel, gift card and Massage
+    // Oil (can be added if the team wants them). Wave Body Massager added
+    // 2026-12-10 at Eliz's request. Hemp
     // Infused Body Oil left out: broad-spectrum hemp extract contains CBD, and
     // ayna shows no CBD products (hiddenProducts.js, AYNA-341).
     // Photos stored under public/products/coconu/.
@@ -11627,6 +11628,34 @@ export const BRAND_PRODUCTS = [
         communityReview: 'On coconu.com, the Oil Based Lubricant has 4.9 out of 5 stars from 974 reviews (checked December 10, 2026): 94% are 5 stars and 1% are 1 star. Reviewers often mention that it lasts long, feels smooth rather than gritty, and doesn\'t irritate. In their words: "It\'s long lasting, more comfortable than any lube I\'ve tried, and a little goes a long way" (Kim B.). One reviewer wrote it is "the only lubricant I have used post menopause" (Denise). These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
         effectiveness: 'Coconu describes a long-lasting, moisturizing oil glide. No study of this product is published on its site.',
         ingredients: 'Organic sunflower seed oil, coconut oil, beeswax, shea butter, cocoa seed butter, sweet almond oil, kukui seed oil and sea buckthorn oil, plus vitamin E.',
+        ingredientScienceNote: 'Why Coconu uses these ingredients, in Coconu\'s words from its product page ("Key ingredients"). These are the brand\'s descriptions, not checked by ayna. Coconu doesn\'t explain the sunflower oil, cocoa butter, kukui oil or vitamin E.',
+        ingredientScience: [
+            {
+                name: 'Organic coconut oil',
+                text: 'Per Coconu: deeply moisturizing, with a silky texture that absorbs without a greasy finish.',
+                citations: [{ url: 'https://coconu.com/products/coconu-oil-based', label: 'coconu.com: Oil Based Lubricant, key ingredients' }],
+            },
+            {
+                name: 'Organic beeswax',
+                text: 'Per Coconu: moisturizing for the skin, and rich in vitamin A and antioxidants.',
+                citations: [{ url: 'https://coconu.com/products/coconu-oil-based', label: 'coconu.com: Oil Based Lubricant, key ingredients' }],
+            },
+            {
+                name: 'Organic shea butter',
+                text: 'Per Coconu: an emollient that softens and soothes, packed with fatty acids and vitamins A, D, E and F.',
+                citations: [{ url: 'https://coconu.com/products/coconu-oil-based', label: 'coconu.com: Oil Based Lubricant, key ingredients' }],
+            },
+            {
+                name: 'Organic sea buckthorn oil',
+                text: 'Per Coconu: has all four omega fatty acids, along with vitamins A, C, D, E, K, B1 and B2.',
+                citations: [{ url: 'https://coconu.com/products/coconu-oil-based', label: 'coconu.com: Oil Based Lubricant, key ingredients' }],
+            },
+            {
+                name: 'Organic sweet almond oil',
+                text: 'Per Coconu: full of skin-nourishing fatty acids, and used because it soothes, softens and moisturizes.',
+                citations: [{ url: 'https://coconu.com/products/coconu-oil-based', label: 'coconu.com: Oil Based Lubricant, key ingredients' }],
+            },
+        ],
         scientificCitations: [],
         verificationLinks: {
             doctor: { links: [] },
@@ -11708,6 +11737,14 @@ export const BRAND_PRODUCTS = [
         communityReview: 'On coconu.com, the Water Based Lubricant has 4.8 out of 5 stars from 635 reviews (checked December 10, 2026): 89% are 5 stars and 1% are 1 star. Reviewers often mention the clean ingredient list, easy clean-up and that it works with toys. One mixed review said it "doesn\'t stay slippery for long." These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
         effectiveness: 'FDA 510(k)-cleared as a personal lubricant (K210814). No clinical study of this product is published; independent research on other water-based lubricants is under Clinical.',
         ingredients: 'Organic coconut water, xanthan gum, cellulose gum, guar gum, potassium sorbate, sodium benzoate.',
+        ingredientScienceNote: 'Why Coconu uses its main ingredient, in Coconu\'s words from its product page ("Key ingredients"). This is the brand\'s description, not checked by ayna. Coconu doesn\'t explain the gums or preservatives.',
+        ingredientScience: [
+            {
+                name: 'Organic coconut water',
+                text: 'Per Coconu: deeply hydrating and soothing for sensitive tissue. Coconu says it is a cleaner base than aloe, which is why the formula never gets sticky.',
+                citations: [{ url: 'https://coconu.com/products/coconu-water-based', label: 'coconu.com: Water Based Lubricant, key ingredients' }],
+            },
+        ],
         scientificCitations: [],
         verificationLinks: {
             doctor: { links: [] },
@@ -11789,6 +11826,24 @@ export const BRAND_PRODUCTS = [
         communityReview: 'On coconu.com, Refresh has 4.9 out of 5 stars from 26 reviews (checked December 10, 2026): 25 are 5 stars and 1 is 3 stars. Reviewers mention that it is gentle, doesn\'t irritate sensitive skin and feels clean. One reviewer said they use it after "cancer treatments and perimenopause symptoms" (Mary A.F.). One 3-star review said "for the price I\'ve had better." These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
         effectiveness: 'A gentle, fragrance-free cleanser for external skin. No study of this product is published.',
         ingredients: 'Water, aloe leaf juice, mild cleansers (sodium lauroyl methyl isethionate, cocamidopropyl betaine, sodium methyl oleoyl taurate, coco-glucoside, lauryl glucoside), sodium benzoate, potassium sorbate.',
+        ingredientScienceNote: 'Why Coconu uses these ingredients, in Coconu\'s words from its product page ("Key ingredients"). These are the brand\'s descriptions, not checked by ayna.',
+        ingredientScience: [
+            {
+                name: 'Aloe vera (aloe leaf juice)',
+                text: 'Per Coconu: hydrating for the skin, for a soft and comfortable feel. It is the first ingredient after water.',
+                citations: [{ url: 'https://coconu.com/products/coconu-refresh-intimate-wash', label: 'coconu.com: Refresh Intimate Wash, key ingredients' }],
+            },
+            {
+                name: 'Water',
+                text: 'Per Coconu: the main ingredient, gentle and suitable for daily use.',
+                citations: [{ url: 'https://coconu.com/products/coconu-refresh-intimate-wash', label: 'coconu.com: Refresh Intimate Wash, key ingredients' }],
+            },
+            {
+                name: 'Gentle cleansers',
+                text: 'Per Coconu: sodium lauroyl methyl isethionate, cocamidopropyl betaine, sodium methyl oleoyl taurate, coco-glucoside and lauryl glucoside clean without stripping the skin, in a foaming formula.',
+                citations: [{ url: 'https://coconu.com/products/coconu-refresh-intimate-wash', label: 'coconu.com: Refresh Intimate Wash, key ingredients' }],
+            },
+        ],
         scientificCitations: [],
         verificationLinks: {
             doctor: { links: [] },
@@ -11866,6 +11921,19 @@ export const BRAND_PRODUCTS = [
         communityReview: 'On coconu.com, Pure has 4.96 out of 5 stars from 26 reviews (checked December 10, 2026): 25 are 5 stars and 1 is 4 stars. Reviewers say it is easy ("Just spray and rinse with water"), leaves no residue and has no chemical smell. One reviewer disliked the smell and said they wouldn\'t buy it again. These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
         effectiveness: 'A rinse-off cleaner for toys. Coconu doesn\'t describe it as a disinfectant, and no study of it is published.',
         ingredients: 'Water, aloe leaf juice, jojoba and castor seed oils, mild plant-based cleansers, potassium sorbate, sodium benzoate.',
+        ingredientScienceNote: 'Why Coconu made it this way, in Coconu\'s words from its product page ("Why Pure?"). These are the brand\'s descriptions, not checked by ayna.',
+        ingredientScience: [
+            {
+                name: 'Aloe vera (aloe leaf juice)',
+                text: 'Per Coconu: helps lift residue so toys rinse clean.',
+                citations: [{ url: 'https://coconu.com/products/coconu-pure-toy-cleaner', label: 'coconu.com: Pure Toy Cleaner, why Pure' }],
+            },
+            {
+                name: 'No alcohol',
+                text: 'Per Coconu: the alcohol-free formula is safe for toy materials.',
+                citations: [{ url: 'https://coconu.com/products/coconu-pure-toy-cleaner', label: 'coconu.com: Pure Toy Cleaner, why Pure' }],
+            },
+        ],
         scientificCitations: [],
         verificationLinks: {
             doctor: { links: [] },
@@ -11873,6 +11941,86 @@ export const BRAND_PRODUCTS = [
             community: {
                 links: [
                     { platform: 'website', url: 'https://coconu.com/products/coconu-pure-toy-cleaner', text: 'coconu.com: Pure Toy Cleaner reviews', summary: '4.96 out of 5 from 26 reviews as of December 10, 2026, on Coconu\'s own site.' },
+                ],
+            },
+        },
+        integrations: [],
+        badges: [],
+        isEmergingBrand: true,
+    },
+    {
+        // Added 2026-12-10 at Eliz's request. Photos: coconu.com, not the boxed
+        // packshot (Eliz asked not to use it). Wired review read 2026-12-10.
+        id: 'p-coconu-wave-body-massager',
+        name: 'Coconu Wave Body Massager',
+        brand: 'Coconu',
+        category: 'sex-tech',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['sexual-health'],
+        tags: ['comfort', 'privacy'],
+        format: 'Rechargeable silicone massager',
+        price: '$64.99 (per coconu.com)',
+        whereToBuy: ['coconu.com'],
+        url: 'https://coconu.com/products/wave-massager',
+        affiliateUrl: 'https://coconu.com/products/wave-massager?ref=ayna', // ayna affiliate link (Eliz, 2026-12-10)
+        brandReviewsUrl: 'https://coconu.com/products/wave-massager',
+        brandReviewsLabel: 'Customer reviews on coconu.com: Wave Body Massager',
+        brandReviewsSummary: '4.51 out of 5 from 47 reviews on coconu.com as of December 10, 2026.',
+        image: '/products/coconu/wave-body-massager.webp',
+        gallery: [
+            '/products/coconu/wave-body-massager-1.webp',
+            '/products/coconu/wave-body-massager-2.webp',
+            '/products/coconu/wave-body-massager-3.webp',
+        ],
+        summary: 'A palm-sized, rechargeable massager made of soft platinum-grade silicone, with 10 vibration settings on one button.\n\nWhat it does: Coconu sells it as a body massager for the neck, shoulders, back and legs, and says it works solo or with a partner. Most reviewers on Coconu\'s site use it as a vibrator, and Wired reviewed it as one.\n\nHow to use it: hold the button for 3 seconds to turn it on, press to move through the 10 settings, and hold again to turn it off. A full charge takes about 2 hours and lasts up to 55 minutes.\n\nGood to know: it is water-resistant, not waterproof, so rinse it but don\'t put it under water. It works with water-based and oil-based lube.',
+        safety: {
+            fdaStatus: 'Sold as a body massager. Coconu does not describe it as an FDA-cleared medical device, and no FDA 510(k) was found for it (openFDA, checked December 10, 2026).',
+            materials: 'Platinum-grade silicone, free of BPA, BPS, PVC and phthalates, per Coconu. USB rechargeable (any 5V DC cable with a 2.5 mm round plug works, per Coconu). In the box: the Wave, a USB charging cable, a microfiber storage pouch and a user manual.',
+            recalls: 'No recalls are mentioned on coconu.com.',
+            sideEffects: 'Coconu\'s page lists no side effects. One reviewer said it gets hot after running for a while.',
+            opinionAlerts: 'Water-resistant, not waterproof: do not submerge it. Some reviewers on Coconu\'s site say theirs stopped charging or working within months to a year.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'Sourced from Coconu\'s site and manual and Wired\'s 2024 review.',
+        doctorOpinion: 'Coconu describes the Wave as a handheld body massager for everyday relaxation and muscle relief, with a quiet motor and 10 modes. Its FAQ says it can be used solo or with a partner, and Coconu pairs it with its lubricants and toy cleaner. These are Coconu\'s descriptions; no study of this product is published.\n\nWired reviewed it as a vibrator in April 2024 and gave it 8 out of 10. The reviewer liked the soft, smooth silicone, how well it works with water- and oil-based lubes, and the deep, rumbly vibrations for its size. The downsides: one button for both intensity and patterns, and it isn\'t waterproof.\n\nCoconu says to wash it before first use and after every use with unscented soap and water, or with its Pure Toy Cleaner, then dry it fully.',
+        doctorOpinionShort: 'A soft silicone massager that most buyers use as a palm-sized vibrator. Wired rated it 8/10 for its silicone and deep vibrations; the downsides are one button for everything and no waterproofing.',
+        doctorOpinionCitations: [
+            { url: 'https://www.wired.com/review/coconu-wave-massager/', label: 'Wired: Review of the Coconu Wave Massager (2024), 8/10' },
+            { url: 'https://cdn.shopify.com/s/files/1/0042/7389/7542/files/COCONU_WAVE_USER_MANUAL_for_TikTok.pdf?v=1781629470', label: 'Coconu Wave user manual (PDF)' },
+        ],
+        whoItsFor: [
+            'Anyone who wants a small, quiet, easy-to-hold massager or vibrator',
+            'First-time buyers: several reviewers said it was their first vibrator',
+            'Solo or partner use, per Coconu',
+        ],
+        howToUse: {
+            intro: 'Per Coconu\'s directions:',
+            steps: [
+                'Wash it before first use with unscented soap and water, or spray it with Pure Toy Cleaner and rinse.',
+                'Hold the button on the bottom for 3 seconds to turn it on. Press it to move through the 10 settings. Hold it for 3 seconds to turn it off.',
+                'To charge, push the USB plug fully into the side port. The light flashes while charging and stays on when full (about 2 hours).',
+                'Clean it after every use, dry it fully, and keep it in its pouch.',
+            ],
+            sourceUrl: 'https://coconu.com/products/wave-massager',
+            sourceLabel: 'coconu.com: Wave Body Massager',
+        },
+        warnings: [
+            'Water-resistant only. Rinse it under the tap but never submerge it (Coconu).',
+            'Clean it after every use (Coconu).',
+            'Stop using it if it gets uncomfortably hot.',
+        ],
+        communityReview: 'On coconu.com, the Wave has 4.51 out of 5 stars from 47 reviews (checked December 10, 2026): 85% are 5 stars and 9% are 1 star. Fans mention the soft feel, the shape, how quiet it is and how strong it is for its size: "quiet and discreet... but it still packs a punch" (Anonymous). The low ratings are about devices that wouldn\'t charge or stopped working, and short battery life ("It dies on me before I finish 75% of the time"). Two reviewers said Coconu replaced a faulty one. These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
+        effectiveness: 'Wired rated it 8/10 as a vibrator. No study of this product is published.',
+        ingredients: 'Platinum-grade silicone body; free of BPA, BPS, PVC and phthalates, per Coconu.',
+        scientificCitations: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: {
+                links: [
+                    { platform: 'website', url: 'https://coconu.com/products/wave-massager', text: 'coconu.com: Wave Body Massager reviews', summary: '4.51 out of 5 from 47 reviews as of December 10, 2026, on Coconu\'s own site.' },
+                    { platform: 'website', url: 'https://www.wired.com/review/coconu-wave-massager/', text: 'Wired: Coconu Wave Massager review (2024)', summary: 'Rated 8/10: soft silicone, deep vibrations, works with lube; one button for everything and not waterproof.' },
                 ],
             },
         },

@@ -551,6 +551,11 @@
       "permanent": true
     },
     {
+      "source": "/product/p-coconu-wave-body-massager",
+      "destination": "/product/coconu-wave-body-massager",
+      "permanent": true
+    },
+    {
       "source": "/product/p-cool-jams-women-s-nightcool-v-neck-nightshirt",
       "destination": "/product/cool-jams-women-s-nightcool-v-neck-nightshirt",
       "permanent": true
