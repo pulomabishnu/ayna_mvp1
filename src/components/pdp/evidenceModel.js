@@ -371,7 +371,7 @@ export function attributeBadges(product, glance = null) {
   if (fsa?.value === 'Eligible') out.push({ id: 'fsa', label: 'FSA/HSA eligible' });
   const frag = pp?.composition?.fragrance;
   if (frag?.known && !frag.notApplicable && /without fragrance|fragrance[- ]free|no (added )?fragrance|unscented/i.test(String(frag.value))) {
-    out.push({ id: 'frag', label: 'Fragrance free', note: /brand/i.test(`${frag.source_type} ${frag.value}`) ? 'per brand' : '' });
+    out.push({ id: 'frag', label: /no added fragrance/i.test(String(frag.value)) ? 'No added fragrance' : 'Fragrance free', note: /brand/i.test(`${frag.source_type} ${frag.value}`) ? 'per brand' : '' });
   }
   if (product.requiresPrescription) out.push({ id: 'rx', label: 'Prescription' });
   if (product.type === 'digital') out.push({ id: 'app', label: 'App or online' });

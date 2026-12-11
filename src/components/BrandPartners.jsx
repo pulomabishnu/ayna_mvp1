@@ -227,7 +227,7 @@ const PARTNERS = [
     logo: '/products/coconu/water-based-lubricant.webp',
     url: 'https://coconu.com/ayna',
     blurb:
-      'Coconut-based lubricants made with organic ingredients, plus a fragrance-free intimate wash and toy cleaner.',
+      'Coconut-based lubricants made with organic ingredients, plus an intimate wash and toy cleaner with no added fragrance.',
   },
   {
     // Confirmed partner from 2026-11-04, PRE-LAUNCH: waitlist only. waitlistUrl

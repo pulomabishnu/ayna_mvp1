@@ -11817,7 +11817,7 @@ export const BRAND_PRODUCTS = [
         internal: false,
         healthFunctions: ['sexual-health'],
         tags: ['organic', 'hormone-free', 'fragrance-free'],
-        price: '$26.99 (3 oz tube, per coconu.com)',
+        price: '$26.99 (3 fl oz / 88 mL tube, per coconu.com)',
         whereToBuy: ['coconu.com'],
         url: 'https://coconu.com/products/coconu-oil-based',
         affiliateUrl: 'https://coconu.com/products/coconu-oil-based?ref=ayna', // ayna affiliate link (Eliz, 2026-12-10: coconu.com/ayna redirects with ref=ayna)
@@ -11830,26 +11830,25 @@ export const BRAND_PRODUCTS = [
             '/products/coconu/oil-based-lubricant-2.webp',
             '/products/coconu/oil-based-lubricant-3.webp',
         ],
-        summary: 'An oil-based lubricant made from organic plant oils and butters: sunflower and coconut oils, beeswax, shea and cocoa butters, and almond, kukui and sea buckthorn oils.\n\nWhat it does: adds glide and moisture during sex or touch, and doubles as a massage oil. Coconu says it lasts longer than water-based lube and is edible.\n\nHow to use it: start with a small amount, warm it between your hands and apply where you want more glide.\n\nGood to know: it is not safe with latex condoms. If you use condoms, Coconu\'s Water Based Lubricant is the one to pick.',
+        summary: 'An oil-based lubricant made from organic plant oils and butters: sunflower and coconut oils, beeswax, shea and cocoa butters, and almond, kukui and sea buckthorn oils. 3 fl oz / 88 mL tube.\n\nWhat it does: adds glide and moisture during sex or touch, and doubles as a massage oil. Coconu says it is long-lasting and edible.\n\nWhy people choose it, per Coconu: USDA Certified Organic (certified through CCOF), OB-GYN recommended, and named Wirecutter\'s best oil-based lube. No added fragrance, and made without glycerin, parabens, silicones, petroleum, alcohol, phthalates, synthetic fragrance or dyes.\n\nHow to use it: start with a small amount, warm it between your hands and apply where you want more glide.\n\nGood to know: Not compatible with condoms. For use with condoms, choose Coconu\'s Water Based Lubricant.',
         safety: {
             fdaStatus: 'No FDA 510(k) clearance found for Coconu\'s oil-based lubricant (openFDA, checked December 10, 2026), and Coconu does not describe it as FDA-cleared. Coconu\'s FDA-cleared product is its Water Based Lubricant (K210814). Coconu says the oil-based formula is USDA Certified Organic.',
-            materials: '3 oz tube. Ingredients, per coconu.com: sunflower seed oil*, coconut oil*, beeswax*, shea butter*, cocoa seed butter*, sweet almond oil*, kukui seed oil*, sea buckthorn oil*, tocopherol (vitamin E, non-GMO). *Organic. No spermicides (including nonoxynol-9) or warming agents, per Coconu.',
+            materials: '3 fl oz / 88 mL tube. Ingredients, per coconu.com: sunflower seed oil*, coconut oil*, beeswax*, shea butter*, cocoa seed butter*, sweet almond oil*, kukui seed oil*, sea buckthorn oil*, tocopherol (vitamin E, non-GMO). *Organic. No added fragrance. Made without glycerin, parabens, silicones, petroleum, alcohol, phthalates, synthetic fragrance or dyes, and without spermicides (including nonoxynol-9) or warming agents, per Coconu.',
             recalls: 'No recalls are mentioned on coconu.com; check current FDA recall notices.',
             sideEffects: 'Coconu\'s page lists no side effects. Stop using it if you notice irritation.',
-            opinionAlerts: 'Not safe with latex condoms: the NHS advises against oil-based lubricant with latex condoms. Contains almond oil and cocoa butter, so check if you have a nut allergy. In one small U.S. study (141 women), putting oils in the vagina was linked to more yeast (Candida) colonization.',
+            opinionAlerts: 'Not compatible with condoms. For use with condoms, choose Coconu\'s Water Based Lubricant. Contains almond oil and cocoa butter, so check if you have a nut allergy.',
         },
         clinicianOpinionSource: 'brand',
-        clinicianAttribution: 'Sourced from Coconu\'s own site (coconu.com), the NHS, and one independent study of vaginal practices in general (not of Coconu).',
-        doctorOpinion: 'Coconu describes this as a blend of organic oils and butters made for intimate use, with a smoother texture than plain kitchen coconut oil and a tube instead of a jar. Coconu says it lasts longer than water-based lube, is edible and is hypoallergenic. These are Coconu\'s descriptions; no study of this product is published on its site.\n\nOil-based lubricants break down latex. The NHS advises not using oil-based lubricant with latex condoms and using a water-based or silicone-based one instead. Coconu also says it is not compatible with latex condoms.\n\nWhat independent research says about oils in general: in a 2013 study that followed 141 women in Los Angeles, those who had put oils inside the vagina in the past month more often had Candida (yeast) present: 44% compared with 5%. This was an observational study of oils in general, not of Coconu, and it can\'t show that the oil caused it.',
-        doctorOpinionShort: 'An organic oil-and-butter lube that Coconu says lasts longer than water-based lube. Not safe with latex condoms (NHS). A small observational study linked oils used inside the vagina to more yeast; it didn\'t test Coconu.',
+        clinicianAttribution: 'Quotes from Dr. Mallorie Cracroft, MD, FACOG, OB/Gyn and Integrative Women\'s Health Specialist, who recommends Coconu to her patients. Shared with ayna by Coconu (December 2026), so this is a brand-provided clinician view. Condom guidance from the NHS.',
+        doctorOpinion: '"I recommend Coconu because they use clean, organic ingredients and make products whose quality I trust for my patients. Both the water-based and oil-based lubricants work well, and I especially appreciate having options to consider for patients who are sensitive to ingredients or scents."\n\n"Coconu is a brand I feel good recommending. Their products work well, their ingredient lists are simple, and their values align with the thoughtful care I want for my patients."\n\nDr. Mallorie Cracroft, MD, FACOG, OB/Gyn and Integrative Women\'s Health Specialist, who recommends Coconu to her patients. Quotes shared with ayna by Coconu.\n\nOn condoms: Coconu says this lube is not compatible with condoms and recommends its Water Based Lubricant for use with condoms. The NHS also advises against oil-based lubricant with latex condoms, because oil weakens latex.',
+        doctorOpinionShort: 'An OB/Gyn who recommends Coconu to her patients says both Coconu lubricants work well and have simple, organic ingredient lists. Long-lasting, per Coconu. Not compatible with condoms.',
         doctorOpinionCitations: [
             { url: 'https://www.nhs.uk/contraception/methods-of-contraception/condoms/', label: 'NHS: Condoms (do not use oil-based lubricant with latex condoms)' },
-            { url: 'https://pubmed.ncbi.nlm.nih.gov/23635677/', label: 'PubMed (NIH): Intravaginal practices and bacterial vaginosis and candidiasis, 141 women (Obstet Gynecol, 2013)' },
         ],
         whoItsFor: [
             'Skin-on-skin sex or massage when you want a long-lasting glide',
             'People who prefer an organic, plant-based ingredient list',
-            'Not for use with latex condoms',
+            'Not compatible with condoms',
         ],
         howToUse: {
             intro: 'Per Coconu\'s directions:',
@@ -11862,7 +11861,7 @@ export const BRAND_PRODUCTS = [
             sourceLabel: 'coconu.com: Oil Based Lubricant',
         },
         warnings: [
-            'Do not use with latex condoms. Oil weakens latex (NHS).',
+            'Not compatible with condoms. For use with condoms, choose Coconu\'s Water Based Lubricant (with latex or polyisoprene condoms; its FDA clearance says not with polyurethane ones).',
             'Contains sweet almond oil, kukui nut oil, and cocoa and shea butters. Check the ingredients if you have a nut allergy.',
             'Trying to conceive? Coconu says to ask your doctor which lubricant is right for you.',
             'Stop using it if irritation, burning or itching develops, and see a clinician if it continues.',
@@ -11903,7 +11902,7 @@ export const BRAND_PRODUCTS = [
             doctor: { links: [] },
             scientific: {
                 links: [
-                    { platform: 'pubmed', url: 'https://pubmed.ncbi.nlm.nih.gov/23635677/', text: 'Intravaginal practices and risk of bacterial vaginosis and candidiasis infection (Obstet Gynecol, 2013)', summary: 'Followed 141 sexually active women in Los Angeles. Those who put oils in the vagina in the past month more often had Candida (44% vs 5%, unadjusted). Observational, oils in general, not Coconu.' },
+                    { platform: 'pubmed', url: 'https://pubmed.ncbi.nlm.nih.gov/23635677/', text: 'General context, not about lubricant: intravaginal practices and bacterial vaginosis and candidiasis (Obstet Gynecol, 2013)', summary: 'Context: this study looked at intravaginal oil practices in general (putting oils inside the vagina), not lubricant used during sex, and not Coconu. Among 141 women in Los Angeles, those who had put oils in the vagina in the past month more often had Candida (yeast) present: 44% vs 5%, unadjusted. Observational, so it can\'t show the oil caused it.' },
                 ],
             },
             community: {
@@ -12046,7 +12045,7 @@ export const BRAND_PRODUCTS = [
             { url: 'https://medlineplus.gov/ency/patientinstructions/000566.htm', label: 'MedlinePlus: Vaginitis self-care' },
         ],
         whoItsFor: [
-            'People who prefer a gentle, fragrance-free wash to body soap for the vulva or penis',
+            'People who prefer a gentle wash with no added fragrance to body soap for the vulva or penis',
             'Not needed if warm water works for you',
             'Skip during irritation or infection; rinse with water instead',
         ],
@@ -12066,7 +12065,7 @@ export const BRAND_PRODUCTS = [
             'Stop using it if it causes dryness or irritation.',
         ],
         communityReview: 'On coconu.com, Refresh has 4.9 out of 5 stars from 26 reviews (checked December 10, 2026): 25 are 5 stars and 1 is 3 stars. Reviewers mention that it is gentle, doesn\'t irritate sensitive skin and feels clean. One reviewer said they use it after "cancer treatments and perimenopause symptoms" (Mary A.F.). One 3-star review said "for the price I\'ve had better." These reviews are on Coconu\'s own site, which chooses how reviews are shown.',
-        effectiveness: 'A gentle, fragrance-free cleanser for external skin. No study of this product is published.',
+        effectiveness: 'A gentle cleanser with no added fragrance for external skin. No study of this product is published.',
         ingredients: 'Water, aloe leaf juice, mild cleansers (sodium lauroyl methyl isethionate, cocamidopropyl betaine, sodium methyl oleoyl taurate, coco-glucoside, lauryl glucoside), sodium benzoate, potassium sorbate.',
         ingredientScienceNote: 'Why Coconu uses these ingredients, in Coconu\'s words from its product page ("Key ingredients"). These are the brand\'s descriptions, not checked by ayna.',
         ingredientScience: [
@@ -12127,10 +12126,10 @@ export const BRAND_PRODUCTS = [
             '/products/coconu/pure-toy-cleaner-2.webp',
             '/products/coconu/pure-toy-cleaner-3.webp',
         ],
-        summary: 'An alcohol-free, fragrance-free spray for cleaning sex toys and personal massagers.\n\nWhat it does: helps lift residue so toys rinse clean. Coconu says it is safe for toy materials.\n\nHow to use it: spray the toy, rinse it with water, then wipe it dry with a clean cloth. Coconu recommends cleaning toys after every use.\n\nGood to know: it is a cleaner, not a disinfectant. Coconu doesn\'t say it kills germs. It is meant for toys, not your body, though Coconu says it is safe on your hands.',
+        summary: 'An alcohol-free spray with no added fragrance for cleaning sex toys and personal massagers.\n\nWhat it does: helps lift residue so toys rinse clean. Coconu says it is safe for toy materials.\n\nHow to use it: spray the toy, rinse it with water, then wipe it dry with a clean cloth. Coconu recommends cleaning toys after every use.\n\nGood to know: it is a cleaner, not a disinfectant. Coconu doesn\'t say it kills germs. It is meant for toys, not your body, though Coconu says it is safe on your hands.',
         safety: {
             fdaStatus: 'Sold as a toy cleaner. Coconu does not describe it as FDA-cleared or as a disinfectant.',
-            materials: '1 oz fine-mist spray. Ingredients, per coconu.com: water, aloe leaf juice, jojoba seed oil, castor seed oil, potassium cocoyl glutamate, potassium sorbate, sodium benzoate, polyglyceryl-3 cocoate, polyglyceryl-4 caprate, polyglyceryl-6 caprylate, polyglyceryl-6 ricinoleate. Alcohol-free and fragrance-free; vegan and cruelty-free, per Coconu.',
+            materials: '1 oz fine-mist spray. Ingredients, per coconu.com: water, aloe leaf juice, jojoba seed oil, castor seed oil, potassium cocoyl glutamate, potassium sorbate, sodium benzoate, polyglyceryl-3 cocoate, polyglyceryl-4 caprate, polyglyceryl-6 caprylate, polyglyceryl-6 ricinoleate. Alcohol-free with no added fragrance; vegan and cruelty-free, per Coconu.',
             recalls: 'No recalls are mentioned on coconu.com.',
             sideEffects: 'Not meant for use on the body.',
             opinionAlerts: 'A cleaner, not a disinfectant: Coconu doesn\'t claim it kills bacteria or viruses.',

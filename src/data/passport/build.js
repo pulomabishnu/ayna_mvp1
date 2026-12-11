@@ -155,6 +155,8 @@ function readSizeCount(product) {
 function readFragrance(product, ingredients) {
   const text = [product?.safety?.allergens, product?.safety?.materials, product?.ingredients, product?.summary].join(' ').toLowerCase();
   if (/scented versions?|fragrance[- ]free (?:version|option)s? available|unscented (?:version|option)s? available/.test(text)) return fact('varies by variant', { note: 'catalog text says some versions are scented' });
+  // Brands that say "no added fragrance" (Coconu, Dec 11) asked that ayna not round it up to "fragrance-free".
+  if (/no added fragrance/.test(text) && !/fragrance[- ]free|unscented/.test(text)) return fact('no added fragrance', { note: 'catalog text says no added fragrance' });
   if (/fragrance[- ]free|unscented|no (?:added )?fragrance|without fragrance|free (?:from|of)[^.]{0,40}fragrance/.test(text)) return fact('fragrance-free', { note: 'catalog text says fragrance-free' });
   if (ingredients.some((i) => i.id === 'fragrance')) return fact('contains fragrance', { note: 'fragrance or essential oils in the ingredient list' });
   return unknownFact('fragrance status not on file');
