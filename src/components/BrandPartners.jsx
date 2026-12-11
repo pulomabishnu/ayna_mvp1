@@ -138,14 +138,7 @@ const PARTNERS = [
     blurb:
       'DailyBasis: a daily multi powder with two cycle-aligned formulas, Replenish and Balance.',
   },
-  {
-    // Partner from 2026-12-04 (team order, see src/utils/partnerBrands.js).
-    brand: 'Soonr',
-    logo: '/products/soonr/soonr-app.png',
-    url: 'https://apps.apple.com/us/app/soonr-fertility-for-couples/id6756647515',
-    blurb:
-      'A preconception app built for both partners: each person logs their own health habits and sees the other\'s progress.',
-  },
+  // Soonr: card removed Dec 11 (Eliz) until Soonr approves the new product cards.
   {
     // Confirmed partner since 2026-09-23 (see src/utils/partnerBrands.js).
     // No single shared affiliate link, each LOLA product below has its own.

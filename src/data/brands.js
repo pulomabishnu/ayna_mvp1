@@ -6893,6 +6893,7 @@ export const BRAND_PRODUCTS = [
     // supplied by ayna, stored under public/products/soonr/.
     {
         id: 'd-soonr',
+        hidden: true, // Dec 11 (Eliz): old Soonr version off the site; the new one waits for Soonr's approval
         name: 'Soonr: Fertility App for Couples',
         brand: 'Soonr',
         category: 'tracker',
@@ -6978,6 +6979,7 @@ export const BRAND_PRODUCTS = [
     },
     {
         id: 'p-surearly-smart-ovulation-test',
+        hidden: true, // Dec 11 (Eliz): old Soonr version off the site; the new one waits for Soonr's approval
         name: 'Surearly SMART Ovulation Test Reader (works with Soonr)',
         brand: 'Surearly',
         category: 'diagnostics',

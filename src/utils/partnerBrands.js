@@ -57,6 +57,8 @@
  * the site yet, so it's left out until its products are live; slot it back in
  * at that position then.
  *
+ * Dec 11 (Eliz): Soonr off the name strip and Partners page until Soonr approves the new cards.
+ *
  * Added 2026-12-11: Joylux (Eliz), affiliate partner through Impact; last, after the Dec 4 list.
  *
  * Removed 2026-12-09: Winx Health, no longer a partner (Eliz); its products stay in the catalog.
@@ -115,7 +117,7 @@ export const PARTNER_BRAND_PATTERNS = PARTNER_BRAND_ORDER;
 export const PARTNER_BRANDS_ALL = [
   ['Rèsa', true], ['BUNI', true], ['LiM Method', true], ['Lava', true], ['Momotaro Apotheca', true],
   ['Pinkmatter', false], ['Neycher', true], ['SootheHer', true], ['Alubri', true],
-  ['Connect Pelvic Floor Fitness', true], ['Elitone', true], ['GoodCycle', true], ['Soonr', true],
+  ['Connect Pelvic Floor Fitness', true], ['Elitone', true], ['GoodCycle', true], ['Soonr', false],
   ['LOLA', true], ['Liv Labs', false], ['Proov', true], ['gina', true], ['AltroCare', false],
   ['LiviWell', true], ['Anteros Bio', true], ['Tampon Tribe', true], ['The Fertility Class', true],
   ['My Pelvic Bra', true], ['ViO2', true], ['Cool Comforts', false], ['Coconu', false], ['Naya', true],

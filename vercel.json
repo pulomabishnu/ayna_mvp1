@@ -296,11 +296,6 @@
       "permanent": true
     },
     {
-      "source": "/product/d-soonr",
-      "destination": "/product/soonr-fertility-app-for-couples",
-      "permanent": true
-    },
-    {
       "source": "/product/d-stella-stella-menopause-relief",
       "destination": "/product/stella-menopause-relief",
       "permanent": true
@@ -1628,11 +1623,6 @@
     {
       "source": "/product/p-stripes-vag-of-honor-vaginal-moisturizer",
       "destination": "/product/stripes-vag-of-honor-vaginal-moisturizer",
-      "permanent": true
-    },
-    {
-      "source": "/product/p-surearly-smart-ovulation-test",
-      "destination": "/product/surearly-smart-ovulation-test-reader-works-with-soonr",
       "permanent": true
     },
     {
