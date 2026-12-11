@@ -137,3 +137,31 @@ describe('Apple notifications → PostHog (Nov 27)', async () => {
     expect(appleAnalyticsEvent({ notificationType: 'TEST' }, base)).toBeNull();
   });
 });
+
+describe('Apple notifications on her PostHog person (Dec 11)', async () => {
+  const { appleAnalyticsEvent } = await import('./_proApple.js');
+  const base = { originalTransactionId: '2000001', productId: 'co.aynahealth.app.pro.yearly', environment: 'Production', currency: 'USD' };
+  const AID = 'ayna_0964659e-1ee9-4a74-bdc2-34a3115a5531';
+  it('uses her analytics id when she has one, never the Supabase id', () => {
+    const c = appleAnalyticsEvent({ notificationType: 'DID_CHANGE_RENEWAL_STATUS', subtype: 'AUTO_RENEW_DISABLED' }, base, null, AID);
+    expect(c.properties.distinct_id).toBe(AID);
+    expect(c.properties.linked_to_account).toBe(true);
+    expect(c.properties.$process_person_profile).toBe(true);
+    expect(c.properties.apple_subscription).toMatch(/^pro_apple_[0-9a-f]{24}$/);
+  });
+  it('stays anonymous without one, or with anything that is not an analytics id', () => {
+    for (const id of [null, USER, 'junk']) {
+      const c = appleAnalyticsEvent({ notificationType: 'SUBSCRIBED' }, base, null, id);
+      expect(c.properties.distinct_id).toMatch(/^pro_apple_[0-9a-f]{24}$/);
+      expect(c.properties.linked_to_account).toBe(false);
+      expect(c.properties.$process_person_profile).toBe(false);
+    }
+  });
+  it('handleAppleNotification looks up account_analytics for the subscriber', async () => {
+    const admin = fakeAdmin({ [USER]: { analytics_id: AID } });
+    const out = await handleAppleNotification(admin, j({ notificationType: 'DID_CHANGE_RENEWAL_STATUS', subtype: 'AUTO_RENEW_DISABLED', data: { signedTransactionInfo: j(tx()), signedRenewalInfo: j({ autoRenewStatus: 0 }) } }), verify);
+    expect(out.analytics.event).toBe('pro_apple_canceled');
+    expect(out.analytics.properties.distinct_id).toBe(AID);
+    expect(JSON.stringify(out.analytics)).not.toContain(USER);
+  });
+});
