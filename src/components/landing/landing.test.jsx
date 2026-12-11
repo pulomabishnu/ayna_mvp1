@@ -98,80 +98,45 @@ describe('the raining cut-outs (a faded layer behind the hero)', () => {
 });
 
 describe('the website landing: the v2 home, optimized for desktop', () => {
-  it('keeps the animated phone walkthrough under the hero for guests and signed-in members', () => {
-    const guest = renderToStaticMarkup(<WebLanding onStartQuiz={() => {}} />);
-    const member = renderToStaticMarkup(<WebLanding signedIn hasProfile onGoHome={() => {}} onStartQuiz={() => {}} />);
-    for (const html of [guest, member]) {
-      expect(html).toContain('id="ay-demo"');
-      // Server rendering uses reduced motion: the phone should still be present, just not animated.
-      expect(html).toContain('class="hd-phone"');
-      expect(html).toContain('How ayna works');
-      expect(html).toContain('Take the quiz');
-      expect(html).toContain('Get matched');
-      expect(html).toContain('Shop what fits');
-      expect(html.indexOf('id="ay-demo"')).toBeGreaterThan(html.indexOf('class="lk-bar"'));
-      expect(html.indexOf('id="ay-demo"')).toBeLessThan(html.indexOf('class="lb"'));
-    }
-    expect(member).toContain('Go to your Home');
-  });
-
-  it('hero: a centred title, search, Slide to start (welcome tip anchor) and the rain beside it', () => {
-    const html = renderToStaticMarkup(<WebLanding onStartQuiz={() => {}} onViewHowItWorks={() => {}} />);
-    expect(text(html)).toContain('Take the free 1-minute quiz');
-    expect(html).toContain('data-tour="landing-start"');
-    expect(html).toContain('class="lsx-search wl-search"');
+  it('Dec 10 (Website Update #1): the hero leads with the app, the web is the second way in', () => {
+    const html = renderToStaticMarkup(<WebLanding onStartQuiz={() => {}} />);
+    // computer (the prerendered page): Get the free iPhone app, then Or use ayna on the web
+    expect(text(html)).toContain('Get the free iPhone app');
+    expect(text(html)).toContain('Or use ayna on the web');
+    expect(html).toContain('href="https://apps.apple.com/us/app/ayna-health/id6811648781?ct=website"');
+    expect(html.match(/data-tour="landing-start"/g)).toHaveLength(1);
     expect(html).toMatch(/class="lk-rainbox lk-rainbox--ink wl-rain" aria-hidden="true"/);
-    // How we match is in the walkthrough, not under the hero search.
-    expect(html).not.toContain('wl-how');
-    expect(html).toContain('class="hd-more"');
-    // The website keeps the brown and pink bar, with its pause button; no box behind "your body.".
+    // the real app screen under the hero, the brand bar after it
+    expect(html).toContain('/landing/app/health-together.webp');
     expect(html).toContain('class="lk-bar"');
-    expect(html).toContain('aria-label="Pause motion"');
     expect(html).not.toContain('<mark');
+    // signed in with a profile: the web Home first, the app second
     const home = renderToStaticMarkup(<WebLanding signedIn hasProfile onGoHome={() => {}} onStartQuiz={() => {}} />);
     expect(text(home)).toContain('Go to your Home');
+    expect(text(home)).toContain('Get the iPhone app');
   });
 
-  it('keeps the website sections, the Pro teaser with Learn more to /pro, the founders and the medical note last', () => {
+  it('the page, in order: features with real screens, more, picks, quotes, proof, money, us, brands, FAQ, the app once more, the note', () => {
     vi.useFakeTimers();
     mount(<WebLanding onStartQuiz={() => {}} />);
     act(() => { vi.advanceTimersByTime(1500); });
     act(() => { vi.runOnlyPendingTimers(); });
     vi.useRealTimers();
     const page = host.textContent;
+    const order = ['Everything in one place', 'And a lot more', 'What beta testers say', 'What’s behind every match', 'Free to use. Brands can’t pay for a better match.', 'Built by three women who wanted better answers.', 'Reach women your products fit', 'Questions, answered', 'ayna, in your pocket.'];
+    let at = -1;
+    for (const t of order) { const i = page.indexOf(t); expect(i, t).toBeGreaterThan(at); at = i; }
     expect(page).toContain('Brands we work with');
-    // Nov 4 (founder: "it's just boxes"): the feature bento is gone; the walkthrough says it.
-    expect(page).not.toContain('What you can do on ayna');
-    expect(page).toContain('What’s behind every match');
-    expect(page).toContain('Quick reads, with sources');
-    expect(page).toContain('More of ayna, when you want it.');
-    expect(host.querySelector('a[href="/pro"]').textContent).toContain('See what Pro includes');
-    expect(page).toContain('Built by three women who wanted better answers.');
+    expect(page).toContain('Do I need the app?');
+    expect(page).toContain('Is there an Android app?');
+    expect(host.querySelector('a[href="/brand-studio/apply"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/how-we-make-money"]')).not.toBeNull();
     const last = host.querySelector('#ay-landing').lastElementChild;
     expect(last.textContent).toContain('Emergency: call 911 or local help.');
     expect(host.innerHTML).not.toContain('—');
-  });
-
-  it('below the hero (founder, Oct 29): one butter page of soft tiles, one espresso close with Pro and a last Slide to start', () => {
-    vi.useFakeTimers();
-    mount(<WebLanding onStartQuiz={() => {}} />);
-    act(() => { vi.advanceTimersByTime(1500); });
-    act(() => { vi.runOnlyPendingTimers(); });
-    vi.useRealTimers();
-    const page = host.querySelector('#ay-landing');
-    // Nov 4: no feature bento any more (founder: "it's just boxes").
-    expect(page.querySelectorAll('.lb-bento').length).toBe(0);
-    expect(page.querySelector('.lb [role="group"]:not(.ls-dots)')).toBeNull();
-    // pink is an accent only below the hero: no full pink band, and no checker strip before the close
-    expect(page.querySelectorAll('.ayb-band.is-pink').length).toBe(0);
-    expect(page.querySelector('.wl-turn')).toBeNull();
-    // the last ask repeats Slide to start, without a second welcome-tip anchor, then the note ends the page
-    const end = page.querySelector('.lb-close .wlx-end');
-    expect(end.querySelector('.ay-sts__track').textContent).toBe('Take the free 1-minute quiz');
-    expect(page.querySelectorAll('[data-tour="landing-start"]').length).toBe(1);
-    expect(page.querySelector('.lb-close').nextElementSibling).toBe(page.lastElementChild);
-    // the founders photo stays
-    expect(page.querySelector('.lb img[src*="founders"], .lb source[srcset*="founders"]')).not.toBeNull();
+    // one welcome-tip anchor; the founders photo stays
+    expect(host.querySelectorAll('[data-tour="landing-start"]').length).toBe(1);
+    expect(host.querySelector('img[src*="founders"], source[srcset*="founders"]')).not.toBeNull();
   });
 });
 

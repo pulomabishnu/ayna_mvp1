@@ -181,6 +181,7 @@ import { proDoor, retakeDoor, proNow } from './pro/proDoor.js';
 import { openProPaywall } from './pro/paywall.js';
 import { Capacitor } from '@capacitor/core';
 import AppOnlySheet from './components/AppOnlySheet.jsx';
+import { APP_LINK as NAV_APP_LINK } from './components/landing/appFirstUtils.js';
 import ProfileSetupGate from './components/ProfileSetupGate.jsx';
 import { outcomesToProductHistory, readTries } from './health/outcomes.js';
 import { readHomeLook } from './mobile/components/homeLook.js';
@@ -201,7 +202,7 @@ import GlobalToast from './components/v3/GlobalToast';
 import { MAIN_TABS, TabIcon, AskMark, ProfileMark, CartMark } from './components/nav/tabs.jsx';
 import UpdatesBell from './components/updates/UpdatesBell.jsx';
 import { WEB_TOP_TABS, YOU_SECTIONS, YOU_SECTION_ALIASES } from './components/nav/mainTabs.js';
-import { trackLandingCta, landingCtaCopy, CTA_COPY } from './utils/funnelEvents.js';
+import { trackLandingCta } from './utils/funnelEvents.js';
 import YouTabs from './components/you/YouTabs.jsx';
 import { loadProductReviewStats, mergeReviewBuckets, REVIEWS_CHANGED_EVENT } from './utils/community/reviewRatings.js';
 import SaveAuthSheet from './components/save/SaveAuthSheet.jsx';
@@ -2720,6 +2721,8 @@ function App() {
             ))}
             {/* Founder, Nov 3: a Pricing link in the menu. /pro is the Free vs Pro page. */}
             <a href="/pro" className="ay-nav__link ay-nav__pricing-link" onClick={() => landingTopbar('cta_pricing_topbar')}><span>Pricing</span></a>
+            {/* Dec 10 (founder: "there should be somewhere that says for brands"). Signed-out visitors only. */}
+            {!user && <a href="/brand-studio/apply" className="ay-nav__link ay-nav__pricing-link" onClick={() => landingTopbar('cta_for_brands_topbar')}><span>For brands</span></a>}
           </div>
 
           {currentView === 'quiz' && (
@@ -2797,8 +2800,9 @@ function App() {
                 </button>
                 {/* Nov 3 (CTA research): on the desktop landing, the main button is also in the menu bar,
                     so it's there whenever the bar comes back on scroll up. Phones keep Log in only. */}
+                {/* Dec 10 (Website Update #1, like Alinea's "Download" in the bar): the app leads; the web quiz is in the hero. */}
                 {['welcome', 'hero'].includes(currentView) && (
-                  <button type="button" className="ay-nav__start" onClick={() => { landingTopbar('cta_signup_topbar'); const c = landingCtaCopy(); trackLandingCta('start_quiz_nav', 'web', c); handleStartQuiz(); }}>{CTA_COPY[landingCtaCopy()]}</button>
+                  <a className="ay-nav__start" href={NAV_APP_LINK} target="_blank" rel="noopener noreferrer" onClick={() => { landingTopbar('cta_app_topbar'); trackLandingCta('get_app', 'web', 'Get the app (top bar)'); }}>Get the app</a>
                 )}
                 </>
               )}
