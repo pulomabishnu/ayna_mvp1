@@ -144,3 +144,17 @@ html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mo
 .ip-selectall { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 4px; font: 700 15px/1.2 var(--ay-font-ui, inherit); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ip-selectall:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
 
+
+
+/* Dec 10 (iOS Update #1): Skip beside Continue on optional questions, in one fixed place. */
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app .aq-foot-row { display: flex; gap: 12px; align-items: stretch; width: 100%; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app .aq-foot-row .aq-cta { flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app .aq-skip-foot { flex: 0 0 auto; min-width: 104px; min-height: 56px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #3e2723; background: transparent; color: #3e2723; font: 700 calc(17px * var(--ayna-text-scale, 1))/1 var(--ayna-font-ui, inherit); cursor: pointer; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app .aq-skip-foot:focus-visible { outline: 3px solid #f7badd; outline-offset: 2px; }
+html body .ayna-mobile[data-theme='dark']:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app .aq-skip-foot { border-color: #ffedac; color: #ffedac; }
+
+/* Dec 10 (#32/#33): large text. One column so answers wrap instead of getting cut off, and the
+   press-and-hold tip moves into "Why we ask", so the answers get the room. */
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app.is-large .aq-answer :is(.aq-chips, .aq-rows) { grid-template-columns: minmax(0, 1fr) !important; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app.is-large .aq-terms--hint { display: none !important; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app.is-large .aq-chip, html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .aq.aq--app.is-large .aq-row { min-height: 0; }

@@ -243,7 +243,8 @@ export const CORE_SCREENS = [1, 2, 3, 6, 7];
 export function onboardingProgress(step, part, list = []) {
   if (part === 'more') {
     const now = Math.max(1, list.findIndex((s) => s.id === step.id) + 1);
-    return { label: `More about you, ${now} of ${list.length}`, now, total: list.length };
+    // Dec 10 (iOS Update #1): optional questions say so up front.
+    return { label: `${step.optional ? 'Optional' : 'More about you'}, ${now} of ${list.length}`, now, total: list.length };
   }
   // Every screen she sees counts (critique, Oct 27: four sub-screens all said
   // "Step 2 of 5"). The total can grow when an answer adds a follow-up.

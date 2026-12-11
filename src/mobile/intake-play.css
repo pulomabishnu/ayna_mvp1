@@ -727,3 +727,9 @@
 .ip-token-input .ip-quick + .ip-tokens, .ip-token-input .ip-quick ~ .ip-tokens { margin-top: 14px; }
 .ip-token-input .ip-tokens { margin-top: 12px; }
 .ip-token-input .ip-quick { margin-bottom: 4px; }
+
+/* Dec 10 (iOS Update #1): suggestion rows show the name (the untyped part bold) and Medicine or Supplement. */
+.ip-suggest button.ip-suggest__opt { display: flex; align-items: center; gap: 10px; }
+.ip-suggest .ip-suggest__name { flex: 1 1 auto; min-width: 0; }
+.ip-suggest .ip-suggest__name b { font-weight: 700; }
+.ip-suggest .ip-suggest__kind { flex: none; font: 500 13px/1 var(--ay-font-ui); opacity: .72; }
