@@ -32,6 +32,8 @@ export default function TrialStart({ source = 'paywall', onStarted, className = 
     try {
       let started = false;
       if (apple) {
+        // Dec 11: same event ApplePaywallSheet sends, so the moment she opens Apple's sheet shows in PostHog.
+        captureProEvent('pro_checkout_started', { plan: 'year', store: 'apple', source });
         const r = await startAppleFreeTrial('year');
         if (r !== 'success') { setBusy(false); return; } // cancelled, or waiting on Ask to Buy
         started = true;
