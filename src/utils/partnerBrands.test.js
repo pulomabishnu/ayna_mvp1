@@ -36,6 +36,11 @@ describe('partnerBrands', () => {
     expect(getPartnerBrandRank({ brand: 'Rèsa', name: 'Rèsa Rhythm Bracelet' })).toBe(0);
   });
 
+  it('no longer treats Winx Health as a partner (Dec 9), though its products stay', () => {
+    expect(getPartnerBrandRank({ brand: 'Winx Health', name: 'UTI Test + Treat' })).toBeNull();
+    expect(ALL_PRODUCTS.some((p) => p.brand === 'Winx Health')).toBe(true);
+  });
+
   it('returns null for a non-partner product', () => {
     expect(getPartnerBrandRank({ brand: 'Tampax', name: 'Tampax Pearl' })).toBeNull();
     expect(isPartnerBrandItem({ brand: 'Tampax', name: 'Tampax Pearl' })).toBe(false);

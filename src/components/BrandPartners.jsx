@@ -225,13 +225,6 @@ const PARTNERS = [
     blurb:
       'A reusable tampon applicator in the works, for the comfort of an applicator without the plastic waste.',
   },
-  {
-    brand: 'Winx Health',
-    logo: 'https://cdn.shopify.com/s/files/1/0077/8761/0171/files/UTITest_Treat_1.png?v=1771347569',
-    url: 'https://hellowinx.com/',
-    blurb:
-      'At-home UTI and vaginal health tests paired with telehealth. Formerly Stix.',
-  },
   // Partners in the team order (2026-12-04) with no live products yet (Pinkmatter,
   // Liv Labs, AltroCare, Anteros Bio, Cool Comforts, Coconu, Clair Health) get a
   // card here once their products are on ayna.
