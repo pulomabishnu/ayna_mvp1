@@ -89,11 +89,13 @@ export function HeroActions({ webCta, home = false, place = 'hero' }) {
 
 /** The phone under the hero, with small cards floating beside it (her inspo: Chatassist, Mercurius). */
 export function HeroPhone() {
+  // Dec 11 (founder: "why is the phone so tiny"): her inspo shows big phones, often three fanned out
+  // (inspo 1, 2, 5, 19, 37, 43): the home screen in front, the matches and why-it-fits behind it.
   return (
     <div className="af-stage" aria-hidden="true">
-      <span className="af-float af-float--l"><b>Why it fits</b><small>Your needs, the research, the safety notes</small></span>
-      <span className="af-phone"><img src="/landing/app/health-together.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
-      <span className="af-float af-float--r"><b>Safety checked</b><small>Against your medicines and stage</small></span>
+      <span className="af-phone is-back is-left"><img src="/landing/app/matches.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
+      <span className="af-phone is-front"><img src="/landing/app/health-together.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
+      <span className="af-phone is-back is-right"><img src="/landing/app/why-it-fits.webp" alt="" width="512" height="1120" loading="eager" decoding="async" /></span>
     </div>
   );
 }

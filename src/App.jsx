@@ -2712,6 +2712,15 @@ function App() {
           </a>
 
           {/* Home leads the desktop navigation; mobile keeps the familiar centre Home tab. */}
+          {/* Dec 11 (founder: "no header on the landing except for brands, log in, take a quiz or ayna web"):
+              signed out on the home page, the bar is the logo, For brands, Use ayna on the web, Log in and
+              Get the app (like Alinea and Spotify). Everywhere else, the usual tabs. */}
+          {!user && onLandingView ? (
+          <div className="ay-nav__links is-landing-min">
+            <a href="/brand-studio/apply" className="ay-nav__link" onClick={() => landingTopbar('cta_for_brands_topbar')}><span>For brands</span></a>
+            <button type="button" className="ay-nav__link ay-nav__webquiz" onClick={() => { landingTopbar('cta_web_topbar'); trackLandingCta('start_quiz_nav', 'web', 'Use ayna on the web'); handleStartQuiz(); }}><span>Use ayna on the web</span></button>
+          </div>
+          ) : (
           <div className="ay-nav__links">
             {WEB_TOP_TABS.map((t) => (
               <a key={t.key} href={t.key === 'today' ? (user ? '/home' : '/') : t.href} className={`ay-nav__link${t.key === 'today' ? ' is-home' : ''}`} aria-current={webTabOn(t.key) ? 'page' : undefined} {...linkProps(() => { landingTopbar(TOPBAR_TAB_STEPS[t.key]); mainTabGo[t.key](); })}>
@@ -2724,6 +2733,7 @@ function App() {
             {/* Dec 10 (founder: "there should be somewhere that says for brands"). Signed-out visitors only. */}
             {!user && <a href="/brand-studio/apply" className="ay-nav__link ay-nav__pricing-link" onClick={() => landingTopbar('cta_for_brands_topbar')}><span>For brands</span></a>}
           </div>
+          )}
 
           {currentView === 'quiz' && (
             <a href="/" className="ay-nav__exit" aria-label="Exit the quiz" {...linkProps(navigateHome)}>Exit</a>
@@ -2762,7 +2772,7 @@ function App() {
               />
             )}
             {/* Phones hide the menu links, so signed-out visitors on the landing get Pricing here. */}
-            {!user && ['welcome', 'hero'].includes(currentView) && <a href="/pro" className="ay-nav__pricing" onClick={() => landingTopbar('cta_pricing_topbar')}>Pricing</a>}
+            {!user && ['welcome', 'hero'].includes(currentView) && <a href="/brand-studio/apply" className="ay-nav__pricing" onClick={() => landingTopbar('cta_for_brands_topbar')}>For brands</a>}
             {/* Signed out on the landing: Log in stays in the header on phones too (QA, Oct 25). */}
             <div ref={accountMenuRef} className={`ay-nav__account${!user && ['welcome', 'hero'].includes(currentView) ? ' is-landing-guest' : ''}`}>
               {user ? (
@@ -3517,7 +3527,8 @@ function App() {
           />
         )}
 
-        {!FOCUSED_FLOW_VIEWS.includes(currentView) && currentView !== 'campus-resources' && (
+        {/* Dec 11: not on the signed-out home page (the page is the app's front door; its buttons lead). */}
+        {!FOCUSED_FLOW_VIEWS.includes(currentView) && currentView !== 'campus-resources' && !(!user && onLandingView) && (
           <nav className="ay-tabbar ay-tabbar--main" aria-label="Main navigation">
             {/* The app's tab bar, same order, names and icons (src/components/nav/tabs.jsx). */}
             {MAIN_TABS.map((t) => {

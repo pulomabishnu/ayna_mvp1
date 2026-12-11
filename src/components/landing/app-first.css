@@ -180,3 +180,28 @@ html body #ay-landing.wl .af-stage .af-phone { width: 290px; }
 html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { opacity: .6; }
 /* phones: no strip of products above the words (it read as stray tiles); the card starts with the pill */
 @media (max-width: 899px) { html body #ay-landing.wl .wl-hero__band.has-stage .wl-rain { display: none; } html body #ay-landing.wl .wl-hero__band.has-stage { padding-top: 36px; } }
+
+/* ---- Dec 11 (founder: "why is the phone so tiny"): big phones, three fanned out like her inspo ---- */
+html body #ay-landing.wl .af-stage { position: relative; display: block; max-width: 980px; height: clamp(460px, 44vw, 600px); margin-top: 40px; }
+html body #ay-landing.wl .af-stage .af-phone { position: absolute; top: 0; left: 50%; width: clamp(300px, 26vw, 360px); border-width: 10px; border-radius: 52px; animation: none; }
+html body #ay-landing.wl .af-stage .af-phone.is-front { z-index: 2; transform: translateX(-50%); }
+html body #ay-landing.wl .af-stage .af-phone.is-back { z-index: 1; top: 56px; width: clamp(250px, 21vw, 300px); opacity: .95; }
+html body #ay-landing.wl .af-stage .af-phone.is-left { transform: translateX(calc(-50% - 290px)) rotate(-7deg); }
+html body #ay-landing.wl .af-stage .af-phone.is-right { transform: translateX(calc(-50% + 290px)) rotate(7deg); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ay-motion-paused) body #ay-landing.wl .af-stage .af-phone.is-front { animation: af-up .9s .1s cubic-bezier(.2, .7, .2, 1) both; }
+  html:not(.ay-motion-paused) body #ay-landing.wl .af-stage .af-phone.is-left { animation: af-fan-l 1s .25s cubic-bezier(.2, .7, .2, 1) both; }
+  html:not(.ay-motion-paused) body #ay-landing.wl .af-stage .af-phone.is-right { animation: af-fan-r 1s .25s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes af-up { from { opacity: 0; transform: translateX(-50%) translateY(60px); } }
+@keyframes af-fan-l { from { opacity: 0; transform: translateX(-50%) translateY(60px) rotate(0deg); } }
+@keyframes af-fan-r { from { opacity: 0; transform: translateX(-50%) translateY(60px) rotate(0deg); } }
+@media (max-width: 899px) {
+  html body #ay-landing.wl .af-stage { height: 440px; }
+  html body #ay-landing.wl .af-stage .af-phone.is-front { width: 270px; }
+  html body #ay-landing.wl .af-stage .af-phone.is-back { width: 220px; top: 48px; }
+  html body #ay-landing.wl .af-stage .af-phone.is-left { transform: translateX(calc(-50% - 150px)) rotate(-8deg); }
+  html body #ay-landing.wl .af-stage .af-phone.is-right { transform: translateX(calc(-50% + 150px)) rotate(8deg); }
+}
+/* feature rows: bigger phones too */
+html body #ay-landing.wl .af-feat .af-phone.is-sm { width: clamp(260px, 24vw, 320px); border-width: 10px; border-radius: 48px; }

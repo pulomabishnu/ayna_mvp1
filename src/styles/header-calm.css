@@ -72,3 +72,9 @@ html body .app-container.app-container[data-theme='brand-dark'] .ay-ecosystem-en
 @media (max-width: 600px) { html body .app-container.app-container .ay-ecosystem-entry { margin: 32px 16px 64px; padding: 32px 20px; } }
 /* A clicked nav link kept a box around it (mouse focus). The box shows for keyboard focus only. */
 html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper :is(a, button):focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+
+/* Dec 11: the signed-out home page bar is short: logo on the left; For brands and Use ayna on the
+   web sit with Log in and Get the app on the right (Alinea, Spotify). */
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__links.is-landing-min { margin-left: auto; }
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__webquiz { all: unset; position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--ay-text) !important; font: 500 15px/1 var(--ay-sans-stack, sans-serif) !important; }
+html body .app-container.app-container.app-container .app-nav-wrap .ay-nav--paper .ay-nav__webquiz:focus-visible { outline: 3px solid #f7badd; outline-offset: 3px; }
