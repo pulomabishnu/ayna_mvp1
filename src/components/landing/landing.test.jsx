@@ -123,7 +123,7 @@ describe('the website landing: the v2 home, optimized for desktop', () => {
     act(() => { vi.runOnlyPendingTimers(); });
     vi.useRealTimers();
     const page = host.textContent;
-    const order = ['Everything in one place', 'And a lot more', 'What beta testers say', 'What’s behind every match', 'Free to use. Brands can’t pay for a better match.', 'Built by three women who wanted better answers.', 'Reach women your products fit', 'Questions, answered', 'ayna, in your pocket.'];
+    const order = ['Everything in one place', 'And a lot more', 'What beta testers say', 'What’s behind every match', 'Free to use. Brands can’t pay for a better match.', 'Built by three women who wanted better answers.', 'For brands', 'Questions, answered', 'ayna, in your pocket.'];
     let at = -1;
     for (const t of order) { const i = page.indexOf(t); expect(i, t).toBeGreaterThan(at); at = i; }
     expect(page).toContain('Brands we work with');

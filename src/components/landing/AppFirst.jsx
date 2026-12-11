@@ -106,7 +106,6 @@ export function AppFeatures() {
   return (
     <section className="af-sec af-cream af-feats" aria-labelledby="af-feats-h">
       <div className="af-wrap">
-        <p className="af-kick">In the app</p>
         <h2 id="af-feats-h" className="af-h2 af-center">Everything in one place</h2>
         {FEATURES.map((f, i) => (
           <div key={f.img} className={`af-feat af-rise${i % 2 ? ' is-flip' : ''}`}>
@@ -142,7 +141,6 @@ export function QuoteGrid() {
   return (
     <section className="af-sec af-cream af-quotes" aria-labelledby="af-quotes-h">
       <div className="af-wrap">
-        <p className="af-kick">From our weekly focus group</p>
         <h2 id="af-quotes-h" className="af-h2 af-center">What beta testers say</h2>
         <ul className="af-qgrid">
           {BETA_QUOTES.map((q) => (
@@ -179,8 +177,7 @@ export function ForBrands() {
     <section className="af-sec af-cream af-brands" aria-labelledby="af-brands-h">
       <div className="af-wrap af-brands__in af-rise">
         <div>
-          <p className="af-kick">For brands</p>
-          <h2 id="af-brands-h" className="af-h2">Reach women your products fit</h2>
+          <h2 id="af-brands-h" className="af-h2">For brands</h2>
           <p className="af-lede">See how shoppers find your products on ayna, what holds them back, and what to fix first. Free during early access.</p>
         </div>
         <a className="af-btn af-btn--ink" href="/brand-studio/apply" onClick={() => countJourneyStep('cta_for_brands')}>Apply for Brand Studio<Arrow /></a>

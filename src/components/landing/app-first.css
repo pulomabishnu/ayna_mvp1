@@ -1,14 +1,17 @@
 /* AppFirst.jsx (Website Update #1, Dec 10): the app-first home page.
-   ayna colours only (espresso #3e2723, butter #ffedac, pink #f7badd, cream #fff8e1), fixed in light
+   ayna colours only (espresso #3e2723, butter #ffedac, pink #f7badd), fixed in light
    and dark like the rest of the landing. Cards: 1.5px espresso outline + pink offset shadow (the app's
-   card). Mostly cream and butter; espresso only at the top, pink only for the "get the app" close.
+   card). One butter page; espresso for the hero and the "get the app" close (.af-pink, named for
+   its first version); pink only as the accent.
    13px minimum text, 44px tap targets, everything still under reduced motion. */
 
-#ay-landing.wl { --af-ink: #3e2723; --af-butter: #ffedac; --af-pink: #f7badd; --af-cream: #fff8e1; }
+/* Dec 11 (founder): ayna's palette is butter, espresso and pink only (no cream, white or gradients).
+   One butter page, one espresso close; pink is the accent (shadows, pills, the hero word). */
+#ay-landing.wl { --af-ink: #3e2723; --af-butter: #ffedac; --af-pink: #f7badd; }
 #ay-landing.wl .af-sec { padding: clamp(56px, 8vw, 96px) var(--ay-margin, 16px); color: var(--af-ink); }
-#ay-landing.wl .af-cream { background: var(--af-cream); }
+#ay-landing.wl .af-cream { background: var(--af-butter); }
 #ay-landing.wl .af-butter { background: var(--af-butter); }
-#ay-landing.wl .af-pink { background: var(--af-pink); }
+#ay-landing.wl .af-pink { background: var(--af-ink); color: var(--af-butter); }
 #ay-landing.wl .af-wrap { max-width: 1080px; margin: 0 auto; }
 #ay-landing.wl .af-center { text-align: center; margin-left: auto; margin-right: auto; }
 #ay-landing.wl .af-kick { margin: 0 0 10px; font: 800 13px/1.2 var(--ay-sans-stack, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--af-ink); text-align: center; }
@@ -19,9 +22,9 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-lede { margin: 0 0 24px; max-width: 46ch; font: 500 18px/1.5 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-small { margin-top: 28px; font: 700 15px/1.4 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-small a { color: var(--af-ink); }
-#ay-landing.wl .af-card { background: #fff; border: 1.5px solid var(--af-ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--af-pink); }
+#ay-landing.wl .af-card { background: var(--af-butter); border: 1.5px solid var(--af-ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--af-pink); }
 #ay-landing.wl .af-card.is-butter { background: var(--af-butter); }
-#ay-landing.wl .af-card.is-pink { background: #fde4f1; }
+
 
 /* ---- buttons ---- */
 #ay-landing.wl .af-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
@@ -40,7 +43,7 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-faces i { display: grid; place-items: center; width: 32px; height: 32px; margin-left: -10px; border-radius: 50%; border: 2px solid var(--af-ink); background: var(--af-pink); color: var(--af-ink); font: 800 13px/1 var(--ay-sans-stack, sans-serif); font-style: normal; }
 #ay-landing.wl .af-faces i:first-child { margin-left: 0; }
 #ay-landing.wl .af-faces i:nth-child(2) { background: var(--af-butter); }
-#ay-landing.wl .af-faces i:nth-child(3) { background: #fde4f1; }
+#ay-landing.wl .af-faces i:nth-child(3) { background: var(--af-pink); }
 
 /* hero: the buttons sit on espresso */
 #ay-landing.wl .wl-hero .af-actions { color: var(--af-butter); }
@@ -53,7 +56,7 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-phone { display: block; width: 260px; aspect-ratio: 512 / 1120; overflow: hidden; border: 8px solid var(--af-ink); border-radius: 40px; background: var(--af-ink); box-shadow: 0 24px 48px rgba(62, 39, 35, .22); }
 #ay-landing.wl .af-phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 #ay-landing.wl .af-phone.is-sm { width: 230px; }
-#ay-landing.wl .af-float { position: absolute; top: 22%; display: flex; flex-direction: column; gap: 4px; max-width: 200px; padding: 14px 16px; background: #fff; border: 1.5px solid var(--af-ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--af-pink); color: var(--af-ink); text-align: left; }
+#ay-landing.wl .af-float { position: absolute; top: 22%; display: flex; flex-direction: column; gap: 4px; max-width: 200px; padding: 14px 16px; background: var(--af-butter); border: 1.5px solid var(--af-ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--af-pink); color: var(--af-ink); text-align: left; }
 #ay-landing.wl .af-float b { font: 800 16px/1.2 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-float small { font: 500 13px/1.35 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-float--l { right: calc(50% + 150px); transform: rotate(-4deg); }
@@ -71,9 +74,9 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-feat__words p { margin: 0; max-width: 40ch; font: 500 18px/1.5 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-feat__words .af-tag { display: inline-block; margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--af-pink); font: 800 13px/1.2 var(--ay-sans-stack, sans-serif); }
 #ay-landing.wl .af-feat__art { position: relative; display: flex; justify-content: center; }
-#ay-landing.wl .af-polaroid { position: absolute; bottom: 24px; left: calc(50% + 70px); display: flex; flex-direction: column; gap: 8px; width: 150px; padding: 10px 10px 12px; background: #fff; border: 1.5px solid var(--af-ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--af-pink); transform: rotate(5deg); }
+#ay-landing.wl .af-polaroid { position: absolute; bottom: 24px; left: calc(50% + 70px); display: flex; flex-direction: column; gap: 8px; width: 150px; padding: 10px 10px 12px; background: var(--af-butter); border: 1.5px solid var(--af-ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--af-pink); transform: rotate(5deg); }
 #ay-landing.wl .af-feat.is-flip .af-polaroid { left: auto; right: calc(50% + 70px); transform: rotate(-5deg); }
-#ay-landing.wl .af-polaroid img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--af-cream); }
+#ay-landing.wl .af-polaroid img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: transparent; mix-blend-mode: multiply; }
 #ay-landing.wl .af-polaroid b { font: 800 14px/1.2 var(--ay-sans-stack, sans-serif); }
 @media (max-width: 799px) {
   #ay-landing.wl .af-feat { grid-template-columns: 1fr; text-align: center; }
@@ -87,7 +90,7 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 /* ---- and a lot more ---- */
 #ay-landing.wl .af-more { padding-bottom: clamp(48px, 7vw, 80px); }
 #ay-landing.wl .af-marquee { margin-top: 20px; }
-#ay-landing.wl .af-marquee li { padding: 12px 22px; border: 1.5px solid var(--af-ink); border-radius: 999px; background: #fff; box-shadow: 3px 3px 0 var(--af-pink); font: 800 16px/1.2 var(--ay-sans-stack, sans-serif); color: var(--af-ink); white-space: nowrap; }
+#ay-landing.wl .af-marquee li { padding: 12px 22px; border: 1.5px solid var(--af-ink); border-radius: 999px; background: var(--af-butter); box-shadow: 3px 3px 0 var(--af-pink); font: 800 16px/1.2 var(--ay-sans-stack, sans-serif); color: var(--af-ink); white-space: nowrap; }
 #ay-landing.wl .af-marquee:hover .ayb-marquee__track { animation-play-state: paused; }
 
 /* ---- quotes grid ---- */
@@ -106,14 +109,16 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-money a { color: var(--af-ink); font-weight: 800; }
 
 /* ---- for brands ---- */
-#ay-landing.wl .af-brands__in { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(28px, 4vw, 44px); background: #fff; border: 1.5px solid var(--af-ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--af-pink); }
+#ay-landing.wl .af-brands__in { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(28px, 4vw, 44px); background: var(--af-butter); border: 1.5px solid var(--af-ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--af-pink); }
 #ay-landing.wl .af-brands .af-kick, #ay-landing.wl .af-brands .af-h2 { text-align: left; margin-left: 0; }
 #ay-landing.wl .af-brands .af-lede { margin-bottom: 0; }
 @media (max-width: 799px) { #ay-landing.wl .af-brands__in { flex-direction: column; align-items: flex-start; } }
 
 /* ---- the pink close ---- */
 #ay-landing.wl .af-close__in { display: flex; flex-direction: column; align-items: center; }
-#ay-landing.wl .af-close .af-btn--app, #ay-landing.wl .af-close .af-btn--web { background: var(--af-ink); color: var(--af-butter); box-shadow: 0 5px 0 #fff; }
+#ay-landing.wl .af-close .af-btn--app, #ay-landing.wl .af-close .af-btn--web { background: var(--af-butter); color: var(--af-ink); box-shadow: 0 5px 0 var(--af-pink); }
+html body .app-container #ay-landing.wl .af-close .af-h2 { color: var(--af-butter) !important; }
+#ay-landing.wl .af-close .af-lede, #ay-landing.wl .af-close .af-weblink { color: var(--af-butter); }
 
 @media (prefers-reduced-motion: reduce) { #ay-landing.wl .af-btn:hover { transform: none; } }
 
@@ -141,3 +146,12 @@ html body .app-container #ay-landing.wl .af-h3 { margin: 0 0 10px; font: 800 cla
 #ay-landing.wl .af-marquee li::before, #ay-landing.wl .af-marquee li::after { display: none !important; content: none !important; }
 #ay-landing.wl .af-marquee .ayb-marquee__row { gap: 14px; padding-right: 14px; }
 #ay-landing.wl .af-marquee { background: transparent !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); padding: 6px 0 10px; }
+
+/* ---- Dec 11 brand pass: one butter page below the espresso hero ---- */
+/* the problem and picks bands were pink; on the home page they sit on the same butter */
+html body #ay-landing.wl .lb > .lb-sec.t-pink { background: var(--af-butter) !important; }
+html body #ay-landing.wl .lb > .lb-sec.t-pink .ls-btn { box-shadow: 4px 4px 0 var(--af-pink); }
+/* the phone on espresso gets a thin butter line so its edge reads */
+#ay-landing.wl .af-stage .af-phone { box-shadow: 0 0 0 2px var(--af-butter), 0 24px 48px rgba(0, 0, 0, .25); }
+/* centred section titles (a site-wide h2 rule pins them left) */
+html body .app-container #ay-landing.wl .af-h2.af-center { display: block; text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
