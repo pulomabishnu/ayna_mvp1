@@ -17,7 +17,8 @@
  *       source: app_store (Apple Production) | testflight (Apple Sandbox: TestFlight, App Review, Xcode)
  *               | website (Stripe, or an early-access purchase) | given_free (a team-given pass)
  *       plan: month | year | none;  status: paying | canceling (paid, renewal off) | free_trial | free_pass
- *     Each member is counted once (a paid plan wins over a trial).
+ *     Each member is counted once (a paid plan wins over a trial). A free trial (website card trial, the app's
+ *     $0 trial, or an App Store free-trial offer) counts until it ends or she cancels it, then drops out.
  *  4. Free trials started per day (pro_trials, one per account ever), by where: daily_trials_started
  *     { day, source, count }.
  *
@@ -106,6 +107,18 @@ const ACTIVE_STRIPE = ['trialing', 'active', 'past_due'];
 const appleSource = (env) => (env === 'Production' ? 'app_store' : 'testflight');
 
 /**
+ * An App Store free-trial offer on a paid plan (not the $0 "14-Day Trial" product): still on its first
+ * transaction, and that period is far shorter than a paid month. pro_apple_subscriptions has no offer
+ * column, so this is read from the row's dates. Exported for tests.
+ */
+export function isAppleIntroTrial(a, maxDays = 25) {
+  if (!a || a.plan === 'trial' || !a.original_transaction_id || !a.last_transaction_id) return false;
+  if (String(a.last_transaction_id) !== String(a.original_transaction_id)) return false;
+  const days = (Date.parse(a.expires_at) - Date.parse(a.purchased_at)) / 864e5;
+  return Number.isFinite(days) && days > 0 && days < maxDays;
+}
+
+/**
  * One membership per account from the Pro tables, as of `now`. Exported for tests.
  * rows: { apple, stripe, purchases, revocations, grants } as read from Supabase.
  */
@@ -117,19 +130,38 @@ export function proMemberships({ apple = [], stripe = [], purchases = [], revoca
     const had = byUser.get(userId);
     if (!had || rank[m.status] > rank[had.status]) byUser.set(userId, m);
   };
+  // Dec 8 (founder: "include them in the Pro counts until their trial expires/discontinues subscription"):
+  // a free trial counts as Pro (status free_trial) until it ends, she pays (then paying), or she cancels
+  // (renewal off during a trial = discontinued, so she's no longer counted).
+  const revoked = new Set(revocations.map((r) => r.payment_intent_id));
+  const livePurchases = purchases.filter((p) => !revoked.has(p.payment_intent_id) && !(p.term_ends_at && !(Date.parse(p.term_ends_at) > now)));
+  // The website trial's $0 first invoice is saved as a grant with no payment (payment_intent_id `invoice_…`):
+  // that's the trial, not a payment, so the Stripe subscription (trialing) decides it.
+  const isTrialGrant = (p) => String(p.payment_intent_id || '').startsWith('invoice_');
+  const paidUsers = new Set(livePurchases.filter((p) => !isTrialGrant(p)).map((p) => p.user_id));
   for (const a of apple) {
     if (a.revoked_at || !(Date.parse(a.expires_at) > now)) continue;
     const trial = a.plan === 'trial';
+    if (isAppleIntroTrial(a)) {
+      if (a.auto_renew === false) continue; // canceled during the free trial
+      offer(a.user_id, { source: appleSource(a.environment), plan: a.plan, status: 'free_trial' });
+      continue;
+    }
     offer(a.user_id, { source: appleSource(a.environment), plan: trial ? 'none' : a.plan, status: trial ? 'free_trial' : (a.auto_renew === false ? 'canceling' : 'paying') });
   }
   for (const s of stripe) {
     if (!ACTIVE_STRIPE.includes(s.status)) continue;
-    offer(s.user_id, { source: 'website', plan: s.plan, status: s.status === 'trialing' ? 'free_trial' : (s.cancel_at_period_end ? 'canceling' : 'paying') });
+    if (s.status === 'trialing') {
+      // Early Access buyers are "trialing" in Stripe until their prepaid term starts: their purchase counts them.
+      if (paidUsers.has(s.user_id)) continue;
+      if (s.cancel_at_period_end) continue; // canceled during the free trial
+      offer(s.user_id, { source: 'website', plan: s.plan, status: 'free_trial' });
+      continue;
+    }
+    offer(s.user_id, { source: 'website', plan: s.plan, status: s.cancel_at_period_end ? 'canceling' : 'paying' });
   }
-  const revoked = new Set(revocations.map((r) => r.payment_intent_id));
-  for (const p of purchases) {
-    if (revoked.has(p.payment_intent_id)) continue;
-    if (p.term_ends_at && !(Date.parse(p.term_ends_at) > now)) continue;
+  for (const p of livePurchases) {
+    if (isTrialGrant(p)) continue;
     offer(p.user_id, { source: 'website', plan: p.plan, status: 'paying' });
   }
   for (const g of grants) if (Date.parse(g.expires_at) > now) offer(g.user_id, { source: 'given_free', plan: 'none', status: 'free_pass' });
@@ -184,7 +216,7 @@ async function teamIdsOf(admin, ids) {
 /** Pro members today, plus trials started in [from, to]. Errors here never stop the other totals. */
 async function proTotals(admin, from, to, now = new Date()) {
   const [apple, stripe, purchases, revocations, grants, trials] = await Promise.all([
-    read(admin, 'pro_apple_subscriptions', 'user_id, plan, expires_at, revoked_at, auto_renew, environment'),
+    read(admin, 'pro_apple_subscriptions', 'user_id, plan, expires_at, revoked_at, auto_renew, environment, original_transaction_id, last_transaction_id, purchased_at'),
     read(admin, 'pro_subscriptions', 'user_id, plan, status, cancel_at_period_end'),
     read(admin, 'pro_purchases', 'user_id, plan, payment_intent_id, term_ends_at'),
     read(admin, 'pro_payment_revocations', 'payment_intent_id'),
