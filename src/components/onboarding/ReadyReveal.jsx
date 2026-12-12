@@ -17,6 +17,7 @@ import { productImageOverride } from '../../data/productImageOverrides.js';
 import '../../styles/onboarding.css';
 import './ReadyReveal.css';
 import { eventSurface, trackFirstMatchShown } from '../../utils/analyticsEvents.js';
+import { trackQuizMilestone } from '../../utils/funnelEvents.js';
 import { shelfQualitySummary, trackShelfQuality } from '../../utils/recommendationAnalytics.js';
 import { groupRevealRows } from '../../matching/shelfGroups.js';
 import { loadProductCatalog } from '../../utils/productCatalog.js';
@@ -189,9 +190,14 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
     const seeGo = onWatchWrapped || (signedIn ? onSeeToday : onCreateAccount) || (() => setStage('matches'));
     // Nov 17 (founder): while a step is still open, the main button says it skips them.
     const stepsLeft = (onConnect && !connected) || (canMore && (safetyLeft > 0 || remaining > 0));
+    const isWeb = variant === 'web';
+    const onViewMatches = () => {
+      if (isWeb) trackQuizMilestone('quiz_results_clicked', 'web');
+      seeGo();
+    };
     const seeBtn = (
       <div className="ay-pz__go">
-        <button type="button" className="ay-pz__see" onClick={seeGo}>{`${stepsLeft ? 'Skip and view' : 'View'} ${total === 1 ? 'my match' : `my ${total} matches`}`} <Arrow /></button>
+        <button type="button" className="ay-pz__see" onClick={onViewMatches}>{`${!isWeb && stepsLeft ? 'Skip and view' : 'View'} ${total === 1 ? 'my match' : `my ${total} matches`}`} <Arrow /></button>
       </div>
     );
     return (
@@ -235,7 +241,9 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
             clear main step right under her matches. The extra steps below are optional. */}
         {/* Nov 17 (founder: "really crowded, you should see everything without scrolling, we don't need all the
             subtext"): one line per thing, no notes. */}
-        <h2 id="ay-pz-h" className="ay-pz__h">Make your matches more personal</h2>
+        {isWeb && seeBtn}
+        <h2 id="ay-pz-h" className="ay-pz__h">{isWeb ? 'Optional: make your matches more personal' : 'Make your matches more personal'}</h2>
+        {isWeb && safetyLeft > 0 && canMore && <p className="ay-pz__gonote">Some products need additional safety checks before we can recommend them.</p>}
         <ul className="ay-pz__list">
           {/* Focus group, Nov 16 (Alyssa, Puloma agreed): linking her health data is the one step that matters most
               here, so it comes first. */}
@@ -261,7 +269,7 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Nov 17 (founder: "have people click link your wearables and answer the safety questions, but it's still
             intuitive that you don't have to and can skip"): the two steps sit right under her matches, and the main
             button, last on the screen, skips them. */}
-        {seeBtn}
+        {!isWeb && seeBtn}
       </Tag>
     );
   }
