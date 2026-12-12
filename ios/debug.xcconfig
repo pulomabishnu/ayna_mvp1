@@ -1,1 +1,4 @@
 CAPACITOR_DEBUG = true
+
+// TikTok App Events SDK keys (optional, gitignored). See tiktok.xcconfig.example.
+#include? "tiktok.xcconfig"
