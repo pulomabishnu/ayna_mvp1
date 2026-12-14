@@ -215,3 +215,4 @@ html body .app-container .ay-hc-web .ay-hc-icon.is-lg { background: var(--legacy
 .ay-hc-selectall:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
 .ay-hc-selectrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
 .ay-hc-selectrow .ay-hc-selectall { margin: 0; }
+.ay-hc-pickhint { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: #f7badd; color: #3e2723; font-weight: 700; }

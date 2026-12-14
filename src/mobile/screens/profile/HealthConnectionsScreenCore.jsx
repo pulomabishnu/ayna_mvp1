@@ -1,7 +1,7 @@
 import { rememberHealthReturn } from '../../../health/healthReturn.js';
 import { deleteAllPhotos } from '../../../health/photoLog.js';
 import DataPrivacyNote from '../../components/DataPrivacyNote.jsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import posthog from 'posthog-js';
 import SuggestBox from '../../../components/SuggestBox.jsx';
 import { Capacitor } from '@capacitor/core';
@@ -213,10 +213,12 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
   const availability = availabilityFor(source, { isNative, nativePlatform: Capacitor.getPlatform() });
   const live = connection && connection.status !== 'disconnected';
   // App Review, Nov 25: with nothing picked the button was disabled, so tapping it looked unresponsive.
-  // A new connection starts with everything this source offers turned on; she turns off what she doesn't want,
-  // and for Apple Health the system sheet still lets her choose each type.
+  // Dec 14: a new connection starts with nothing picked, and the button is never dead: with nothing picked
+  // it says "Select data to continue" and tapping it moves to the choices with a hint (pickHint).
   const [selected, setSelected] = useState(() => (live ? connection.categories : []));
   const [busy, setBusy] = useState(false);
+  const [pickHint, setPickHint] = useState(false);
+  const togglesRef = useRef(null);
   // The success message lives in the parent: connecting reloads the connection,
   // which remounts this view (see the key below). Kept here, the "Connected"
   // line vanished the moment it appeared, so people tapped Connect again
@@ -396,7 +398,8 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
             </div>
           );
         })()}
-        <CategoryToggles source={source} selected={selected} onToggle={toggle} disabled={busy || !availability.ok} />
+        {pickHint && !selected.length && <p className="ay-hc-pickhint" role="status">Turn on at least one type above, or tap Select all.</p>}
+        <div ref={togglesRef}><CategoryToggles source={source} selected={selected} onToggle={toggle} disabled={busy || !availability.ok} /></div>
       </section>
 
       {confirming?.remove && (
@@ -425,7 +428,7 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
               : 'Pick what you want to share. Nothing is collected until you connect, and ayna works without it.'}
           </p>
           {signedIn
-            ? <button type="button" className="ay-hc-primary" disabled={!canConnect || busy} onClick={connect}>{busy ? 'Connecting…' : !selected.length ? 'Select data to continue' : error ? 'Try again' : 'Continue'}</button>
+            ? <button type="button" className="ay-hc-primary" disabled={busy || (selected.length > 0 && !canConnect)} onClick={selected.length ? connect : () => { setPickHint(true); togglesRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); togglesRef.current?.querySelector('[role="switch"]')?.focus(); }}>{busy ? 'Connecting…' : !selected.length ? 'Select data to continue' : error ? 'Try again' : 'Continue'}</button>
             : <button type="button" className="ay-hc-primary" onClick={onSignIn}>Sign in to connect</button>}
         </>
       )}
