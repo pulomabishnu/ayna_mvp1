@@ -781,7 +781,10 @@ export default function ProductModal({
   // Price: 22/600 and ayna's own per-cycle or per-day maths (never the brand's savings claim).
   const priceView = heroPriceView(product, { price, perUnit, glance, brand });
   const perUse = choice.variant?.priceLabel ? null : costPerUse(product);
-  const metaLine = metaLineFor(product, glance, keyFormat(product, brand));
+  // Dec 14 (founder: "it just repeats"): drop a meta part that only restates the product name.
+  const nameKey = String(displayName).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const metaLine = metaLineFor(product, glance, keyFormat(product, brand)).split(' · ')
+    .filter((part) => { const k = part.toLowerCase().replace(/[^a-z0-9]/g, ''); return k && !nameKey.includes(k); }).join(' · ');
   const highlights = highlightsFor(product, glance);
   const said = `${metaLine} ${highlights.map((h) => `${h.value} ${h.caption}`).join(' ')}`.toLowerCase();
   // At most two by the price (founder, Oct 27: "is all this necessary"); the rest are Product facts "Price details".
