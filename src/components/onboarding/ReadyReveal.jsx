@@ -21,6 +21,10 @@ import { trackQuizMilestone } from '../../utils/funnelEvents.js';
 import { shelfQualitySummary, trackShelfQuality } from '../../utils/recommendationAnalytics.js';
 import { groupRevealRows } from '../../matching/shelfGroups.js';
 import { loadProductCatalog } from '../../utils/productCatalog.js';
+import { diversifyTop, productKind } from '../../matching/diversify.js';
+import { buildProductProfile } from '../../matching/productProfile.js';
+import { mechKey } from '../../matching/ecosystem.js';
+const kindOfProduct = (p) => { try { return mechKey(buildProductProfile(p)); } catch { return ''; } };
 
 /**
  * The first personalized reveal (UX spec section 5), app and website.
@@ -210,7 +214,9 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Nov 12 (research: show the personal result before the account ask; Funnelfox web2app
             patterns, "result before the gate"): her top three, real photos and match, right here. */}
         {(() => {
-          const top = previewPool.filter((m) => !m.hold).map((m) => ({ ...m, pc: pctFor(m.product) })).sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1)).slice(0, 3);
+          // Dec 14 (team: the top 3 were three heat products): different kinds first when the fit is close.
+          const ranked = previewPool.filter((m) => !m.hold).map((m) => ({ ...m, pc: pctFor(m.product) })).sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1));
+          const top = diversifyTop(ranked.map((m) => ({ ...m, score: m.pc ?? 0 })), (m) => productKind(m.product, kindOfProduct(m.product)), 3).slice(0, 3);
           if (!top.length) return null;
           // Focus group, Nov 16 (Alyssa: "why do they suggest this? what is this page?"): say what these are and
           // why each one, in a line, before anything else is asked of her.

@@ -843,6 +843,14 @@ function flowFit(pp, m) {
   const table = FLOW_CAPACITY_FIT[m.flow];
   if (!table || !pp.menstrual?.capacity) return 0.6;
   let fit = m.flow === 'varies' && pp.menstrual.versatile ? 1 : table[pp.menstrual.capacity] ?? 0.6;
+  // Dec 14 audit (team screenshot: "-4 absorbency not the best fit" next to "+1 holds up to 30 mL, for your
+  // moderate flow"): a measured capacity that covers her flow wins over the coarse capacity label, so the two
+  // never contradict. Only ever raises the fit; holding more than she needs is not a misfit for a cup or disc.
+  const mlMax = pp.menstrual.capacity_ml?.max;
+  if (Number.isFinite(mlMax)) {
+    const covered = m.flow === 'moderate' ? mlMax >= 20 : m.flow === 'heavy' ? mlMax >= 25 : m.flow === 'very_heavy' ? mlMax >= 40 : false;
+    if (covered) fit = Math.max(fit, 1);
+  }
   if (m.leakConcern && pp.menstrual.leak_protection && ['heavy', 'very_heavy'].includes(m.flow)) fit = Math.min(1, fit + 0.1);
   return fit;
 }
