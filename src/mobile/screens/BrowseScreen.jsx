@@ -482,11 +482,18 @@ export default function BrowseScreen({
   // Services with "My matches only" on and under 6 matches (critique Oct 27: 2 cards over an empty
   // screen read as broken): her matches as a peeking carousel, then every other service below.
   const allServices = filtered;
+  // iOS Update #1 (Dec 9 feedback: "My matches" returned zero products). When none of her matches are in
+  // the category or filters she picked, show everything there instead of an empty screen, and say so.
+  let noMatchesHere = false;
   if (narrowToMatches) {
-    if (searchTermRaw) moreResults = filtered.filter((p) => !personalizedIds.has(p.id));
-    filtered = filtered.filter((p) => personalizedIds.has(p.id));
+    const mine = filtered.filter((p) => personalizedIds.has(p.id));
+    if (!mine.length && !searchTermRaw && filtered.length) noMatchesHere = true;
+    else {
+      if (searchTermRaw) moreResults = filtered.filter((p) => !personalizedIds.has(p.id));
+      filtered = mine;
+    }
   }
-  const serviceSplit = servicesMode && narrowToMatches && !searchTermRaw && filtered.length < 6;
+  const serviceSplit = servicesMode && narrowToMatches && !noMatchesHere && !searchTermRaw && filtered.length < 6;
   const otherServices = serviceSplit ? allServices.filter((p) => !personalizedIds.has(p.id)) : [];
   const shownTotal = filtered.length + moreResults.length + otherServices.length;
   // Best match is always listed: first once she has a profile, last before.
@@ -641,6 +648,7 @@ export default function BrowseScreen({
           {!embedded && <div className="ay-shop-comparerow"><CompareToggle /></div>}
           {/* Founder Oct 26: "too much overcrowded writing". The count stays on one short line here.
               Oct 27: no commission note in the shop list; it sits beside every Buy button and in the footer. */}
+          {noMatchesHere && <p className="ay-shop-note" role="status">None of your matches are here yet, so this shows everything. Turn off a filter or pick another category to see your matches.</p>}
           {/* Nov 2 audit: with "My matches only" on, the count said 49 for 1 match. Say what is shown. */}
           {embedded && <p className="ay-shop-note is-embedded"><b role="status">{serviceSplit ? `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'} · ${otherServices.length} more` : `${shownTotal} ${shownTotal === 1 ? 'result' : 'results'}`}</b></p>}
         </>;

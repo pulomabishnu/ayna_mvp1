@@ -1748,7 +1748,15 @@ export default function MobileApp() {
         if (!allowed) { openProPaywall({ feature: 'quiz', featureName: 'Quiz retakes' }); return; }
       }
       const seededProducts = notRemoved(planSeeded.length ? planSeeded : seedEcosystemFromAnswers(quizAnswers, planMatchOpts));
-      const existingProducts = mode === 'add' ? myProducts : [];
+      // iOS Update #1 (Dec 9 feedback: old matches stayed after she changed her answers or budget).
+      // On a retake or edit, an ayna pick that no longer fits her new answers is taken out, unless she
+      // added it herself, tracks it or saved it. Everything she chose stays exactly where it was.
+      const freshIds = new Set(seededProducts.map((product) => product.id));
+      const keptByHer = (product) => product.intakeGenerated === false || product.userAdded
+        || Boolean(ecosystemFlagsRef.current.trackedProducts?.[product.id]) || Boolean(savedMap[product.id]);
+      const staleProducts = mode === 'add' ? myProducts.filter((product) => product.intakeGenerated && !keptByHer(product) && !freshIds.has(product.id)) : [];
+      const staleIds = new Set(staleProducts.map((product) => product.id));
+      const existingProducts = mode === 'add' ? myProducts.filter((product) => !staleIds.has(product.id)) : [];
       const existingIds = new Set(existingProducts.map((product) => product.id));
       const addedProducts = seededProducts.filter((product) => !existingIds.has(product.id));
       const nextProducts = [...existingProducts, ...addedProducts];
@@ -1761,9 +1769,10 @@ export default function MobileApp() {
         pendingQuiz: null,
       });
       if (mode === 'add') {
+        const swapped = staleProducts.length ? ` ${staleProducts.length} older pick${staleProducts.length === 1 ? '' : 's'} that no longer fit your answers ${staleProducts.length === 1 ? 'was' : 'were'} taken out.` : '';
         setEcosystemNotice(addedProducts.length
-          ? `${addedProducts.length} new product${addedProducts.length === 1 ? '' : 's'} added. Your products stayed the same.`
-          : 'No new strong matches this time. Your products stayed the same.');
+          ? `${addedProducts.length} new product${addedProducts.length === 1 ? '' : 's'} added.${swapped || ' Your products stayed the same.'}`
+          : `No new strong matches this time.${swapped || ' Your products stayed the same.'}`);
         if (addedProducts.length) setUpdatePop({ title: `${addedProducts.length} new ${addedProducts.length === 1 ? 'pick' : 'picks'} from your answers`, sub: 'Added to your products. Your existing ones stayed in place.', products: addedProducts });
       } else {
         setEcosystemNotice('');
@@ -1778,6 +1787,11 @@ export default function MobileApp() {
         }).catch((error) => {
           console.warn('[Ayna] mobile generated ecosystem sync failed:', error);
         });
+        if (staleProducts.length) {
+          upsertProductsBatch(supabase, authUser.id, staleProducts, { inEcosystem: false, isTracked: false, isOmitted: false }).catch((error) => {
+            console.warn('[Ayna] mobile stale-pick sync failed:', error);
+          });
+        }
       } else {
         pendingQuizEcosystemRef.current = nextProducts;
       }
