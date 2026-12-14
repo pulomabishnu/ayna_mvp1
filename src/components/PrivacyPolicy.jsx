@@ -32,9 +32,10 @@ function openSection(e, id) {
   const el = document.getElementById(id);
   if (!el) return;
   e.preventDefault();
-  const btn = el.querySelector('.ed-acc__btn');
+  const btn = el.closest('section')?.querySelector('.ed-acc__btn');
   if (btn && btn.getAttribute('aria-expanded') !== 'true') btn.click();
-  el.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.setTimeout(() => el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }), 60);
 }
 
 const PROMISES = [
@@ -104,22 +105,16 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
               <a key={id} href={`#${id}`} className="pp-chip" onClick={(e) => openSection(e, id)}>{label}</a>
             ))}
           </nav>
-          <p className="pp-glance__foot">
-            This policy covers the ayna website (www.aynahealth.co), the ayna iPhone app and the ayna Android app, run by Ayna Health Inc. Health data also has its own <a href="/consumer-health-data">Consumer health data privacy notice</a>. Questions: <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>.
-          </p>
+          <p className="pp-glance__foot">Covers the ayna website, iPhone app and Android app. Questions: <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a></p>
         </div>
       )}
     >
       <section>
-        <h2>Who we are and what this covers</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> ayna is a women's health app and website for finding products that fit your body. This policy applies everywhere you use ayna. ayna is not a doctor, clinic or emergency service, and accounts are for adults 18 and older.</p>
+        <h2>Who we are and what we collect</h2>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> ayna is a women's health app and website for finding products that fit your body. We collect what you tell us, what you choose to connect, and a little technical information to keep ayna working. Health features are optional, and accounts are for adults 18 and older.</p>
         <p>This policy explains how Ayna Health Inc. ("ayna", "we", "us") collects, uses, shares and protects personal information when you use www.aynahealth.co, the ayna iPhone app, the ayna Android app, ayna emails and texts, and related services. ayna is a wellness, educational and product-discovery service. It is not a healthcare provider, and ayna is not a covered entity under HIPAA; laws that protect consumer health data still apply, and we treat your health information as sensitive.</p>
         <p>Consumer health data receives additional disclosures and rights in our <a href="/consumer-health-data">Consumer Health Data Privacy Notice</a>, which supplements this policy. Brands that use ayna Brand Studio are covered by separate business terms.</p>
-      </section>
-
-      <section>
-        <h2>What we collect</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> what you tell us (your account and the health answers you choose to give), what you choose to connect (health apps and wearables), and limited technical information to keep ayna working. Health features are optional.</p>
+        <h3 className="pp-sub">What we collect</h3>
         <h3>Information you give us</h3>
         <ul>
           <li><strong>Account:</strong> name, email address, password or sign-in token, phone number if you add one, and notification preferences.</li>
@@ -155,15 +150,11 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
 
       <section>
         <h2>How we use your information</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> to run ayna for you: your account, your matches, your reminders, support and safety. Brand partnerships never change your matches.</p>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> to run ayna for you: your account, your matches, reminders, support and safety. Brand partnerships never change your matches. AI is only used when you choose an AI feature, the AI companies don't train on it, and AI answers aren't medical advice.</p>
         <p>We use information to: create and run your account; personalize product matches and explain why a product fits; check for known safety conflicts with your medicines and allergies; show your Daily Rundown, routine and reminders; answer questions you ask AI features; run Community and keep it safe; process ayna Pro; send messages you asked for or that are needed for your account (for example security, receipts or safety recalls); provide support; prevent fraud and abuse; fix problems; comply with law; and improve ayna, using anonymous or aggregate information where we can.</p>
         <p>Partnership or affiliate status may affect visibility in general Browse, but it does not change personalized match scores or personalized recommendation order.</p>
         <p>We do not use your health information to train artificial intelligence models, and we do not make decisions about you that have legal or similarly significant effects based solely on automated processing.</p>
-      </section>
-
-      <section>
-        <h2>AI features</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> AI is only used when you choose an AI feature. Only what is needed to answer goes to the AI provider, and the providers don't train on it. AI answers can be wrong and aren't medical advice.</p>
+        <h3 className="pp-sub">AI features</h3>
         <p>When you intentionally use an AI-powered feature, ayna may send the prompt, product information and a limited amount of relevant profile context through ayna's server to the AI provider selected for that request. ayna currently uses Anthropic and OpenAI, and may use Google Gemini if it is enabled. We use more than one provider for reliability; not every request is sent to every provider. You are asked for consent before your first AI use, and you can use ayna without AI features.</p>
         <p>We minimize the context sent to what is relevant for the requested feature. We do not describe health context sent to an AI provider as anonymous when it may still be linkable or sensitive. These providers process requests under business terms that prohibit using the data to train their models. ayna's AI quality monitoring (PRISM) keeps a record of AI questions and answers so the ayna team can review accuracy and safety.</p>
         <p>AI responses are educational and may be incorrect. They are not medical diagnoses, prescriptions or substitutes for professional care. Library articles written with AI are labeled and reviewed by people.</p>
@@ -182,8 +173,11 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
       </section>
 
       <section>
-        <h2 id="pp-share">Who we share information with</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> only with companies that help us run ayna, under contracts that limit what they can do, and when the law requires it. Never with advertisers or data brokers.</p>
+        <h2 id="pp-share">Who sees your information</h2>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> we never sell your data or share it for ads. Only companies that help run ayna get what they need, under contracts that limit them. Brands only see anonymous totals, some Buy links earn ayna a commission, and Community posts are visible to other members.</p>
+        <h3 className="pp-sub" id="pp-sell">We don't sell your data</h3>
+        <p>In the past 12 months, ayna has not sold personal information and has not shared personal information for cross-context behavioral advertising, as those terms are defined under California law and similar state laws, and does not do so now. ayna has no actual knowledge of selling or sharing the personal information of anyone under 16. ayna uses sensitive personal information, including health information and account login, only to provide the services you request and for other purposes permitted by law, so the right to limit its use does not need a separate request; you can still delete it at any time.</p>
+        <h3 className="pp-sub">Who we share information with</h3>
         <p>We share personal information with service providers that process it on our behalf and under our instructions:</p>
         <dl className="ed-dl pp-dl">
           {PROCESSORS.map(([name, role]) => (
@@ -194,11 +188,7 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
           ))}
         </dl>
         <p>We may also disclose information: when required by law or valid legal process; to protect the safety, rights or property of users, ayna or others, or to investigate fraud, abuse or security incidents; with your direction or consent; and as part of a merger, acquisition, financing or sale of assets, in which case the information stays subject to this policy and we will notify you before it becomes subject to a different policy.</p>
-      </section>
-
-      <section>
-        <h2>Brands, affiliate links and Community</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> brands only ever see anonymous totals. Some Buy links earn ayna a commission. Community posts are visible to other members, so share only what you're comfortable with.</p>
+        <h3 className="pp-sub">Brands, affiliate links and Community</h3>
         <h3>Brand Studio</h3>
         <p>Brands listed on ayna can subscribe to Brand Studio, which shows them how ayna's matching rules treat their own listings and aggregate counts of shopper activity on their products (for example, how many people opened a product) and how many people searched each product type, never what anyone typed. Brands never see who you are, your answers or your health information. If you type an allergy or medicine ayna does not recognize, ayna counts only that word, without linking it to you; brands may see a reviewed word and its count only once at least 10 people typed it. A brand's subscription never changes your matches or their order.</p>
         <h3>Affiliate links</h3>
@@ -208,21 +198,12 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
       </section>
 
       <section>
-        <h2 id="pp-sell">We don't sell your data</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> ayna does not sell your personal information or health data, and does not share it for targeted advertising.</p>
-        <p>In the past 12 months, ayna has not sold personal information and has not shared personal information for cross-context behavioral advertising, as those terms are defined under California law and similar state laws, and does not do so now. ayna has no actual knowledge of selling or sharing the personal information of anyone under 16. ayna uses sensitive personal information, including health information and account login, only to provide the services you request and for other purposes permitted by law, so the right to limit its use does not need a separate request; you can still delete it at any time.</p>
-      </section>
-
-      <section>
-        <h2>Security</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> encryption, strict access controls and regular checks. No system is perfect, and we'll tell you quickly if something goes wrong.</p>
+        <h2>Security and how long we keep data</h2>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> encryption, strict access controls and regular checks. We keep your data while you have an account and delete it when you delete your account, except a few records the law requires. If something goes wrong, we'll tell you quickly.</p>
+        <h3 className="pp-sub">Security</h3>
         <p>ayna encrypts data in transit using HTTPS and stores account data with Supabase, which encrypts data at rest. Row-level security means each account can reach only its own records. ayna also uses server-side authentication and authorization checks, rate limiting, content-security controls, restricted image fetching, limited team access and other safeguards. Sensitive information kept in your browser before you sign up is limited to the current session.</p>
         <p>No system is perfectly secure. If a breach affects your personal or health information, we will notify you and the authorities as required by law, including the FTC Health Breach Notification Rule where it applies, without unreasonable delay.</p>
-      </section>
-
-      <section>
-        <h2>How long we keep information</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> while you have an account. When you delete it, we remove your data, except a few records the law requires us to keep.</p>
+        <h3 className="pp-sub">How long we keep information</h3>
         <ul>
           <li><strong>Account and health profile, connected health-app data, saved products and Community content:</strong> kept while your account is active, and deleted when you delete them or your account.</li>
           <li><strong>Purchase and tax records:</strong> kept as long as tax and accounting law requires.</li>
@@ -234,11 +215,14 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
       </section>
 
       <section>
-        <h2 id="pp-rights">Your rights and how to use them</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> you can see, download, fix and delete your data yourself. Anything else, email us and we'll answer within 45 days.</p>
-        <p><strong>Do it yourself:</strong> signed-in users can edit their health profile, change analytics and notification choices, download a copy of account-linked data and permanently delete their account in the app (Profile, Settings and privacy) or on the website. The download includes saved health-intake and imported health-profile records. Deletion removes active user-linked data handled by the self-service deletion flow, subject to limited information we may be legally required to retain. You can also ask us to delete your account without the app at <a href="/delete-account">aynahealth.co/delete-account</a>.</p>
-        <p><strong>Your rights:</strong> depending on where you live (including California, Colorado, Connecticut, Delaware, Iowa, Montana, Nebraska, Nevada, New Hampshire, New Jersey, Oregon, Texas, Virginia, Washington and other states with privacy laws), you may have the right to know what personal information we collect, use and disclose, to access and get a copy of it, to correct it, to delete it, to opt out of sale, sharing or targeted advertising (ayna does none of these), to limit the use of sensitive information, to withdraw consent for consumer health data, to learn which categories of recipients received your consumer health data, and to appeal our decision. We will not discriminate against you for using these rights.</p>
-        <p><strong>How to ask:</strong> email <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>. To protect you, we verify requests by confirming control of the email address on your account, and may ask for more information if needed. You can use an authorized agent; we will ask for your signed permission and may confirm your identity directly. We respond within 45 days, and will tell you if we need more time as the law allows. If we decline a request, you can appeal by replying to our decision; if you are not satisfied with the appeal, you may contact your state attorney general.</p>
+        <h2 id="pp-rights">Your rights and choices</h2>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> you can see, download, fix and delete your data yourself, and turn off emails, texts and notifications anytime. For anything else, email us and we'll answer within 45 days.</p>
+        <h4>Do it yourself</h4>
+        <p>signed-in users can edit their health profile, change analytics and notification choices, download a copy of account-linked data and permanently delete their account in the app (Profile, Settings and privacy) or on the website. The download includes saved health-intake and imported health-profile records. Deletion removes active user-linked data handled by the self-service deletion flow, subject to limited information we may be legally required to retain. You can also ask us to delete your account without the app at <a href="/delete-account">aynahealth.co/delete-account</a>.</p>
+        <h4>Your rights</h4>
+        <p>depending on where you live (including California, Colorado, Connecticut, Delaware, Iowa, Montana, Nebraska, Nevada, New Hampshire, New Jersey, Oregon, Texas, Virginia, Washington and other states with privacy laws), you may have the right to know what personal information we collect, use and disclose, to access and get a copy of it, to correct it, to delete it, to opt out of sale, sharing or targeted advertising (ayna does none of these), to limit the use of sensitive information, to withdraw consent for consumer health data, to learn which categories of recipients received your consumer health data, and to appeal our decision. We will not discriminate against you for using these rights.</p>
+        <h4>How to ask</h4>
+        <p>email <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>. To protect you, we verify requests by confirming control of the email address on your account, and may ask for more information if needed. You can use an authorized agent; we will ask for your signed permission and may confirm your identity directly. We respond within 45 days, and will tell you if we need more time as the law allows. If we decline a request, you can appeal by replying to our decision; if you are not satisfied with the appeal, you may contact your state attorney general.</p>
         <p>If we decline to correct health information you believe is wrong, you may send us a short written statement (up to 250 words) and we will keep it with that information and share it as the law requires.</p>
         <h3>California details</h3>
         <p>The table below lists the categories of personal information ayna has collected in the past 12 months, where it comes from, why we use it, and who receives it for business purposes. We have not sold or shared any category.</p>
@@ -257,11 +241,7 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
         <p>California residents may also request, once a year, information about disclosures for direct marketing under California Civil Code section 1798.83. ayna does not disclose personal information to third parties for their own direct marketing.</p>
         <h3>Washington, Nevada and Connecticut consumer health data</h3>
         <p>See our <a href="/consumer-health-data">Consumer Health Data Privacy Notice</a> for the health-data rights these laws provide and how to use them.</p>
-      </section>
-
-      <section>
-        <h2>Emails, texts and notifications</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> you control these. Unsubscribe from emails with one tap, reply STOP to texts, and turn notifications off in your phone settings.</p>
+        <h3 className="pp-sub">Emails, texts and notifications</h3>
         <p><strong>Email:</strong> we send account, security, purchase and safety emails you need. Newsletters, announcements and Community updates include an unsubscribe link, and you can change email choices in your account. Our email provider may tell us whether an email was delivered, opened or a link in it was clicked, which we use only to see if our emails are working.</p>
         <p><strong>Push notifications:</strong> only if you allow them on your phone. You can turn them off in the app or your phone's settings at any time.</p>
         <p><strong>Text messages (SMS):</strong> if you add and verify your mobile number in ayna and turn on text messages, ayna uses your number to send the texts you chose: one-time verification codes, reminders you set up, order updates, and replies when you text ayna. Each type is a separate opt-in that is off until you turn it on. Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time and HELP for help.</p>
@@ -269,23 +249,17 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
       </section>
 
       <section>
-        <h2>Adults only</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> ayna is for people 18 and older.</p>
+        <h2 id="pp-contact">Other details</h2>
+        <p className="pp-short"><span className="pp-short__tag">In short</span> ayna is for adults 18 and older, your data is stored in the United States, and we'll tell you before big changes. Questions go to Puloma at puloma@aynahealth.co.</p>
+        <h3 className="pp-sub">Adults only</h3>
         <p>ayna accounts and account-only health features are not intended for people under 18, and we do not knowingly collect personal information from children under 13. If we learn that an account was created by someone under 18, we will suspend it and delete the information as appropriate, subject to applicable law. If you believe a child has given us information, email <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>.</p>
-      </section>
-
-      <section>
-        <h2>Where your data is stored</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> in the United States.</p>
+        <h3 className="pp-sub">Where your data is stored</h3>
         <p>ayna is based in the United States and is offered to people in the United States. Information is processed and stored in the United States by ayna and its service providers. If you use ayna from outside the United States, your information will be transferred to and processed in the United States.</p>
-      </section>
-
-      <section>
-        <h2 id="pp-contact">Changes and contact</h2>
-        <p className="pp-short"><span className="pp-short__tag">In short</span> we'll tell you before big changes. Questions go to Puloma at puloma@aynahealth.co.</p>
+        <h3 className="pp-sub">Changes and contact</h3>
         <p>We may update this policy as ayna or the law changes, and we review it at least once a year. We will change the date at the top and, for material changes, notify you by email or in the app before they take effect, and ask for your consent where required before using information already collected for a new purpose.</p>
         <p>Privacy questions, consumer health data requests, rights requests or appeals: <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>. Ayna Health Inc.</p>
       </section>
+
     </EdPage>
   );
 }

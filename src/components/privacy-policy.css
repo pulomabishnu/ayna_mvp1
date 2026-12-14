@@ -123,3 +123,18 @@ html body .app-container .ed.pp .ed-acc__panel { padding: 0 0 28px calc(2.2ch + 
   html body .app-container .ed.pp .ed-acc__btn > span::before { font-size: 1.15rem; }
   html body .app-container .ed.pp .ed-acc__panel { padding-left: 0; }
 }
+
+/* ---- One column: the numbered rows are the contents list, so the side
+   "On this page" list (a repeat of the same titles) is hidden ---- */
+html body .app-container .ed.pp .ed-toc { display: none; }
+html body .app-container .ed.pp .ed-page__layout { display: block; max-width: 820px; margin: 0; }
+
+/* ---- Sub-heads inside merged sections ---- */
+.app-container .ed.pp .pp-sub {
+  margin: 28px 0 10px; padding-top: 18px;
+  border-top: 1px dashed rgba(62, 39, 35, .35);
+  font-family: var(--pp-display); font-size: 1.15rem; line-height: 1.2; color: var(--pp-ink);
+  scroll-margin-top: 90px;
+}
+.app-container .ed.pp .pp-short + .pp-sub { border-top: 0; padding-top: 0; margin-top: 18px; }
+.app-container .ed.pp .ed-acc__panel h4 { margin: 18px 0 6px; font-size: 1rem; font-weight: 700; color: var(--pp-ink); }
