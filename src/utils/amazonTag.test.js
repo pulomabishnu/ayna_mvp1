@@ -22,8 +22,15 @@ describe('Amazon links that went unavailable (checked Nov 23)', () => {
   });
 });
 
+describe('Joylux buys through ayna\'s Impact link (Eliz, Dec 11), not Amazon', () => {
+  it.each(['p-joylux-vfit', 'p-joylux-vfit-plus', 'p-joylux-juicy-like-a-peach', 'p-joylux-lets-spin', 'p-joylux-reliefher', 'p-joylux-revitalizher', 'p-joylux-shebar', 'p-joylux-coldher'])('%s goes to joylux.pxf.io deep-linked to its own page', (id) => {
+    const p = ALL_PRODUCTS.find((x) => x.id === id);
+    expect(resolveBuyUrl(p)).toBe(`https://joylux.pxf.io/ZVg4Z1?u=${encodeURIComponent(p.url)}`);
+  });
+});
+
 describe('Amazon links added from the Nov 2 sheet (same product only)', () => {
-  it.each([['p-intimina-lily', 'B00BL1137Q'], ['p-estroven-mood', 'B0091CG65G'], ['p-joylux-vfit', 'B0B42KYZ98'], ['p-sweet-spot-wipes', 'B0DVGZLL7W']])('%s goes to its Amazon listing with the tag', (id, asin) => {
+  it.each([['p-intimina-lily', 'B00BL1137Q'], ['p-estroven-mood', 'B0091CG65G'], ['p-sweet-spot-wipes', 'B0DVGZLL7W']])('%s goes to its Amazon listing with the tag', (id, asin) => {
     const p = ALL_PRODUCTS.find((x) => x.id === id);
     expect(p).toBeTruthy();
     expect(resolveBuyUrl(p)).toBe(`https://www.amazon.com/dp/${asin}?tag=aynahealth-20`);

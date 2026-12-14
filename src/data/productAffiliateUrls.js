@@ -145,14 +145,6 @@ CBB Women's 13 in 1 Supplement Gummies|B0BWSMCMTZ
 Intimina Lily Cup|B00BL1137Q
 SweetSpot Labs Wipes|B0DVGZLL7W
 SweetSpot Labs Buff and Brighten AHA BHA Exfoliating Pads|B0FWD26RJ4
-Joylux vFit Device|B0B42KYZ98
-Joylux vFit PLUS|B0GL49K2MR
-Joylux Juicy Like A Peach Vaginal Gel|B0GZJ4LY4F
-Joylux reliefHER Vaginal Hydration Melts|B0GQ6FWBQL
-Joylux Lets Spin Intimacy Gel|B0DHJ4L4Q1
-Joylux revitalizHER Hydrating Serum|B089NZ1FHB
-Joylux SHEbar Intimate Cleansing Bar|B091SVMHVH
-Joylux coldHER Cooling Bra Inserts|B0CM7C8LRW
 Intimina Laselle Kegel Exercisers|B00W88I1YY
 Veeda Natural Cotton Ultra-Thin Pads With Wings|B0HJSPVWMF
 Love Wellness Intimate Skin Support|B0DSQC9NXR
@@ -301,14 +293,7 @@ const AMAZON_ROW_BY_PRODUCT_ID = {
   'p-sweet-spot-wipes': 'sweetspot labs wipes',
   'p-sweetspot-buff-brighten': 'sweetspot labs buff and brighten aha bha exfoliating pads',
   'p-tampax-pure': 'tampax pure cotton',
-  'p-joylux-vfit': 'joylux vfit device',
-  'p-joylux-vfit-plus': 'joylux vfit plus',
-  'p-joylux-juicy-like-a-peach': 'joylux juicy like a peach vaginal gel',
-  'p-joylux-reliefher': 'joylux reliefher vaginal hydration melts',
-  'p-joylux-lets-spin': 'joylux lets spin intimacy gel',
-  'p-joylux-revitalizher': 'joylux revitalizher hydrating serum',
-  'p-joylux-shebar': 'joylux shebar intimate cleansing bar',
-  'p-joylux-coldher': 'joylux coldher cooling bra inserts',
+  // Dec 11 (Eliz): Joylux rows removed; Joylux buys through ayna's Impact link (affiliateUrl in brands.js).
   // Nov 5 (Ameera: non-partner products buy through ayna's Amazon tag). Exact brand + product,
   // matched from Amazon search-result titles.
   'p-intimina-kegel': 'intimina laselle kegel exercisers',

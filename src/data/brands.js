@@ -3753,6 +3753,7 @@ export const BRAND_PRODUCTS = [
         price: '$395',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/vfit',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fvfit', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/vfit' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/vfit-plus-upgraded-device-259789.jpg?v=1745343867',
         summary: 'An at-home intimate wellness device that you insert into the vagina. It combines red light (six 662 nm LEDs), gentle heat, and vibration in sessions of 6 to 10 minutes. Joylux markets it to midlife women for more natural lubrication, sensation, and confidence, and says it supports pelvic floor strength.',
@@ -3821,6 +3822,7 @@ export const BRAND_PRODUCTS = [
         price: '$494',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/vfit-plus',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fvfit-plus', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/vfit-plus' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/vfit-plus-upgraded-device-259789.jpg?v=1745343867',
         summary: 'The same red-light, heat, and vibration intimate wellness device as vFit, with the PLUS upgrade included: brighter LEDs, a 12-minute session option, and 4 more vibration modes, per Joylux.',
@@ -3860,6 +3862,7 @@ export const BRAND_PRODUCTS = [
         price: '$59 for 30 applications',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/juicy-like-a-peach',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fjuicy-like-a-peach', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/juicy-like-a-peach' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/juicy-like-a-peach-3736266.jpg?v=1781733740',
         summary: 'A hormone-free vaginal gel (pH 3.8) applied inside the vagina once a day with an applicator. Joylux markets it for menopausal dryness and pain during sex, saying it forms a moisture barrier on vaginal tissue.',
@@ -3909,6 +3912,7 @@ export const BRAND_PRODUCTS = [
         price: '$45 for 60 mL',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/lets-spin-intimacy-gel',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Flets-spin-intimacy-gel', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/lets-spin-intimacy-gel' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/lets-spin-intimacy-gel-422294.jpg?v=1727172815',
         summary: 'A water-based intimacy gel with hyaluronic acid and aloe, made with Respin (Halle Berry\'s brand). Joylux markets it to moisturize, supplement natural lubrication, and make sex more comfortable when dryness or hormonal changes get in the way.',
@@ -3953,6 +3957,7 @@ export const BRAND_PRODUCTS = [
         price: '$49 for 10 melts',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/reliefher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Freliefher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/reliefher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/reliefHER_10pack_HERO.jpg?v=1782326170',
         summary: 'Non-hormonal vaginal melts made with coconut oil, cocoa butter, vitamin E, and hyaluronic acid (15 mg per melt, per Joylux). You insert one at bedtime every 2 to 3 days for vaginal hydration.',
@@ -4002,6 +4007,7 @@ export const BRAND_PRODUCTS = [
         price: '$49 for 30 mL',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/revitalizher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Frevitalizher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/revitalizher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/revitalizher-hydrating-serum-987054.jpg?v=1742591593',
         summary: 'An oil-based serum for the external vulva, made with coconut, sea buckthorn, and jojoba oils plus beeswax, vitamin E, vitamin C, and mandarin orange peel oil. Joylux markets it to shield against dryness.',
@@ -4044,6 +4050,7 @@ export const BRAND_PRODUCTS = [
         price: '$13 for 3.2 oz',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/shebar',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fshebar', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/shebar' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/SHEbar_Packshot_2.jpg?v=1778785371',
         summary: 'A soap-free cleansing bar for intimate areas (pH about 4.5, per Joylux) with coconut, argan, and avocado oils. It contains added fragrance.',
@@ -4083,6 +4090,7 @@ export const BRAND_PRODUCTS = [
         fsaHsaEligible: true,
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/ilyeo-body',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Filyeo-body', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/ilyeo-body' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/ilyeo-body-8041504.jpg?v=1789522687',
         summary: 'A flexible, cordless silicone wrap that combines red light, heat, and vibration for muscle and joint pain. Joylux markets it to midlife women; it is used for 10-minute sessions on areas like the shoulders or knees. Listed as a pre-order shipping the week of October 5 at time of writing.',
@@ -4126,6 +4134,7 @@ export const BRAND_PRODUCTS = [
         price: '$21 for 2 pads',
         whereToBuy: ['Joylux'],
         url: 'https://joylux.com/products/coldher',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fcoldher', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
         whereToBuyLinks: { Joylux: 'https://joylux.com/products/coldher' },
         image: 'https://cdn.shopify.com/s/files/1/1120/5174/files/coldher-cooling-bra-inserts-9258458.jpg?v=1753846926',
         summary: 'Reusable cooling pads made with phase-change material, which absorbs body heat as it melts. You tuck them into your bra for hot flashes, breast or nipple soreness, or cooling down after exercise. They re-harden at room temperature in about 30 minutes, or faster in the fridge.',
@@ -4157,6 +4166,239 @@ export const BRAND_PRODUCTS = [
         integrations: [],
         badges: [],
         isEmergingBrand: true,
+    },
+    // ── Joylux additions (2026-12-11, at Eliz's request): the three products on
+    // joylux.com that weren't on ayna yet. Sources read 2026-12-11: joylux.com
+    // (Shopify products.json and each product page: ingredients with Joylux's
+    // own reasons, directions, FAQs, precautions). FDA (openFDA, 2026-12-11):
+    // Joylux's 510(k)s and listings cover LET'S SPIN (K242958), JUICY LIKE A
+    // PEACH (K200098), ILYEO body and coldHER; nothing for Photonic Gel,
+    // Photonic Wipes or ILYEO recovery. ayna's Joylux link is through Impact
+    // (joylux.pxf.io/ZVg4Z1, Eliz 2026-12-11), deep-linked per product. Not added: kits, duos and bundles
+    // of existing products, the membership, cables, straps, applicators.
+    {
+        id: 'p-joylux-photonic-gel',
+        name: 'Photonic Gel™',
+        brand: 'Joylux',
+        category: 'intimate-care',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['vaginal-health'],
+        tags: ['menopause', 'hormone-free', 'accessory'],
+        format: 'Water-based gel for the vFit device',
+        price: '$25 (2.5 oz / 75 mL tube, per joylux.com)',
+        whereToBuy: ['Joylux'],
+        whereToBuyLinks: { Joylux: 'https://joylux.com/products/photonic-gel' },
+        url: 'https://joylux.com/products/photonic-gel',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fphotonic-gel', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
+        image: '/products/joylux/photonic-gel.webp',
+        gallery: [
+            '/products/joylux/photonic-gel-1.webp',
+            '/products/joylux/photonic-gel-2.webp',
+            '/products/joylux/photonic-gel-3.webp',
+        ],
+        summary: 'A water-based gel made to use with Joylux\'s vFit and vFit PLUS red-light devices.\n\nWhat it does: you put it on the vFit before a session so the device slides in comfortably. Joylux says its light-reflecting formula makes the vFit\'s light up to 45% stronger, but it hasn\'t published that study.\n\nHow to use it: apply it to the vFit device before each session, as Joylux\'s vFit guide describes.\n\nGood to know: it is only useful if you own a vFit. It has hyaluronic acid and aloe, no fragrance, and Joylux says its intimate-care line is pH-balanced at about 4.5.',
+        safety: {
+            fdaStatus: 'No FDA clearance or listing found for Photonic Gel (openFDA, checked December 11, 2026), and Joylux does not describe it as FDA-cleared. Joylux\'s FDA-cleared gels are LET\'S SPIN (K242958) and JUICY LIKE A PEACH (K200098).',
+            materials: '2.5 oz (75 mL) tube. Ingredients, per joylux.com: water, propanediol, hydroxyethylcellulose, sodium benzoate, xanthan gum, sodium hyaluronate, citric acid, aloe leaf juice, potassium sorbate, sodium hydroxide, disodium phosphate, polysorbate 60, gluconolactone, sodium phosphate.',
+            recalls: 'No recalls are mentioned on joylux.com; check current FDA recall notices.',
+            sideEffects: 'Joylux\'s page lists no side effects. Stop using it if you notice irritation.',
+            opinionAlerts: 'The "up to 45% more light power" claim comes from Joylux, and ayna couldn\'t find a published study behind it. Joylux doesn\'t say whether it is safe with condoms or toys, since it is made for the vFit.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'Sourced from Joylux\'s own site (joylux.com).',
+        doctorOpinion: 'Joylux makes Photonic Gel to go with its vFit devices, which shine red light inside the vagina. Joylux says the gel moisturizes, makes the device more comfortable, and contains "light-reflecting ingredients" that boost the vFit\'s light by up to 45%. These are Joylux\'s claims; ayna couldn\'t find a published study of the gel.\n\nThe formula is a simple water-based gel thickened with plant-derived gums, with hyaluronic acid and aloe to hold moisture. Joylux says it is pH-balanced at about 4.5, which is close to the normal vaginal range.\n\nayna\'s card for the vFit device explains what the evidence does and doesn\'t show for the device itself.',
+        doctorOpinionShort: 'A plain water-based gel made for the vFit. The "45% more light" claim is Joylux\'s and isn\'t backed by a published study.',
+        doctorOpinionCitations: [
+            { url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel (ingredients and claims)' },
+        ],
+        whoItsFor: [
+            'People who use a Joylux vFit or vFit PLUS device',
+            'Not needed if you don\'t own a vFit',
+        ],
+        howToUse: {
+            intro: 'Per Joylux:',
+            steps: [
+                'Apply the gel to your vFit device before each session.',
+                'Follow the vFit user guide for the session itself.',
+            ],
+            sourceUrl: 'https://joylux.com/products/photonic-gel',
+            sourceLabel: 'joylux.com: Photonic Gel',
+        },
+        warnings: [
+            'Made for use with the vFit. Joylux doesn\'t say whether it is condom-compatible.',
+            'Stop using it if irritation, burning or itching develops.',
+        ],
+        effectiveness: 'Joylux says it boosts the vFit\'s light by up to 45%; no published study was found. No study of the gel on its own is published.',
+        ingredients: 'Water, propanediol, hydroxyethylcellulose, xanthan gum, sodium hyaluronate (hyaluronic acid), aloe leaf juice, gluconolactone, preservatives (sodium benzoate, potassium sorbate) and pH adjusters.',
+        ingredientScienceNote: 'Why Joylux uses these ingredients, in Joylux\'s words from the Photonic Gel page. These are the brand\'s descriptions, not checked by ayna.',
+        ingredientScience: [
+            { name: 'Propanediol', text: 'Per Joylux: made from corn sugar, it helps hold in moisture.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Hydroxyethylcellulose', text: 'Per Joylux: a plant-derived thickener.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Sodium hyaluronate', text: 'Per Joylux: a form of hyaluronic acid that attracts and binds water, working as a moisturizer and "plumper."', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Aloe leaf juice', text: 'Per Joylux: hydrating and healing.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Xanthan gum', text: 'Per Joylux: made by fermenting sugar, it thickens and stabilizes the gel.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Gluconolactone', text: 'Per Joylux: a polyhydroxy acid that hydrates and improves skin tone and texture.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Sodium benzoate, potassium sorbate and citric acid', text: 'Per Joylux: preservatives. Joylux says sodium benzoate also works against fungi and bacteria, and citric acid is an antioxidant.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+            { name: 'Sodium hydroxide', text: 'Per Joylux: balances the pH.', citations: [{ url: 'https://joylux.com/products/photonic-gel', label: 'joylux.com: Photonic Gel, ingredients' }] },
+        ],
+        scientificCitations: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [] },
+        },
+        integrations: [],
+        badges: [],
+    },
+    {
+        id: 'p-joylux-photonic-wipes',
+        name: 'Photonic Wipes™',
+        brand: 'Joylux',
+        category: 'intimate-care',
+        type: 'physical',
+        internal: false,
+        healthFunctions: [],
+        tags: ['accessory'],
+        format: 'Cleaning wipes for Joylux devices',
+        price: '$13 (30 wipes, per joylux.com)',
+        whereToBuy: ['Joylux'],
+        whereToBuyLinks: { Joylux: 'https://joylux.com/products/photonic-wipes' },
+        url: 'https://joylux.com/products/photonic-wipes',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Fphotonic-wipes', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
+        image: '/products/joylux/photonic-wipes.webp',
+        gallery: [
+            '/products/joylux/photonic-wipes-1.webp',
+            '/products/joylux/photonic-wipes-2.webp',
+            '/products/joylux/photonic-wipes-3.webp',
+        ],
+        summary: 'A pack of 30 cleaning wipes made for Joylux devices like the vFit.\n\nWhat it does: wipes residue and germs off the device without harming its silicone, lights or electronics. Joylux says the ingredients remove 99.5% of the most common germs.\n\nHow to use it: wipe your device after each use.\n\nGood to know: they are for the device only, not your body. They contain fragrance and preservatives that the FDA lists as common allergens.',
+        safety: {
+            fdaStatus: 'Sold as a device-cleaning accessory. Joylux does not describe it as FDA-cleared, and no FDA listing was found (openFDA, checked December 11, 2026).',
+            materials: '30 wipes. Ingredients, per joylux.com: water, a non-soap cleanser (poly(oxy-1,2-ethanediyl), alpha-(2-propylheptyl)-omega-hydroxyl), propylene glycol, glycerin. Under 1%: benzalkonium chloride, PEG-75 lanolin, citric acid, methylchloroisothiazolinone, methylisothiazolinone, iodopropynyl butylcarbamate, fragrance, limonene.',
+            recalls: 'No recalls are mentioned on joylux.com.',
+            sideEffects: 'Not for use on the body, per Joylux.',
+            opinionAlerts: 'Contains fragrance, limonene, methylchloroisothiazolinone and methylisothiazolinone, which the FDA lists among common cosmetic allergens. Joylux\'s page doesn\'t say whether to rinse the device after wiping it.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'Sourced from Joylux\'s site and the FDA\'s page on allergens in cosmetics.',
+        doctorOpinion: 'Joylux makes these wipes to clean its devices, which go inside the vagina. Joylux says they remove 99.5% of the most common germs and protect the device\'s silicone, lights and electronics from chemical and water damage. These are Joylux\'s claims; no study is published.\n\nThe wipes are water-based, with no alcohol or bleach, and include benzalkonium chloride, a common antiseptic. They also contain fragrance, limonene and two preservatives (methylchloroisothiazolinone and methylisothiazolinone) that the FDA lists among the substances that cause most allergic reactions to cosmetics. If you are sensitive to fragrance, rinsing the device with water after wiping may be worth asking Joylux about.',
+        doctorOpinionShort: 'Device-cleaning wipes Joylux says remove 99.5% of common germs. They contain fragrance and preservatives the FDA lists as common allergens, and are not for the body.',
+        doctorOpinionCitations: [
+            { url: 'https://joylux.com/products/photonic-wipes', label: 'joylux.com: Photonic Wipes (ingredients and claims)' },
+            { url: 'https://www.fda.gov/cosmetics/cosmetic-ingredients/allergens-cosmetics', label: 'FDA: Allergens in cosmetics' },
+        ],
+        whoItsFor: [
+            'People who own a Joylux device, such as the vFit',
+            'Not for use on the body',
+        ],
+        howToUse: {
+            intro: 'Per Joylux:',
+            steps: [
+                'Wipe your Joylux device after each use.',
+                'Do not use the wipes on your body.',
+            ],
+            sourceUrl: 'https://joylux.com/products/photonic-wipes',
+            sourceLabel: 'joylux.com: Photonic Wipes',
+        },
+        warnings: [
+            'Not for use on the body (Joylux).',
+            'Contains fragrance and isothiazolinone preservatives, which the FDA lists as common allergens.',
+        ],
+        effectiveness: 'Joylux says the ingredients remove 99.5% of common germs; no study is published.',
+        ingredients: 'Water, a non-soap cleanser, propylene glycol, glycerin, benzalkonium chloride, PEG-75 lanolin, citric acid, preservatives (methylchloroisothiazolinone, methylisothiazolinone, iodopropynyl butylcarbamate), fragrance, limonene.',
+        ingredientScienceNote: 'Why Joylux made the wipes this way, in Joylux\'s words from the Photonic Wipes page. These are the brand\'s descriptions, not checked by ayna. Joylux doesn\'t explain the other ingredients.',
+        ingredientScience: [
+            { name: 'Water-based formula', text: 'Per Joylux: a gentle, water-based solution with no harsh solvents, bleach or alcohol, so it cleans the device without damaging its surface.', citations: [{ url: 'https://joylux.com/products/photonic-wipes', label: 'joylux.com: Photonic Wipes, ingredients' }] },
+            { name: 'Poly(oxy-1,2-ethanediyl), alpha-(2-propylheptyl)-omega-hydroxyl', text: 'Per Joylux: a non-soap cleanser that lifts residue from the device without stripping its materials.', citations: [{ url: 'https://joylux.com/products/photonic-wipes', label: 'joylux.com: Photonic Wipes, ingredients' }] },
+        ],
+        scientificCitations: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: {
+                links: [
+                    { platform: 'website', url: 'https://www.fda.gov/cosmetics/cosmetic-ingredients/allergens-cosmetics', text: 'FDA: Allergens in cosmetics', summary: 'Lists fragrance ingredients (including limonene) and preservatives (including methylisothiazolinone and methylchloroisothiazolinone) among the substances that cause most allergic reactions to cosmetics.' },
+                ],
+            },
+            community: { links: [] },
+        },
+        integrations: [],
+        badges: [],
+    },
+    {
+        id: 'p-joylux-ilyeo-recovery',
+        name: 'ILYEO™ recovery',
+        brand: 'Joylux',
+        category: 'pain-relief',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['comfort'],
+        tags: ['discomfort', 'accessory'],
+        format: 'Cooling hydrogel patches for ILYEO body',
+        price: '$29 (5 single-use patches, per joylux.com)',
+        whereToBuy: ['Joylux'],
+        whereToBuyLinks: { Joylux: 'https://joylux.com/products/ilyeo-recovery' },
+        url: 'https://joylux.com/products/ilyeo-recovery',
+        affiliateUrl: 'https://joylux.pxf.io/ZVg4Z1?u=https%3A%2F%2Fjoylux.com%2Fproducts%2Filyeo-recovery', // ayna's Joylux affiliate link via Impact (Eliz, 2026-12-11); ?u= deep-links to this product, tested
+        image: '/products/joylux/ilyeo-recovery.webp',
+        gallery: [
+            '/products/joylux/ilyeo-recovery-1.webp',
+            '/products/joylux/ilyeo-recovery-2.webp',
+            '/products/joylux/ilyeo-recovery-3.webp',
+        ],
+        summary: 'Cooling gel patches made to wear under Joylux\'s ILYEO body red-light device. A box has 5 single-use patches.\n\nWhat it does: Joylux says the patch boosts the device\'s red light and adds skin care during your session: peptides, aloe, pro-vitamin B5 and niacinamide to soothe and nourish, and caffeine to refresh. It also feels cool on its own.\n\nHow to use it: put a patch on clean, dry skin, place ILYEO body over it for your session, then rub the leftover gel into your skin.\n\nGood to know: Joylux sells it as a skin wellness product, not a medical device. Don\'t use it on broken or irritated skin.',
+        safety: {
+            fdaStatus: 'Joylux says ILYEO recovery is a wellness product for skin, not a medical device, and not intended to diagnose, treat, cure or prevent any disease. No FDA listing was found (openFDA, checked December 11, 2026). ILYEO body itself is a separate FDA-listed device.',
+            materials: '5 single-use hydrogel patches, 5 g each. Made in Korea for Joylux. Ingredients, per joylux.com: water, glycerin, dipropylene glycol, niacinamide, panthenol, butylene glycol, carob gum, 1,2-hexanediol, Chondrus crispus (carrageenan), sucrose, hydroxyacetophenone, xanthan gum, potassium chloride, allantoin, caffeine, caprylyl glycol, dipotassium glycyrrhizate, propanediol, polyglyceryl-10 laurate, gellan gum, cellulose gum, aloe leaf extract, ethylhexylglycerin, sodium phytate, maltodextrin, polyglyceryl-10 isostearate, hydrogenated lecithin, ethylhexanediol, Centella asiatica extract, arnica flower extract, vitamin C derivatives (3-O-ethyl ascorbic acid, sodium ascorbyl phosphate, ascorbyl glucoside, magnesium ascorbyl phosphate), acetyl hexapeptide-8, copper tripeptide-1, oligopeptide-29, oligopeptide-32, madecassoside, asiaticoside, madecassic acid, asiatic acid, palmitoyl pentapeptide-4.',
+            recalls: 'No recalls are mentioned on joylux.com.',
+            sideEffects: 'Joylux says to stop using it if irritation or discomfort occurs, and to see a doctor if symptoms continue.',
+            opinionAlerts: 'For external use only. Do not use on broken or irritated skin, and keep it away from the eyes (Joylux). Joylux doesn\'t publish a study for the claim that it boosts the device\'s red light.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'Sourced from Joylux\'s own site (joylux.com).',
+        doctorOpinion: 'Joylux designed these patches to go under its ILYEO body red-light device. Joylux says the patch boosts the power of the red light so you get more from each session, and that the formula soothes, nourishes and refreshes skin. Joylux doesn\'t publish a study for the light boost or the skin claims, and describes the patches as a wellness product, not a medical device.\n\nThe formula is a water-based hydrogel with common skin-care ingredients: niacinamide, panthenol (pro-vitamin B5), aloe, allantoin, centella, caffeine, vitamin C derivatives and several peptides. It also contains arnica flower extract. ayna\'s card for ILYEO body covers what is known about the device itself.',
+        doctorOpinionShort: 'Single-use cooling skin-care patches for the ILYEO body device. Joylux says they boost its red light, but doesn\'t publish a study for that.',
+        doctorOpinionCitations: [
+            { url: 'https://joylux.com/products/ilyeo-recovery', label: 'joylux.com: ILYEO recovery (ingredients, directions, FAQs)' },
+        ],
+        whoItsFor: [
+            'People who use Joylux\'s ILYEO body device',
+            'Anyone who wants a single-use cooling patch on its own, per Joylux',
+            'Not for broken or irritated skin',
+        ],
+        howToUse: {
+            intro: 'Per Joylux (4 steps, about 10 minutes):',
+            steps: [
+                'Cleanse and dry the skin where you\'ll use the device.',
+                'Apply a fresh patch where you need it most.',
+                'Place ILYEO body over the patch and do your session.',
+                'Remove the device and the patch, then massage any leftover gel into your skin. Each patch is single use.',
+            ],
+            sourceUrl: 'https://joylux.com/products/ilyeo-recovery',
+            sourceLabel: 'joylux.com: ILYEO recovery',
+        },
+        warnings: [
+            'External use only. Do not use on broken or irritated skin (Joylux).',
+            'Avoid contact with eyes. Keep out of reach of children (Joylux).',
+            'Single use only; use it right after opening (Joylux).',
+            'Stop using it if irritation or discomfort occurs, and see a doctor if it continues (Joylux).',
+        ],
+        effectiveness: 'Joylux says it boosts ILYEO body\'s red light and soothes skin; no study is published.',
+        ingredients: 'Water-based hydrogel with glycerin, niacinamide, panthenol, aloe, allantoin, caffeine, centella asiatica, arnica, vitamin C derivatives and peptides.',
+        ingredientScienceNote: 'Why Joylux uses these ingredients, in Joylux\'s words from the ILYEO recovery page. These are the brand\'s descriptions, not checked by ayna.',
+        ingredientScience: [
+            { name: 'Peptide blend', text: 'Per Joylux: a proprietary peptide blend that supports skin vitality.', citations: [{ url: 'https://joylux.com/products/ilyeo-recovery', label: 'joylux.com: ILYEO recovery' }] },
+            { name: 'Aloe, pro-vitamin B5 (panthenol) and niacinamide', text: 'Per Joylux: soothe and nourish the skin.', citations: [{ url: 'https://joylux.com/products/ilyeo-recovery', label: 'joylux.com: ILYEO recovery' }] },
+            { name: 'Caffeine', text: 'Per Joylux: refreshes and energizes.', citations: [{ url: 'https://joylux.com/products/ilyeo-recovery', label: 'joylux.com: ILYEO recovery' }] },
+        ],
+        scientificCitations: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [] },
+        },
+        integrations: [],
+        badges: [],
     },
 
     // Additional My Pelvic Bra partnership products supplied 2026-09-11.
@@ -6651,6 +6893,7 @@ export const BRAND_PRODUCTS = [
     // supplied by ayna, stored under public/products/soonr/.
     {
         id: 'd-soonr',
+        hidden: true, // Dec 11 (Eliz): old Soonr version off the site; the new one waits for Soonr's approval
         name: 'Soonr: Fertility App for Couples',
         brand: 'Soonr',
         category: 'tracker',
@@ -6736,6 +6979,7 @@ export const BRAND_PRODUCTS = [
     },
     {
         id: 'p-surearly-smart-ovulation-test',
+        hidden: true, // Dec 11 (Eliz): old Soonr version off the site; the new one waits for Soonr's approval
         name: 'Surearly SMART Ovulation Test Reader (works with Soonr)',
         brand: 'Surearly',
         category: 'diagnostics',
@@ -11284,6 +11528,179 @@ export const BRAND_PRODUCTS = [
         },
         integrations: [],
         badges: ['FDA-Cleared'],
+        isEmergingBrand: true,
+    },
+    // Anteros Bio (anterosbio.com): ayna brand partner, added 2026-12-09 at Eliz's
+    // request. Sources, all read that day: the brand's suggested card copy and its
+    // "please avoid" list (email to Eliz), anterosbio.com (products.json and both
+    // product pages), Eliz's photos of the Partner Test kit, and the six studies the
+    // brand pointed to, each read as its PubMed abstract (NCBI E-utilities).
+    // Wording follows Anteros' list: no diagnostic, treatment, accuracy or
+    // "clinically proven" language, nothing about using results for health
+    // decisions or linking results to ayna, and the research kept hedged.
+    // The ayna discount code (AYNA20, $20 off) is in each price line and discountCode.
+    // Photos under public/products/anteros/ (Partner Test: Eliz's; Solo Test and the
+    // dashboard: anterosbio.com).
+    {
+        id: 'p-anterosbio-solo-test',
+        name: 'Anteros Bio Solo Test (Eros)',
+        brand: 'Anteros Bio',
+        category: 'diagnostics',
+        // Shown in the breadcrumb and page title instead of "Diagnostics" (Eliz, 2026-12-10;
+        // Anteros avoids diagnostic wording). The category itself stays, so matching is unchanged.
+        categoryLabel: 'At-home tests',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['vaginal-health', 'sexual-health'],
+        tags: ['privacy'],
+        price: '$180 per anterosbio.com; $20 off with ayna\'s code AYNA20',
+        whereToBuy: ['anterosbio.com'],
+        url: 'https://anterosbio.com/products/eros-self-test-kit',
+        affiliateUrl: 'https://anterosbio.com/AYNA20', // ayna affiliate link (Anteros Bio, 2026-12-09)
+        discountCode: { code: 'AYNA20', amountOff: 20, live: true, note: '$20 off for ayna users (Anteros Bio, 2026-12-09).' },
+        image: '/products/anteros/solo-test-kit.webp',
+        gallery: ['/products/anteros/solo-test-open.webp', '/products/anteros/results-dashboard.webp'],
+        summary: 'An at-home genital microbiome test for one person, from Anteros. You collect a simple swab at home (vaginal or penile) and mail it back with the prepaid return label in the kit (U.S. orders). Results arrive in your own online portal in 10 to 14 days.\n\nWhat your results show, per Anteros Bio: the bacteria and fungi in your vaginal or penile microbiome, including Lactobacillus levels (the "good" bacteria), BV-associated bacteria such as Gardnerella vaginalis, Candida (yeast), and the overall makeup of the microbiome. It does not look for STIs (sexually transmitted infections). If a partner tests later, you can link your results and see them together.',
+        safety: {
+            fdaStatus: 'Per Anteros Bio, a wellness test for research use only, not FDA-cleared. It is not in the FDA\'s 510(k) clearance or device registration databases (openFDA, checked December 9, 2026).',
+            materials: 'Per anterosbio.com: a sample collection kit (swab and tube, as shown in Anteros\' photos), sterile collection materials and specimen packaging, step-by-step instructions, a prepaid return label (U.S.), laboratory processing with DNA sequencing in a CLIA-, CAP- and CLEP-certified lab, and a personal results dashboard.',
+            recalls: 'No recalls are mentioned on anterosbio.com; check current FDA recall notices.',
+            sideEffects: 'A swab you collect yourself at home; anterosbio.com lists no side effects.',
+            opinionAlerts: 'Anteros says its testing is "not a diagnosis or a substitute for care from your clinician." Kits can\'t be returned once shipped; a damaged kit is replaced free, per anterosbio.com.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'The six studies Anteros Bio points to, each read by ayna as its PubMed abstract and summarized by ayna. They are about genital bacteria in couples in general, not about the Anteros test.',
+        doctorOpinion: 'Why look at both partners? Below is each study Anteros points to: what the researchers did, what they found, what it suggests, and its limits. None of them studied the Anteros test.\n\n1. Partners\' bacteria are linked (Liu et al., mBio, 2015)\n\nWhat they did: Researchers sampled the penile bacteria of 165 uncircumcised men in Rakai, Uganda, and compared them with their female partners\' vaginal health.\n\nWhat they found: Men who carried more BV-associated bacteria were more likely to have a partner with bacterial vaginosis (BV). Men with two or more partners outside marriage were more likely to carry those bacteria.\n\nWhat it suggests: BV-associated bacteria may pass between partners during sex.\n\nIts limits: It shows a link between partners\' bacteria, not that one causes the other.\n\n2. The same strains show up in sexual partners (Carter et al., mSphere, 2024)\n\nWhat they did: Researchers sequenced all the bacterial DNA in genital swabs from 138 people in a sexual network: people recruited after a chlamydia diagnosis, plus their sexual partners.\n\nWhat they found: Matching strains of several BV-associated bacteria in people who had had sex with each other.\n\nWhat it suggests: The authors say this strongly supports these bacteria passing between partners.\n\nIts limits: Only 7 of the 115 strain matches were between sexual partners, and the authors say the study could not show that BV itself is passed on.\n\n3. Each partner\'s microbiome tracks the other\'s over time (Mehta et al., Frontiers in Cellular and Infection Microbiology, 2022)\n\nWhat they did: Researchers followed 218 men in heterosexual couples in Kenya for a year, sampling four times.\n\nWhat they found: The makeup of a man\'s genital microbiome was associated with his female partner\'s vaginal microbiome and with whether she had BV.\n\nIts limits: An observational study, so it shows an association, not cause and effect.\n\n4. BV came back less often when both partners were treated (Vodstrcil et al., New England Journal of Medicine, 2025)\n\nWhy it matters: BV affects about one in three reproductive-aged women, and it often comes back.\n\nWhat they did: A randomized trial of 164 monogamous couples. Couples were assigned either to standard care (only the woman treated) or to also give the male partner antibiotic tablets and a cream.\n\nWhat they found: Within 12 weeks, BV came back in 35% of women whose partners were also treated, compared with 63% of women treated alone. The trial was stopped early because the difference was clear.\n\nIts limits: It was open-label (everyone knew which group they were in), and it tested antibiotic treatment, not testing.\n\n5. Why both partners matter, and what is still unknown (Vodstrcil et al., BMC Medicine, 2021)\n\nWhat it is: A review by the same research group.\n\nWhat it covers: The evidence that BV-associated bacteria pass between partners, why earlier partner-treatment trials fell short, and why BV coming back probably has more than one cause.\n\n6. A possible link with fertility (Zheng et al., Microorganisms, 2026)\n\nWhat they did: A review that pooled 31 observational studies.\n\nWhat they found: A vaginal microbiome low in Lactobacillus, and BV, were each linked to about twice the odds of infertility.\n\nIts limits: The authors rated the certainty of this evidence as very low, and studies like these can\'t show that one causes the other.',
+        doctorOpinionShort: 'Research suggests genital bacteria are shared between sexual partners, and in a 164-couple trial, BV came back less often when both partners were treated. Anteros shows the microbiome for context; these studies didn\'t study the Anteros test itself.',
+        doctorOpinionCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', label: 'PubMed (NIH): Penile microbiota and female partner BV, 165 men (mBio, 2015)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', label: 'PubMed (NIH): Strain-level sharing of urogenital bacteria in a sexual network, 138 people (mSphere, 2024)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', label: 'PubMed (NIH): Male-partner treatment and BV recurrence, randomized trial of 164 couples (NEJM, 2025)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', label: 'PubMed (NIH): Penile microbiome and female partner microbiome over 1 year, 218 men (Front Cell Infect Microbiol, 2022)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', label: 'PubMed (NIH): BV recurrence and partner treatment, review (BMC Medicine, 2021)' },
+        ],
+        whoItsFor: [
+            'Anyone curious about their own genital microbiome, with a vaginal or penile sample',
+            'Starting on your own, with the option to compare with a partner\'s results later (per Anteros Bio)',
+            'Testing as a couple from the start? See the Anteros Partner Test',
+        ],
+        howToUse: {
+            intro: 'Per anterosbio.com:',
+            steps: [
+                'Collect your sample at home with the included sterile swab, following the step-by-step instructions.',
+                'Package the specimen as instructed and mail it back with the prepaid return label.',
+                'The lab sequences the DNA in your sample to characterize its microbial community.',
+                'See your results on your Anteros dashboard, typically in 10 to 14 days.',
+            ],
+            sourceUrl: 'https://anterosbio.com/products/eros-self-test-kit',
+            sourceLabel: 'anterosbio.com: The Solo Test',
+        },
+        warnings: [
+            'Not a diagnosis or a substitute for care from your clinician (Anteros Bio).',
+            'If you have symptoms such as unusual discharge, odor, itching, burning or pain, see a clinician.',
+            'Kits can\'t be returned once shipped (anterosbio.com).',
+        ],
+        communityReview: 'anterosbio.com shows quotes from customers it marks as verified. One writes that understanding which microbes were present was "extremely validating"; another found it "easy to use" and liked seeing results side by side with a partner. Anteros notes these are individual experiences and that results vary. ayna found no reviews outside Anteros\' own site yet.',
+        effectiveness: 'Anteros describes DNA sequencing of a swab in a certified lab to give context on your genital microbiome. No study of the Anteros test itself is published; the research on its page is about genital bacteria in couples in general.',
+        ingredients: 'Home swab collection kit; lab DNA sequencing and a results dashboard.',
+        scientificCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', text: 'Penile Microbiota and Female Partner Bacterial Vaginosis in Rakai, Uganda (mBio, 2015)', summary: '165 uncircumcised men: penile bacteria were linked to whether their female partner had BV. The authors say this supports the exchange of BV-associated bacteria during sex. Not a study of Anteros.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', text: 'Sexual transmission of urogenital bacteria: whole metagenome sequencing evidence from a sexual network study (mSphere, 2024)', summary: '138 participants, most recruited after a chlamydia diagnosis: matching strains of several BV-associated bacteria were found in sexual partners (7 of 115 strain matches were between partners). The authors say this strongly supports these bacteria passing between partners, but the study could not show that BV itself is transmitted.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', text: 'Male-Partner Treatment to Prevent Recurrence of Bacterial Vaginosis (NEJM, 2025)', summary: 'Randomized, open-label trial of 164 monogamous couples: BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics vs 63% of women treated alone. A treatment trial, not a study of testing.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', text: 'Longitudinal changes in the penile microbiome and female partner microbiome (Front Cell Infect Microbiol, 2022)', summary: '218 men in Kenya over 1 year: penile microbiome composition was associated with the female partner\'s vaginal microbiome and BV status. An observational study.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', text: 'Bacterial vaginosis: drivers of recurrence and challenges and opportunities in partner treatment (BMC Medicine, 2021)', summary: 'A review of the evidence for, and the challenges of, considering both partners in BV recurrence.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/42795674/', text: 'Association Between Vaginal Microbiota and Female Infertility: A Systematic Review and Meta-Analysis (Microorganisms, 2026)', summary: 'In 31 observational studies, a vaginal microbiome low in Lactobacillus and BV were linked to higher odds of infertility. The authors rated the certainty of this evidence as very low.' },
+        ],
+        integrations: [],
+        badges: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [
+                { platform: 'website', url: 'https://anterosbio.com/products/eros-self-test-kit', text: 'anterosbio.com: The Solo Test', summary: 'Anteros\' product page, with what\'s included, how it works and customer quotes.' },
+            ] },
+        },
+        isEmergingBrand: true,
+    },
+    {
+        id: 'p-anterosbio-partner-test',
+        name: 'Anteros Bio Partner Test',
+        brand: 'Anteros Bio',
+        category: 'diagnostics',
+        // Shown in the breadcrumb and page title instead of "Diagnostics" (Eliz, 2026-12-10;
+        // Anteros avoids diagnostic wording). The category itself stays, so matching is unchanged.
+        categoryLabel: 'At-home tests',
+        type: 'physical',
+        internal: false,
+        healthFunctions: ['vaginal-health', 'sexual-health'],
+        tags: ['privacy'],
+        price: '$350 for two people per anterosbio.com; $20 off with ayna\'s code AYNA20',
+        whereToBuy: ['anterosbio.com'],
+        url: 'https://anterosbio.com/products/anteros-partner-test-kit',
+        affiliateUrl: 'https://anterosbio.com/AYNA20', // ayna affiliate link (Anteros Bio, 2026-12-09)
+        discountCode: { code: 'AYNA20', amountOff: 20, live: true, note: '$20 off for ayna users (Anteros Bio, 2026-12-09).' },
+        image: '/products/anteros/partner-test-kit.webp',
+        gallery: ['/products/anteros/partner-test-contents.webp', '/products/anteros/partner-test-open.webp', '/products/anteros/results-dashboard.webp'],
+        summary: 'An at-home genital microbiome test made for partners to take together, from Anteros. The kit has a swab kit for each of you (vaginal or penile). You each swab privately at home, then mail both samples back with the prepaid return label in the kit (U.S. orders).\n\nHow you see your results, per Anteros Bio: in 10 to 14 days, you each get your own online results portal. Link your results to see both microbiomes side by side, and download a PDF report that compares the two of you.\n\nWhat your results show, per Anteros Bio: the bacteria and fungi in each partner\'s vaginal or penile microbiome, including Lactobacillus levels (the "good" bacteria), BV-associated bacteria such as Gardnerella vaginalis, Candida (yeast), and the overall makeup of the microbiome. It does not look for STIs (sexually transmitted infections).',
+        safety: {
+            fdaStatus: 'Per Anteros Bio, a wellness test for research use only, not FDA-cleared. It is not in the FDA\'s 510(k) clearance or device registration databases (openFDA, checked December 9, 2026).',
+            materials: 'Per anterosbio.com: two sample collection kits (swabs and tubes) for vaginal and penile sampling, sterile collection materials and specimen packaging, step-by-step instructions, a prepaid return label (U.S.), laboratory processing with DNA sequencing in a CLIA-, CAP- and CLEP-certified lab, a results dashboard, and a partner comparison with an exportable PDF report.',
+            recalls: 'No recalls are mentioned on anterosbio.com; check current FDA recall notices.',
+            sideEffects: 'Swabs you collect yourselves at home; anterosbio.com lists no side effects.',
+            opinionAlerts: 'Anteros says its testing is "not a diagnosis or a substitute for care from your clinician." Kits can\'t be returned once shipped; a damaged kit is replaced free, per anterosbio.com.',
+        },
+        clinicianOpinionSource: 'brand',
+        clinicianAttribution: 'The six studies Anteros Bio points to, each read by ayna as its PubMed abstract and summarized by ayna. They are about genital bacteria in couples in general, not about the Anteros test.',
+        doctorOpinion: 'Why look at both partners? Below is each study Anteros points to: what the researchers did, what they found, what it suggests, and its limits. None of them studied the Anteros test.\n\n1. Partners\' bacteria are linked (Liu et al., mBio, 2015)\n\nWhat they did: Researchers sampled the penile bacteria of 165 uncircumcised men in Rakai, Uganda, and compared them with their female partners\' vaginal health.\n\nWhat they found: Men who carried more BV-associated bacteria were more likely to have a partner with bacterial vaginosis (BV). Men with two or more partners outside marriage were more likely to carry those bacteria.\n\nWhat it suggests: BV-associated bacteria may pass between partners during sex.\n\nIts limits: It shows a link between partners\' bacteria, not that one causes the other.\n\n2. The same strains show up in sexual partners (Carter et al., mSphere, 2024)\n\nWhat they did: Researchers sequenced all the bacterial DNA in genital swabs from 138 people in a sexual network: people recruited after a chlamydia diagnosis, plus their sexual partners.\n\nWhat they found: Matching strains of several BV-associated bacteria in people who had had sex with each other.\n\nWhat it suggests: The authors say this strongly supports these bacteria passing between partners.\n\nIts limits: Only 7 of the 115 strain matches were between sexual partners, and the authors say the study could not show that BV itself is passed on.\n\n3. Each partner\'s microbiome tracks the other\'s over time (Mehta et al., Frontiers in Cellular and Infection Microbiology, 2022)\n\nWhat they did: Researchers followed 218 men in heterosexual couples in Kenya for a year, sampling four times.\n\nWhat they found: The makeup of a man\'s genital microbiome was associated with his female partner\'s vaginal microbiome and with whether she had BV.\n\nIts limits: An observational study, so it shows an association, not cause and effect.\n\n4. BV came back less often when both partners were treated (Vodstrcil et al., New England Journal of Medicine, 2025)\n\nWhy it matters: BV affects about one in three reproductive-aged women, and it often comes back.\n\nWhat they did: A randomized trial of 164 monogamous couples. Couples were assigned either to standard care (only the woman treated) or to also give the male partner antibiotic tablets and a cream.\n\nWhat they found: Within 12 weeks, BV came back in 35% of women whose partners were also treated, compared with 63% of women treated alone. The trial was stopped early because the difference was clear.\n\nIts limits: It was open-label (everyone knew which group they were in), and it tested antibiotic treatment, not testing.\n\n5. Why both partners matter, and what is still unknown (Vodstrcil et al., BMC Medicine, 2021)\n\nWhat it is: A review by the same research group.\n\nWhat it covers: The evidence that BV-associated bacteria pass between partners, why earlier partner-treatment trials fell short, and why BV coming back probably has more than one cause.\n\n6. A possible link with fertility (Zheng et al., Microorganisms, 2026)\n\nWhat they did: A review that pooled 31 observational studies.\n\nWhat they found: A vaginal microbiome low in Lactobacillus, and BV, were each linked to about twice the odds of infertility.\n\nIts limits: The authors rated the certainty of this evidence as very low, and studies like these can\'t show that one causes the other.',
+        doctorOpinionShort: 'Research suggests genital bacteria are shared between sexual partners, and in a 164-couple trial, BV came back less often when both partners were treated. Anteros shows both partners\' microbiomes side by side for context; these studies didn\'t study the Anteros test itself.',
+        doctorOpinionCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', label: 'PubMed (NIH): Penile microbiota and female partner BV, 165 men (mBio, 2015)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', label: 'PubMed (NIH): Strain-level sharing of urogenital bacteria in a sexual network, 138 people (mSphere, 2024)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', label: 'PubMed (NIH): Male-partner treatment and BV recurrence, randomized trial of 164 couples (NEJM, 2025)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', label: 'PubMed (NIH): Penile microbiome and female partner microbiome over 1 year, 218 men (Front Cell Infect Microbiol, 2022)' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', label: 'PubMed (NIH): BV recurrence and partner treatment, review (BMC Medicine, 2021)' },
+        ],
+        whoItsFor: [
+            'Couples who want to see both partners\' genital microbiomes side by side',
+            'Two collection kits for vaginal and penile samples (per anterosbio.com)',
+            'Testing on your own first? See the Anteros Solo Test',
+        ],
+        howToUse: {
+            intro: 'Per anterosbio.com:',
+            steps: [
+                'Each partner collects a sample at home with the designated sterile swab, following the step-by-step instructions.',
+                'Package both specimens as instructed and mail them back with the prepaid return label.',
+                'The lab sequences the DNA in each sample to characterize its microbial community.',
+                'See both results and the partner comparison on your Anteros dashboard, typically in 10 to 14 days.',
+            ],
+            sourceUrl: 'https://anterosbio.com/products/anteros-partner-test-kit',
+            sourceLabel: 'anterosbio.com: The Partner Test',
+        },
+        warnings: [
+            'Not a diagnosis or a substitute for care from your clinician (Anteros Bio).',
+            'If you have symptoms such as unusual discharge, odor, itching, burning or pain, see a clinician.',
+            'Kits can\'t be returned once shipped (anterosbio.com).',
+        ],
+        communityReview: 'anterosbio.com shows quotes from customers it marks as verified. One found it "easy to use" and said syncing results with a partner made it easier to compare them side by side; another writes that understanding which microbes were present was "extremely validating." Anteros notes these are individual experiences and that results vary. ayna found no reviews outside Anteros\' own site yet.',
+        effectiveness: 'Anteros describes DNA sequencing of both partners\' swabs in a certified lab and showing them side by side for context. No study of the Anteros test itself is published; the research on its page is about genital bacteria in couples in general.',
+        ingredients: 'Two home swab collection kits; lab DNA sequencing, a results dashboard and a partner comparison report.',
+        scientificCitations: [
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/26081632/', text: 'Penile Microbiota and Female Partner Bacterial Vaginosis in Rakai, Uganda (mBio, 2015)', summary: '165 uncircumcised men: penile bacteria were linked to whether their female partner had BV. The authors say this supports the exchange of BV-associated bacteria during sex. Not a study of Anteros.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/38358269/', text: 'Sexual transmission of urogenital bacteria: whole metagenome sequencing evidence from a sexual network study (mSphere, 2024)', summary: '138 participants, most recruited after a chlamydia diagnosis: matching strains of several BV-associated bacteria were found in sexual partners (7 of 115 strain matches were between partners). The authors say this strongly supports these bacteria passing between partners, but the study could not show that BV itself is transmitted.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/40043236/', text: 'Male-Partner Treatment to Prevent Recurrence of Bacterial Vaginosis (NEJM, 2025)', summary: 'Randomized, open-label trial of 164 monogamous couples: BV came back within 12 weeks in 35% of women whose male partners were also treated with antibiotics vs 63% of women treated alone. A treatment trial, not a study of testing.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/35865819/', text: 'Longitudinal changes in the penile microbiome and female partner microbiome (Front Cell Infect Microbiol, 2022)', summary: '218 men in Kenya over 1 year: penile microbiome composition was associated with the female partner\'s vaginal microbiome and BV status. An observational study.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/34470644/', text: 'Bacterial vaginosis: drivers of recurrence and challenges and opportunities in partner treatment (BMC Medicine, 2021)', summary: 'A review of the evidence for, and the challenges of, considering both partners in BV recurrence.' },
+            { url: 'https://pubmed.ncbi.nlm.nih.gov/42795674/', text: 'Association Between Vaginal Microbiota and Female Infertility: A Systematic Review and Meta-Analysis (Microorganisms, 2026)', summary: 'In 31 observational studies, a vaginal microbiome low in Lactobacillus and BV were linked to higher odds of infertility. The authors rated the certainty of this evidence as very low.' },
+        ],
+        integrations: [],
+        badges: [],
+        verificationLinks: {
+            doctor: { links: [] },
+            scientific: { links: [] },
+            community: { links: [
+                { platform: 'website', url: 'https://anterosbio.com/products/anteros-partner-test-kit', text: 'anterosbio.com: The Partner Test', summary: 'Anteros\' product page, with what\'s included, how it works and customer quotes.' },
+            ] },
+        },
         isEmergingBrand: true,
     },
 ];

@@ -524,7 +524,8 @@ export function createSearchEngine(config = {}) {
       }
       if (HEAD_NOUNS.has(head)) {
         const kindW = [...nameW, ...normalizeText(`${(item.tags || []).join(' ')} ${item.subcategory || ''}`).split(' ').filter(Boolean).map(singular)];
-        const isKind = kindW.some((w) => w === head || (w.length > head.length + 2 && w.endsWith(head)));
+        // "Testing System" is a test too (Dec 11: "ovulation test" had put UTI tests above Proov's fertility testing kit).
+        const isKind = kindW.some((w) => w === head || w === `${head}ing` || (w.length > head.length + 2 && w.endsWith(head)));
         s = isKind ? s + 3 : s * 0.35;
         // The right kind of thing for the wrong job ("sleep masks" and a clay face mask): below the rest.
         const mods = qw.slice(0, -1).filter((w) => w.length > 2);

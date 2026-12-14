@@ -107,9 +107,55 @@ function Paras({ list, leadIn = false, className = '' }) {
  * rest in place (Oct 25: no sideways shelves; people scroll down, not across).
  * Every word stays in the page.
  */
+const SECTION_HEAD = /^\d{1,2}\.\s+\S.{0,200}$/;
+const LABELLED = /^([A-Z][A-Za-z' ]{2,28}):\s+(.+)$/s;
+
+/**
+ * Numbered sections ("1. Title" on its own line, then "What they did: …" lines), Dec 10
+ * (Eliz: "separate the numbers … have more gaps and section it off"). Each number is a
+ * heading with space around it; a leading label is bold. Intro + first section show, the rest open in place.
+ */
+function sectionsOf(list) {
+  const heads = list.filter((p) => SECTION_HEAD.test(p) && !/[.!?]$/.test(p));
+  if (heads.length < 2) return null;
+  const intro = []; const out = [];
+  list.forEach((p) => {
+    if (SECTION_HEAD.test(p) && !/[.!?]$/.test(p)) out.push({ head: p, body: [] });
+    else (out.length ? out[out.length - 1].body : intro).push(p);
+  });
+  return { intro, sections: out };
+}
+
+function Section({ s }) {
+  return (
+    <section className="ayq-sect">
+      <h5 className="ayq-sect__h"><Tx>{s.head}</Tx></h5>
+      {s.body.map((p, i) => {
+        const m = p.match(LABELLED);
+        return <p key={`${i}-${p.slice(0, 24)}`} className="ayq-p">{m ? <><b className="ayq-leadin">{m[1]}:</b> <Tx>{m[2]}</Tx></> : <Tx>{p}</Tx>}</p>;
+      })}
+    </section>
+  );
+}
+
+function SectionShelf({ intro, sections, label }) {
+  const [open, setOpen] = useState(false);
+  const first = sections.slice(0, 1); const rest = sections.slice(1);
+  return (
+    <div className="ayq-prose ayq-sects" aria-label={label}>
+      <Paras list={intro} />
+      {first.map((s) => <Section key={s.head} s={s} />)}
+      <div hidden={!open || undefined}>{rest.map((s) => <Section key={s.head} s={s} />)}</div>
+      {rest.length > 0 && <button type="button" className="ayv-showall" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : `Show all ${sections.length}`}</button>}
+    </div>
+  );
+}
+
 function ReadShelf({ list, label, leadIn = false, min = 3 }) {
   const [open, setOpen] = useState(false);
   if (!list?.length) return null;
+  const sec = sectionsOf(list);
+  if (sec) return <SectionShelf {...sec} label={label} />;
   if (list.length < min) return <div className="ayq-prose"><Paras list={list} leadIn={leadIn} /></div>;
   const first = list.slice(0, 2);
   const rest = list.slice(2);
@@ -1006,6 +1052,9 @@ export default function ProductEvidence({ product: baseProduct, glance = null, a
     </>
   );
   const statItems = (stats || []).filter((x) => x && x.value).slice(0, 4);
+  // The bold line already shows the summary's first sentence: drop only that sentence, not the rest of its
+  // paragraph (Dec 10: Anteros' swab sentence vanished because its whole paragraph was dropped).
+  const summaryRest = m.summary.map((x) => (teamShort && x.startsWith(leadParts.used) ? x.slice(leadParts.used.length).trim() : x)).filter(Boolean);
   const summaryLead = (
     <>
       {(lead || m.summary.length > 0) && (
@@ -1013,8 +1062,8 @@ export default function ProductEvidence({ product: baseProduct, glance = null, a
           {lead && <p className={`ayv-oneline${String(lead).length > 140 ? ' is-long' : ''}`}><Tx>{brandVoice(lead, m.brand || glance?.brand)}</Tx></p>}
           {/* Glance first (founder, Oct 26 16:54): the one line shows; the team's full write-up is one tap away. */}
           {m.summary.length > 0 && (layout === 'stack'
-            ? <div className="ayq-prose ayv-lead-more"><Paras list={m.summary.filter((x) => !(teamShort && x.startsWith(leadParts.used)))} /></div>
-            : <ReadMore label="Read more" className="ayq-prose"><Paras list={m.summary.filter((x) => !(teamShort && x.startsWith(leadParts.used)))} /></ReadMore>)}
+            ? <div className="ayq-prose ayv-lead-more"><Paras list={summaryRest} /></div>
+            : <ReadMore label="Read more" className="ayq-prose"><Paras list={summaryRest} /></ReadMore>)}
         </section>
       )}
       {statItems.length >= 2 && (

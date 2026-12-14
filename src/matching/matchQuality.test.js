@@ -193,6 +193,8 @@ describe('4. catalog ingestion -> validation -> eligibility -> matching', () => 
       'd-bloom',
       'p-gina-insertion-applicator-refills', 'p-lim-method-kneeling-pad', 'p-lim-method-shoe-covers',
       'p-mypelvicbra-waistband-extenders', 'p-saalt-cup-steamer', 'p-sootheher-gel-pad-refills',
+      // Joylux accessories (Dec 11): only useful with the vFit or ILYEO body device.
+      'p-joylux-photonic-gel', 'p-joylux-photonic-wipes', 'p-joylux-ilyeo-recovery',
       // Nov 5 all-hands: painkillers are never recommended. Voltaren gel is a Puloma-approved topical (Dec 1).
       'p-advil-ibuprofen-200', 'p-aleve-naproxen-220', 'p-cystex', 'p-winx-uti-pain-relief',
     ].filter((id) => ALL_PRODUCTS.some((p) => p.id === id)).sort());

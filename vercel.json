@@ -296,11 +296,6 @@
       "permanent": true
     },
     {
-      "source": "/product/d-soonr",
-      "destination": "/product/soonr-fertility-app-for-couples",
-      "permanent": true
-    },
-    {
       "source": "/product/d-stella-stella-menopause-relief",
       "destination": "/product/stella-menopause-relief",
       "permanent": true
@@ -388,6 +383,16 @@
     {
       "source": "/product/p-always-liners",
       "destination": "/product/always-liners",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-anterosbio-partner-test",
+      "destination": "/product/anteros-bio-partner-test",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-anterosbio-solo-test",
+      "destination": "/product/anteros-bio-solo-test-eros",
       "permanent": true
     },
     {
@@ -811,6 +816,11 @@
       "permanent": true
     },
     {
+      "source": "/product/p-joylux-ilyeo-recovery",
+      "destination": "/product/joylux-ilyeotm-recovery",
+      "permanent": true
+    },
+    {
       "source": "/product/p-joylux-juicy-like-a-peach",
       "destination": "/product/joylux-juicy-like-a-peach-vaginal-gel",
       "permanent": true
@@ -818,6 +828,16 @@
     {
       "source": "/product/p-joylux-lets-spin",
       "destination": "/product/joylux-let-s-spin-intimacy-gel",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-joylux-photonic-gel",
+      "destination": "/product/joylux-photonic-geltm",
+      "permanent": true
+    },
+    {
+      "source": "/product/p-joylux-photonic-wipes",
+      "destination": "/product/joylux-photonic-wipestm",
       "permanent": true
     },
     {
@@ -1603,11 +1623,6 @@
     {
       "source": "/product/p-stripes-vag-of-honor-vaginal-moisturizer",
       "destination": "/product/stripes-vag-of-honor-vaginal-moisturizer",
-      "permanent": true
-    },
-    {
-      "source": "/product/p-surearly-smart-ovulation-test",
-      "destination": "/product/surearly-smart-ovulation-test-reader-works-with-soonr",
       "permanent": true
     },
     {
