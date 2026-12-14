@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ALL_PRODUCTS, useCatalogReady } from '../../data/catalog.js';
 import { countJourneyStep } from '../../utils/journeyStep.js';
 import { trackLandingCta } from '../../utils/funnelEvents.js';
-import { membersLine, useMemberCount } from './memberCount.js';
+import { membersLine, proShown, useCommunityCounts } from './memberCount.js';
 import { BETA_QUOTES, LANDING_FAQ } from './landingData.js';
 import MedicalNote from '../MedicalNote.jsx';
 import AppStoreBadge, { APP_STORE_URL, ANDROID_URL } from './AppStoreBadge.jsx';
@@ -15,20 +15,22 @@ import './home-v6.css';
    testimonials, founders, FAQ, how ayna makes money, For brands. */
 
 const img = (id) => `/landing/v6/${id}.webp`;
+/* Dec 14 (founder: "some colors are off"): only products whose packs sit in the brand palette
+   (pinks, creams, warm browns, lilac). Teal, mint, grey and black packs are left out. */
 const FLOAT = [
-  { id: 'p-thermacare', s: 'l1' }, { id: 'p-natracare-pad', s: 'l2' }, { id: 'p-lola-tampon', s: 'l3' },
-  { id: 'p-cora-disc', s: 'r1' }, { id: 'p-honeypot-pad', s: 'r2' }, { id: 'p-vio2-mouth-tape', s: 'r3' },
+  { id: 'p-thermacare', s: 'l1' }, { id: 'p-flo-gummies', s: 'l2' }, { id: 'p-proov-complete', s: 'l3' },
+  { id: 'p-diva-cup', s: 'r1' }, { id: 'p-saalt-cup', s: 'r2' }, { id: 'p-goodbug-gut-balance', s: 'r3' },
 ];
 const TRIO = [
-  { id: 'p-viboos-heating-pad', k: 'For cramps', n: 'VIBOOS Heating Pad' },
-  { id: 'p-period-nirvana-disc', k: 'For periods', n: 'Period Nirvana Disc' },
+  { id: 'p-sootheher-elaris-pod', k: 'For cramps', n: 'SootheHer Elaris Pod' },
+  { id: 'p-modibodi', k: 'For periods', n: 'Modibodi Period Underwear' },
   { id: 'p-magnesium-glycinate', k: 'For sleep', n: 'Nature Made Magnesium' },
 ];
 const WHY = [
-  { id: 'p-love-wellness-bloat', t: 'Matched to your body' },
+  { id: 'p-uqora-control', t: 'Matched to your body' },
   { id: 'p-evening-primrose', t: 'Research in plain English' },
-  { id: 'p-goodbug-gut-balance', t: 'Checked with your meds' },
-  { id: 'p-joylux-coldher', t: 'No paid rankings' },
+  { id: 'p-oboo-cool-spray', t: 'Checked with your meds' },
+  { id: 'p-love-wellness-bloat', t: 'No paid rankings' },
 ];
 const TICKER = ['New on the App Store', 'Free 1-minute quiz', 'Brands can’t pay for a better match'];
 
@@ -72,8 +74,10 @@ function Faq({ onMoney }) {
 
 export default function HomeV6({ signedIn = false, hasProfile = false, onStartQuiz, onGoHome, onLogIn, onViewAbout, onOpenProduct, onViewHowWeMakeMoney }) {
   const ready = useCatalogReady();
-  const members = membersLine(useMemberCount());
-  const memberNum = members ? members.match(/\d[\d,]*\+?/)?.[0] : null;
+  const counts = useCommunityCounts();
+  const members = membersLine(counts.members);
+  const memberNum = members ? `${counts.members}+` : null;
+  const proNum = proShown(counts.pro);
   const productCount = useMemo(() => (ready ? ALL_PRODUCTS.length : null), [ready]);
   const byId = useMemo(() => new Map(ALL_PRODUCTS.map((p) => [String(p.id), p])), [ready]);
   const home = Boolean(signedIn && hasProfile && onGoHome);
@@ -134,8 +138,14 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
       <section className="h6-press" aria-label="ayna in numbers">
         <span className="h6-press__lbl">As featured in</span>
         <span className="h6-press__bi">Beauty Independent</span>
+        {(memberNum || proNum) && (
+          <span className="h6-live" aria-label="Live counts">
+            <i className="h6-live__dot" aria-hidden="true" /><span className="h6-live__t">Live</span>
+            {memberNum && <span className="h6-press__n"><b>{memberNum}</b> members</span>}
+            {proNum && <span className="h6-press__n"><b>{proNum}+</b> on ayna Pro</span>}
+          </span>
+        )}
         {productCount != null && <span className="h6-press__n"><b>{productCount}</b> products checked</span>}
-        {memberNum && <span className="h6-press__n"><b>{memberNum}</b> members</span>}
         <span className="h6-press__n"><b>0</b> paid rankings</span>
       </section>
 

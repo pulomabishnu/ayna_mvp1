@@ -202,3 +202,16 @@
   .h6-float__i.is-l1, .h6-float__i.is-r1 { top: 420px; width: 150px; }
   .h6-float__i.is-l2, .h6-float__i.is-r2 { top: 640px; width: 140px; }
 }
+
+/* Dec 14 pass 3: sentence-case headings (founder: no all caps), live counts. */
+#ay-landing.h6 #h6-title, #ay-landing.h6 .h6-us h2 { text-transform: none !important; }
+#ay-landing.h6 #h6-title { letter-spacing: -.04em !important; }
+.h6-live { display: inline-flex; align-items: center; gap: 10px 28px; flex-wrap: wrap; padding: 8px 18px; border: 1.5px solid rgba(255,237,172,.35); border-radius: 999px; }
+.h6-live__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--p); box-shadow: 0 0 0 0 rgba(247,186,221,.7); animation: h6-pulse 2s ease-out infinite; }
+.h6-live__t { margin-left: -18px; font: 800 12px var(--f); letter-spacing: .14em; text-transform: uppercase; color: var(--p); }
+@keyframes h6-pulse { 0% { box-shadow: 0 0 0 0 rgba(247,186,221,.7); } 70% { box-shadow: 0 0 0 10px rgba(247,186,221,0); } 100% { box-shadow: 0 0 0 0 rgba(247,186,221,0); } }
+@media (prefers-reduced-motion: reduce) { .h6-live__dot { animation: none; } }
+@media (max-width: 720px) {
+  .h6-live { width: 100%; justify-content: center; border: 0; padding: 4px 0; gap: 8px 22px; }
+  .h6-live__t { margin-left: -14px; }
+}
