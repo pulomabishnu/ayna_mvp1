@@ -115,8 +115,10 @@ export function usePushRoutes(onRoute) {
   useEffect(() => {
     if (Capacitor.getPlatform() !== 'ios') return undefined;
     const handle = PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-      try { posthog.capture('push_notification_opened'); } catch { /* ignore */ }
       const route = routeForPush(action?.notification?.data);
+      // iOS Update #1: which kind of push and where the tap went (never the message text or a product name).
+      const data = action?.notification?.data || {};
+      try { posthog.capture('push_notification_opened', { destination: route?.screen || 'none', pushType: typeof data.type === 'string' ? data.type.slice(0, 40) : null, category: typeof data.category === 'string' ? data.category.slice(0, 40) : null }); } catch { /* ignore */ }
       if (route) ref.current?.(route);
     });
     return () => { handle.then((h) => h.remove()).catch(() => {}); };
