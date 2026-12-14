@@ -1,3 +1,4 @@
+import { findSharedActives } from '../../utils/sharedActives.js';
 import './profile/health-connections.css';
 import { CATEGORY_LABELS } from '../../data/catalogTaxonomy.js';
 import { cardKind } from '../../utils/productCardFacts.js';
@@ -172,6 +173,7 @@ export default function EcosystemScreen({
   const careFirst = Boolean(careFlags?.careFirst);
   const notes = careNotes(careFlags);
   const myIds = new Set(myProducts.map((p) => p.id));
+  const sharedActives = findSharedActives(myProducts.filter((product) => !routineExcluded?.[product.id]), 3);
 
   // Each current pick sits on the shelf of its best need (50+). Picks that fit
   // no selected need keep the old area grouping.
@@ -400,6 +402,14 @@ export default function EcosystemScreen({
       {/* An unfinished quiz stays in view; everything else waits in "For you". */}
       {ecoTab !== 'dashboard' && quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}
       {ecosystemNotice && <p className="ayna-cabinet-notice" role="status">{ecosystemNotice}</p>}
+      {/* iOS Update #1 (Sriya, Dec 10): products used together that share an active ingredient, same rule as the website's Routine. */}
+      {ecoTab !== 'dashboard' && sharedActives.length > 0 && (
+        <div className="ayna-cabinet-notice is-overlap" role="note">
+          {sharedActives.map(([active, names]) => (
+            <p key={active}><b>{names.length} of your products contain {active}</b>: {names.join(', ')}. Check the total amount with a pharmacist before taking them together.</p>
+          ))}
+        </div>
+      )}
     </section>
 
     {showTabs && <div className="eco-seg" role="group" aria-label="Your products view" data-on={ecoTab === 'dashboard' ? 'dashboard' : 'products'}>
