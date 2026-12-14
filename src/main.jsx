@@ -84,8 +84,14 @@ if (Capacitor.isNativePlatform()) {
       const px = parseFloat(getComputedStyle(probe).fontSize) || 17;
       probe.remove();
       const scale = Math.min(1.3, Math.max(1, px / 17));
-      document.documentElement.style.zoom = scale === 1 ? '' : String(Math.round(scale * 100) / 100);
-      document.documentElement.style.setProperty('--ay-system-text-scale', String(scale));
+      // Dec 14 (founder on TestFlight: big iPhone text "hides all the buttons"): zooming the whole page
+      // left only ~300pt of width, pushing the header buttons off the right and the tab bar off the
+      // bottom. iOS's own text-size-adjust grows the text only; the page keeps the phone's real width.
+      const root = document.documentElement;
+      root.style.zoom = '';
+      root.style.webkitTextSizeAdjust = scale === 1 ? '100%' : `${Math.round(scale * 100)}%`;
+      root.style.setProperty('--ay-system-text-scale', String(scale));
+      root.classList.toggle('is-big-text', scale >= 1.12);
     } catch { /* no DOM */ }
   };
   if (document.body) applyTextSize(); else window.addEventListener('DOMContentLoaded', applyTextSize, { once: true });

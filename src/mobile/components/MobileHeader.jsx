@@ -32,7 +32,7 @@ export default function MobileHeader({ onOpenSettings, onBack, hideAsk = false }
     <div className="ay-header-actions">
     {openAsk && !hideAsk && <button type="button" onClick={openAsk} aria-label="Ask ayna" className="ay-header-ask ay-header-ask-pill">
       <span className="ay-header-ask-orb" aria-hidden="true" />
-      Ask ayna
+      <span className="ay-header-ask-label">Ask ayna</span>
     </button>}
     {/* The cart (founder, Nov 10: "ask ayna, cart and a bell"): what she saved to buy, with the count. Opens Saved. */}
     {head?.onOpenSaved && <button type="button" onClick={head.onOpenSaved} aria-label={head.savedCount ? `Cart, ${head.savedCount} saved ${head.savedCount === 1 ? 'product' : 'products'}` : 'Cart, your saved products'} className={`ay-header-heart is-cart${head.savedCount ? ' has-saved' : ''}`} data-tab-target="saved" data-tour="saved-heart">
