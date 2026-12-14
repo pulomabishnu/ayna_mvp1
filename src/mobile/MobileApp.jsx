@@ -345,6 +345,7 @@ const AUTH_VALUE = {
   'Ask ayna': 'ayna’s AI answers this from your health profile and checked sources. A free account keeps your questions private to you. Questions about your matches, what helped before and your day already work without one.',
   'health data': 'Connecting Apple Health or Oura needs a free account, so your data stays tied to you and only you can see it.',
   playlists: 'Saving a list to Community needs a free account, so it is yours to share or keep private.',
+  'your products': 'Make a free account to keep your results. Your matches and products stay saved to you, on any phone or the website.',
 };
 
 // Screens that make no sense to return to after signing in.
@@ -628,7 +629,13 @@ export default function MobileApp() {
   }, [screen, homeView, homeVariant, authUser, hasEcosystem, lastQuizAnswers, session.pendingQuiz]);
   // Dec 14 e2e: signed out, Home is always the landing (Oct 27 rule), so Home's products view
   // would bounce her to the landing. Her matches live on My ecosystem instead.
-  const openMyProducts = () => { if (!authUser) { setScreen(hasEcosystem ? 'eco' : 'ecointro'); return; } setScreen('ayna'); setHomeView('products'); };
+  // Dec 14 (Puloma, TestFlight): signed out with matches, My products sent her to the opening screen. Now a
+  // sheet asks for a free account to keep them, and opens them right after signing in.
+  const openMyProducts = () => {
+    const show = () => { setScreen('ayna'); setHomeView('products'); };
+    if (!authUser) { if (hasEcosystem) requestAuth('your products', show); else setScreen('ecointro'); return; }
+    show();
+  };
   const openLanding = () => { landingPinnedRef.current = true; setAskAynaOpen(false); setOverlay(null); setScreenRaw('landing'); };
   // Connect returns where she started (Puloma, Nov 10): after a provider's page reloads the web
   // app, the quiz's connect step reopens, otherwise Health data does.
