@@ -27,8 +27,9 @@ import { onIosApp } from '../../../utils/platformCopy.js';
 /**
  * Health data (You -> Health data). Real connections only: a source is
  * connectable here only when its integration actually exists in this build.
- * Consent is per category, every toggle starts off, and nothing syncs until
- * she connects. See docs/wearables-ehr-integration.md.
+ * Consent is per category. A new connection starts with the source's categories on (App Review,
+ * Nov 25) and each can be turned off before Connect; nothing syncs until she connects, and the
+ * Apple Health system sheet still asks for each type. See docs/wearables-ehr-integration.md.
  */
 
 const ICONS = {
