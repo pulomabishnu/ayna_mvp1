@@ -1,7 +1,7 @@
 /* ayna Pro member price (app and website product pages, Dec 14). One slim row under the price
    (founder: "way smaller"). Pattern: Target Circle / Ulta member price line. Brand colors only. */
 .ay-pro-offer-wrap { display: block; width: 100%; }
-:is(#ay, #ay-pdp, html) .ay-pro-offer.ay-pro-offer { display: flex !important; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 6px 0 12px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #3e2723; font: 500 15px/1 var(--ay-font-ui, 'Figtree', sans-serif); white-space: nowrap; }
+:is(#ay, #ay-pdp, html) .ay-pro-offer.ay-pro-offer { display: flex !important; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 10px 0 16px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #3e2723; font: 500 15px/1 var(--ay-font-ui, 'Figtree', sans-serif); white-space: nowrap; }
 .ay-pro-offer__tag { padding: 4px 8px; border-radius: 6px; background: #f7badd; font-size: 12px; font-weight: 700; line-height: 1; }
 .ay-pro-offer__now { font-size: 16px; font-weight: 800; }
 .ay-pro-offer__was { font-size: 13px; opacity: .5; }
@@ -9,4 +9,5 @@
 .ay-pro-offer.is-member .ay-pro-offer__act { border-style: dashed; }
 .ay-pro-offer__act:focus-visible { outline: 2px solid #3e2723; outline-offset: 2px; }
 .ay-pro-offer__code { letter-spacing: .06em; }
-.ay-pro-offer__terms { display: block; margin: -6px 0 12px; font: 500 11px/1.35 var(--ay-font-ui, 'Figtree', sans-serif); color: #3e2723; opacity: .65; }
+.ay-pro-offer__terms { display: block; margin: -10px 0 16px; font: 500 11px/1.35 var(--ay-font-ui, 'Figtree', sans-serif); color: #3e2723; opacity: .65; }
+:is(#ay, #ay-pdp, html) .ayna-mobile .ay-pro-offer.ay-pro-offer { margin-bottom: 0 !important; }

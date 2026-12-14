@@ -28,7 +28,7 @@ export default function ProPartnerOffer({ product, amount = null, isPro = false,
       <p className={`ay-pro-offer${isPro ? ' is-member' : ''}`} title={terms}>
         <span className="ay-pro-offer__tag">ayna Pro</span>
         {proPrice != null
-          ? <><b className="ay-pro-offer__now">{money(proPrice)}</b><s className="ay-pro-offer__was" aria-label={`Regular price ${money(amount)}`}>{money(amount)}</s></>
+          ? <><b className="ay-pro-offer__now">{money(proPrice)}</b>{isPro && <s className="ay-pro-offer__was" aria-label={`Regular price ${money(amount)}`}>{money(amount)}</s>}</>
           : <b className="ay-pro-offer__now">{offerLabel(offer)}</b>}
         {isPro ? (
           offer.code
