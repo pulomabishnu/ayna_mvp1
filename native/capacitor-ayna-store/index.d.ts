@@ -21,6 +21,12 @@ export interface AynaStorePlugin {
   restore(): Promise<{ transactions: SignedTransaction[] }>;
   finish(options: { transactionId: string }): Promise<{ finished: boolean }>;
   manageSubscriptions(): Promise<void>;
+  /** Android: is Google Play's external content links program available to this user (US)? */
+  externalLinkAvailable(): Promise<{ available: boolean }>;
+  /** Android: a fresh external transaction token, created right before each link-out. Never cache it. */
+  createExternalToken(): Promise<{ token: string }>;
+  /** Android: open an https://www.aynahealth.co link through Play (Google's notice first). */
+  openExternalOffer(options: { url: string }): Promise<{ opened: boolean }>;
   addListener(event: 'transaction', fn: (t: SignedTransaction) => void): Promise<PluginListenerHandle>;
 }
 export declare const AynaStore: AynaStorePlugin;

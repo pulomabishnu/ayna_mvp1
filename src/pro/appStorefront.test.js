@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => false } }));
-vi.mock('capacitor-ayna-store', () => ({ AynaStore: { storefront: vi.fn() } }));
+vi.mock('capacitor-ayna-store', () => ({ AynaStore: { storefront: vi.fn(), externalLinkAvailable: vi.fn() } }));
 
-const { proPurchaseModeFor, loadProPurchaseMode, _resetStorefront } = await import('./appStorefront.js');
+const { proPurchaseModeFor, loadProPurchaseMode, canLinkToCheckout, playPurchaseModeFor, _resetStorefront } = await import('./appStorefront.js');
 
 beforeEach(() => _resetStorefront());
 
@@ -29,5 +29,21 @@ describe('Pro purchase mode (App Store rule 3.1.1(a))', () => {
     const lookup = vi.fn();
     expect(await loadProPurchaseMode({ native: false, lookup })).toBe('web');
     expect(lookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Android: Google Play external content links (Dec 6)', () => {
+  it('Play says the program is available: link to checkout', async () => {
+    expect(await loadProPurchaseMode({ native: true, platform: 'android', lookup: async () => ({ available: true }) })).toBe('play_link');
+  });
+  it('not available, unknown, or an old app without the method: nothing to buy', async () => {
+    expect(playPurchaseModeFor({ available: false })).toBe('none');
+    expect(playPurchaseModeFor(null)).toBe('none');
+    expect(await loadProPurchaseMode({ native: true, platform: 'android', lookup: async () => { throw new Error('not implemented'); } })).toBe('none');
+  });
+  it('only the US iPhone link and the Play link may show a way to buy', () => {
+    expect(canLinkToCheckout('us_link')).toBe(true);
+    expect(canLinkToCheckout('play_link')).toBe(true);
+    expect(canLinkToCheckout('none')).toBe(false);
   });
 });

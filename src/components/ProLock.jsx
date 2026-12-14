@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { marqueeLength, openProPaywall, proFeatureName, proLockLine, roundedPerimeter } from '../pro/paywall.js';
 import SubscriptionPaywallModal from './SubscriptionPaywallModal.jsx';
-import { useProPurchaseMode } from '../pro/appStorefront.js';
+import { canLinkToCheckout, useProPurchaseMode } from '../pro/appStorefront.js';
 import { useProCta } from '../pro/useTrialAvailable.js';
 import '../styles/pro-v4.css';
 import { healthSourcesText } from '../utils/platformCopy.js';
@@ -83,7 +83,8 @@ export default function ProLock({
   };
   // The iPhone app: US App Store users buy on the web from the Pro sheet; elsewhere nothing to buy (Apple 3.1.1).
   // Nov 25: the iPhone app sells Pro with Apple in-app purchase, so it can always offer it.
-  const usLink = useProPurchaseMode(native) === 'us_link' || usesAppleIap();
+  // Dec 6: Android in the US buys through Google Play's external content links program ('play_link').
+  const usLink = canLinkToCheckout(useProPurchaseMode(native)) || usesAppleIap();
   const sheet = (!native || usLink) && localSheet && <SubscriptionPaywallModal feature={feature} featureName={name} onClose={() => setLocalSheet(false)} />;
 
   if (folded) {

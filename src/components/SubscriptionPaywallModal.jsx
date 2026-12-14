@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
-import { useProPurchaseMode } from '../pro/appStorefront.js';
+import { canLinkToCheckout, useProPurchaseMode } from '../pro/appStorefront.js';
 import ApplePaywallSheet from './pro/ApplePaywallSheet.jsx';
 import { usesAppleIap } from '../pro/appleIap.js';
 import posthog from 'posthog-js';
@@ -112,6 +112,22 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
     setError('');
     attempts.current[target] ||= crypto.randomUUID();
     try {
+      if (purchaseMode === 'play_link') {
+        // Android, Google Play's US external content links program (Dec 6). A fresh Play token right before
+        // each link-out (never reused), saved on the Stripe subscription so the server can report the purchase
+        // to Google. Play shows its notice, then opens ayna's checkout in the browser. Coming back to the app
+        // re-checks Pro (main.jsx appStateChange).
+        const { AynaStore } = await import('capacitor-ayna-store');
+        const { token } = await AynaStore.createExternalToken();
+        const result = await requestPro({ plan: target, requestId: crypto.randomUUID(), playToken: token });
+        const link = new URL(result.link);
+        if (link.protocol !== 'https:' || link.hostname !== 'www.aynahealth.co') throw new Error('Checkout is unavailable. Please try again.');
+        captureProEvent('pro_checkout_started', { feature: feature || 'general', plan: target, amount, currency: 'USD', store: 'google_play_link' });
+        rememberProReturn(feature);
+        await AynaStore.openExternalOffer({ url: link.href });
+        setBusy('');
+        return;
+      }
       const result = await requestPro({ plan: target, requestId: attempts.current[target] });
       const url = new URL(result.url);
       if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Checkout is unavailable. Please try again.');
@@ -130,6 +146,8 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
     } catch (e) {
       captureProEvent('pro_checkout_failed', { feature: feature || 'general', plan: target, error_code: e?.code || 'unknown' });
       if (e?.code === 'sign_in_required') { setSignedOut(true); setBusy(''); return; }
+      // She closed Google Play's notice: nothing went wrong.
+      if (e?.code === 'canceled') { setBusy(''); return; }
       if (e?.code === 'already_pro') {
         // She already has it: unlock what is on screen instead of showing an error.
         announceProChanged();
@@ -162,7 +180,7 @@ export default function SubscriptionPaywallModal({ onClose, feature = '', featur
 
   // App Store rule 3.1.1: outside the US App Store the iPhone app never shows Pro prices or a link to
   // pay outside the App Store, so it says so plainly. US App Store users get the full sheet below.
-  if (native && purchaseMode !== 'us_link') {
+  if (native && !canLinkToCheckout(purchaseMode)) {
     return createPortal(
       <div className={`pro-sheet${closing ? ' is-closing' : ''}`} onClick={close}>
         <section ref={trapRef} tabIndex={-1} className="pro-sheet__panel" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>

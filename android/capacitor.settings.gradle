@@ -22,3 +22,6 @@ project(':capgo-capacitor-health').projectDir = new File('../node_modules/@capgo
 
 include ':capacitor-ayna-cycle'
 project(':capacitor-ayna-cycle').projectDir = new File('../native/capacitor-ayna-cycle/android')
+
+include ':capacitor-ayna-store'
+project(':capacitor-ayna-store').projectDir = new File('../native/capacitor-ayna-store/android')
