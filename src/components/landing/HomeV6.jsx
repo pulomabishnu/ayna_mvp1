@@ -1,0 +1,201 @@
+import React, { useMemo, useState } from 'react';
+import { ALL_PRODUCTS, useCatalogReady } from '../../data/catalog.js';
+import { countJourneyStep } from '../../utils/journeyStep.js';
+import { trackLandingCta } from '../../utils/funnelEvents.js';
+import { membersLine, useMemberCount } from './memberCount.js';
+import { BETA_QUOTES, LANDING_FAQ } from './landingData.js';
+import MedicalNote from '../MedicalNote.jsx';
+import AppStoreBadge, { APP_STORE_URL, ANDROID_URL } from './AppStoreBadge.jsx';
+import './home-v6.css';
+
+/* Website home, Dec 14 (founder approved mockup v6, Figma node 107-75).
+   App first, web second (Spotify / Alinea pattern): the App Store badge is the main action,
+   "Or use ayna on the web" opens the quiz. Short on words (founder: "not too word heavy").
+   Everything on it comes from the Website Update #1 doc: member count, As featured in,
+   testimonials, founders, FAQ, how ayna makes money, For brands. */
+
+const img = (id) => `/landing/v6/${id}.webp`;
+const FLOAT = [
+  { id: 'p-thermacare', s: 'l1' }, { id: 'p-natracare-pad', s: 'l2' }, { id: 'p-lola-tampon', s: 'l3' },
+  { id: 'p-cora-disc', s: 'r1' }, { id: 'p-honeypot-pad', s: 'r2' }, { id: 'p-vio2-mouth-tape', s: 'r3' },
+];
+const TRIO = [
+  { id: 'p-viboos-heating-pad', k: 'For cramps', n: 'VIBOOS Heating Pad' },
+  { id: 'p-period-nirvana-disc', k: 'For periods', n: 'Period Nirvana Disc' },
+  { id: 'p-magnesium-glycinate', k: 'For sleep', n: 'Nature Made Magnesium' },
+];
+const WHY = [
+  { id: 'p-love-wellness-bloat', t: 'Matched to your body' },
+  { id: 'p-evening-primrose', t: 'Research in plain English' },
+  { id: 'p-goodbug-gut-balance', t: 'Checked with your meds' },
+  { id: 'p-joylux-coldher', t: 'No paid rankings' },
+];
+const TICKER = ['New on the App Store', 'Free 1-minute quiz', 'Brands can’t pay for a better match'];
+
+const step = (name, fn) => (...a) => { countJourneyStep(name); return fn?.(...a); };
+
+function Ticker() {
+  const items = [...TICKER, ...TICKER, ...TICKER, ...TICKER];
+  return (
+    <div className="h6-ticker" aria-label={TICKER.join('. ')}>
+      <div className="h6-ticker__track" aria-hidden="true">
+        {items.map((t, i) => <span key={i}>{t}<i>✳</i></span>)}
+      </div>
+    </div>
+  );
+}
+
+function Faq({ onMoney }) {
+  const [open, setOpen] = useState(-1);
+  const list = [...LANDING_FAQ.slice(0, 4), { q: 'How does ayna make money?', a: 'Some product links earn a small commission, and ayna Pro is a paid plan. Neither changes your match.', more: true }];
+  return (
+    <section className="h6-faq" aria-labelledby="h6-faq-h">
+      <h2 id="h6-faq-h" className="h6-h2">Questions</h2>
+      <ul>
+        {list.map((f, i) => {
+          const on = open === i;
+          return (
+            <li key={f.q} className={on ? 'is-on' : ''}>
+              <button type="button" aria-expanded={on} aria-controls={`h6-faq-${i}`} onClick={() => setOpen(on ? -1 : i)}>
+                <span>{f.q}</span><i aria-hidden="true">{on ? '–' : '+'}</i>
+              </button>
+              <div id={`h6-faq-${i}`} hidden={!on}>
+                <p>{f.a}{f.more && <> <a href="/how-we-make-money" onClick={(e) => { countJourneyStep('cta_how_we_make_money'); if (onMoney) { e.preventDefault(); onMoney(); } }}>How it works</a></>}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export default function HomeV6({ signedIn = false, hasProfile = false, onStartQuiz, onGoHome, onLogIn, onViewAbout, onOpenProduct, onViewHowWeMakeMoney }) {
+  const ready = useCatalogReady();
+  const members = membersLine(useMemberCount());
+  const memberNum = members ? members.match(/\d[\d,]*\+?/)?.[0] : null;
+  const productCount = useMemo(() => (ready ? ALL_PRODUCTS.length : null), [ready]);
+  const byId = useMemo(() => new Map(ALL_PRODUCTS.map((p) => [String(p.id), p])), [ready]);
+  const home = Boolean(signedIn && hasProfile && onGoHome);
+  const web = home
+    ? { label: 'Go to your Home', go: step('cta_go_home', onGoHome) }
+    : { label: 'Or use ayna on the web', go: () => { countJourneyStep('cta_signup_hero'); trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.(); } };
+  const appTap = (place) => () => { countJourneyStep(`cta_app_${place}`); trackLandingCta('get_app', 'web', `App Store ${place}`); };
+  const open = (id) => {
+    const p = byId.get(id);
+    if (p && onOpenProduct) { countJourneyStep('cta_product_card'); onOpenProduct(p); }
+  };
+
+  return (
+    <div id="ay-landing" className="h6">
+      <Ticker />
+      <section className="h6-hero" aria-labelledby="h6-title">
+        <nav className="h6-nav" aria-label="Main">
+          <div className="h6-nav__l">
+            <a href="/partners" onClick={() => countJourneyStep('cta_brands')}>For brands</a>
+            <button type="button" onClick={web.go}>{home ? 'Your Home' : 'Use on web'}</button>
+          </div>
+          <a className="h6-logo" href="/" aria-label="ayna home">ayna</a>
+          <div className="h6-nav__r">
+            {!signedIn && onLogIn && <button type="button" onClick={step('cta_login_topbar', onLogIn)}>Log in</button>}
+            <a className="h6-pill" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={appTap('nav')}>Get the app</a>
+          </div>
+        </nav>
+        <div className="h6-float" aria-hidden="true">
+          {FLOAT.map((f) => <img key={f.id} src={img(f.id)} alt="" className={`h6-float__i is-${f.s}`} loading="eager" decoding="async" />)}
+        </div>
+        <div className="h6-copy">
+          <h1 id="h6-title">Women’s health,<br />matched to you.</h1>
+          <p>A 1-minute quiz finds the products that fit your body, and shows you why.</p>
+          <div className="h6-ctas">
+            <AppStoreBadge onClick={appTap('hero')} />
+            {ANDROID_URL && <AppStoreBadge store="google" onClick={appTap('hero_android')} />}
+          </div>
+          <button type="button" className="h6-web" onClick={web.go}>{web.label}</button>
+          {members && <p className="h6-members">{members}</p>}
+        </div>
+        <span className="h6-sticker" aria-hidden="true">free<br />1-min<br />quiz</span>
+        <div className="h6-hphone" aria-hidden="true"><img src="/landing/app/health-together.webp" alt="" /></div>
+      </section>
+
+      <section className="h6-state">
+        <h2>ayna checks every product against your body, your goals and your medicines. Then it tells you what fits.</h2>
+      </section>
+
+      <section className="h6-trio" aria-label="Examples">
+        {TRIO.map((t) => (
+          <button key={t.id} type="button" className="h6-trio__c" onClick={() => open(t.id)} disabled={!byId.get(t.id)}>
+            <span className="h6-trio__art"><img src={img(t.id)} alt="" loading="lazy" /></span>
+            <b>{t.k}</b><small>{t.n}</small>
+          </button>
+        ))}
+      </section>
+
+      <section className="h6-press" aria-label="ayna in numbers">
+        <span className="h6-press__lbl">As featured in</span>
+        <span className="h6-press__bi">Beauty Independent</span>
+        {productCount != null && <span className="h6-press__n"><b>{productCount}</b> products checked</span>}
+        {memberNum && <span className="h6-press__n"><b>{memberNum}</b> members</span>}
+        <span className="h6-press__n"><b>0</b> paid rankings</span>
+      </section>
+
+      <section className="h6-why" aria-labelledby="h6-why-h">
+        <h2 id="h6-why-h" className="h6-h2">Why women use ayna</h2>
+        <p className="h6-sub">No more 20 tabs open.</p>
+        <div className="h6-why__row">
+          {WHY.map((w, i) => (
+            <figure key={w.id} style={{ '--r': `${[-8, 6, -5, 8][i]}deg` }}>
+              <img src={img(w.id)} alt="" loading="lazy" />
+              <figcaption><i aria-hidden="true">✓</i>{w.t}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="h6-quotes" aria-labelledby="h6-q-h">
+        <h2 id="h6-q-h" className="h6-h2">From our beta testers</h2>
+        <div className="h6-quotes__row">
+          {BETA_QUOTES.slice(0, 3).map((q, i) => (
+            <blockquote key={q.q} className={`is-${i}`}><p>“{q.q}”</p><cite>Beta tester</cite></blockquote>
+          ))}
+        </div>
+      </section>
+
+      <section className="h6-app" aria-labelledby="h6-app-h">
+        <div className="h6-app__copy">
+          <h2 id="h6-app-h">ayna, in your pocket.</h2>
+          <p>Your matches, daily check-ins and the Community.</p>
+          <div className="h6-ctas is-left">
+            <AppStoreBadge tone="white" onClick={appTap('band')} />
+            {ANDROID_URL && <AppStoreBadge store="google" onClick={appTap('band_android')} />}
+          </div>
+        </div>
+        <div className="h6-app__phones" aria-hidden="true">
+          <div className="h6-ph is-a"><img src="/landing/app/matches.webp" alt="" loading="lazy" /></div>
+          <div className="h6-ph is-b"><img src="/landing/app/why-it-fits.webp" alt="" loading="lazy" /></div>
+        </div>
+      </section>
+
+      <section className="h6-us" aria-labelledby="h6-us-h">
+        <div className="h6-us__pol"><img src="/team/ayna-founders-960.webp" alt="ayna’s three founders, Puloma, Eliz and Ameera" loading="lazy" /></div>
+        <div>
+          <h2 id="h6-us-h">Built by three women who wanted better answers.</h2>
+          <p>We met at Cornell, asking the same question: why does understanding our options take so much searching?</p>
+          {onViewAbout && <button type="button" className="h6-b2" onClick={step('cta_meet_us', onViewAbout)}>Meet us</button>}
+        </div>
+      </section>
+
+      <Faq onMoney={onViewHowWeMakeMoney ? step('cta_how_we_make_money', onViewHowWeMakeMoney) : null} />
+
+      <section className="h6-end">
+        <h2>Find what fits you.</h2>
+        <div className="h6-ctas">
+          <AppStoreBadge onClick={appTap('end')} />
+          {ANDROID_URL && <AppStoreBadge store="google" onClick={appTap('end_android')} />}
+        </div>
+        <button type="button" className="h6-web" onClick={web.go}>{web.label}</button>
+      </section>
+      <div className="h6-note"><MedicalNote /></div>
+    </div>
+  );
+}

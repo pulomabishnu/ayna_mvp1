@@ -1,0 +1,10 @@
+/* store badges */
+.ay-store-badge { display: inline-flex; line-height: 0; border-radius: 10px; transition: transform .15s ease; }
+.ay-store-badge img { height: 52px; width: auto; }
+.ay-store-badge:hover { transform: translateY(-2px); }
+.ay-store-badge__fallback { display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border-radius: 12px; background: #3e2723; color: #ffedac; font: 800 16px/1 var(--ay-font-ui, 'Figtree', sans-serif); }
+
+.ay-foot__apps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ay-foot__apps .ay-store-badge img, .ay-foot__apps .ay-store-badge__fallback { height: 44px; }
+.ay-store-badge__fallback.is-white { background: #ffedac; color: #3e2723; }
+.app-container.app-container .ay-foot__brand .ay-foot__apps { grid-column: 1 / -1; }
