@@ -1,0 +1,10 @@
+/* Pro partner code card (app and website product pages, Dec 14). */
+.ay-pro-offer { margin: 8px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ay-pro-offer__price { margin: 0; font-size: 15px; color: var(--ayna-text, #3e2723); }
+.ay-pro-offer__price s { opacity: .6; }
+.ay-pro-offer__price b { font-weight: 700; }
+.ay-pro-offer__code { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px dashed currentColor; background: none; color: inherit; font-weight: 700; letter-spacing: .04em; }
+.ay-pro-offer__terms { flex-basis: 100%; margin: 0; font-size: 13px; opacity: .75; }
+.ay-pro-offer.is-teaser { all: unset; display: inline-block; margin: 6px 0 0; padding: 6px 12px; border-radius: 999px; background: #f7badd; color: #3e2723; font-weight: 700; font-size: 14px; line-height: 1.3; cursor: pointer; }
+.ay-pro-offer__code { display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+.ay-pro-offer.is-teaser { width: fit-content !important; max-width: 100%; border-radius: 999px !important; }

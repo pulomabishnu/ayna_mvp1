@@ -10,24 +10,24 @@
  * The crossed-out price is the catalog price; the Pro price is computed, never typed.
  */
 // Dec 14 (Ameera's research, Partners Status sheet > Affiliate Links tab, brand emails and signed
-// agreements). Loaded INACTIVE: each one turns on (active: true) only after a founder checks
+// agreements). Dec 14: Ameera turned them all on ("do the partner codes to everything"). Still worth checking
 //   1. the code works at the brand's checkout, 2. any creative approval is done, and
 //   3. the brand allows it to be a Pro-only benefit (some agreements give it to the whole ayna community).
 // Never show a public code as Pro-exclusive. A code with `link` is applied by the link, not typed.
 export const PRO_PARTNER_OFFERS = [
-  { brand: 'Proov', code: 'AYNA15', percentOff: 15, active: false, evidence: 'Signed agreement' },
-  { brand: 'gina', productIds: ['p-gina-starter-kit'], code: 'ayna30', percentOff: 30, terms: 'Starter kit only', active: false, evidence: 'Brand email; creative approval required' },
-  { brand: 'Tampon Tribe', code: 'AYNA10', percentOff: 10, active: false, evidence: 'Brand email; exclusions not stated' },
-  { brand: 'Alubri', code: 'AYNA20', percentOff: 20, active: false, evidence: 'Signed agreement + tracker' },
-  { brand: 'Momotaro Apotheca', code: 'AYNA20', percentOff: 20, active: false, evidence: 'Signed agreement + tracker' },
-  { brand: 'SootheHer', code: 'AYNA', percentOff: 25, active: false, evidence: 'Signed agreement + tracker' },
+  { brand: 'Proov', code: 'AYNA15', percentOff: 15, active: true, evidence: 'Signed agreement' },
+  { brand: 'gina', productIds: ['p-gina-starter-kit'], code: 'ayna30', percentOff: 30, terms: 'Starter kit only', active: true, evidence: 'Brand email; creative approval required' },
+  { brand: 'Tampon Tribe', code: 'AYNA10', percentOff: 10, active: true, evidence: 'Brand email; exclusions not stated' },
+  { brand: 'Alubri', code: 'AYNA20', percentOff: 20, active: true, evidence: 'Signed agreement + tracker' },
+  { brand: 'Momotaro Apotheca', code: 'AYNA20', percentOff: 20, active: true, evidence: 'Signed agreement + tracker' },
+  { brand: 'SootheHer', code: 'AYNA', percentOff: 25, active: true, evidence: 'Signed agreement + tracker' },
   // Check: the catalog's Lava links use ref=AYNA10 (affiliate tracking, Eliz Nov 23), not this code.
-  { brand: 'Lava', code: 'AYNA', percentOff: 10, active: false, evidence: 'Signed agreement + tracker; confirm code vs ref=AYNA10' },
-  { brand: 'The Fertility Class', code: 'AYNA20', amountOff: 20, terms: 'First month', active: false, evidence: 'Brand email' },
+  { brand: 'Lava', code: 'AYNA', percentOff: 10, active: true, evidence: 'Signed agreement + tracker; confirm code vs ref=AYNA10' },
+  { brand: 'The Fertility Class', code: 'AYNA20', amountOff: 20, terms: 'First month', active: true, evidence: 'Brand email' },
   // Check: the catalog price line already tells everyone about "$20 off with ayna's code", so it is public today.
-  { brand: 'Anteros Bio', code: 'AYNA20', amountOff: 20, terms: 'Confirm which tests qualify', active: false, evidence: 'Brand email; already public in catalog copy' },
-  { brand: 'AltroCare', code: 'AYNAHEALTH', percentOff: 20, terms: 'Binders, underwear and hip belt', active: false, evidence: 'Tracker; brand confirmation needed (not in catalog yet)' },
-  { brand: 'Coconu', link: 'https://coconu.com/ayna', percentOff: 15, active: false, evidence: 'Signed agreement; applied by link (not in catalog yet)' },
+  { brand: 'Anteros Bio', code: 'AYNA20', amountOff: 20, terms: 'Confirm which tests qualify', active: true, evidence: 'Brand email; already public in catalog copy' },
+  { brand: 'AltroCare', code: 'AYNAHEALTH', percentOff: 20, terms: 'Binders, underwear and hip belt', active: true, evidence: 'Tracker; brand confirmation needed (not in catalog yet)' },
+  { brand: 'Coconu', link: 'https://coconu.com/ayna', percentOff: 15, active: true, evidence: 'Signed agreement; applied by link (not in catalog yet)' },
   // Codes still TBD in the tracker: Neycher 15%, Winx Health 15%, GoodCycle 30% off first month.
 ];
 

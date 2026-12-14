@@ -719,10 +719,3 @@ html body .ayna-mobile[data-theme*='dark']:is(#ay,.ayna-mobile):is(#ay,.ayna-mob
 html body .ayna-mobile[data-theme*='dark']:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ai-consent__no { background: rgba(255, 237, 172, .1) !important; color: #ffedac !important; }
 
 /* Pro partner codes on a product page (AYNA-416, Dec 14). */
-.ay-pro-offer { margin: 8px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.ay-pro-offer__price { margin: 0; font-size: 15px; color: var(--ayna-text, #3e2723); }
-.ay-pro-offer__price s { opacity: .6; }
-.ay-pro-offer__price b { font-weight: 700; }
-.ay-pro-offer__code { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px dashed currentColor; background: none; color: inherit; font-weight: 700; letter-spacing: .04em; }
-.ay-pro-offer__terms { flex-basis: 100%; margin: 0; font-size: 13px; opacity: .75; }
-.ay-pro-offer.is-teaser { all: unset; display: block; margin: 6px 0 0; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

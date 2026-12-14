@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { offerForProduct, proPriceFor, offerLabel } from './partnerOffers.js';
 import { openProPaywall } from './paywall.js';
+import './pro-partner-offer.css';
 
 const money = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 

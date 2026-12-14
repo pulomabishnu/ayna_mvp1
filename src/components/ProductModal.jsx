@@ -24,6 +24,9 @@ import ProductEvidence from './pdp/ProductEvidence';
 import PdpIcon from './pdp/PdpIcon.jsx';
 import AskQuick from './pdp/AskQuick.jsx';
 import { EvidenceMark, SafetyLine, MatchLockup, PriceRow, ActionsRow, AskPanel } from './pdp/PdpParts.jsx';
+import ProPartnerOffer from '../pro/ProPartnerOffer.jsx';
+import { useProStatus } from '../pro/useProStatus.js';
+import { parsePrice } from '../matching/productProfile.js';
 import { costPerUse, highlightsFor, metaLineFor, matchBreakdownFor, retailerOf } from './pdp/decision.js';
 import { trackPdpRetailerClicked, eventSurface } from '../utils/analyticsEvents.js';
 import { productAskStarters } from '../utils/productAsk';
@@ -549,6 +552,7 @@ export default function ProductModal({
   // Watched by the product bar that stays in view (StickyProductBar).
   const actionsRef = useRef(null);
 
+  const proStatus = useProStatus(user?.id || null); // before the early return (rules of hooks)
   if (!product) return null;
 
   const basePrice = priceParts(product);
@@ -838,6 +842,8 @@ export default function ProductModal({
               {priceView.deposit || priceView.rx
                 ? <HeroPrice view={{ ...priceView, notes: priceNotes }} />
                 : <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} />}
+              {/* Dec 14: Pro partner code (paid and trial Pro), same card as the app. */}
+              <ProPartnerOffer product={product} amount={parsePrice(price?.main || product?.price)?.amount ?? null} isPro={proStatus.active} />
 
               <section className="ayp-buy__section ay-story--buy" aria-labelledby="ay-buy-h">
                 <h2 id="ay-buy-h" className="sr-only">Buy</h2>
