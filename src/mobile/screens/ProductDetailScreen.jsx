@@ -501,8 +501,8 @@ export default function ProductDetailScreen({
             <h1>{shownName}</h1>
             {metaLine && <p className="ayv-metaline">{metaLine}</p>}
             <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} />
-            <ProPartnerOffer product={product} amount={parsePrice(product?.price).amount} isPro={proStatus.active} />
             {headerNote && <p className="ay-pdp3-note">{headerNote}</p>}
+            <ProPartnerOffer product={product} amount={parsePrice(product?.price).amount} isPro={proStatus.active} />
           </div>
         </div>
 
