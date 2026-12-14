@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './skeletons.css';
+import { shouldAutoReload } from './skeletonReload.js';
 
 /**
  * Generic page skeleton used as the Suspense fallback for lazy-loaded views
@@ -9,15 +10,29 @@ import './skeletons.css';
  * Also owns the "never spin forever" rule: after `slowAfterMs` it names what
  * is slow and, when the caller provides `onRetry`, offers a retry. It only
  * ever REPLACES the placeholder copy; it never clears any data.
+ *
+ * Dec 14 (Website Update #1, AYNA-390 "yellow bars / infinite loading"): as a Suspense fallback there is
+ * no onRetry, so a hung code download (Safari, older iPhones, a stale deploy) left the bars up forever.
+ * Now it offers Reload, and after `autoReloadMs` reloads once by itself (at most once a minute per tab,
+ * so it can never loop).
  */
+const reloadPage = () => { try { window.location.reload(); } catch { /* no window */ } };
 export default function ViewSkeleton({
   label = 'Loading',
   cards = 0,
   lines = 3,
   slowAfterMs = 8000,
   onRetry = null,
+  autoReloadMs = 20000,
 }) {
   const [slow, setSlow] = useState(false);
+  const retry = onRetry || reloadPage;
+
+  useEffect(() => {
+    if (onRetry || !autoReloadMs) return undefined;
+    const t = setTimeout(() => { if (shouldAutoReload()) reloadPage(); }, autoReloadMs);
+    return () => clearTimeout(t);
+  }, [onRetry, autoReloadMs]);
 
   useEffect(() => {
     if (!slowAfterMs) return undefined;
@@ -42,9 +57,7 @@ export default function ViewSkeleton({
         {slow ? (
           <>
             This is taking longer than usual.
-            {onRetry ? (
-              <button type="button" className="ay-skel__retry" onClick={onRetry}>Retry</button>
-            ) : null}
+            <button type="button" className="ay-skel__retry" onClick={retry}>{onRetry ? 'Retry' : 'Reload'}</button>
           </>
         ) : (
           `${label}…`
