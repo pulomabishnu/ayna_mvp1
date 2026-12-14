@@ -41,6 +41,7 @@ import { ALL_PRODUCTS, getSelectedNeeds } from '../../../data/products.js';
 import './about-scrapbook.css';
 import { buildShopperProfile } from '../../utils/shopperProfile.js';
 import BadgesPanel from '../../../components/BadgesPanel.jsx';
+import FreeProductProgress from '../../components/FreeProductProgress.jsx';
 import ShopperCard from '../../components/ShopperCard.jsx';
 import { getMyCommunityProfile, getProfileStats, listPlaylists, setAvatarPath } from '../../../utils/community/communityStore.js';
 import ProductImage from '../../components/ProductImage.jsx';
@@ -691,7 +692,9 @@ function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [
       <ProfileWave />
 
       <div className="ay-you-body">
-        {!signedIn && <SignedOutCard><b>Find your products</b><br />Keep your concerns, matches, saved products and health insights connected in one place.</SignedOutCard>}
+        {/* Dec 14: the free product card below carries Sign in, so the old "Find your products" card is gone. */}
+        {/* Dec 14 (founder): badges toward a free product, as one progress bar. */}
+        <SignInContext.Consumer>{(signIn) => <FreeProductProgress signedIn={signedIn} hasQuiz={Boolean(intake)} onSignIn={signIn || undefined} onStartQuiz={!intake ? onEditProfile : undefined} />}</SignInContext.Consumer>
         {/* The one "Upgrade to ayna Pro" row lives in YouBento (shared with the website), so it shows once. */}
 
         {quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}
