@@ -37,6 +37,7 @@
     "@supabase/auth-js": "2.103.1",
     "@supabase/supabase-js": "^2.103.1",
     "@upstash/redis": "^1.37.0",
+    "capacitor-ayna-attribution": "file:native/capacitor-ayna-attribution",
     "capacitor-ayna-cycle": "file:native/capacitor-ayna-cycle",
     "capacitor-ayna-store": "file:native/capacitor-ayna-store",
     "posthog-js": "^1.435.6",
