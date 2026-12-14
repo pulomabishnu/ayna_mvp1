@@ -206,6 +206,29 @@ export function mechKey(pp) {
   return `cramp_device:${pp.mechanism?.modality || 'other'}`;
 }
 
+const BIG_TICKET = 500;
+const AFFORDABLE = 150;
+const amountOf = (r, profilesById) => {
+  const pr = profilesById.get(r.productId)?.price;
+  return pr?.is_free ? 0 : (pr?.amount ?? null);
+};
+export function leadWithAffordable(picks, qualified, profilesById, up) {
+  if (!picks.length) return;
+  const budgetMax = up.shopping?.budget?.max;
+  const big = (r) => { const a = amountOf(r, profilesById); return a != null && a > BIG_TICKET && !(budgetMax != null && a <= budgetMax); };
+  const cheap = (r) => { const a = amountOf(r, profilesById); return a != null && a <= AFFORDABLE; };
+  if (!big(picks[0])) return;
+  let i = picks.findIndex(cheap);
+  if (i < 0) {
+    const alt = qualified.find((r) => cheap(r) && !picks.some((p) => p.productId === r.productId));
+    if (!alt) return;
+    if (picks.length >= 2) picks[picks.length - 1] = alt; else picks.push(alt);
+    i = picks.indexOf(alt);
+  }
+  const [lead] = picks.splice(i, 1);
+  picks.unshift(lead);
+}
+
 export function diversify(sorted, profilesById, up, limit = sorted.length, selectedCounts = null) {
   const pool = sorted.map((r, i) => ({
     r,
@@ -404,6 +427,10 @@ export function buildEcosystem(up, products, options = {}) {
       const isTest = (p) => (profilesById.get(p.productId)?.care_roles || []).includes('testing');
       picks.sort((a, b) => Number(isTest(a)) - Number(isTest(b)));
     }
+    // iOS Update #1 (Dec 9 feedback: a $2,245 sleep pod as the only sleep pick). A big-ticket item
+    // never leads a shelf, or fills it alone, when an affordable qualified option exists, unless her
+    // chosen budget covers it. Order only; nothing unqualified is added.
+    leadWithAffordable(picks, acrossNeeds, profilesById, up);
     const roles = assignRoles(acrossNeeds, profilesById, up);
     picks.forEach((p, i) => {
       p.roles = Object.entries(roles).filter(([, id]) => id === p.productId).map(([role]) => role);

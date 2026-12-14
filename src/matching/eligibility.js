@@ -127,6 +127,8 @@ export function stageScopeCheck(pp, up) {
   const breastfeeding = up?.safety?.breastfeeding === 'yes';
   const mine = new Set([...stages, ...(breastfeeding ? ['breastfeeding'] : [])]);
   if (scope.stages.some((st) => mine.has(st))) return null;
+  // A scope may also accept her own explicit ask for what the product serves (e.g. Pomelo: fertility support).
+  if (scope.needs && (up?.healthIntent?.needs || []).some((n) => scope.needs.some((pre) => String(n.id || '').startsWith(pre)))) return null;
   if (!mine.size) return { hold: 'life_stage' };
   if (scope.ask.some((st) => mine.has(st))) return { hold: 'confirm_life_stage' };
   return { block: { code: 'life_stage_out_of_scope', text: `Made for ${scope.phrase}, which is not the life stage you shared` } };

@@ -27,6 +27,16 @@ const MENOPAUSE = {
 const PREGNANCY = { stages: ['pregnant', 'postpartum'], ask: [], phrase: 'pregnancy' };
 const NURSING = { stages: ['pregnant', 'postpartum', 'breastfeeding'], ask: [], phrase: 'breastfeeding and after birth' };
 const PRENATAL = { stages: ['ttc', 'pregnant', 'postpartum', 'breastfeeding'], ask: [], phrase: 'trying to conceive, pregnancy and after birth' };
+// Pomelo Care (Dec 14, iOS Update #1, Dec 9 user feedback: shown to someone with PCOS on birth control).
+// Its programs are preconception/pregnancy, postpartum (with baby care) and (peri)menopause
+// (pomelocare.com, read Dec 13). Nothing for PCOS, birth control or cycles outside those stages.
+const POMELO = {
+  stages: ['ttc', 'pregnant', 'postpartum', 'breastfeeding', 'perimenopause', 'menopause', 'postmenopause'],
+  ask: ['irregular_periods', 'no_periods'],
+  // She asked for fertility, pregnancy, postpartum or menopause support herself: fine.
+  needs: ['fertility.', 'pregnancy.', 'postpartum.', 'menopause.'],
+  phrase: 'pregnancy, after birth and menopause',
+};
 
 export const STAGE_SCOPE = {
   // Menopause-only formulas, care and apps
@@ -53,6 +63,8 @@ export const STAGE_SCOPE = {
   'p-bodily-kit': NURSING,
   // Prenatal vitamin
   'p-rituals-prenatal': PRENATAL,
+  // Virtual maternity and midlife care
+  'd-pomelo-care': POMELO,
 };
 
 // Published Supabase listings, reviewed by ID. The broad menopause tag is
