@@ -21,28 +21,24 @@ export default function ProPartnerOffer({ product, amount = null, isPro = false,
   const copy = async () => {
     try { await navigator.clipboard.writeText(offer.code); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked: the code is on screen */ }
   };
+  const terms = `${offer.terms ? `${offer.terms}. ` : ''}Applied at ${offer.brand}'s checkout. Exclusions may apply.`;
+  const unlock = () => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' });
   return (
     <div className="ay-pro-offer-wrap">
-    <div className={`ay-pro-offer${isPro ? ' is-member' : ''}`} role="group" aria-label="ayna Pro member price">
-      <span className="ay-pro-offer__tag">ayna Pro price</span>
-      <p className="ay-pro-offer__row">
+      <p className={`ay-pro-offer${isPro ? ' is-member' : ''}`} title={terms}>
+        <span className="ay-pro-offer__tag">Pro</span>
         {proPrice != null
           ? <><b className="ay-pro-offer__now">{money(proPrice)}</b><s className="ay-pro-offer__was" aria-label={`Regular price ${money(amount)}`}>{money(amount)}</s></>
           : <b className="ay-pro-offer__now">{offerLabel(offer)}</b>}
-        <span className="ay-pro-offer__save">{proPrice != null ? `Save ${offerLabel(offer).replace(' off', '')}` : 'with ayna Pro'}</span>
+        {isPro ? (
+          offer.code
+            ? <button type="button" className="ay-pro-offer__act" onClick={copy} aria-label={`Copy code ${offer.code}`}>{copied ? 'Copied' : <>Code <span className="ay-pro-offer__code">{offer.code}</span></>}</button>
+            : <a className="ay-pro-offer__act" href={offer.link} target="_blank" rel="noopener noreferrer">Member link</a>
+        ) : (
+          <button type="button" className="ay-pro-offer__act" onClick={unlock}>Get code</button>
+        )}
       </p>
-      {isPro ? (
-        offer.code
-          ? <button type="button" className="ay-pro-offer__code" onClick={copy} aria-label={`Copy code ${offer.code}`}><span>{offer.code}</span><em>{copied ? 'Copied' : 'Copy code'}</em></button>
-          : <a className="ay-pro-offer__code" href={offer.link} target="_blank" rel="noopener noreferrer"><span>Member link</span><em>Shop with it</em></a>
-      ) : (
-        <button type="button" className="ay-pro-offer__unlock" onClick={() => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' })}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-          Unlock the code with Pro
-        </button>
-      )}
-      <p className="ay-pro-offer__terms">{offer.terms ? `${offer.terms}. ` : ''}Applied at {offer.brand}'s checkout. Exclusions may apply.</p>
-    </div>
+      {isPro ? <small className="ay-pro-offer__terms">{terms}</small> : <span className="sr-only">{terms}</span>}
     </div>
   );
 }
