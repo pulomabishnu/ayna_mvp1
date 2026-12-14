@@ -2127,6 +2127,7 @@ export default function MobileApp() {
       {overlay?.type === 'product' && (
         <PushLayer key={`p-${overlay.item?.id}`} onBack={() => setOverlay(null)}>
           <ProductDetailScreen
+            userId={authUser?.id || null}
             onAddNeed={(needId) => handleAddGoal(needId, { quiet: true })}
             product={overlay.item}
             onBack={() => setOverlay(null)}
@@ -2331,6 +2332,7 @@ export default function MobileApp() {
           // "Read more": the full product page fills the sheet; Back returns to the sheet.
           renderFull={(item, back) => (
             <ProductDetailScreen
+            userId={authUser?.id || null}
               onAddNeed={(needId) => handleAddGoal(needId, { quiet: true })}
               product={item}
               onBack={back}
