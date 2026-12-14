@@ -159,6 +159,8 @@ function AppleButton({ onClick, disabled }) {
 export default function SigninScreen({
   initialMode = 'signup',
   authUser,
+  profileStep = false,
+  onProfileDone = null,
   onSignUp,
   onSignIn,
   onGoogleSignIn,
@@ -215,6 +217,8 @@ export default function SigninScreen({
   // leaving them stuck on "check your email" until they manually reopen
   // the app.
   // Email verified: photo + username first, then she's in (founder, Oct 29).
+  // Dec 14: back from Google/Apple with no username yet (MobileApp sets profileStep): same step here.
+  useEffect(() => { if (profileStep && authUser && mode !== 'profile') setMode('profile'); }, [profileStep, authUser]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mode === 'check-email' && authUser) setMode('profile');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -414,7 +418,7 @@ export default function SigninScreen({
       </button>
       {mode === 'profile' && authUser ? (
         <div className="ay-psetup-card">
-          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => onAuthenticated(firstName || undefined)} />
+          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => (profileStep && onProfileDone ? onProfileDone() : onAuthenticated(firstName || undefined))} />
         </div>
       ) : mode === 'check-email' ? (
         <>

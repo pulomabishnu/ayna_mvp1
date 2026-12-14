@@ -25,6 +25,7 @@ import { ALL_PRODUCTS, getProductById, getEcosystemAlternatives, getEcosystemSee
 import { RELEASED_STARTUPS } from '../data/startups.js';
 import { loadProductCatalog } from '../utils/productCatalog.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
+import { getMyCommunityProfile } from '../utils/community/communityStoreCore.js';
 import { loadEcosystemForUser, upsertProductState, upsertProductsBatch, clearEcosystemForUser } from '../utils/ecosystemStore.js';
 import { forYouPicks } from './utils/forYouPicks.js';
 import { loadHealthIntakeForCurrentUser, saveHealthIntakeForCurrentUser, clearHealthIntakeForCurrentUser, intakeLoadConfirmed } from '../utils/healthIntakeStore.js';
@@ -1250,6 +1251,8 @@ export default function MobileApp() {
   // once per real sign-in event, not on every ordinary reopen with an old
   // session, a returning user's local device has no synced ecosystem data
   // to show, so forcing them into 'eco' on every mount would just be empty.
+  const [signinProfileStep, setSigninProfileStep] = useState(false);
+  const afterProfileRef = useRef(null);
   useEffect(() => {
     if (!authUser) return;
     let justSignedInViaOAuth = false;
@@ -1260,16 +1263,25 @@ export default function MobileApp() {
     // Deferred a tick so the state updates run from a callback rather than
     // directly in the effect body, same one-time transition, just shaped
     // the way react-hooks/set-state-in-effect expects it.
-    Promise.resolve().then(() => {
+    Promise.resolve().then(async () => {
       updateSession((prev) => ({ userName: firstName || prev.userName }));
+      // Dec 14 (Ameera: "make the username part of the sign-in at the beginning"): a Google/Apple account
+      // with no username gets the photo + username step right here on the sign-in screen, then goes on,
+      // instead of a popup later. Email sign-ups already had it (check-email -> profile).
+      const go = () => {
+        if (session.pendingQuiz?.answers && authReturnScreenRef.current === 'connect') { setScreen('connect'); return; }
+        if (session.pendingQuiz?.answers && commitPendingQuizRef.current) { commitPendingQuizRef.current(); return; }
+        setScreen('ayna');
+      };
+      let needsName = false;
+      try { const p = await getMyCommunityProfile(getSupabaseClient(), authUser.id); needsName = !p?.username; } catch { needsName = false; }
+      if (needsName) { afterProfileRef.current = go; setSigninProfileStep(true); setScreen('signin'); return; }
       // Focus group, Nov 9: quiz > connect > "Save my matches" > Google dropped her
       // on Home with the quiz never saved, and "Finish my quiz" started over at
       // "How old are you?". A quiz waiting on its last step is saved now and her
       // matches open, the same as tapping "See my matches".
       // Came to sign in from "Link your wearables": back to linking them, quiz kept (founder, Nov 9).
-      if (session.pendingQuiz?.answers && authReturnScreenRef.current === 'connect') { setScreen('connect'); return; }
-      if (session.pendingQuiz?.answers && commitPendingQuizRef.current) { commitPendingQuizRef.current(); return; }
-      setScreen('ayna');
+      go();
     });
   }, [authUser]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1844,6 +1856,8 @@ export default function MobileApp() {
     onGoogleSignIn: () => { const mode = authMode === 'signup' || lastQuizAnswers || session.pendingQuiz ? 'save' : 'signin'; markOAuthSource(mode); return signInWithGoogle({ mode }); },
     onAppleSignIn: () => { const mode = authMode === 'signup' || lastQuizAnswers || session.pendingQuiz ? 'save' : 'signin'; markOAuthSource(mode); return signInWithApple({ mode }); },
     onResendConfirmation: resendConfirmation,
+    profileStep: signinProfileStep,
+    onProfileDone: () => { setSigninProfileStep(false); const next = afterProfileRef.current; afterProfileRef.current = null; if (next) next(); else setScreen('ayna'); },
     onAuthenticated: (name) => {
       updateSession((prev) => ({ userName: name || prev.userName }));
       const resume = authMode === 'signin' ? authResumeRef.current : null;
