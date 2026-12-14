@@ -30,8 +30,10 @@ export default function ProPartnerOffer({ product, amount = null, isPro = false,
         {amount != null && proPrice != null && <><s aria-label={`Was ${money(amount)}`}>{money(amount)}</s> <b>{money(proPrice)}</b> </>}
         <span>with your ayna Pro code ({offerLabel(offer)})</span>
       </p>
-      <button type="button" className="ay-pro-offer__code" onClick={copy}>{copied ? 'Copied' : offer.code}</button>
-      {offer.terms && <p className="ay-pro-offer__terms">{offer.terms}. Set by {offer.brand}.</p>}
+      {offer.code
+        ? <button type="button" className="ay-pro-offer__code" onClick={copy}>{copied ? 'Copied' : offer.code}</button>
+        : <a className="ay-pro-offer__code" href={offer.link} target="_blank" rel="noopener noreferrer">Shop with ayna's link</a>}
+      <p className="ay-pro-offer__terms">{offer.terms ? `${offer.terms}. ` : ''}Applied at {offer.brand}'s checkout. Exclusions may apply. ayna may earn a commission.</p>
     </div>
   );
 }

@@ -25,6 +25,17 @@ describe('Pomelo Care only for the stages it serves', () => {
   });
 });
 
+describe('Wholesome Story inositol (the other product in the Dec 9 report) is a PCOS product, not a stage product', () => {
+  it('PCOS: not excluded on life stage', () => {
+    const up = user({ ...base, diagnosisSelections: ['PCOS'], lifeStageSelections: ['I use hormonal birth control'], supportSelections: ['Irregular periods'] });
+    expect(gate('p-inositol-wholesome', up).decision).not.toBe('excluded');
+  });
+  it('pregnant or in menopause: never pulled in by a stage rule', async () => {
+    const { STAGE_SCOPE } = await import('../data/matching/stageScope.js');
+    expect(STAGE_SCOPE['p-inositol-wholesome']).toBeUndefined();
+  });
+});
+
 import { leadWithAffordable } from './ecosystem.js';
 describe('a big-ticket item never leads or fills a shelf alone when something affordable qualifies', () => {
   const prof = new Map([['pod', { price: { amount: 2245 } }], ['mask', { price: { amount: 45 } }], ['app', { price: { is_free: true } }], ['ring', { price: { amount: 349 } }]]);

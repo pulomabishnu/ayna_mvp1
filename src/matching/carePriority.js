@@ -40,6 +40,14 @@ export const CARE_GUIDANCE = {
   },
 };
 
+// Dec 14 (Ameera, Update #1 decision: belly pain in pregnancy gets pregnancy guidance, not routine products).
+// Red flags from NHS "Stomach pain in pregnancy" (reviewed Nov 2024), read Dec 14; UK phone numbers left out.
+const PREGNANCY_ABDOMINAL = {
+  code: 'pregnancy_abdominal_check',
+  text: 'Belly pain in pregnancy should be checked with your ob-gyn, midwife or maternity care team. Contact them right away if it comes with bleeding or spotting, regular cramps or tightenings, lower back pain, fluid leaking, pain when you pee, or pain that is severe or doesn\u2019t ease after 30 to 60 minutes of rest. For severe pain or heavy bleeding, call 911. ayna cannot determine the cause.',
+  source: { label: 'NHS: Stomach pain in pregnancy', url: 'https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/stomach-pain/' },
+};
+
 export function careFirstForNeed(up, needId) {
   const care = pregnancyBleedingCare(up);
   if (!care) return null;
@@ -51,5 +59,6 @@ export function careGuidanceFor(up, needId) {
   const g = CARE_GUIDANCE[needId];
   if (!g) return null;
   if (needId === 'energy.fatigue' && (up?.safety?.conditions || []).some((c) => c.id === 'anemia')) return null;
+  if (needId === 'pain.abdominal' && up?.safety?.pregnant) return PREGNANCY_ABDOMINAL;
   return g;
 }
