@@ -1,8 +1,8 @@
-/* Privacy policy (Dec 13, 2026). On-brand pass: ayna butter / pink / brown,
-   ayna Display headings, sticker-style promise cards, "Most asked" chips,
-   each section a rounded card with a pink "In short" tag.
-   Scoped under .ed.pp with the same specificity as uq-info.css so the shared
-   info-page accordion styles stay untouched elsewhere. */
+/* Privacy policy (Dec 13, 2026). Founder notes: brand colors only (butter,
+   pink, brown; no white) and no stacked boxes. So: promises are open text
+   with a pink check sticker (no cards), sections are open rows split by a
+   thin brown rule with a big pink number, and "In short" is a pink
+   highlighter line. Scoped under .ed.pp with uq-info.css specificity. */
 .app-container .ed.pp {
   --pp-ink: #3e2723;
   --pp-butter: #ffedac;
@@ -10,125 +10,104 @@
   --pp-display: var(--ay-font-display, 'ayna Display', 'Bricolage Grotesque', sans-serif);
 }
 
-/* ---- Promise cards ---- */
-.app-container .ed.pp .pp-glance { display: grid; gap: 22px; }
+/* ---- Promises: open grid, no cards ---- */
+.app-container .ed.pp .pp-glance { display: grid; gap: 28px; }
 .app-container .ed.pp .pp-promises {
   list-style: none; margin: 0; padding: 0;
-  display: grid; gap: 14px;
+  display: grid; gap: 28px 40px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.app-container .ed.pp .pp-promise {
-  border: 2px solid var(--pp-ink);
-  border-radius: 22px;
-  padding: 18px 20px 20px;
-  box-shadow: 4px 4px 0 var(--pp-ink);
-  color: var(--pp-ink);
-}
-.app-container .ed.pp .pp-promise--0 { background: var(--pp-pink); }
-.app-container .ed.pp .pp-promise--0 h3::before { background: var(--pp-ink); color: var(--pp-butter); }
-.app-container .ed.pp .pp-promise--1 { background: var(--pp-butter); }
-.app-container .ed.pp .pp-promise--2 { background: var(--pp-ink); color: var(--pp-butter); }
+.app-container .ed.pp .pp-promise { color: var(--pp-ink); }
 .app-container .ed.pp .pp-promise h3 {
-  display: flex; align-items: center; gap: 10px;
-  margin: 0 0 8px; font-family: var(--pp-display); font-size: 1.3rem; line-height: 1.1;
-  color: inherit;
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 8px; font-family: var(--pp-display); font-size: 1.45rem; line-height: 1.1;
+  color: var(--pp-ink);
 }
 .app-container .ed.pp .pp-promise h3::before {
   content: '✓'; flex: none; display: grid; place-items: center;
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--pp-pink); color: var(--pp-ink);
-  font-family: var(--ay-font-ui, sans-serif); font-size: .85rem; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--pp-ink); color: var(--pp-butter);
+  font-family: var(--ay-font-ui, sans-serif); font-size: .95rem; font-weight: 700;
+  transform: rotate(-8deg);
 }
-.app-container .ed.pp .pp-promise p { margin: 0; font-size: .95rem; line-height: 1.45; color: inherit; opacity: .88; }
+.app-container .ed.pp .pp-promise--1 h3::before { background: var(--pp-butter); color: var(--pp-ink); box-shadow: inset 0 0 0 2px var(--pp-ink); transform: rotate(6deg); }
+.app-container .ed.pp .pp-promise--2 h3::before { background: var(--pp-pink); color: var(--pp-ink); box-shadow: inset 0 0 0 2px var(--pp-ink); transform: rotate(-3deg); }
+.app-container .ed.pp .pp-promise p { margin: 0 0 0 46px; font-size: .98rem; line-height: 1.5; color: var(--pp-ink); }
 
-/* ---- Most asked chips ---- */
-.app-container .ed.pp .pp-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.app-container .ed.pp .pp-quick__label { font-weight: 700; margin-right: 4px; color: var(--pp-ink); }
+/* ---- Most asked: underlined text links, not pills ---- */
+.app-container .ed.pp .pp-quick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; }
+.app-container .ed.pp .pp-quick__label { font-family: var(--pp-display); font-size: 1.1rem; color: var(--pp-ink); }
 .app-container .ed.pp .pp-chip {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
-  border: 1.5px solid var(--pp-ink); border-radius: 999px;
-  background: var(--pp-butter); color: var(--pp-ink);
-  font-weight: 600; font-size: .92rem; text-decoration: none;
-  transition: background 150ms ease, transform 150ms ease;
+  color: var(--pp-ink); font-weight: 600; text-decoration: none;
+  background: linear-gradient(transparent 62%, var(--pp-pink) 62%);
+  padding: 4px 2px; min-height: 32px; display: inline-flex; align-items: center;
 }
-.app-container .ed.pp .pp-chip:hover { background: var(--pp-pink); transform: translateY(-1px); }
-.app-container .ed.pp .pp-chip:focus-visible { outline: 3px solid var(--pp-ink); outline-offset: 2px; }
+.app-container .ed.pp .pp-chip:hover { background: linear-gradient(transparent 30%, var(--pp-pink) 30%); }
+.app-container .ed.pp .pp-chip:focus-visible { outline: 3px solid var(--pp-ink); outline-offset: 2px; border-radius: 4px; }
 .app-container .ed.pp .pp-glance__foot { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--pp-ink); }
 
-/* ---- Sections as rounded cards ---- */
+/* ---- Sections: open rows with a rule, big pink number ---- */
 html body .app-container .ed.pp .ed-prose { counter-reset: pp; }
 html body .app-container .ed.pp .ed-prose > section.ed-acc {
   counter-increment: pp;
-  margin: 0 0 12px !important; padding: 0 20px !important;
-  border: 1.5px solid var(--pp-ink) !important; border-radius: 20px;
-  background: var(--pp-butter);
-  transition: box-shadow 160ms ease;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-top: 1.5px solid var(--pp-ink) !important;
+  background: transparent;
 }
 html body .app-container .ed.pp .ed-prose > section.ed-acc:last-of-type { border-bottom: 1.5px solid var(--pp-ink) !important; }
-html body .app-container .ed.pp .ed-prose > section.ed-acc.is-open { box-shadow: 4px 4px 0 var(--pp-ink); border-width: 2px !important; }
-html body .app-container .ed.pp .ed-acc__btn { min-height: 64px; padding: 14px 0; }
+html body .app-container .ed.pp .ed-acc__btn { min-height: 72px; padding: 16px 0; }
 html body .app-container .ed.pp .ed-acc__btn > span {
-  display: flex; align-items: center; gap: 14px;
-  font-family: var(--pp-display); font-size: 1.25rem; line-height: 1.15; color: var(--pp-ink);
+  display: flex; align-items: baseline; gap: 18px;
+  font-family: var(--pp-display); font-size: 1.35rem; line-height: 1.15; color: var(--pp-ink);
 }
 html body .app-container .ed.pp .ed-acc__btn > span::before {
   content: counter(pp, decimal-leading-zero);
-  flex: none; display: grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 50%;
-  background: var(--pp-pink); color: var(--pp-ink);
-  font-family: var(--ay-font-ui, sans-serif); font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+  flex: none; width: 2.2ch;
+  font-family: var(--pp-display); font-size: 1.35rem; color: var(--pp-ink);
+  -webkit-text-stroke: 0;
+  background: linear-gradient(transparent 55%, var(--pp-pink) 55%);
 }
-html body .app-container .ed.pp .ed-acc__btn svg {
-  width: 30px; height: 30px; padding: 5px; border-radius: 50%;
-  background: var(--pp-pink); box-sizing: border-box;
-}
-html body .app-container .ed.pp .ed-acc__btn:focus-visible { outline: 3px solid var(--pp-ink); outline-offset: 4px; border-radius: 12px; }
-html body .app-container .ed.pp .ed-acc__panel { padding: 0 0 22px 50px; }
+html body .app-container .ed.pp .ed-acc__btn svg { width: 26px; height: 26px; }
+html body .app-container .ed.pp .ed-acc__btn:hover > span { text-decoration: underline; text-decoration-color: var(--pp-pink); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+html body .app-container .ed.pp .ed-acc__btn:focus-visible { outline: 3px solid var(--pp-ink); outline-offset: 4px; border-radius: 8px; }
+html body .app-container .ed.pp .ed-acc__panel { padding: 0 0 28px calc(2.2ch + 18px); }
 
-/* ---- In short ---- */
+/* ---- In short: a pink highlighter sentence ---- */
 .app-container .ed.pp .pp-short {
-  margin: 0 0 16px; padding: 14px 16px;
-  background: var(--pp-pink); border-radius: 14px;
-  color: var(--pp-ink); font-size: 1.02rem; line-height: 1.5;
+  margin: 0 0 16px; padding: 0;
+  color: var(--pp-ink); font-size: 1.1rem; line-height: 1.55; font-weight: 500;
+}
+.app-container .ed.pp .pp-short > span + * , .app-container .ed.pp .pp-short { background: none; }
+.app-container .ed.pp .pp-short {
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .app-container .ed.pp .pp-short__tag {
-  display: inline-block; margin-right: 8px; padding: 2px 10px;
-  border-radius: 999px; background: var(--pp-ink); color: var(--pp-butter);
-  font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  vertical-align: 1px;
+  display: inline-block; margin-right: 8px;
+  font-family: var(--pp-display); font-size: 1.1rem; font-weight: 400;
+  background: linear-gradient(transparent 50%, var(--pp-pink) 50%);
+  padding: 0 2px;
 }
 
 /* ---- Providers list and categories table ---- */
-.app-container .ed.pp .pp-dl > div { padding: 10px 0; border-bottom: 1px dashed rgba(62, 39, 35, .25); }
+.app-container .ed.pp .pp-dl > div { padding: 10px 0; border-bottom: 1px dashed rgba(62, 39, 35, .3); }
 .app-container .ed.pp .pp-dl > div:last-child { border-bottom: 0; }
-.app-container .ed.pp .pp-table { overflow-x: auto; margin: 12px 0 18px; border: 1.5px solid var(--pp-ink); border-radius: 14px; background: var(--pp-butter); }
+.app-container .ed.pp .pp-table { overflow-x: auto; margin: 12px 0 18px; }
 .app-container .ed.pp .pp-table:focus-visible { outline: 3px solid var(--pp-ink); outline-offset: 2px; }
 .app-container .ed.pp .pp-table table { border-collapse: collapse; min-width: 720px; width: 100%; font-size: .9rem; line-height: 1.4; }
 .app-container .ed.pp .pp-table th,
-.app-container .ed.pp .pp-table td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid rgba(62, 39, 35, .15); }
-.app-container .ed.pp .pp-table thead th { background: var(--pp-pink); color: var(--pp-ink); font-weight: 700; }
-.app-container .ed.pp .pp-table tbody tr:last-child th,
-.app-container .ed.pp .pp-table tbody tr:last-child td { border-bottom: 0; }
+.app-container .ed.pp .pp-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid rgba(62, 39, 35, .25); }
+.app-container .ed.pp .pp-table thead th { border-bottom: 2px solid var(--pp-ink); color: var(--pp-ink); font-weight: 700; }
 .app-container .ed.pp .pp-table tbody th { font-weight: 700; min-width: 130px; }
 
 @media (max-width: 860px) {
-  .app-container .ed.pp .pp-promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 340px) {
-  .app-container .ed.pp .pp-promises { grid-template-columns: 1fr; }
+  .app-container .ed.pp .pp-promises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; }
 }
 @media (max-width: 560px) {
-  .app-container .ed.pp .pp-promises { gap: 10px; }
-  .app-container .ed.pp .pp-promise { padding: 14px 14px 16px; border-radius: 18px; box-shadow: 3px 3px 0 var(--pp-ink); }
-  .app-container .ed.pp .pp-promise h3 { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 1.1rem; }
-  .app-container .ed.pp .pp-promise h3::before { width: 24px; height: 24px; font-size: .75rem; }
-  .app-container .ed.pp .pp-promise p { font-size: .85rem; line-height: 1.4; }
-  html body .app-container .ed.pp .ed-prose > section.ed-acc { padding: 0 14px !important; }
-  html body .app-container .ed.pp .ed-acc__btn > span { font-size: 1.1rem; gap: 10px; }
-  html body .app-container .ed.pp .ed-acc__btn > span::before { width: 30px; height: 30px; }
+  .app-container .ed.pp .pp-promises { grid-template-columns: 1fr; gap: 18px; }
+  .app-container .ed.pp .pp-promise h3 { font-size: 1.25rem; }
+  .app-container .ed.pp .pp-promise h3::before { width: 30px; height: 30px; }
+  .app-container .ed.pp .pp-promise p { margin-left: 42px; font-size: .93rem; }
+  html body .app-container .ed.pp .ed-acc__btn > span { font-size: 1.15rem; gap: 12px; }
+  html body .app-container .ed.pp .ed-acc__btn > span::before { font-size: 1.15rem; }
   html body .app-container .ed.pp .ed-acc__panel { padding-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-container .ed.pp .pp-chip { transition: none; }
-  .app-container .ed.pp .pp-chip:hover { transform: none; }
 }
