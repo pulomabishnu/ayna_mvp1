@@ -138,3 +138,14 @@ html body .app-container .ed.pp .ed-page__layout { display: block; max-width: 82
 }
 .app-container .ed.pp .pp-short + .pp-sub { border-top: 0; padding-top: 0; margin-top: 18px; }
 .app-container .ed.pp .ed-acc__panel h4 { margin: 18px 0 6px; font-size: 1rem; font-weight: 700; color: var(--pp-ink); }
+
+/* ---- Terms: the medical note stays open above the numbered rows ---- */
+html body .app-container .ed.pp .ed-prose > section.pp-callout {
+  margin: 0 0 28px !important; padding: 0 0 0 18px !important;
+  border-left: 4px solid var(--pp-ink) !important;
+}
+.app-container .ed.pp .pp-callout h2 {
+  margin: 0 0 10px; font-family: var(--pp-display); font-size: 1.35rem; line-height: 1.15; color: var(--pp-ink);
+  scroll-margin-top: 90px;
+}
+.app-container .ed.pp .pp-callout p { color: var(--pp-ink); }
