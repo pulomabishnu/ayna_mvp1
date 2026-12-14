@@ -621,6 +621,9 @@ export default function MobileApp() {
     // (the render below already shows the landing in the meantime)
     Promise.resolve().then(() => setScreenRaw('landing'));
   }, [screen, homeView, homeVariant, authUser, hasEcosystem, lastQuizAnswers, session.pendingQuiz]);
+  // Dec 14 e2e: signed out, Home is always the landing (Oct 27 rule), so Home's products view
+  // would bounce her to the landing. Her matches live on My ecosystem instead.
+  const openMyProducts = () => { if (!authUser) { setScreen(hasEcosystem ? 'eco' : 'ecointro'); return; } setScreen('ayna'); setHomeView('products'); };
   const openLanding = () => { landingPinnedRef.current = true; setAskAynaOpen(false); setOverlay(null); setScreenRaw('landing'); };
   // Connect returns where she started (Puloma, Nov 10): after a provider's page reloads the web
   // app, the quiz's connect step reopens, otherwise Health data does.
@@ -786,7 +789,7 @@ export default function MobileApp() {
         if (ex.rundown || ex.route === 'pro') return; // handled above
         if (ex.open === 'log') openMonth();
         else if (ex.open === 'rundown') openRundown();
-        else if (ex.open === 'products') { setAskAynaOpen(false); setOverlay(null); setScreen('ayna'); setHomeView('products'); }
+        else if (ex.open === 'products') { setAskAynaOpen(false); setOverlay(null); openMyProducts(); }
         else if (ex.productId) showRoutine();
       }); } catch { return; } // web: no local notifications
       Promise.resolve(h).catch(() => {});
@@ -1773,7 +1776,7 @@ export default function MobileApp() {
         setEcosystemNotice(addedProducts.length
           ? `${addedProducts.length} new product${addedProducts.length === 1 ? '' : 's'} added.${swapped || ' Your products stayed the same.'}`
           : `No new strong matches this time.${swapped || ' Your products stayed the same.'}`);
-        if (addedProducts.length) setUpdatePop({ title: `${addedProducts.length} new ${addedProducts.length === 1 ? 'pick' : 'picks'} from your answers`, sub: 'Added to your products. Your existing ones stayed in place.', products: addedProducts });
+        if (addedProducts.length) setUpdatePop({ title: `${addedProducts.length} new ${addedProducts.length === 1 ? 'pick' : 'picks'} from your answers`, sub: staleProducts.length ? `Added to your products.${swapped}` : 'Added to your products. Your existing ones stayed in place.', products: addedProducts });
       } else {
         setEcosystemNotice('');
       }
@@ -2087,7 +2090,7 @@ export default function MobileApp() {
         onOpenProduct={(p) => { setUpdatePop(null); setOverlay({ type: 'product', item: p }); }}
         onRemove={(p) => handleAddToEcosystem(p)}
         inEcosystem={(id) => myProducts.some((p) => p.id === id)}
-        onSeeAll={() => { setUpdatePop(null); setOverlay(null); setScreen('ayna'); setHomeView('products'); }}
+        onSeeAll={() => { setUpdatePop(null); setOverlay(null); openMyProducts(); }}
         onGoal={(g) => { setUpdatePop(null); handleAddGoal?.(g); }}
         onShop={(q) => { setUpdatePop(null); setOverlay(null); nav.onBrowse?.(q); }}
       />
@@ -2248,7 +2251,7 @@ export default function MobileApp() {
           onBrowse={() => setScreen('browse')}
           // Founder, Nov 11 ("buttons take you to the wrong pages"): Products opens Your products, the same
           // page as Home's tile, not the old ecosystem intro.
-          onGoEcosystem={() => { setOverlay(null); setScreen('ayna'); setHomeView('products'); }}
+          onGoEcosystem={() => { setOverlay(null); openMyProducts(); }}
           onOpenSaved={() => setScreen('saved')}
           personalizeWithData={personalizeWithData}
           onPersonalizeWithDataChange={setPersonalizeWithData}
