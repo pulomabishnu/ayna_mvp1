@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, isMandatoryGpcVisitor, isGpcActive, PRIVACY_CHOICES_EVENT } from '../utils/analyticsConsent'
 import '../styles/consent-app.css'
+import { Capacitor } from '@capacitor/core'
 
 /**
  * Bottom-of-screen analytics consent bar.
@@ -153,6 +154,10 @@ export default function ConsentBanner({ app = false, ready = true }) {
 
   if (app) {
     const accept = () => { acknowledgeAnalytics(ph); close() }
+    // Dec 14 (founder: "use the Apple popup"): in the iPhone and Android app the question is a real system
+    // alert (Capacitor Dialog). Not Apple's tracking prompt (ATT): Apple reserves that for linking data with
+    // other companies for ads, which ayna doesn't do. Same two equal choices; dismissing keeps it off.
+    if (Capacitor.isNativePlatform() && !forced) return <NativeConsentAsk onAccept={accept} onDecline={keepAnalyticsOff} />
     return (
       <div className="consent-app" role="presentation">
         <div ref={bannerRef} role="dialog" aria-modal="true" aria-labelledby="consent-app-title" className="consent-app__card">
@@ -213,4 +218,19 @@ export default function ConsentBanner({ app = false, ready = true }) {
       </div>
     </div>
   )
+}
+
+function NativeConsentAsk({ onAccept, onDecline }) {
+  const asked = useRef(false)
+  useEffect(() => {
+    if (asked.current) return
+    asked.current = true
+    import('@capacitor/dialog').then(({ Dialog }) => Dialog.confirm({
+      title: 'Help us make ayna better',
+      message: 'Share how you use the app, like which screens you open, so we can fix what doesn\u2019t work. Never your quiz or health answers. Never sold or used for ads. You can change this anytime in Settings.',
+      okButtonTitle: 'Allow',
+      cancelButtonTitle: 'Don\u2019t Allow',
+    })).then(({ value }) => (value ? onAccept() : onDecline())).catch(() => onDecline())
+  }, [onAccept, onDecline])
+  return null
 }

@@ -42,6 +42,8 @@ import './about-scrapbook.css';
 import { buildShopperProfile } from '../../utils/shopperProfile.js';
 import BadgesPanel from '../../../components/BadgesPanel.jsx';
 import FreeProductProgress from '../../components/FreeProductProgress.jsx';
+import { APP_STORE_REVIEW_URL } from '../../utils/appReview.js';
+const isNativeApp = () => { try { return Capacitor.isNativePlatform(); } catch { return false; } };
 import ShopperCard from '../../components/ShopperCard.jsx';
 import { getMyCommunityProfile, getProfileStats, listPlaylists, setAvatarPath } from '../../../utils/community/communityStore.js';
 import ProductImage from '../../components/ProductImage.jsx';
@@ -1858,7 +1860,7 @@ function SettingsScreen({ onBack, onOpenPreferences, onOpenHowItWorks, onOpenAbo
   ] : [];
   const groups = [
     ['Preferences', 'butter', [{ icon: 'appearance', title: 'Appearance & preferences', keywords: 'theme text size notifications personalization health data ask ayna suggestions tips', onClick: onOpenPreferences }, { icon: 'texts', title: 'Text messages', keywords: 'sms phone alerts reminders', soon: true }]],
-    ['About', 'pink', [{ icon: 'how', title: 'How it works', keywords: 'matching evidence recommendations', onClick: onOpenHowItWorks }, { icon: 'about', title: 'About ayna', keywords: 'team company', onClick: onOpenAboutAyna }, { icon: 'brands', title: 'Brand partnerships', keywords: 'partners companies', href: BRAND_PARTNERSHIPS_URL }, { icon: 'campus', title: 'Campus resources', keywords: 'college university', href: CAMPUS_RESOURCES_URL }]],
+    ['About', 'pink', [{ icon: 'how', title: 'How it works', keywords: 'matching evidence recommendations', onClick: onOpenHowItWorks }, { icon: 'about', title: 'About ayna', keywords: 'team company', onClick: onOpenAboutAyna }, ...(isNativeApp() ? [{ icon: 'about', title: 'Rate ayna on the App Store', keywords: 'review rating stars app store', href: APP_STORE_REVIEW_URL }] : []), { icon: 'brands', title: 'Brand partnerships', keywords: 'partners companies', href: BRAND_PARTNERSHIPS_URL }, { icon: 'campus', title: 'Campus resources', keywords: 'college university', href: CAMPUS_RESOURCES_URL }]],
     ['Account', 'mint', [...appleRows, { icon: 'account', title: 'Account information', keywords: 'email password name delete download', onClick: onOpenAccountInfo }, { icon: 'privacy', title: 'Privacy & data', keywords: 'health data analytics delete export connected', onClick: onOpenPrivacyData }, { icon: 'legal', title: 'Legal', keywords: 'privacy terms licenses policy', onClick: onOpenLegal }, { icon: 'contact', title: 'Contact', keywords: 'help support feedback partnership press', onClick: onOpenContact }]],
   ];
   const normalizedQuery = query.trim().toLowerCase();

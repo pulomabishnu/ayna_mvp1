@@ -164,6 +164,8 @@ import './app-flat-nov9.css';
 import './brand-audit-nov12.css';
 import './app-clean-nov15.css';
 import './big-text.css';
+import { noteAppDay, maybeAskForReview } from './utils/appReview.js';
+try { noteAppDay(); } catch { /* storage blocked */ }
 import './app-polish-dec14.css';
 import OfflineBanner from './components/OfflineBanner.jsx';
 import TutorialLayer from './tutorial/TutorialLayer.jsx';
@@ -701,6 +703,7 @@ export default function MobileApp() {
   const [saveSheet, setSaveSheet] = useState(null);
   const finishSave = (product) => {
     toggleSaved(product);
+    maybeAskForReview('saved_product');
     savedHaptic(); markPushMoment();
     // "Remind me later · Compare" next to what she saved (inline on its page).
     savePrompt.show(product);
@@ -1715,6 +1718,7 @@ export default function MobileApp() {
     // goes straight to her updated plan instead of back through the
     // onboarding "Connect your health data" step (deep round 2).
     onCheckinComplete: (quizAnswers) => {
+      maybeAskForReview('checkin_done');
       trackApp('intake_completed', { concernsCount: Array.isArray(quizAnswers?.primaryConcerns) ? quizAnswers.primaryConcerns.length : 0, mode: 'checkin' });
       armChange('checkin');
       updateSession({ pendingQuiz: { answers: quizAnswers, mode: 'add', fromCheckin: true } });

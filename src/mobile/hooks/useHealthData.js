@@ -26,7 +26,11 @@ export const DEV_HEALTH_DEMO = Boolean(devPreviewOn() && typeof window !== 'unde
 /** DEVELOPMENT ONLY (?healthdemo=empty): a demo account with no health data, to check the empty dashboard. */
 export const DEV_HEALTH_DEMO_EMPTY = DEV_HEALTH_DEMO && new URLSearchParams(window.location.search).get('healthdemo') === 'empty';
 
-const AUTO_SYNC_MS = 6 * 3600000;
+// Dec 14 (founder: "it should always be updating, even at the end of the day if they walked a lot"):
+// the phone's own Apple Health / Health Connect is read again every time the app comes back to the front,
+// at most every 15 minutes (a local read, cheap). Cloud sources (Oura) stay at once an hour.
+const AUTO_SYNC_MS = 60 * 60000;
+const PHONE_SYNC_MS = 15 * 60000;
 
 /* One-line results shown on the Health data screen ("Oura connected"). */
 let flash = null;
@@ -176,7 +180,7 @@ export async function syncPhoneSource({ force = false } = {}) {
   const connection = state.connections.find((c) => c.source === source);
   if (!source || !active(connection)) return { skipped: 'not_connected' };
   const key = `${state.userId}:${source}`;
-  if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < AUTO_SYNC_MS) return { skipped: 'recent' };
+  if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < PHONE_SYNC_MS) return { skipped: 'recent' };
   const availability = await healthStoreAvailability();
   if (!availability.available) return { skipped: availability.reason || 'unavailable' };
   lastAutoSync[key] = Date.now();
@@ -225,13 +229,19 @@ export function useHealthData(userId, selectedNeedIds = []) {
     if (state.userId !== userId || !state.loadedAt) loadHealthData(userId);
   }, [userId]);
 
-  // Quiet background refresh at most every 6 hours per source, after load.
+  // Quiet background refresh after load, and again whenever the app comes back to the front.
   useEffect(() => {
-    if (s.status !== 'ready' || !userId || DEV_HEALTH_DEMO) return;
-    syncPhoneSource().catch(() => {});
-    syncCloudSource('oura').catch(() => {});
-    for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
-  }, [s.status, s.loadedAt, userId]);
+    if (s.status !== 'ready' || !userId || DEV_HEALTH_DEMO) return undefined;
+    const run = () => {
+      syncPhoneSource().catch(() => {});
+      syncCloudSource('oura').catch(() => {});
+      for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
+    };
+    run();
+    const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [s.status, userId]);
 
   const allRows = useMemo(() => [...s.rows, ...Object.values(s.live || {}).filter(Boolean).flat()], [s.rows, s.live]);
   const insightRows = useMemo(() => allRows.filter(usableForInsights), [allRows]);
