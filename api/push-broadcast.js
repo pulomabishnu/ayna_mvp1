@@ -9,6 +9,7 @@
  * Protected by ADMIN_PUSH_SECRET (Vercel env). Plain HTML form, no scripts,
  * so it works under the site's strict Content-Security-Policy.
  */
+import { allowedType, apsFor } from '../src/utils/notifyCategories.js';
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { apnsConfigured, sendPush, DEAD_TOKEN_REASONS } from './_apns.js';
@@ -79,9 +80,10 @@ export async function audienceTokens(admin) {
   if (error) throw new Error(error.message);
   const rows = tokens || [];
   if (!rows.length) return { tokens: [], users: 0 };
-  const { data: off, error: prefError } = await admin.from('notification_preferences').select('user_id').eq('notifications_enabled', false);
+  // Nov 25: an announcement goes only to people with notifications on and "Offers & announcements" on.
+  const { data: prefs, error: prefError } = await admin.from('notification_preferences').select('*');
   if (prefError) throw new Error(prefError.message);
-  const optedOut = new Set((off || []).map((r) => r.user_id));
+  const optedOut = new Set((prefs || []).filter((r) => !allowedType('announcement', { notificationsEnabled: r.notifications_enabled !== false, categories: r.categories || {} })).map((r) => r.user_id));
   const kept = rows.filter((r) => !optedOut.has(r.user_id));
   return { tokens: [...new Set(kept.map((r) => r.device_token))], users: new Set(kept.map((r) => r.user_id)).size };
 }
@@ -126,7 +128,7 @@ export default async function handler(req, res) {
     return send(200, page({ ...keep, notice: { tone: 'err', text: 'Nobody can receive it yet. No one has allowed notifications on the new app build.' } }));
   }
 
-  const results = await sendPush(audience.tokens, { title, body, data: { type: 'broadcast' } });
+  const results = await sendPush(audience.tokens, { title, body, data: { type: 'broadcast' }, aps: apsFor('announcement') });
   const dead = results.filter((r) => r.status === 410 || DEAD_TOKEN_REASONS.has(r.reason)).map((r) => r.deviceToken);
   if (dead.length) await admin.from('device_tokens').delete().in('device_token', dead);
   const sent = results.filter((r) => r.ok).length;

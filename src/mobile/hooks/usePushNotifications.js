@@ -100,7 +100,11 @@ export function routeForPush(data = {}) {
   if (data.productId) return { screen: 'product', productId: String(data.productId) };
   if (data.route === 'today') return { screen: 'today' };
   // Dec 8: an announcement push opens the Announcements tab.
-  if (data.route === 'community') return data.tab === 'announcements' ? { screen: 'community', tab: 'announcements' } : { screen: 'community' };
+  if (data.route === 'community' && data.tab === 'announcements') return { screen: 'community', tab: 'announcements' };
+  // Nov 25: a reply, comment or helpful vote opens that post; follows and friend requests open her updates.
+  if (data.route === 'community' && data.postId) return { screen: 'community-post', postId: String(data.postId) };
+  if (data.route === 'community') return { screen: 'community' };
+  if (data.route === 'saved') return { screen: 'saved' };
   return null;
 }
 

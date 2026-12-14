@@ -72,6 +72,9 @@ import { openProPaywall } from '../../../pro/paywall.js';
 import { useProAccess } from '../../../pro/useProAccess.js';
 import { getStoredConsent, grantConsent, denyConsent } from '../../../utils/analyticsConsent.js';
 import { usesAppleIap, restoreApplePurchases, manageAppleSubscription } from '../../../pro/appleIap.js';
+import { NOTIFY_CATEGORIES, categorySettings } from '../../../utils/notifyCategories.js';
+import { cancelDisabled, writeNotifyPrefs } from '../../../utils/localNotifications.js';
+import { reminderNamesOn, setReminderNames, syncPlanReminders } from '../../../health/planReminders.js';
 
 const IS_NATIVE_APP = Capacitor.isNativePlatform();
 
@@ -1452,6 +1455,31 @@ function PreferencesScreen({
     });
   };
 
+  // Nov 25: her switches also live on the phone, so reminders scheduled here follow them (src/utils/localNotifications.js).
+  useEffect(() => {
+    if (!prefs) return;
+    writeNotifyPrefs({ notificationsEnabled: prefs.notificationsEnabled !== false, categories: prefs.categories || {}, soundsEnabled: prefs.soundsEnabled !== false });
+    cancelDisabled();
+  }, [prefs]);
+  const toggleCategory = (id) => {
+    const next = !categorySettings(prefs?.categories)[id];
+    const previous = prefs;
+    setPrefs((p) => ({ ...p, categories: { ...categorySettings(p?.categories), [id]: next } }));
+    patchNotificationPreferences({ categories: { [id]: next } }).catch((e) => {
+      setPrefs(previous);
+      showToast(friendlyPreferencesError(e.code || e.message));
+    });
+  };
+  // Discreet previews = no names in reminders (planReminders.js reminderNamesOn), saved to her account too.
+  const [discreet, setDiscreet] = useState(() => !reminderNamesOn());
+  const toggleDiscreet = () => {
+    const next = !discreet;
+    setDiscreet(next);
+    setReminderNames(!next);
+    syncPlanReminders({ today: rundownDayKey() }).catch(() => {});
+    patchNotificationPreferences({ discreet_enabled: next }).catch(() => {});
+  };
+
   // Mirrors the toggle into MobileApp's app-wide `personalizeWithData` state
   // immediately (so match %, For You toggles, and Ask Ayna's context react
   // right away everywhere, not just once this screen's own `prefs` update
@@ -1548,10 +1576,22 @@ function PreferencesScreen({
         )}
         {IS_NATIVE_APP && loadState === 'ready' && prefs && (
             <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>
-              <ToggleRow first title="Notifications" sub="Recalls and safety flags on things you own." on={prefs.notificationsEnabled} onClick={() => patchField('notifications_enabled', !prefs.notificationsEnabled, 'notificationsEnabled')} />
-              <ToggleRow title="Updates" sub="New matches and restocks, weekly digest." on={prefs.updatesEnabled} onClick={() => patchField('updates_enabled', !prefs.updatesEnabled, 'updatesEnabled')} />
+              <ToggleRow first title="Notifications" sub="All of ayna's notifications. Recalls on things you own always come through while this is on." on={prefs.notificationsEnabled} onClick={() => patchField('notifications_enabled', !prefs.notificationsEnabled, 'notificationsEnabled')} />
+              <ToggleRow title="ayna sounds" sub="A sound only for things worth opening. Likes, follows and nudges arrive quietly." on={prefs.soundsEnabled !== false} onClick={() => patchField('sounds_enabled', prefs.soundsEnabled === false, 'soundsEnabled')} />
+              <ToggleRow title="Discreet previews" sub="No medicine names or health details on your Lock Screen." on={discreet} onClick={toggleDiscreet} />
               <DrillRow title="Channels and quiet hours" sub={channelsSummary} onClick={onOpenChannels} />
             </div>
+        )}
+        {/* Nov 25 (founder): a switch for each kind of notification, all on until she turns one off. */}
+        {IS_NATIVE_APP && loadState === 'ready' && prefs && prefs.notificationsEnabled !== false && (
+            <>
+              <SectionLabel>What you get</SectionLabel>
+              <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>
+                {NOTIFY_CATEGORIES.map((c, i) => (
+                  <ToggleRow key={c.id} first={i === 0} title={c.label} sub={c.sub} on={categorySettings(prefs.categories)[c.id]} onClick={() => toggleCategory(c.id)} />
+                ))}
+              </div>
+            </>
         )}
         <SectionLabel>AI & personalization</SectionLabel>
         {loadState === 'ready' && prefs && <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>

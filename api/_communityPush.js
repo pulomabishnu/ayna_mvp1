@@ -7,6 +7,7 @@
  * Schema: supabase/community_push_2026-11-16.sql (adds pushed_at).
  */
 import { pushToUser } from './_apns.js';
+import { allowedType, apsFor } from '../src/utils/notifyCategories.js';
 
 const TEXT = {
   follow: (w) => `${w} followed you.`,
@@ -24,14 +25,18 @@ export function communityPushFor(row, actor = null) {
   const make = TEXT[row?.type];
   if (!make) return null;
   const who = actor?.display_name || (actor?.username ? `@${actor.username}` : 'Someone');
-  return { title: 'ayna community', body: make(who), data: { route: 'community' } };
+  // Nov 25: a tap opens the exact thing (the post, or the product that was recommended), not just the list.
+  const data = { route: 'community', type: row.type };
+  if (row.post_id) data.postId = row.post_id;
+  if (row.type === 'recommendation' && row.product_id) data.productId = row.product_id;
+  return { title: 'ayna community', body: make(who), data };
 }
 
 export async function communitySweep(admin, { now = Date.now(), push = pushToUser, prefsFor, inQuiet } = {}) {
   const stats = { found: 0, sent: 0, dropped: 0 };
   const since = new Date(now - 2 * 3600000).toISOString();
   const { data: rows, error } = await admin.from('community_notifications')
-    .select('id, recipient_id, actor_id, type, created_at').is('pushed_at', null).gte('created_at', since)
+    .select('id, recipient_id, actor_id, type, post_id, product_id, created_at').is('pushed_at', null).gte('created_at', since)
     .order('created_at', { ascending: true }).limit(300);
   if (error) return { ...stats, error: 'not_ready' }; // column not added yet: nothing to do
   if (!rows?.length) return stats;
@@ -45,8 +50,8 @@ export async function communitySweep(admin, { now = Date.now(), push = pushToUse
     const msg = communityPushFor(row, byId.get(row.actor_id));
     const quiet = inQuiet ? inQuiet(p, now) : false;
     let sent = false;
-    if (msg && p.notificationsEnabled !== false && !quiet) {
-      try { const r = await push(admin, row.recipient_id, msg); sent = r?.sent > 0; } catch { sent = false; }
+    if (msg && allowedType(row.type, p) && !quiet) {
+      try { const r = await push(admin, row.recipient_id, { ...msg, aps: apsFor(row.type, p) }); sent = r?.sent > 0; } catch { sent = false; }
     }
     await admin.from('community_notifications').update({ pushed_at: new Date(now).toISOString() }).eq('id', row.id);
     if (sent) stats.sent += 1; else stats.dropped += 1;
