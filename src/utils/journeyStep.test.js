@@ -94,8 +94,12 @@ describe('every step is wired on the website and in the app', () => {
     expect(src('../mobile/hooks/useSupabaseAuth.js')).toMatch(/recordNewAccount\(posthog, data\.user/);
   });
   it('every landing button step is used somewhere on the landing page or its top bar', () => {
-    const code = ['../App.jsx', '../components/landing/WebLanding.jsx', '../components/landing/LandingBody.jsx', '../components/landing/LandingStory.jsx'].map(src).join('\n');
+    const code = ['../App.jsx', '../components/landing/WebLanding.jsx', '../components/landing/LandingBody.jsx', '../components/landing/LandingStory.jsx', '../components/landing/AppFirst.jsx'].map(src).join('\n');
+    // Dec 10 (Website Update #1, the app-first home): buttons that left the page. Their steps stay
+    // allowed so the daily counts already recorded keep their names.
+    const RETIRED = new Set(['cta_signup_topbar', 'cta_signup_demo', 'cta_signup_testimonials', 'cta_search', 'cta_how_we_match', 'cta_library', 'cta_read_article', 'cta_community', 'cta_get_pro', 'cta_pro_yearly', 'cta_pro_monthly', 'cta_see_pro']);
     for (const step of LANDING_CTA_STEPS) {
+      if (RETIRED.has(step)) continue;
       const place = step.match(/^cta_signup_(hero|problem|demo|testimonials|end)$/);
       if (place) expect(code, step).toContain(`ctaAt('${place[1]}')`);
       else expect(code, step).toContain(`'${step}'`);

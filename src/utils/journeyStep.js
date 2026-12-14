@@ -30,6 +30,9 @@ export const LANDING_CTA_STEPS = [
   'cta_finish_quiz', 'cta_start_over', 'cta_go_home',
   // Everything else on the page.
   'cta_search', 'cta_brands', 'cta_how_we_match', 'cta_see_all_products', 'cta_product_card', 'cta_sources', 'cta_library', 'cta_read_article', 'cta_community', 'cta_meet_us', 'cta_get_pro', 'cta_pro_yearly', 'cta_pro_monthly', 'cta_see_pro', 'cta_faq_ask_us',
+  // Website Update #1 (Dec 10): the app-first home. Get the app (top bar, hero, close), the app link under
+  // the web Home, For brands (top bar and section) and How ayna makes money.
+  'cta_app_topbar', 'cta_for_brands_topbar', 'cta_app_hero', 'cta_app_hero_link', 'cta_app_end', 'cta_app_end_link', 'cta_for_brands', 'cta_money', 'cta_web_topbar',
 ];
 export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS]);
 

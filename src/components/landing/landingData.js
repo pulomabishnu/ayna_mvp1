@@ -34,7 +34,9 @@ export const BETA_QUOTES = [
    elsewhere: the Pro page, the product page disclosure, the privacy policy and the footer. */
 export const LANDING_FAQ = [
   { q: 'Is ayna free?', a: 'Yes. The quiz, your matches, safety notes and the evidence are free. ayna Pro adds a health dashboard, Apple Health and Oura syncing, every Read and more Ask ayna chats.' },
-  { q: 'Can brands pay for a better match?', a: 'No. Brands can’t pay to change your match. Some links earn ayna a commission, and the product page always says so.' },
+  { q: 'Do I need the app?', a: 'No. The quiz, your matches and the Shop work on the web too. The iPhone app is the easiest way to keep up day to day: symptom logging, notifications and, with ayna Pro, Apple Health syncing.' },
+  { q: 'Is there an Android app?', a: 'Not yet, it’s coming soon. Until then, ayna works in any browser on your Android phone.' },
+  { q: 'Can brands pay for a better match?', a: 'No. Brands can’t pay to change your match. Some links earn ayna a commission at no extra cost to you, and the product page always says so. Optional ayna Pro is the other way we earn.' },
   { q: 'What happens to my health info?', a: 'We use it to match you, and we don’t sell your personal health information. You can delete your account and your answers anytime in Settings.' },
   { q: 'How does the match work?', a: 'You tell us what you want help with, your life stage and your medicines. We check each product against your answers, its safety notes and the research, then show a % and the reason why.' },
   { q: 'Is this medical advice?', a: 'No. ayna shares information to help you choose, not a diagnosis. For anything new, severe or worrying, talk to a clinician.' },

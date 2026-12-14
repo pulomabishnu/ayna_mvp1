@@ -25,29 +25,29 @@ const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bub
 const byText = (sel, text) => [...host.querySelectorAll(sel)].filter((n) => n.textContent.trim().startsWith(text));
 
 describe('landing buttons, one step each', { timeout: 30000 }, () => {
-  it('each main button (Take the free 1-minute quiz) is counted by its place, plus sign_up_free_clicked', () => {
+  it('the web quiz button is counted by its place, plus sign_up_free_clicked; the app buttons by theirs', () => {
     const onStartQuiz = vi.fn();
     mount(<WebLanding onStartQuiz={onStartQuiz} />);
-    const buttons = byText('button.ls-btn', 'Take the free 1-minute quiz');
-    expect(buttons).toHaveLength(2); // problem section, testimonials
-    buttons.forEach(click);
-    click(host.querySelector('button.hd-start'));
-    expect(steps()).toEqual(['cta_signup_problem', 'sign_up_free_clicked', 'cta_signup_testimonials', 'sign_up_free_clicked', 'cta_signup_demo', 'sign_up_free_clicked']);
+    click(byText('button.ls-btn', 'Take the free 1-minute quiz')[0]);
+    const web = byText('button.af-weblink', 'Or use ayna on the web');
+    expect(web).toHaveLength(2); // hero, close
+    web.forEach(click);
+    const app = byText('a.af-btn--app', 'Get the free iPhone app');
+    expect(app).toHaveLength(2);
+    app.forEach(click);
+    expect(steps()).toEqual(['cta_signup_problem', 'sign_up_free_clicked', 'cta_signup_hero', 'sign_up_free_clicked', 'cta_signup_end', 'sign_up_free_clicked', 'cta_app_hero', 'cta_app_end']);
     expect(onStartQuiz).toHaveBeenCalledTimes(3);
   });
 
   it('the other links send their own step and still open their page', () => {
-    const go = { onViewAbout: vi.fn(), onViewArticles: vi.fn(), onViewCommunity: vi.fn(), onViewWaitlist: vi.fn(), onViewHowItWorks: vi.fn() };
+    const go = { onViewAbout: vi.fn(), onViewArticles: vi.fn(), onViewWaitlist: vi.fn() };
     mount(<WebLanding onStartQuiz={() => {}} {...go} />);
     click(byText('a', 'Meet us')[0]);
     click(byText('a', 'Read our sources')[0]);
-    click(byText('a', 'Open the Library')[0]);
-    click(byText('a', 'Read reviews and questions')[0]);
     click(host.querySelector('a.lk-bar__tab'));
-    click(byText('a', 'How we match')[0]);
-    click(byText('button', 'Get ayna Pro')[0]);
-    click(host.querySelector('button.lb-price.is-light'));
-    expect(steps()).toEqual(['cta_meet_us', 'cta_sources', 'cta_library', 'cta_community', 'cta_brands', 'cta_how_we_match', 'cta_get_pro', 'cta_pro_monthly']);
+    click(byText('a', 'Apply for Brand Studio')[0]);
+    click(byText('a', 'How ayna makes money')[0]);
+    expect(steps()).toEqual(['cta_meet_us', 'cta_sources', 'cta_brands', 'cta_for_brands', 'cta_money']);
     for (const fn of Object.values(go)) expect(fn).toHaveBeenCalled();
   });
 
@@ -57,7 +57,7 @@ describe('landing buttons, one step each', { timeout: 30000 }, () => {
     click(byText('button', 'Start over')[0]);
     act(() => root.unmount()); host.remove();
     mount(<WebLanding signedIn hasProfile onGoHome={() => {}} onStartQuiz={() => {}} />);
-    click(host.querySelector('button.hd-start'));
+    click(byText('button.af-btn--web', 'Go to your Home')[0]);
     expect(steps()).toEqual(['cta_finish_quiz', 'cta_start_over', 'cta_go_home']);
   });
 
@@ -65,7 +65,7 @@ describe('landing buttons, one step each', { timeout: 30000 }, () => {
     localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ decision: 'denied', timestamp: new Date().toISOString() }));
     mount(<WebLanding onStartQuiz={() => {}} onViewAbout={() => {}} />);
     click(byText('a', 'Meet us')[0]);
-    click(host.querySelector('button.hd-start'));
+    click(byText('a.af-btn--app', 'Get the free iPhone app')[0]);
     expect(steps()).toEqual([]);
   });
 });
