@@ -1,0 +1,52 @@
+/* Privacy policy (Dec 13, 2026): Verily-style promise tiles in the band,
+   an "In short" line at the top of each section, and a scrollable
+   categories table. Brand tokens only. */
+.pp-glance { display: grid; gap: 18px; }
+.pp-promises {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pp-promise {
+  background: var(--ay-paper, #fff);
+  border: 1.5px solid var(--ay-ink, #3e2723);
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.pp-promise h3 {
+  margin: 0 0 6px; font-size: 1.05rem; line-height: 1.2;
+  color: var(--ay-ink, #3e2723);
+}
+.pp-promise h3::before {
+  content: '✓'; display: inline-grid; place-items: center;
+  width: 22px; height: 22px; margin-right: 8px; border-radius: 50%;
+  background: var(--ay-butter, #ffedac); font-size: .8rem;
+  vertical-align: 2px;
+}
+.pp-promise p { margin: 0; font-size: .95rem; line-height: 1.45; color: var(--ay-ink-muted, rgba(62,39,35,.78)); }
+.pp-glance__foot { margin: 0; font-size: .95rem; line-height: 1.5; }
+
+.pp-short {
+  background: var(--ay-butter, #ffedac);
+  color: #3e2723;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 1rem; line-height: 1.5;
+}
+.pp-short strong { color: #3e2723; }
+
+.pp-table { overflow-x: auto; margin: 12px 0 18px; border: 1.5px solid var(--ay-ink, #3e2723); border-radius: 14px; }
+.pp-table:focus-visible { outline: 3px solid var(--ay-pink, #f7badd); outline-offset: 2px; }
+.pp-table table { border-collapse: collapse; min-width: 720px; width: 100%; font-size: .9rem; line-height: 1.4; }
+.pp-table th, .pp-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid rgba(62,39,35,.15); }
+.pp-table thead th { background: var(--ay-pink, #f7badd); color: #3e2723; font-weight: 700; }
+.pp-table tbody tr:last-child th, .pp-table tbody tr:last-child td { border-bottom: 0; }
+.pp-table tbody th { font-weight: 700; min-width: 130px; }
+.ed-prose .pp-table th:first-child, .ed-prose .pp-table td:first-child { padding-left: 14px; }
+
+@media (max-width: 860px) {
+  .pp-promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .pp-promises { grid-template-columns: 1fr; }
+}
