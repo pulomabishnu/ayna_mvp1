@@ -7,6 +7,7 @@ import { questionForAnswer } from '../../utils/sharedAnswer.js';
 import AskFollowUps from '../../components/AskFollowUps.jsx';
 import { chipsFor, followUpRequestFields } from '../../utils/askFollowUps.js';
 import { fetchWithTimeout } from '../../utils/network.js';
+import { quizContext } from '../utils/askQuizContext.js';
 import { haptic } from '../../utils/haptics.js';
 import { useSheetDrag } from '../hooks/useSheetDrag.js';
 import { AskStatCard } from '../../components/AskHome.jsx';
@@ -67,9 +68,15 @@ function summarizeProfile(profile) {
   if (Array.isArray(profile.frustrations) && profile.frustrations.length) parts.push(`Concerns: ${profile.frustrations.join(', ')}.`);
   if (Array.isArray(profile.sensitivities) && profile.sensitivities.length) parts.push(`Sensitivities: ${profile.sensitivities.join(', ')}.`);
   if (Array.isArray(profile.productsToAvoid) && profile.productsToAvoid.length) parts.push(`Avoiding: ${profile.productsToAvoid.join(', ')}.`);
-  if (profile.preference) parts.push(`Priority: ${profile.preference}.`);
+  if (profile.preference && !(Array.isArray(profile.preference) && !profile.preference.length)) parts.push(`Priority: ${[].concat(profile.preference).join(', ')}.`);
+  // Dec 14 (Ameera: "Ask ayna doesn't read people's data"): the app passes her quiz answers, but only the old
+  // chat-profile fields above were read, so Ask never knew her life stage, conditions, allergies or medicines.
+  // These are the parts a safe answer needs, covered by the AI consent she gave ("limited relevant wellness context").
+  parts.push(...quizContext(profile.fullHealthIntake));
   return parts.join(' ');
 }
+
+
 
 // No opening bubble: the first screen (greeting, intro, prompts) does that job.
 function buildWelcome() {

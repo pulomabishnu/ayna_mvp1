@@ -156,10 +156,10 @@ export default function ConsentBanner({ app = false, ready = true }) {
     return (
       <div className="consent-app" role="presentation">
         <div ref={bannerRef} role="dialog" aria-modal="true" aria-labelledby="consent-app-title" className="consent-app__card">
-          <h2 id="consent-app-title" className="consent-app__title">Help make ayna better for you</h2>
+          <h2 id="consent-app-title" className="consent-app__title">Help us make ayna better</h2>
           <p className="consent-app__text">
-            Share how you use the app, like which screens and products you open. Never your quiz or health
-            answers, and never sold or used for ads.
+            Opt in to share how you use the app, like which screens and products you open, so we can see
+            what works and fix what doesn&apos;t. Never your quiz or health answers. Never sold or used for ads.
           </p>
           <p className="consent-app__fine">
             Until you choose, we only count anonymous totals. No thanks stops that too. You can change this
@@ -169,7 +169,7 @@ export default function ConsentBanner({ app = false, ready = true }) {
           {/* Equal buttons: same size, colour and weight. */}
           <div className="consent-app__actions">
             <button type="button" data-testid="consent-decline" onClick={keepAnalyticsOff}>No thanks</button>
-            <button type="button" data-testid="consent-accept" onClick={accept}>Sure</button>
+            <button type="button" data-testid="consent-accept" onClick={accept}>Opt in</button>
           </div>
         </div>
       </div>

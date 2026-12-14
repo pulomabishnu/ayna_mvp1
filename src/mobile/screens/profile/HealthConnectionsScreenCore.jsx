@@ -27,9 +27,11 @@ import { onIosApp } from '../../../utils/platformCopy.js';
 /**
  * Health data (You -> Health data). Real connections only: a source is
  * connectable here only when its integration actually exists in this build.
- * Consent is per category. A new connection starts with the source's categories on (App Review,
- * Nov 25) and each can be turned off before Connect; nothing syncs until she connects, and the
- * Apple Health system sheet still asks for each type. See docs/wearables-ehr-integration.md.
+ * Consent is per category. Dec 14 (Ameera, Update #1): a new connection starts with nothing
+ * selected; she picks each type or taps Select all. The Continue button says "Select data to
+ * continue" until she picks one, which fixes App Review's Nov 25 "Connect looks broken" note
+ * without pre-selecting health data. Nothing syncs until she connects, and the Apple Health
+ * system sheet still asks for each type. See docs/wearables-ehr-integration.md.
  */
 
 const ICONS = {
@@ -213,7 +215,7 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
   // App Review, Nov 25: with nothing picked the button was disabled, so tapping it looked unresponsive.
   // A new connection starts with everything this source offers turned on; she turns off what she doesn't want,
   // and for Apple Health the system sheet still lets her choose each type.
-  const [selected, setSelected] = useState(() => (live ? connection.categories : !availability.ok ? [] : providesFor(source).flatMap((g) => g.cats.filter((c) => source.categories.includes(c)))));
+  const [selected, setSelected] = useState(() => (live ? connection.categories : []));
   const [busy, setBusy] = useState(false);
   // The success message lives in the parent: connecting reloads the connection,
   // which remounts this view (see the key below). Kept here, the "Connected"
@@ -386,7 +388,13 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
           const allOn = all.length > 0 && all.every((c) => selected.includes(c));
           if (all.length < 2) return null;
           const pick = () => { if (!live) { setSelected(allOn ? [] : all); return; } if (!allOn) saveCategories([...new Set([...selected, ...all])]); };
-          return (live && allOn) ? null : <button type="button" className="ay-hc-selectall" disabled={busy || !availability.ok} onClick={pick}>{allOn ? 'Turn all off' : 'Turn all on'}</button>;
+          if (live && allOn) return null;
+          return (
+            <div className="ay-hc-selectrow">
+              {!live && <span className="ay-hc-small" aria-live="polite">{all.filter((c) => selected.includes(c)).length} of {all.length} selected</span>}
+              <button type="button" className="ay-hc-selectall" disabled={busy || !availability.ok} onClick={pick}>{allOn ? (live ? 'Turn all off' : 'Clear all') : (live ? 'Turn all on' : 'Select all')}</button>
+            </div>
+          );
         })()}
         <CategoryToggles source={source} selected={selected} onToggle={toggle} disabled={busy || !availability.ok} />
       </section>
@@ -414,10 +422,10 @@ function SourceDetail({ source, connection, signedIn, onSignIn, onDone, onRefres
           <p className="ay-hc-consent">
             {selected.length
               ? `ayna will collect ${selected.map((c) => CATEGORIES[c].label.toLowerCase()).join(', ')} from ${source.name} to personalize your insights, routine and matches. Not used for ads, not shared with brands. You can stop or delete it any time.`
-              : 'Turn on at least one to connect. Nothing is collected until you do.'}
+              : 'Pick what you want to share. Nothing is collected until you connect, and ayna works without it.'}
           </p>
           {signedIn
-            ? <button type="button" className="ay-hc-primary" disabled={!canConnect || busy} onClick={connect}>{busy ? 'Connecting…' : error ? 'Try again' : 'Continue'}</button>
+            ? <button type="button" className="ay-hc-primary" disabled={!canConnect || busy} onClick={connect}>{busy ? 'Connecting…' : !selected.length ? 'Select data to continue' : error ? 'Try again' : 'Continue'}</button>
             : <button type="button" className="ay-hc-primary" onClick={onSignIn}>Sign in to connect</button>}
         </>
       )}

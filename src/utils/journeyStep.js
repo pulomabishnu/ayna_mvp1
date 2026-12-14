@@ -55,6 +55,11 @@ export function countJourneyStep(step) {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
     }).catch(() => {});
+    // Dec 14 (Ameera: "so we can track right away"): the same anonymous step also goes to PostHog as
+    // `journey_step` { step }, so funnels exist for the ~2 in 3 app users who never answer the analytics
+    // card. Before a choice, before_send (essentialAnalytics.js) strips it to the step name and platform
+    // with PostHog's cookieless id: no cookie, storage, person or account. Keep off and GPC send nothing.
+    try { if (typeof window !== 'undefined') window.posthog?.capture?.('journey_step', { step }); } catch { /* never blocks */ }
   } catch { /* the counter never blocks the page */ }
 }
 

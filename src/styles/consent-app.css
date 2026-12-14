@@ -9,8 +9,8 @@
 }
 .consent-app__card {
   width: 100%; max-width: 420px; box-sizing: border-box;
-  background: #fffaf0; color: #3e2723;
-  border: 1.5px solid #f7badd; border-radius: 24px;
+  background: #ffedac; color: #3e2723; /* brand butter (Dec 14: no white) */
+  border: 2px solid #3e2723; border-radius: 24px;
   padding: 24px 20px 18px; text-align: left;
   box-shadow: 0 18px 40px rgba(62, 39, 35, 0.18);
   font-family: var(--f-ui, 'Figtree', 'Helvetica Neue', Arial, sans-serif);

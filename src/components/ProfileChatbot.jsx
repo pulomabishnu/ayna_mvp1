@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { quizContext } from '../mobile/utils/askQuizContext.js';
 import { useSpeechToText } from '../hooks/useSpeechToText';
 import { getSupabaseClient } from '../utils/supabaseClient';
 import ShareAnswerButton from './ShareAnswerButton.jsx';
@@ -51,8 +52,9 @@ function summarizeProfile(profile) {
   if (Array.isArray(profile.frustrations) && profile.frustrations.length) parts.push(`Concerns: ${profile.frustrations.join(', ')}.`);
   if (Array.isArray(profile.sensitivities) && profile.sensitivities.length) parts.push(`Sensitivities: ${profile.sensitivities.join(', ')}.`);
   if (Array.isArray(profile.productsToAvoid) && profile.productsToAvoid.length) parts.push(`Avoiding: ${profile.productsToAvoid.join(', ')}.`);
-  if (profile.preference) parts.push(`Priority: ${profile.preference}.`);
-  return parts.join(' ');
+  if (profile.preference && !(Array.isArray(profile.preference) && !profile.preference.length)) parts.push(`Priority: ${[].concat(profile.preference).join(', ')}.`);
+  parts.push(...quizContext(profile.fullHealthIntake)); // Dec 14: her quiz basics, same as the app
+  return parts.join(' ').slice(0, 2000);
 }
 
 function getFirstName(user) {

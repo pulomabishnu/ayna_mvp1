@@ -42,8 +42,8 @@ describe('essential analytics tier', () => {
     expect(out.$set).toBeUndefined();
   });
 
-  it('sends only pageviews, pageleaves, errors and new-account counts before opt-in', () => {
-    expect([...ESSENTIAL_EVENTS].sort()).toEqual(['$exception', '$pageleave', '$pageview', 'app_error', 'app_error_uncaught', 'signed_up']);
+  it('sends only pageviews, pageleaves, errors and new-account counts and anonymous journey steps before opt-in', () => {
+    expect([...ESSENTIAL_EVENTS].sort()).toEqual(['$exception', '$pageleave', '$pageview', 'app_error', 'app_error_uncaught', 'journey_step', 'signed_up']);
     for (const name of ['pdp_viewed', 'recommendation_viewed', 'app_opened', '$identify', 'perf_timing']) {
       expect(beforeSend({ event: name, properties: {} }, UNDECIDED)).toBeNull();
     }
@@ -189,3 +189,22 @@ describe('error events before opt-in', () => {
   });
 });
 
+
+describe('Dec 14: anonymous journey steps reach PostHog before a choice', async () => {
+  const { applyConsentTier, COOKIELESS_ID } = await import('./essentialAnalytics.js');
+  const { sanitizeEventPayload } = await import('./analyticsSanitize.js');
+  const ev = () => sanitizeEventPayload({ event: 'journey_step', distinct_id: 'acct-123', properties: { step: 'quiz_completed', distinct_id: 'acct-123', email: 'x@y.co', $current_url: 'capacitor://localhost/product/p-lola?q=yeast' }, $set: { email: 'x@y.co' } }, { platform: 'ios_app' }, { allowProducts: false });
+  it('keeps only the step, platform and cookieless id', () => {
+    const out = applyConsentTier(ev(), { optedIn: false, gpc: false, stored: undefined });
+    expect(out.properties.step).toBe('quiz_completed');
+    expect(out.properties.platform).toBe('ios_app');
+    expect(out.properties.distinct_id).toBe(COOKIELESS_ID);
+    expect(out.properties.email).toBeUndefined();
+    expect(out.$set).toBeUndefined();
+    expect(out.properties.$current_url).not.toContain('lola');
+  });
+  it('sends nothing after Keep off or with GPC', () => {
+    expect(applyConsentTier(ev(), { optedIn: false, gpc: false, stored: 'denied' })).toBeNull();
+    expect(applyConsentTier(ev(), { optedIn: false, gpc: true, stored: undefined })).toBeNull();
+  });
+});

@@ -213,3 +213,5 @@ html body .app-container .ay-hc-web .ay-hc-icon.is-lg { background: var(--legacy
 .ay-hc-selectall { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0 2px; font: 700 15px/1.2 var(--ay-font-ui, inherit); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ay-hc-selectall:disabled { opacity: .5; cursor: default; }
 .ay-hc-selectall:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+.ay-hc-selectrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.ay-hc-selectrow .ay-hc-selectall { margin: 0; }
