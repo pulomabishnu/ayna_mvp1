@@ -26,7 +26,7 @@ export default function ProPartnerOffer({ product, amount = null, isPro = false,
   return (
     <div className="ay-pro-offer-wrap">
       <p className={`ay-pro-offer${isPro ? ' is-member' : ''}`} title={terms}>
-        <span className="ay-pro-offer__tag">Pro</span>
+        <span className="ay-pro-offer__tag">ayna Pro</span>
         {proPrice != null
           ? <><b className="ay-pro-offer__now">{money(proPrice)}</b><s className="ay-pro-offer__was" aria-label={`Regular price ${money(amount)}`}>{money(amount)}</s></>
           : <b className="ay-pro-offer__now">{offerLabel(offer)}</b>}
@@ -35,7 +35,7 @@ export default function ProPartnerOffer({ product, amount = null, isPro = false,
             ? <button type="button" className="ay-pro-offer__act" onClick={copy} aria-label={`Copy code ${offer.code}`}>{copied ? 'Copied' : <>Code <span className="ay-pro-offer__code">{offer.code}</span></>}</button>
             : <a className="ay-pro-offer__act" href={offer.link} target="_blank" rel="noopener noreferrer">Member link</a>
         ) : (
-          <button type="button" className="ay-pro-offer__act" onClick={unlock}>Get code</button>
+          <button type="button" className="ay-pro-offer__act" onClick={unlock}>Get code <span aria-hidden="true">›</span></button>
         )}
       </p>
       {isPro ? <small className="ay-pro-offer__terms">{terms}</small> : <span className="sr-only">{terms}</span>}
