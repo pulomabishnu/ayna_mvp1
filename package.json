@@ -24,6 +24,7 @@
     "partner:benchmark": "node scripts/partner-studio-benchmark.mjs"
   },
   "dependencies": {
+    "@capacitor-community/contacts": "^8.0.0",
     "@capacitor-community/in-app-review": "^8.0.0",
     "@capacitor/android": "^8.5.1",
     "@capacitor/app": "8.1.1",
@@ -35,6 +36,7 @@
     "@capacitor/ios": "^8.5.1",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/push-notifications": "^8.1.2",
+    "@capacitor/share": "^8.0.3",
     "@capgo/capacitor-health": "^8.11.12",
     "@supabase/auth-js": "2.103.1",
     "@supabase/supabase-js": "^2.103.1",

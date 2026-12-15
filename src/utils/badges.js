@@ -43,7 +43,10 @@ export function referralCodeFor(userId) {
 export function inviteLinkFor(userId, origin) {
   const code = referralCodeFor(userId);
   if (!code) return null;
-  const base = origin || (typeof window !== 'undefined' ? window.location.origin : 'https://aynahealth.com');
+  // Dec 14 (app sync: "the share link on the invite-a-friend badge doesn't work"): in the app the page is
+  // capacitor://localhost, so the link pointed at the phone itself. Off the web it uses the public site.
+  const webOrigin = !origin && typeof window !== 'undefined' && /^https?:$/.test(window.location?.protocol || '') ? window.location.origin : null;
+  const base = origin || webOrigin || 'https://www.aynahealth.co';
   return `${base}/?ref=${code}`;
 }
 

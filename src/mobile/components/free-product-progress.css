@@ -46,3 +46,10 @@
 .ayna-mobile .fpp__badges { gap: 2px; }
 .ayna-mobile .fpp__badges small { font-size: 10.5px; letter-spacing: -.01em; white-space: nowrap; }
 html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .fpp .fpp__badges small { font-size: 11px !important; line-height: 1.2 !important; white-space: nowrap !important; }
+/* Invite sheet (Dec 14) */
+.ayna-mobile .fpi h2, .fpi h2 { margin: 6px 0 4px; font: 700 20px/1.2 var(--ay-font-display, 'ayna Display', sans-serif); }
+.fpi__sub { margin: 0 0 14px; font: 500 14px/1.4 var(--ay-font-ui, 'Figtree', sans-serif); opacity: .8; }
+.fpi__acts { display: grid; gap: 10px; }
+.fpi__acts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; width: 100%; }
+.fpi__acts svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fpi__note { margin: 12px 0 0; font: 600 13px/1.4 var(--ay-font-ui, 'Figtree', sans-serif); word-break: break-word; }

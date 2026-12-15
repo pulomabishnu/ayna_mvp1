@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getCampaignStatus, saveFeedback } from '../../components/freeProduct/campaignClient';
 import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLinkFor } from '../../utils/freeProductCampaign';
+import InviteSheet from './InviteSheet.jsx';
 import './free-product-progress.css';
 
 /* "Earn a free product" on the app Profile (Dec 14, founder: badges toward a free product as one progress
@@ -76,6 +77,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const [loaded, setStatus] = useState(null);
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const status = signedIn ? loaded : null;
   const refresh = () => getCampaignStatus().then((s) => setStatus(s || null)).catch(() => setStatus({ error: true }));
   useEffect(() => {
@@ -110,14 +112,9 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const ready = claimed || status?.eligible;
   const ends = endsLabel(c?.endsAt);
 
-  const invite = async () => {
-    const link = joinLinkFor(userId, SITE);
-    if (!link) return;
-    try {
-      if (navigator.share) await navigator.share({ title: 'ayna', text: 'Find the women’s health products that fit you. Join me on ayna:', url: link });
-      else { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); }
-    } catch { /* dismissed */ }
-  };
+  // Dec 14 app sync: invite from contacts (iPhone) or share the link, in one small sheet.
+  const inviteUrl = joinLinkFor(userId, SITE);
+  const invite = () => { if (inviteUrl) setInviting(true); };
 
   let cta;
   if (claimed) cta = { label: 'See it', go: openSite };
@@ -157,6 +154,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
         ))}
       </ol>
       {asking && <QuestionsSheet status={status} onClose={() => setAsking(false)} onSaved={refresh} />}
+      {inviting && <InviteSheet url={inviteUrl} onClose={() => setInviting(false)} onDone={(how) => { if (how === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2000); } }} />}
     </section>
   );
 }
