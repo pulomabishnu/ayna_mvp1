@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getSupabaseClient } from '../../utils/supabaseClient.js';
 import { apiUrl } from '../../utils/apiUrl.js';
@@ -27,6 +27,8 @@ import ProLock from '../../components/ProLock.jsx';
 // (advanced tracking), Appointment note (appointment prep). Memory stays free.
 const PRO_GUIDE_PAGES = { recap: 'recap', trial: 'trial', report: 'appointment' };
 import { useAskHealthPref, ASK_HEALTH_LABEL } from '../../health/askHealthPref.js';
+import { useHealthData } from '../hooks/useHealthData.js';
+import { buildInsights } from '../../health/insights.js';
 import { trackAsk, askFailReason } from '../../utils/askAnalytics.js';
 import AiConsentCard from '../../components/AiConsentCard.jsx';
 import { grantAiConsent, hasAiConsent } from '../../utils/aiConsent.js';
@@ -197,6 +199,20 @@ export default function AskAynaModal({
   // A true full-height sheet over the tab bar (Ask critique, Oct 27): no half detent any more.
   // (The tab and Home's full-screen chat were always full.)
   // Prompts grouped About you · Safety · Products, Safety first when flagged (components/ask/useAskSetup.js).
+  // Dec 15 (founder: "can Ask ayna read people's data and give them answers and products based on that"): when she
+  // turned on "use my health data in Ask ayna", every question carries a short summary of her phone health trends
+  // (Apple Health / Health Connect and her own logs only: Oura and WHOOP terms don't allow sending their data).
+  const health = useHealthData(session?.user?.id || null);
+  const healthSummary = useMemo(() => {
+    const rows = (health.rows || []).filter((r) => ['apple_health', 'health_connect', 'manual', 'manual_import', 'checkin'].includes(r.source));
+    if (!rows.length) return '';
+    try {
+      const ins = buildInsights(rows, { today: new Date().toISOString().slice(0, 10) });
+      const lines = ins.sections.filter((x) => x.headline).map((x) => `${x.title}: ${x.headline}${x.change?.text ? ` (${x.change.text})` : ''}.`);
+      if (ins.timing?.summary) lines.push(`${ins.timing.summary}.`);
+      return lines.length ? `Her health trends from her phone (self-tracked, not a diagnosis): ${lines.join(' ')}`.slice(0, 700) : '';
+    } catch { return ''; }
+  }, [health.rows]);
   const { safety, groups } = useAskSetup({ open, profile, matchOpts, products, signedIn: Boolean(session?.access_token), focusProduct, hasHealthData });
   const [guidePage, setGuidePage] = useState('');
   // Today's free Ask ayna chats are used: the locked card sits above the composer.
@@ -365,7 +381,7 @@ export default function AskAynaModal({
           profileSummary: [summarizeProfile(profile || {}), allowGuideContext ? guideContext(guide) : ''].filter(Boolean).join('\n').slice(0, 2000),
           // Text only: the stat cards beside answers are hers to see, not to send.
           chatHistory: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
-          ...(context ? { screenContext: context } : {}),
+          ...(context ? { screenContext: context } : askHealth.on && healthSummary ? { screenContext: healthSummary } : {}),
           ...followUpRequestFields({ products, reads, hasHealthData }),
         }),
       });
@@ -376,7 +392,7 @@ export default function AskAynaModal({
       if (!res.ok || !data?.answer) throw new Error('Could not get an answer right now.');
 
       const profileSummary = [summarizeProfile(profile || {}), allowGuideContext ? guideContext(guide) : ''].filter(Boolean).join('\n');
-      const extras = await aiAnswerExtras(data, { msg, profileSent: Boolean(profileSummary), contextSent: Boolean(context), healthSent: Boolean(context && askHealth.on && healthAsk), resolveProduct, profile, matchOpts }).catch(() => ({ basedOn: ['ayna’s AI'], sources: [] }));
+      const extras = await aiAnswerExtras(data, { msg, profileSent: Boolean(profileSummary), contextSent: Boolean(context || (askHealth.on && healthSummary)), healthSent: Boolean((context && askHealth.on && healthAsk) || (!context && askHealth.on && healthSummary)), resolveProduct, profile, matchOpts }).catch(() => ({ basedOn: ['ayna’s AI'], sources: [] }));
       const newMessages = [...messagesWithUser, { role: 'assistant', text: data.answer, ...extras, followUps: Array.isArray(data.followUps) ? data.followUps : [], ...(stats?.length ? { stats } : {}) }];
 
       const merged = mergeProfileUpdate(profile || {}, data.profileUpdate || {});
