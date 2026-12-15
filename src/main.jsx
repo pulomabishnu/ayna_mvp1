@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { firstTouch } from './utils/campaignAttribution.js';
 import { Capacitor } from '@capacitor/core'
+import JoinHandoff from './components/JoinHandoff.jsx'
 import { NATIVE_APP_INFO, saveNativeAppInfo, storeEnvLabel } from './utils/nativeAppInfo.js'
 import './styles/fonts.css'
 import './styles/ay-tokens.css'
@@ -499,11 +500,17 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 // Anonymous journey step counter: one "landed" per visit (journeyStep.js).
 try { countLanded() } catch { /* never blocks the page */ }
+// Dec 15: invite links go to the app (JoinHandoff), not the website.
+const isJoinPage = typeof window !== 'undefined' && !Capacitor.isNativePlatform() && /^\/join\/?$/.test(window.location.pathname);
+const joinCode = (() => { try { return new URLSearchParams(window.location.search).get('ref') || ''; } catch { return ''; } })();
+// Dev only: render one app screen on its own for screenshots (?harness=postsignup). Never in production builds.
+const devHarness = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('harness') : null;
+const DevHarness = import.meta.env.DEV ? React.lazy(() => import('./mobile/devHarness.jsx')) : () => null;
 function mountApp() {
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
       <ErrorBoundary>
-        {isMobilePreview ? (
+        {devHarness ? <React.Suspense fallback={null}><DevHarness name={devHarness} /></React.Suspense> : isJoinPage ? <JoinHandoff code={joinCode} /> : isMobilePreview ? (
           <React.Suspense fallback={<div style={{ minHeight: '100vh', background: mobileLoadingBackground() }} />}>
             <MobileApp />
           </React.Suspense>

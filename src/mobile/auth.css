@@ -124,3 +124,7 @@
 .ayna-mobile:is(#ay, .ayna-mobile) .ay-auth .ayna-fresh-auth-field.ayna-fresh-auth-field { border: 1.5px solid var(--d-ink, var(--ay-ink)) !important; border-radius: 8px !important; background: var(--ay-surface) !important; }
 .ayna-mobile:is(#ay, .ayna-mobile) .ay-auth .ayna-fresh-auth-field.ayna-fresh-auth-field.is-invalid { border-width: 2px !important; background: var(--ay-pink) !important; }
 .ayna-mobile:is(#ay, .ayna-mobile) .ay-auth .ay-auth-consent.ay-auth-consent { margin: 8px 0 !important; padding: 0 !important; background: transparent !important; }
+
+/* Dec 15: optional invite code on the sign-up form. */
+.ay-auth-invite-link { align-self: flex-start; margin: 0 2px 12px; padding: 6px 0; border: 0; background: none; color: inherit; font: 600 15px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ay-auth-invite-hint { margin: -4px 2px 12px; font: 500 13px/1.35 var(--ayna-font-ui, 'Figtree', sans-serif); opacity: .75; }

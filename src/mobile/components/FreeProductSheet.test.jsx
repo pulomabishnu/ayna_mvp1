@@ -25,11 +25,11 @@ describe('free product sheet in the app', () => {
     const onClose = vi.fn();
     await act(async () => { root.render(<FreeProductSheet onClose={onClose} />); });
     await flush();
-    const t = host.textContent;
+    const t = document.body.textContent; // the sheet portals to the app root (or body)
     expect(t).toMatch('Free product');
     expect(t).toMatch(/One Community post/);
     expect(t).toMatch(/US addresses/);
-    host.querySelector('.fps__x').click();
+    document.querySelector(".fps__x").click();
     expect(onClose).toHaveBeenCalled();
   });
 });

@@ -25,6 +25,7 @@ import PdpIcon from './pdp/PdpIcon.jsx';
 import AskQuick from './pdp/AskQuick.jsx';
 import { EvidenceMark, SafetyLine, MatchLockup, PriceRow, ActionsRow, AskPanel } from './pdp/PdpParts.jsx';
 import ProPartnerOffer from '../pro/ProPartnerOffer.jsx';
+import { memberPriceFor } from '../pro/partnerOffers.js';
 import { useProStatus } from '../pro/useProStatus.js';
 import { parsePrice } from '../matching/productProfile.js';
 import { costPerUse, highlightsFor, metaLineFor, matchBreakdownFor, retailerOf } from './pdp/decision.js';
@@ -844,9 +845,13 @@ export default function ProductModal({
 
               {priceView.deposit || priceView.rx
                 ? <HeroPrice view={{ ...priceView, notes: priceNotes }} />
-                : <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} />}
-              {/* Dec 14: Pro partner code (paid and trial Pro), same card as the app. */}
-              <ProPartnerOffer product={product} amount={parsePrice(price?.main || product?.price)?.amount ?? null} isPro={proStatus.active} />
+                : (() => {
+                  // Dec 15: the Pro member price and code are on the price line itself, same as the app.
+                  const amount = parsePrice(price?.main || product?.price)?.amount ?? null;
+                  const mp = memberPriceFor(product, amount, proStatus.active);
+                  const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+                  return <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
+                })()}
 
               <section className="ayp-buy__section ay-story--buy" aria-labelledby="ay-buy-h">
                 <h2 id="ay-buy-h" className="sr-only">Buy</h2>

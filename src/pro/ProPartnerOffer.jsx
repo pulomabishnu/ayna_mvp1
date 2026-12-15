@@ -1,44 +1,42 @@
 import React, { useState } from 'react';
-import { offerForProduct, proPriceFor, offerLabel } from './partnerOffers.js';
+import { offerForProduct, offerLabel } from './partnerOffers.js';
 import { openProPaywall } from './paywall.js';
 import './pro-partner-offer.css';
 
-const money = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
-
 /**
- * ayna Pro member price on a product page (app and website), Dec 14.
- * Member-price pattern (Amazon Prime, Target Circle, Ulta): the member price is the big number,
- * the regular price is crossed out beside it, the saving is named. Everyone sees the price;
- * Pro and trial members get the code to copy (or the brand link), everyone else unlocks it with Pro.
- * Renders nothing without an active offer for this product.
+ * The ayna Pro partner code chip, on the product page's price line (Dec 15, founder: "why are you taking a line
+ * down there to say that, it should just say it on the original price, and if you're not Pro next to the price").
+ * Member-price pattern (Amazon Prime, Target Circle, Ulta): PriceRow shows the member price with the regular price
+ * crossed out (memberPriceFor); this chip sits beside it.
+ * - Pro (paid or trial): "Code AYNA", tap to copy; the confirmation says where to use it.
+ * - Not Pro: "Unlock 25% off with ayna Pro" (founder wording), opens the Pro screen.
+ * Terms stay readable to screen readers and in the copied confirmation instead of an extra line.
  */
-export default function ProPartnerOffer({ product, amount = null, isPro = false, canSellPro = true, offers }) {
+export default function ProPartnerOffer({ product, isPro = false, canSellPro = true, offers }) {
   const offer = offerForProduct(product, offers ? { offers } : undefined);
   const [copied, setCopied] = useState(false);
   if (!offer) return null;
   if (!isPro && !canSellPro) return null;
-  const proPrice = proPriceFor(amount, offer);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(offer.code); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked: the code is on screen */ }
-  };
   const terms = `${offer.terms ? `${offer.terms}. ` : ''}Applied at ${offer.brand}'s checkout. Exclusions may apply.`;
-  const unlock = () => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' });
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(offer.code); setCopied(true); setTimeout(() => setCopied(false), 2400); } catch { /* clipboard blocked: the code is on screen */ }
+  };
+  if (isPro) {
+    return (
+      <span className="ay-pro-chip is-member">
+        {offer.code
+          ? <button type="button" className="ay-pro-chip__btn" onClick={copy} aria-label={`Copy ayna Pro code ${offer.code}. ${terms}`}>
+            {copied ? `Copied. Use it at ${offer.brand}'s checkout` : <>Pro code <span className="ay-pro-chip__code">{offer.code}</span></>}
+          </button>
+          : <a className="ay-pro-chip__btn" href={offer.link} target="_blank" rel="noopener noreferrer" aria-label={`ayna Pro member link. ${terms}`}>Pro member link</a>}
+      </span>
+    );
+  }
   return (
-    <div className="ay-pro-offer-wrap">
-      <p className={`ay-pro-offer${isPro ? ' is-member' : ''}`} title={terms}>
-        <span className="ay-pro-offer__tag">ayna Pro</span>
-        {proPrice != null
-          ? <><b className="ay-pro-offer__now">{money(proPrice)}</b>{isPro && <s className="ay-pro-offer__was" aria-label={`Regular price ${money(amount)}`}>{money(amount)}</s>}</>
-          : <b className="ay-pro-offer__now">{offerLabel(offer)}</b>}
-        {isPro ? (
-          offer.code
-            ? <button type="button" className="ay-pro-offer__act" onClick={copy} aria-label={`Copy code ${offer.code}`}>{copied ? 'Copied' : <>Code <span className="ay-pro-offer__code">{offer.code}</span></>}</button>
-            : <a className="ay-pro-offer__act" href={offer.link} target="_blank" rel="noopener noreferrer">Member link</a>
-        ) : (
-          <button type="button" className="ay-pro-offer__act" onClick={unlock}>Get code <span aria-hidden="true">›</span></button>
-        )}
-      </p>
-      {isPro ? <small className="ay-pro-offer__terms">{terms}</small> : <span className="sr-only">{terms}</span>}
-    </div>
+    <span className="ay-pro-chip">
+      <button type="button" className="ay-pro-chip__btn is-unlock" onClick={() => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' })} aria-label={`Unlock ${offerLabel(offer)} with ayna Pro. ${terms}`}>
+        Unlock {offerLabel(offer)} with ayna Pro <span aria-hidden="true">›</span>
+      </button>
+    </span>
   );
 }

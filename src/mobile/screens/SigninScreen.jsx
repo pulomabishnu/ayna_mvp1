@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { authErrorText } from '../../utils/authErrorText.js';
 import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
-import { markFriendsPrompt } from '../utils/invite.js';
+import PostSignupSteps from '../components/PostSignupSteps.jsx';
+import { savePendingReferralCode, pendingReferralCode } from '../../utils/badges.js';
 import LegalFooter from '../components/LegalFooter.jsx';
 import { setTrialOptIn, takeTrialOptIn, peekTrialOptIn } from '../../pro/trialOptIn.js';
 import { stashPendingSignupMeta } from '../../utils/pendingConsent.js';
@@ -177,6 +178,11 @@ export default function SigninScreen({
   // step with her email, not the start of sign-up (founder, Nov 2).
   const [pending] = useState(() => (authUser ? null : readPendingVerification()));
   const [mode, setMode] = useState(pending ? 'check-email' : initialMode); // 'signup' | 'signin' | 'check-email'
+  const [afterSignup, setAfterSignup] = useState(false);
+  // Dec 15 (founder: "is there a place to put referral codes when you're signing up"): optional, prefilled from an invite link.
+  const [inviteCode, setInviteCode] = useState(() => pendingReferralCode() || '');
+  const [inviteOpen, setInviteOpen] = useState(() => Boolean(pendingReferralCode()));
+  const keepInviteCode = () => { if (inviteCode.trim()) savePendingReferralCode(inviteCode); };
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
   const [email, setEmail] = useState(pending?.email || '');
@@ -293,6 +299,7 @@ export default function SigninScreen({
     // sign-in option); see src/utils/supabaseClient.js.
     setRememberMe(true);
     try {
+      keepInviteCode();
       const { needsConfirmation } = await onSignUp({ email: email.trim(), password, firstName: firstName || undefined, metadata: consentMetadata(undefined, { aiConsent }) });
       markAskHeardAbout();
       if (needsConfirmation) { setCheckNote(CODE_COPY.emailSent(email.trim())); setEmailCode(''); setMode('check-email'); }
@@ -339,7 +346,7 @@ export default function SigninScreen({
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
     stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
-    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); }
+    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); keepInviteCode(); }
     // Before the OAuth redirect: the flag must already be set when the
     // returning setSession writes the session through the storage adapter.
     setRememberMe(mode === 'signup' ? true : rememberMe);
@@ -358,7 +365,7 @@ export default function SigninScreen({
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
     stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
-    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); }
+    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); keepInviteCode(); }
     setRememberMe(mode === 'signup' ? true : rememberMe);
     setAppleLoading(true);
     try {
@@ -415,12 +422,17 @@ export default function SigninScreen({
         animation: 'ay-page .25s ease-out',
       }}
     >
+      {!afterSignup && (
       <button className="ayna-fresh-auth-back ay-auth-back" type="button" onClick={onAuthBack} aria-label="Back">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
-      </button>
-      {mode === 'profile' && authUser ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+        </button>
+      )}
+      {afterSignup && authUser ? (
+        // Dec 15: privacy, then invite friends, as their own screens right after the account is made.
+        <PostSignupSteps userId={authUser.id} onDone={() => { if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
+      ) : mode === 'profile' && authUser ? (
         <div className="ay-psetup-card">
-          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => { markFriendsPrompt(authUser?.id); if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
+          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => setAfterSignup(true)} />
         </div>
       ) : mode === 'check-email' ? (
         <>
@@ -501,6 +513,15 @@ export default function SigninScreen({
             <input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => { setPassword(e.target.value); clearField('password'); }} style={inputStyle} {...invalidProps('password')} />
           </Field>
           <InlineError id={errId('password')}>{fieldErrors.password}</InlineError>
+
+          {mode === 'signup' && (inviteOpen ? (
+            <Field label="Invite code (optional)" icon={LockIcon}>
+              <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="text" placeholder="Your friend's code" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} style={inputStyle} aria-describedby="ay-invite-hint" />
+            </Field>
+          ) : (
+            <button type="button" className="ay-auth-invite-link" onClick={() => setInviteOpen(true)}>Have an invite code?</button>
+          ))}
+          {mode === 'signup' && inviteOpen && <p id="ay-invite-hint" className="ay-auth-invite-hint">Your friend gets credit once you verify your email.</p>}
 
           {mode === 'signin' && (
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', margin: '2px 2px 10px' }}>

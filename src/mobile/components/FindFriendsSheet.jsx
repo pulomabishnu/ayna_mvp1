@@ -1,14 +1,15 @@
+import AppPortal from './AppPortal.jsx';
 import React, { useEffect, useState } from 'react';
 import { getSupabaseClient } from '../../utils/supabaseClient';
 import { apiUrl } from '../../utils/apiUrl.js';
-import { sendFriendRequest } from '../../utils/community/communityStore.js';
+import { setFollowing } from '../../utils/community/communityStore.js';
 import { readContactsForMatching, openSms, INVITE_TEXT } from '../utils/invite.js';
 import { codeFromInviteLink } from '../../utils/badges.js';
 import './free-product-progress.css';
 
 /* Find friends (founder, Dec 14: "can they link their phone numbers so friends can find them... so they can
    easily invite contacts"). Two lists from her contacts:
-   - On ayna: people who turned on "Let friends find me"; Add friend sends a Community friend request.
+   - On ayna: people who turned on "Let friends find me"; Follow follows them in the Community (Dec 15, founder).
    - Invite: everyone else; Invite opens Messages with the invite typed in, she sends it.
    Contacts are read in the phone and only number hashes are sent to match; nothing is stored. */
 async function matchOnServer(contacts) {
@@ -20,7 +21,7 @@ async function matchOnServer(contacts) {
 }
 
 // loadContacts / matchFriends / addFriend can be swapped in tests and previews.
-export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadContacts = readContactsForMatching, matchFriends = matchOnServer, addFriend = (id) => sendFriendRequest(getSupabaseClient(), userId, id) }) {
+export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadContacts = readContactsForMatching, matchFriends = matchOnServer, addFriend = (id) => setFollowing(getSupabaseClient(), userId, id, true) }) {
   const [state, setState] = useState({ phase: 'loading', contacts: [], friends: [], error: '' });
   const [added, setAdded] = useState({});
   const [q, setQ] = useState('');
@@ -45,11 +46,12 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
   const add = async (f) => {
     setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
     try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
-    catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already requested or friends */ }
+    catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already following */ }
   };
   const code = codeFromInviteLink(inviteUrl);
   const text = (c) => openSms(c.phone, `${code ? `${INVITE_TEXT.replace(/:\s*$/, '')} (in the app, use my invite code ${code}):` : INVITE_TEXT} ${inviteUrl}`);
   return (
+    <AppPortal>
     <div className="fpq-dim" role="presentation" onClick={onClose}>
       <div className="fpq fpf" role="dialog" aria-modal="true" aria-labelledby="fpf-h" onClick={(e) => e.stopPropagation()}>
         <div className="fpq__top"><span>From your contacts</span><button type="button" className="fpq__x" onClick={onClose} aria-label="Close">×</button></div>
@@ -63,7 +65,7 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
               {state.friends.map((f) => (
                 <li key={f.userId}>
                   <span className="fpf__who"><b>{nameByHash.get(f.hash) || f.displayName || f.username}</b><small>@{f.username}</small></span>
-                  <button type="button" className="fpf__btn is-add" disabled={Boolean(added[f.userId])} onClick={() => add(f)}>{added[f.userId] === 'sent' ? 'Requested' : 'Add friend'}</button>
+                  <button type="button" className="fpf__btn is-add" disabled={Boolean(added[f.userId])} onClick={() => add(f)}>{added[f.userId] === 'sent' ? 'Following' : 'Follow'}</button>
                 </li>
               ))}
             </ul>
@@ -83,5 +85,6 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
         <p className="fpq__note">Your contacts stay on your phone. ayna only checks which numbers belong to people who chose to be findable, and keeps nothing.</p>
       </div>
     </div>
+    </AppPortal>
   );
 }

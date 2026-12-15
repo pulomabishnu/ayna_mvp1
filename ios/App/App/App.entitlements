@@ -6,6 +6,13 @@
 	     delivery. Nov 25: Clinical Health Records removed from 1.0 (App Review 2.1). -->
 	<!-- Nov 16: phone notifications from the server (community, reminders). Without this iOS never hands the
 	     app a push token, so device_tokens stayed empty. Push Notifications must also be on for the App ID. -->
+	<!-- Dec 15: invite links (www.aynahealth.co/join?ref=...) open the app when it's installed. Needs
+	     public/.well-known/apple-app-site-association on the site. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:www.aynahealth.co</string>
+		<string>applinks:aynahealth.co</string>
+	</array>
 	<key>aps-environment</key>
 	<string>production</string>
 	<key>com.apple.developer.healthkit</key>

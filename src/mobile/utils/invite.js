@@ -12,7 +12,8 @@
 import { Capacitor } from '@capacitor/core';
 
 export const PUBLIC_SITE = 'https://www.aynahealth.co';
-export const INVITE_TEXT = 'I use ayna to find women’s health products that fit me. Join me:';
+// Dec 15 (founder: "send them a cute message like Frenzy"): warm, personal, says what ayna is and that it's free.
+export const INVITE_TEXT = 'Hey! I’ve been using ayna to find women’s health products that actually fit my body, and it’s free. Come join me:';
 
 const platform = () => { try { return Capacitor.getPlatform(); } catch { return 'web'; } };
 const isNative = () => { try { return Capacitor.isNativePlatform(); } catch { return false; } };

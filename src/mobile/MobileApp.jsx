@@ -68,6 +68,8 @@ import { INTAKE_DRAFT_KEY, getIntakeSteps, isStepAnswered, reconstructIntakeFrom
 import { clearIntakeDraft, readDraftProgress } from './data/quizDraftProgress.js';
 import FinishQuizCard from '../components/FinishQuizCard.jsx';
 import FeedbackPrompts from '../components/FeedbackPrompts.jsx';
+import { Capacitor } from '@capacitor/core';
+import { savePendingReferralCode } from '../utils/badges.js';
 import MobileTabBar from './components/MobileTabBar.jsx';
 import AskAynaModal from './components/AskAynaModal.jsx';
 import HomeSwitch from './components/HomeSwitch.jsx';
@@ -165,8 +167,7 @@ import './brand-audit-nov12.css';
 import './app-clean-nov15.css';
 import './big-text.css';
 import { noteAppDay, maybeAskForReview } from './utils/appReview.js';
-import FriendsPrompt from './components/FriendsPrompt.jsx';
-import { inviteLinkFor } from '../utils/badges.js';
+
 try { noteAppDay(); } catch { /* storage blocked */ }
 import './app-polish-dec14.css';
 import OfflineBanner from './components/OfflineBanner.jsx';
@@ -1933,6 +1934,9 @@ export default function MobileApp() {
         if (!Capacitor.isNativePlatform()) return;
         const { App } = await import('@capacitor/app');
         const handle = await App.addListener('appUrlOpen', ({ url }) => {
+          // Dec 15: an invite link (www.aynahealth.co/join?ref=CODE) opened the app: keep the friend's code for her sign-up.
+          const inv = /^https:\/\/(?:www\.)?aynahealth\.co\/join\/?\?(.*)$/i.exec(String(url || ''));
+          if (inv) { try { const ref = new URLSearchParams(inv[1]).get('ref'); if (ref) savePendingReferralCode(ref); } catch { /* bad link */ } return; }
           const m = /^co\.aynahealth\.app:\/\/ask\/?(?:\?(.*))?$/i.exec(String(url || ''));
           if (!m) return;
           let q = '';
@@ -2389,7 +2393,9 @@ export default function MobileApp() {
       )}
       </ProductSheetContext.Provider>
       {/* Same 14-day feedback survey as the website, only on resting screens. */}
-      <FeedbackPrompts key={realAuthUser?.id || 'guest'} user={realAuthUser} authLoading={authLoading} currentView={overlayType || askAynaOpen ? 'busy' : screen} safeViews={APP_FEEDBACK_SCREENS} />
+      {/* Dec 15 (founder: "how are you liking ayna should be the Apple message to rate ayna, and it shouldn't show that early"):
+          the app uses only Apple's rating prompt (utils/appReview.js, after 3+ days of use); the custom survey stays on the website. */}
+      {!Capacitor.isNativePlatform() && <FeedbackPrompts key={realAuthUser?.id || 'guest'} user={realAuthUser} authLoading={authLoading} currentView={overlayType || askAynaOpen ? 'busy' : screen} safeViews={APP_FEEDBACK_SCREENS} />}
       {splash && <AppSplash onDone={endSplash} />}
       <OfflineBanner rootRef={rootRef} />
       {/* Nov 19: ask once. Dec 8 (founder): not as a website bar on the first screen; an app card once she is on a
@@ -2401,7 +2407,7 @@ export default function MobileApp() {
       {/* Nov 16 (founder): right after sign-up (once the "where did you hear" step is done), offer the free Pro week. */}
       {authUser && screen !== 'signin' && !(!heardDismissed && shouldAskHeardAbout(authUser)) && Date.now() - Date.parse(authUser.created_at || 0) < 2 * 864e5 && <TrialOffer />}
       {/* Dec 15 (founder): new accounts get one "invite 3 friends" prompt once nothing else is open. */}
-      {realAuthUser && inviteLinkFor(realAuthUser.id) && <FriendsPrompt userId={realAuthUser.id} url={inviteLinkFor(realAuthUser.id)} ready={!splash && APP_CONSENT_SCREENS.has(screen) && !overlayType && !askAynaOpen && !(!heardDismissed && shouldAskHeardAbout(realAuthUser))} />}
+      {/* Dec 15: invite friends is its own screen after sign-up (PostSignupSteps), not a popup. */}
       {/* First-visit tips (src/mobile/tutorial): one overlay, reads data-tour anchors. */}
       <TutorialLayer userId={authUser?.id || null} accountCreatedAt={authUser?.created_at || null} ready={Boolean(lastQuizAnswers || hasEcosystem)} />
     </div>

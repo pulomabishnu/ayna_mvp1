@@ -1,3 +1,4 @@
+import AppPortal from './AppPortal.jsx';
 import React, { useState } from 'react';
 import { canPickContact, inviteFromContacts, shareInvite, INVITE_TEXT } from '../utils/invite.js';
 import FindFriendsSheet from './FindFriendsSheet.jsx';
@@ -32,6 +33,7 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
   };
   if (finding) return <FindFriendsSheet userId={userId} inviteUrl={url} onClose={onClose} />;
   return (
+    <AppPortal>
     <div className="fpq-dim" role="presentation" onClick={onClose}>
       <div className="fpq fpi" role="dialog" aria-modal="true" aria-labelledby="fpi-h" onClick={(e) => e.stopPropagation()}>
         <div className="fpq__top">
@@ -66,5 +68,6 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
         {welcome && <button type="button" className="fpi__later" onClick={onClose}>Not now</button>}
       </div>
     </div>
+    </AppPortal>
   );
 }

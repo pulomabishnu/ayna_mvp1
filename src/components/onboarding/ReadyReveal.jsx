@@ -133,6 +133,12 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
   // Nov 17: in the app, tapping one of her top matches opens it in the product sheet over this page.
   const sheet = useContext(ProductSheetContext);
   const [liveReady, setLiveReady] = useState(() => typeof window === 'undefined');
+  // Dec 15 (TestFlight screenshot: results opened scrolled, top under the clock): always start at the top.
+  useEffect(() => {
+    try { window.scrollTo(0, 0); } catch { /* noop */ }
+    let el = typeof document !== 'undefined' ? document.querySelector('.ay-ob-ready') : null;
+    while (el) { if (el.scrollTop) el.scrollTop = 0; el = el.parentElement; }
+  }, []);
   useEffect(() => { let active = true; loadProductCatalog().finally(() => { if (active) setLiveReady(true); }); return () => { active = false; }; }, []);
   const matches = useMemo(() => (ready && liveReady ? firstMatches(answers, 5) : []), [answers, ready, liveReady]);
   // Nov 17: the top-3 preview ranks ALL her picks (it ranked only the first five, so her real #1 at 92% could be
@@ -197,6 +203,8 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
     const isWeb = variant === 'web';
     // Safety questions are part of the extra questions; count the rest separately so each row says its real number.
     const otherLeft = Math.max(0, remaining - safetyLeft);
+    // App only: on the website the results button is the main way on (earlier founder decision, see test).
+    const stepsLeft = !isWeb && ((canMore && (safetyLeft > 0 || otherLeft > 0)) || Boolean(onConnect && !connected));
     const onViewMatches = () => {
       if (isWeb) trackQuizMilestone('quiz_results_clicked', 'web');
       seeGo();
@@ -206,7 +214,12 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Dec 14 (founder, on TestFlight: "you have to scroll down to see the 'See my 3 matches', that's really
             confusing"): her matches are already on screen, so the button says what it does next. It stays
             pinned to the bottom of the app screen so it's always visible without scrolling. */}
-        <button type="button" className="ay-pz__see" onClick={onViewMatches}>Continue <Arrow /></button>
+        {/* Dec 15 (founder: "it's not Continue, it's no thank you"): while steps are left this button skips them,
+            so it says so. Research: honest skip labels beat vague ones like "Maybe later"; say what happens and
+            that it can be done later. It is the quieter outlined button; the highlighted step stays the main one. */}
+        {stepsLeft
+          ? <button type="button" className="ay-pz__see is-skip" onClick={onViewMatches}>Skip for now <Arrow /></button>
+          : <button type="button" className="ay-pz__see" onClick={onViewMatches}>See my matches <Arrow /></button>}
       </div>
     );
     return (

@@ -47,7 +47,8 @@ export function inviteLinkFor(userId, origin) {
   // capacitor://localhost, so the link pointed at the phone itself. Off the web it uses the public site.
   const webOrigin = !origin && typeof window !== 'undefined' && /^https?:$/.test(window.location?.protocol || '') ? window.location.origin : null;
   const base = origin || webOrigin || 'https://www.aynahealth.co';
-  return `${base}/?ref=${code}`;
+  // Dec 15: /join opens the app when installed, otherwise the App Store page with her code (JoinHandoff.jsx).
+  return `${base}/join?ref=${code}`;
 }
 
 /** First touch wins: remember ?ref=<code> from the URL for a later sign-up. */
@@ -72,6 +73,12 @@ export function savePendingReferralCode(raw) {
   const pending = { code, at: Date.now(), manual: true };
   safeSet(PENDING_REF_KEY, pending);
   return pending;
+}
+
+/** Dec 15: the friend's code saved from an invite link (prefills the sign-up form), or null. */
+export function pendingReferralCode() {
+  const p = safeGet(PENDING_REF_KEY);
+  return p?.code && Date.now() - p.at < 30 * 864e5 ? p.code : null;
 }
 
 /** The invite code inside an invite link (https://www.aynahealth.co/?ref=abc123def0). */

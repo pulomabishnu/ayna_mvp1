@@ -23,6 +23,7 @@ import { haptic } from '../../utils/haptics.js';
 import { buyModel } from '../../components/pdp/buyModel.js';
 import { heroPriceView, MAX_PRICE_CHIPS } from '../../components/pdp/heroPrice.js';
 import ProPartnerOffer from '../../pro/ProPartnerOffer.jsx';
+import { memberPriceFor } from '../../pro/partnerOffers.js';
 import { useProStatus } from '../../pro/useProStatus.js';
 import { priceParts } from '../../data/passport/priceParts.js';
 import { matchLineState, topWarningFor, pageRecall, heroNotes, pregnancyFirstFrom, safetyLineFor, hasIud, cupOrDisc, keyFormat } from '../../components/pdp/pdpParts.js';
@@ -500,9 +501,14 @@ export default function ProductDetailScreen({
             {/* Nov 16 (founder: "we don't need the % match twice"): one match line, under the price, with See why. */}
             <h1>{shownName}</h1>
             {metaLine && <p className="ayv-metaline">{metaLine}</p>}
-            <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} />
+            {/* Dec 15: the Pro member price and code are on the price line itself. */}
+            {(() => {
+              const amount = parsePrice(product?.price).amount;
+              const mp = memberPriceFor(product, amount, proStatus.active);
+              const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+              return <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
+            })()}
             {headerNote && <p className="ay-pdp3-note">{headerNote}</p>}
-            <ProPartnerOffer product={product} amount={parsePrice(product?.price).amount} isPro={proStatus.active} />
           </div>
         </div>
 

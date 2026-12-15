@@ -63,3 +63,16 @@ export function offerLabel(offer) {
   if (!offer) return '';
   return offer.percentOff > 0 ? `${offer.percentOff}% off` : `$${Number(offer.amountOff).toFixed(Number(offer.amountOff) % 1 ? 2 : 0)} off`;
 }
+
+/**
+ * Dec 15 (founder: "it should just say it on the original price, and if you're not Pro, next to the price"):
+ * what the product page's price line shows. Pro (paid or trial) with a known price: the member price IS the
+ * price, the regular price crossed out beside it. Everyone else: the regular price and a "Save X with ayna Pro"
+ * chip next to it. Null when the product has no active offer.
+ */
+export function memberPriceFor(product, amount, isPro, opts) {
+  const offer = offerForProduct(product, opts);
+  if (!offer) return null;
+  const proPrice = proPriceFor(amount, offer);
+  return { offer, proPrice, showMemberPrice: Boolean(isPro && proPrice != null) };
+}

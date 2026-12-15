@@ -1,13 +1,8 @@
-/* ayna Pro member price (app and website product pages, Dec 14). One slim row under the price
-   (founder: "way smaller"). Pattern: Target Circle / Ulta member price line. Brand colors only. */
-.ay-pro-offer-wrap { display: block; width: 100%; }
-:is(#ay, #ay-pdp, html) .ay-pro-offer.ay-pro-offer { display: flex !important; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 10px 0 16px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #3e2723; font: 500 15px/1 var(--ay-font-ui, 'Figtree', sans-serif); white-space: nowrap; }
-.ay-pro-offer__tag { padding: 4px 8px; border-radius: 6px; background: #f7badd; font-size: 12px; font-weight: 700; line-height: 1; }
-.ay-pro-offer__now { font-size: 16px; font-weight: 800; }
-.ay-pro-offer__was { font-size: 13px; opacity: .5; }
-.ay-pro-offer__act { margin-left: 4px; padding: 6px 11px; border: 1.5px solid #3e2723; border-radius: 999px; background: none; color: #3e2723; font: 700 12.5px/1 var(--ay-font-ui, 'Figtree', sans-serif); cursor: pointer; text-decoration: none; }
-.ay-pro-offer.is-member .ay-pro-offer__act { border-style: dashed; }
-.ay-pro-offer__act:focus-visible { outline: 2px solid #3e2723; outline-offset: 2px; }
-.ay-pro-offer__code { letter-spacing: .06em; }
-.ay-pro-offer__terms { display: block; margin: -10px 0 16px; font: 500 11px/1.35 var(--ay-font-ui, 'Figtree', sans-serif); color: #3e2723; opacity: .65; }
-:is(#ay, #ay-pdp, html) .ayna-mobile .ay-pro-offer.ay-pro-offer { margin-bottom: 0 !important; }
+/* Dec 15: the Pro partner chip sits on the product page's price line (no extra line under it). */
+.ay-pro-chip { display: inline-flex; align-items: center; max-width: 100%; }
+.ay-pro-chip__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 12px; border: 1.5px solid #3e2723; border-radius: 999px; background: #f7badd; color: #3e2723; font: 700 13px/1.15 var(--ay-font-ui, 'Figtree', sans-serif); text-align: left; text-decoration: none; cursor: pointer; white-space: normal; }
+.ay-pro-chip.is-member .ay-pro-chip__btn { border-style: dashed; background: transparent; }
+.ay-pro-chip__code { letter-spacing: .06em; }
+.ay-pro-chip__btn:focus-visible { outline: 2px solid #3e2723; outline-offset: 2px; }
+.ayv-pricerow__was { margin-left: 2px; font-size: .62em; font-weight: 600; opacity: .55; }
+:is(#ay, html) .ayv-pricerow[data-chip] { display: flex !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 10px; row-gap: 8px; }

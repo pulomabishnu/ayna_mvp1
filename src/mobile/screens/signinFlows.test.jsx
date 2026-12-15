@@ -19,7 +19,7 @@ const type = async (el, v) => { await act(async () => {
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 const USER = { id: 'u1', email: 'new@x.co', user_metadata: {} };
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('ayna_analytics_consent', JSON.stringify({ decision: 'granted', timestamp: new Date().toISOString() })); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 
 const base = () => ({ onSignUp: vi.fn(), onSignIn: vi.fn(), onGoogleSignIn: vi.fn(async () => {}), onAppleSignIn: vi.fn(async () => {}), onResendConfirmation: vi.fn(), onAuthenticated: vi.fn(), onAuthBack: vi.fn(), onProfileDone: vi.fn() });

@@ -29,7 +29,7 @@ html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mo
 
 /* Dec 14 (founder: "make it fit all in one page, from Back to quiz to the end"): the app results screen is
    compacted so the back button, the 3 matches, the steps and Continue all fit on one iPhone screen. */
-html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ob-ready.ay-pz:not(.is-web) { padding-top: 8px !important; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ob-ready.ay-pz:not(.is-web) { padding-top: calc(env(safe-area-inset-top, 0px) + 8px) !important; } /* Dec 15 fix: keep clear of the iPhone clock/notch */
 html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ob-ready.ay-pz:not(.is-web) .ay-ob-back { min-height: 36px !important; height: 36px !important; padding: 0 14px !important; margin: 0 0 6px !important; font-size: 14px !important; }
 html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ob-ready.ay-pz:not(.is-web) .ay-pz__found { margin: 0 0 10px !important; gap: 8px !important; }
 html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-ob-ready.ay-pz:not(.is-web) .ay-pz__num { font-size: 46px !important; line-height: .9 !important; }
@@ -59,3 +59,37 @@ html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mo
 /* Dec 14: Find friends / Invite on Community > Friends */
 .ayna-mobile .am-friend-find { display: grid; gap: 8px; margin: 0 0 18px; }
 .ayna-mobile .am-friend-find button { width: 100%; min-height: 46px; }
+
+/* Dec 15: "Skip for now" is the quiet outlined option while steps are left (founder: it's not Continue). */
+html body .ayna-mobile.ayna-mobile.ayna-mobile .ay-ob-ready.ay-pz.ay-pz:not(.is-web) .ay-pz__go .ay-pz__see.is-skip.is-skip { background: transparent !important; color: #ffedac !important; border: 1.5px solid rgba(255, 237, 172, .55) !important; box-shadow: none !important; min-height: 48px !important; }
+html body .ayna-mobile.ayna-mobile.ayna-mobile .ay-ob-ready.ay-pz.ay-pz:not(.is-web) .ay-pz__go .ay-pz__see.is-skip.is-skip svg { stroke: #ffedac; }
+.app-container .ay-pz__later { margin: 8px 0 0; text-align: center; font-size: 13px; opacity: .75; }
+
+/* Dec 15: Invite a friend row under Community search. */
+.ayna-mobile .am-invite-row { display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0 12px; padding: 12px 14px; border: 1.5px solid rgba(62, 39, 35, .18); border-radius: 18px; background: #ffedac; color: #3e2723; text-align: left; font: inherit; }
+.ayna-mobile .am-invite-row__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #f7badd; flex: none; }
+.ayna-mobile .am-invite-row__icon svg { width: 22px; height: 22px; fill: none; stroke: #3e2723; stroke-width: 1.8; stroke-linecap: round; }
+.ayna-mobile .am-invite-row__txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ayna-mobile .am-invite-row__txt b { font-weight: 700; font-size: 16px; }
+.ayna-mobile .am-invite-row__txt small { font-size: 13px; opacity: .75; }
+
+/* Dec 15 (founder: "stop removing the background from some images, it's cutting out the image"): product photos
+   are shown as they are. No multiply blend (it made white parts of a product disappear into the card colour) and
+   no edge mask; each photo sits on its own white tile instead. */
+html body .ayna-mobile :is(.ayna-fresh-product-image, .ay-deck-photo, .am-mosaic-tile, .ay-pc-photo, .ayk-plate, .ay-gal__open, .pcard__img, .ay-pdp2-hero) img,
+html body .ayna-mobile .ay-gal__open picture,
+html body :is(#ayk, .ayk-plate__img):is(#ayk, .ayk-plate__img):is(#ayk, .ayk-plate__img):is(#ayk, .ayk-plate__img):is(#ayk, .ayk-plate__img) {
+  mix-blend-mode: normal !important; -webkit-mask-image: none !important; mask-image: none !important;
+}
+html body .ayna-mobile.ayna-mobile :is(.ayna-figma-discover, .ayna-cabinet-collection, .ayna-saved-collection) .ayna-fresh-product-card .ayna-fresh-product-image img,
+html body .ayna-mobile.ayna-mobile .ayna-fresh-product-card:not(.is-list) .ayna-fresh-product-image img,
+html body .ayna-mobile .ay-deck-photo img, html body .ayna-mobile .am-mosaic-tile img, html body .ayna-mobile .ay-pc-photo img {
+  background: #fff !important; border-radius: 14px !important;
+}
+#ay-pdp#ay-pdp#ay-pdp#ay-pdp#ay-pdp#ay-pdp .ay-pdp2-hero .ay-gal__open :is(img, picture),
+#ay-pdp#ay-pdp#ay-pdp#ay-pdp .ayq-apphero__tile .ay-gal.has-plate .ay-gal__open :is(img, picture, span) { mix-blend-mode: normal !important; }
+
+/* Dec 15 (TestFlight: "Log today" pill had no side padding and ran off the card): the health card's actions wrap,
+   and the pill has real padding and a 44px tap height. */
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-homehealth__actions { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 10px 18px !important; max-width: 100% !important; }
+html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mobile) .ay-homehealth__actions .ay-today__text:last-child { padding: 0 20px !important; min-height: 44px !important; white-space: nowrap !important; flex: none !important; }

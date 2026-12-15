@@ -15,7 +15,7 @@ describe('invite friends', () => {
   });
   it('links point at the public site, never localhost or the app', () => {
     expect(publicOrigin()).toBe(PUBLIC_SITE); // jsdom runs on localhost
-    expect(inviteLinkFor('3f2a9c1e-1234-5678-9abc-def012345678', 'https://x.test')).toBe('https://x.test/?ref=3f2a9c1e12');
+    expect(inviteLinkFor('3f2a9c1e-1234-5678-9abc-def012345678', 'https://x.test')).toBe('https://x.test/join?ref=3f2a9c1e12');
   });
   it('contacts are offered only in the iPhone app', () => {
     expect(canPickContact()).toBe(false);

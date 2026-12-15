@@ -352,17 +352,21 @@ export function MatchLockup({ state, breakdown = null, onAskWhy = null, onFull =
 }
 
 /** Price 22/600 (web) or 20/600 (app), then ayna's own per-cycle or per-day maths, muted, prefixed with ≈. */
-export function PriceRow({ main = '', perUse = null, notes = [] }) {
-  if (!main && !perUse && !notes.length) return null;
+// Dec 15: `member` = { now, was } shows the ayna Pro member price with the regular price crossed out; `chip` sits on the same line.
+export function PriceRow({ main = '', perUse = null, notes = [], member = null, chip = null }) {
+  if (!main && !perUse && !notes.length && !chip) return null;
   // Outside the US (founder decision, Nov 15): the USD price stays; a labelled local estimate and one line on why.
   const local = main ? localEstimate(main) : '';
   return (
     <>
-      <p className="ayv-pricerow">
-        {main && <span className="ayv-pricerow__main">{main}</span>}
+      <p className="ayv-pricerow" data-chip={chip ? '' : undefined}>
+        {member
+          ? <span className="ayv-pricerow__main">{member.now}<s className="ayv-pricerow__was"><span className="sr-only">Regular price </span>{member.was}</s></span>
+          : main && <span className="ayv-pricerow__main">{main}</span>}
         {local && <LocalPriceEstimate price={main} />}
         {perUse && <span className="ayv-pricerow__per is-chip" title={perUse.math}>{perUse.text}<span className="sr-only">. {perUse.math}</span></span>}
         {!perUse && notes.length > 0 && <span className="ayv-pricerow__per">{notes.join(' · ')}</span>}
+        {chip}
       </p>
       {local && <PriceRegionNote className="ayp-buy__fine" />}
     </>

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["KCVVLA6MCA.co.aynahealth.app"],
+        "components": [
+          { "/": "/join", "comment": "Invite links open the app when it's installed" },
+          { "/": "/join/*" }
+        ]
+      }
+    ]
+  }
+}

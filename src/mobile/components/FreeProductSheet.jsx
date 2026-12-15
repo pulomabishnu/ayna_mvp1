@@ -1,3 +1,4 @@
+import AppPortal from './AppPortal.jsx';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { getSupabaseClient } from '../../utils/supabaseClient.js';
 import './free-product-sheet.css';
@@ -25,6 +26,7 @@ export default function FreeProductSheet({ stage: startStage = 'progress', onClo
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
+    <AppPortal>
     <div className="fps" role="dialog" aria-modal="true" aria-label="Free product">
       <div className="fps__bar">
         <button type="button" className="fps__x" onClick={onClose} aria-label="Close">
@@ -32,7 +34,8 @@ export default function FreeProductSheet({ stage: startStage = 'progress', onClo
         </button>
         <span className="fps__title">Free product</span>
       </div>
-      <div className="fps__body">
+      {/* Dec 15 fix (TestFlight showed the page unstyled): the page's styles are scoped to .app-container, so it sits in one. */}
+      <div className="fps__body app-container">
         <Suspense fallback={<p className="fps__wait" role="status">Loading…</p>}>
           <FreeProductPage
             key={stage}
@@ -50,5 +53,6 @@ export default function FreeProductSheet({ stage: startStage = 'progress', onClo
         </Suspense>
       </div>
     </div>
+    </AppPortal>
   );
 }
