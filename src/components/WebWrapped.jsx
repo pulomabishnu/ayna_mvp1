@@ -66,6 +66,43 @@ function useBeats(beats, key, reduced) {
 }
 function CountUp({ value, on, reduced, buzz = false }) { return <>{useCountUp(value, on, reduced, buzz)}</>; }
 
+/* Dec 15 (founder: "these are so uninsightful"): the three stickers say something she didn't know, from the
+   product's own catalog facts: what it does (its summary), what the research says (the graded evidence's source
+   line, e.g. MedlinePlus), and what buyers or a clinician say, or what was checked for her. Never invented;
+   each falls back to the next real fact. */
+const firstSentence = (t, max = 96) => {
+  const x = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!x) return '';
+  const one = (x.match(/^.+?[.!?](\s|$)/) || [x])[0].trim().replace(/[.!?]$/, '');
+  if (one.length <= max) return one;
+  // Too long: end at the last comma before the limit (a whole clause), else at a word, with no ellipsis.
+  const cut = one.slice(0, max);
+  const comma = cut.lastIndexOf(',');
+  return (comma > max * 0.45 ? cut.slice(0, comma) : cut.replace(/\s+\S*$/, '')).trim();
+};
+function howFirst(p) {
+  const h = p?.howToUse;
+  if (!h) return '';
+  if (typeof h === 'string') return h;
+  if (Array.isArray(h)) return typeof h[0] === 'string' ? h[0] : '';
+  return Array.isArray(h.steps) && typeof h.steps[0] === 'string' ? h.steps[0] : '';
+}
+
+function whyTags(p, fit) {
+  const out = [];
+  const add = (t) => { if (t && !out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t); };
+  add(firstSentence(p?.summary) || fit.reasons[0]);
+  let ev = null; try { ev = evidenceLevel(p); } catch { ev = null; }
+  const rationale = ev?.graded?.[0]?.rationale;
+  add(rationale ? firstSentence(rationale, 90) : fit.evidence ? `Research: ${fit.evidence.word.toLowerCase()}` : firstSentence(p?.doctorOpinion, 90));
+  if (p?.userRating && p?.userRatingSourceUrl) add(`Buyers rate it ${p.userRating} out of 5`);
+  else if (fit.checks.length) add(`Checked for you: ${fit.checks.slice(0, 2).join(', ').toLowerCase()}`);
+  else if (howFirst(p)) add(`How to use: ${firstSentence(howFirst(p), 60).replace(/^./, (c) => c.toLowerCase())}`);
+  else if (p?.communityReview) add(firstSentence(p.communityReview, 70));
+  else add(fit.price?.word || 'Checked against your answers');
+  return out.filter(Boolean).slice(0, 3);
+}
+
 // The inspo's pink starburst: eight thin points, slowly turning.
 function Burst({ className = '' }) {
   const pts = [];
@@ -297,7 +334,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
                 <line x1="73" y1="78" x2="62" y2="68" style={{ '--d': '1180ms' }} />
               </svg>
               {tapPlate(first, 'wr2-anno__plate')}
-              {[...firstWhyFit.reasons.slice(0, 1), ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : []), 'Checked against your answers'].slice(0, 3).map((r, i) => (
+              {whyTags(first, firstWhyFit).map((r, i) => (
                 <span key={r} className={`wr2-anno__tag is-p${i}`} style={{ '--d': `${560 + i * 380}ms` }}>{r}</span>
               ))}
             </div>
