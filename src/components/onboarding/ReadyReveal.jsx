@@ -203,7 +203,10 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
     };
     const seeBtn = (
       <div className="ay-pz__go">
-        <button type="button" className="ay-pz__see" onClick={onViewMatches}>{total === 1 ? 'See my match' : `See my ${total} matches`} <Arrow /></button>
+        {/* Dec 14 (founder, on TestFlight: "you have to scroll down to see the 'See my 3 matches', that's really
+            confusing"): her matches are already on screen, so the button says what it does next. It stays
+            pinned to the bottom of the app screen so it's always visible without scrolling. */}
+        <button type="button" className="ay-pz__see" onClick={onViewMatches}>Continue <Arrow /></button>
       </div>
     );
     return (
@@ -223,7 +226,8 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
           return (<>
             {/* Nov 17 focus group (Elizabeth: "it said 10 matches but only three photos popped up"): say these are
                 a preview of the total, and that the % is right here on each one. */}
-            <h2 className="ay-pz__toph">{top.length < total ? `Your top ${top.length} of ${total}` : total === 1 ? 'Your match' : `Your ${total} matches`}</h2>
+            {/* Dec 14: when all her matches are shown, the big "3 matches ready" above already says it. */}
+            {top.length < total && <h2 className="ay-pz__toph">{`Your top ${top.length} of ${total}`}</h2>}
             <ul className="ay-pz__top" aria-label="Your top matches">
               {top.map((m, k) => {
                 const { pc } = m;
