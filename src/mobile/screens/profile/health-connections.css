@@ -216,3 +216,16 @@ html body .app-container .ay-hc-web .ay-hc-icon.is-lg { background: var(--legacy
 .ay-hc-selectrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
 .ay-hc-selectrow .ay-hc-selectall { margin: 0; }
 .ay-hc-pickhint { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: #f7badd; color: #3e2723; font-weight: 700; }
+
+/* Dec 15: organized Health data page (connected first, short rows, one promise line). */
+.ayna-mobile .ay-hc-intro.is-short { margin: 0 0 18px; font-size: 16px; line-height: 1.4; }
+.ayna-mobile .ay-hc-group.is-connected { margin: 0 0 18px; }
+.ayna-mobile .ay-hc-connrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding-right: 12px; border-bottom: 1px solid rgba(62, 39, 35, .12); }
+.ayna-mobile .ay-hc-connrow:last-child { border-bottom: 0; }
+.ayna-mobile .ay-hc-connrow .ay-hc-row { border-bottom: 0 !important; }
+.ayna-mobile .ay-hc-connrow .ay-hc-chev { display: none; }
+.ayna-mobile .ay-hc-syncnow { min-height: 40px; padding: 0 16px; border: 1.5px solid #3e2723; border-radius: 999px; background: #ffedac; color: #3e2723; font: 700 14px/1 var(--ayna-font-ui, 'Figtree', sans-serif); white-space: nowrap; }
+.ayna-mobile .ay-hc-syncnote { grid-column: 1 / -1; margin: -4px 16px 12px; font: 500 14px/1.35 var(--ayna-font-ui, 'Figtree', sans-serif); }
+.ayna-mobile .ay-hc-syncnote.is-alert { color: #3e2723; background: #f7badd; padding: 8px 12px; border-radius: 12px; }
+.ayna-mobile .ay-hc-addhead { margin: 22px 0 10px; font: 700 18px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); color: #3e2723; }
+.ayna-mobile .ay-hc-promise-line { margin: 18px 0 8px; font: 500 14px/1.4 var(--ayna-font-ui, 'Figtree', sans-serif); opacity: .8; }

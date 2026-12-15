@@ -63,7 +63,44 @@ const ERRORS = {
 const errorText = (e) => ERRORS[e?.code] || 'We couldn’t reach your health data. Check your connection and try again.';
 
 /* --------------------------------- List ---------------------------------- */
-function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights, signedIn, onSignIn, onRefresh, compact = false, userId = null, tabName = 'Today' }) {
+/* Dec 15: a connected app, its last sync, and Sync now (the founder saw "Synced 11d ago" with no way to refresh). */
+function ConnectedRow({ source, connection, now, onOpen }) {
+  const [state, setState] = useState('idle'); // idle | busy | done | empty | error
+  const status = statusLine(connection, now);
+  const device = source.availability === 'device';
+  const sync = async (e) => {
+    e.stopPropagation();
+    setState('busy');
+    try {
+      const out = device ? await syncPhoneSource({ force: true }) : await syncCloudSource(apiSourceFor(source.id), { force: true });
+      const outcome = out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved';
+      try { posthog.capture('health_sync_now', { source: source.id, outcome, saved: out?.saved || 0 }); } catch { /* analytics never blocks */ }
+      setState(out?.empty || out?.skipped ? 'empty' : 'done');
+    } catch (err) {
+      try { posthog.capture('health_sync_now', { source: source.id, outcome: 'error', errorCode: String(err?.code || 'unknown').slice(0, 40) }); } catch { /* ignore */ }
+      setState('error');
+    }
+  };
+  const note = state === 'done' ? 'Up to date'
+    : state === 'empty' ? (device ? `No new data from ${source.name}. Check that ayna can read it: Settings, Health, Data Access & Devices, ayna.` : 'No new data yet.')
+      : state === 'error' ? 'Couldn’t sync. Check your connection and try again.' : null;
+  return (
+    <div className="ay-hc-connrow">
+      <button type="button" className="ay-hc-row" onClick={onOpen}>
+        <Icon name={source.icon} />
+        <span className="ay-hc-row-text">
+          <span className="ay-hc-row-title">{source.name}</span>
+          <span className="ay-hc-row-sub is-on">{state === 'done' ? 'Synced just now' : status?.text}</span>
+        </span>
+        <Chevron />
+      </button>
+      <button type="button" className="ay-hc-syncnow" onClick={sync} disabled={state === 'busy'}>{state === 'busy' ? 'Syncing…' : 'Sync now'}</button>
+      {note && <p className={`ay-hc-syncnote${state === 'error' || state === 'empty' ? ' is-alert' : ''}`} role="status">{note}</p>}
+    </div>
+  );
+}
+
+function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights, signedIn, onSignIn, onRefresh, compact = false, userId = null }) {
   const [now] = useState(() => Date.now());
   const [query, setQuery] = useState('');
   const byId = Object.fromEntries(connections.map((c) => [c.source, c]));
@@ -72,18 +109,30 @@ function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights,
   // Founder Oct 27: anonymous "Suggest an app or wearable" box right under the list.
   const onApp = typeof window !== 'undefined' && (window.location.pathname.startsWith('/mobile-preview') || Boolean(window.Capacitor?.isNativePlatform?.()));
   const anyMatch = HEALTH_SOURCES.some((src) => src.id !== 'request' && !src.paused && !(onApp && UPLOAD_LATER.has(src.id)) && !(onIosApp() && src.platform === 'android') && matches(src));
+  // Dec 15 (founder: "how many times did I say to organize this page"): connected apps first, each with when it
+  // last synced and Sync now; then the dashboard and the matches switch; then everything you can add, as short rows.
+  const connected = HEALTH_SOURCES.filter((src) => src.id !== 'request' && !src.paused && statusLine(byId[apiSourceFor(src.id)], now)?.tone === 'on');
   return (
     <>
-      {!compact && <p className="ay-hc-intro">Optional. Connect an app or wearable if you want ayna to personalize your insights and routine with it. Quick check-ins on {tabName} work without it. You choose what to share, and brands never see it.</p>}
-      {signedIn && !compact && <div className="ay-hc-matchpref"><HealthMatchToggle userId={userId} /></div>}
+      {!compact && <p className="ay-hc-intro is-short">Optional. Connect an app so ayna can personalize your picks and insights. Brands never see it.</p>}
       {!signedIn && (
         <div className="ay-hc-note">Sign in to connect apps and upload data. <button type="button" className="ay-hc-link" onClick={onSignIn}>Sign in</button></div>
       )}
+      {connected.length > 0 && !compact && (
+        <section className="ay-hc-group is-connected" aria-labelledby="ay-hc-connected-h">
+          <h2 id="ay-hc-connected-h">Connected</h2>
+          <div className="ay-hc-card">
+            {connected.map((source) => <ConnectedRow key={source.id} source={source} connection={byId[apiSourceFor(source.id)]} now={now} onOpen={() => onOpen(source.id)} />)}
+          </div>
+        </section>
+      )}
       {hasInsights && !compact && (
         <button type="button" className="ay-hc-insights-link" onClick={onOpenInsights}>
-          <span><b>Your health dashboard</b><small>Charts for sleep, cycle, heart and activity</small></span><Chevron />
+          <span><b>Your health dashboard</b><small>Sleep, cycle, heart and activity charts</small></span><Chevron />
         </button>
       )}
+      {signedIn && !compact && <div className="ay-hc-matchpref"><HealthMatchToggle userId={userId} /></div>}
+      {!compact && <h2 className="ay-hc-addhead">{connected.length ? 'Add another app' : 'Connect an app or wearable'}</h2>}
       <div className="ay-hc-search" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
         <label htmlFor="ay-hc-search-input" className="ay-sl-sr">Search apps and wearables</label>
@@ -97,7 +146,7 @@ function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights,
       )}
       {SOURCE_GROUPS.map((group) => {
         // Nov 15 (founder): file upload and Flo import wait for the first update after the App Store release; not in the app.
-        const list = HEALTH_SOURCES.filter((s) => s.group === group.id && s.id !== 'request' && !s.paused && !(onApp && UPLOAD_LATER.has(s.id)) && !(onIosApp() && s.platform === 'android') && matches(s));
+        const list = HEALTH_SOURCES.filter((s) => s.group === group.id && s.id !== 'request' && !s.paused && !(onApp && UPLOAD_LATER.has(s.id)) && !(onIosApp() && s.platform === 'android') && matches(s) && (compact || !connected.includes(s)));
         if (!list.length || (q && !anyMatch)) return null;
         return (
         <section key={group.id} className={`ay-hc-group is-${group.tone}`} aria-label={group.title}>
@@ -120,7 +169,7 @@ function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights,
                   <span className="ay-hc-row-text">
                     <span className="ay-hc-row-title">{source.name}</span>
                     <span className={`ay-hc-row-sub is-${status?.tone || 'off'}`}>{sub}</span>
-                    {providesLine(source) && source.availability !== 'blocked' && <span className="ay-hc-row-provides">Can provide: {providesLine(source)}</span>}
+                    {compact && providesLine(source) && source.availability !== 'blocked' && <span className="ay-hc-row-provides">Can provide: {providesLine(source)}</span>}
                   </span>
                   {status?.tone === 'on' ? <span className="ay-hc-pill is-on">On</span> : source.availability === 'blocked' && !via ? <span className="ay-hc-row-end" aria-hidden="true" /> : <Chevron />}
                 </button>
@@ -131,11 +180,7 @@ function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights,
         );
       })}
       {!compact && <SuggestBox key={q && !anyMatch ? `ask-${query.trim()}` : 'ask'} mode="integration" variant={onApp ? 'app' : 'web'} context={onApp ? 'app-health-connections' : 'health-connections'} prefill={q && !anyMatch ? query.trim().slice(0, 60) : ''} className="ay-hc-suggest" />}
-      <ul className="ay-hc-promises">
-        <li>Used only for your own matches and insights.</li>
-        <li>Never shared with or sold to brands, and never changes what partners pay for or where they show up.</li>
-        <li>Disconnect any time. You choose whether ayna keeps or deletes what it already has.</li>
-      </ul>
+      <p className="ay-hc-promise-line">Used only for your own matches. Never sold or shared with brands. Disconnect anytime.</p>
       {signedIn && connections.some((c) => c.status !== 'disconnected') && <DeleteAll onRefresh={onRefresh} />}
     </>
   );

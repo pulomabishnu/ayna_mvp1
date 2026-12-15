@@ -233,7 +233,10 @@ export function useHealthData(userId, selectedNeedIds = []) {
   useEffect(() => {
     if (s.status !== 'ready' || !userId || DEV_HEALTH_DEMO) return undefined;
     const run = () => {
-      syncPhoneSource().catch(() => {});
+      // Dec 15 (founder saw "Synced 11d ago"): report what the automatic phone sync did, so a silent failure shows up in PostHog.
+      syncPhoneSource()
+        .then((out) => { if (out?.skipped === 'recent') return; try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved', saved: out?.saved || 0 }); } catch { /* analytics never blocks */ } })
+        .catch((e) => { try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: 'error', errorCode: String(e?.code || e?.message || 'unknown').slice(0, 40) }); } catch { /* ignore */ } });
       syncCloudSource('oura').catch(() => {});
       for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
     };
