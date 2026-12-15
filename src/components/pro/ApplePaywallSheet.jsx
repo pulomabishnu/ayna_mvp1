@@ -6,6 +6,7 @@ export const APP_PRO_LINES = [
   { id: 'dashboard', icon: 'dash', t: 'See how your cycle, sleep and steps connect' },
   { id: 'connect', icon: 'watch', t: 'Link your health apps for smarter matches' },
   { id: 'ask', icon: 'chat', t: '50 Ask ayna chats a month (10x free)' },
+  { id: 'save', icon: 'tag', t: 'Discount codes from partner brands' },
 ];
 import { buyWithApple, freeTrialDays, introLine, perPeriod, restoreApplePurchases, useAppleProducts, yearlySaving } from '../../pro/appleIap.js';
 import { scheduleAppleTrialReminder, trialReminderState } from '../../pro/trialNotices.js';

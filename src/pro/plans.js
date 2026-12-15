@@ -37,6 +37,7 @@ export const PRO_SHORT = {
   ask: 'Up to 50 Ask chats a month',
   reads: 'Unlimited Reads',
   playlists: 'Unlimited playlists',
+  savings: 'Partner brand discounts',
 };
 
 /** Pro, grouped (founder: "don't just stack the features ... categorize it"). */
@@ -44,6 +45,7 @@ export const PRO_GROUPS = [
   { id: 'connect', name: 'Connect your health data', promise: 'ayna learns from the cycle, sleep, activity and other signals you choose to share.', items: ['dashboard', 'wearables', 'health'] },
   { id: 'deeper', name: 'Go deeper', promise: 'Patterns and context over time, not single data points.', items: ['insights', 'tracking'] },
   { id: 'limits', name: 'Fewer limits', promise: 'Use ayna as much as your needs change.', items: ['quiz', 'ask', 'playlists'] },
+  { id: 'save', name: 'Save on products', promise: 'Member discount codes from ayna partner brands.', items: ['savings'] },
 ];
 
 /** The groups with their features; `on` marks the feature she tapped. Evolving ones say so. */
