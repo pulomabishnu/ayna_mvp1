@@ -19,7 +19,7 @@ import { storyTheme, useStoryGestures } from './story/storyKit.js';
 import './story/story.css';
 import './story/wrapped-story.css';
 import './story/wrapped-v2.css';
-import { Rays, Sparkles, Burst as StarBurst, HeartSticker, Orbit, Waves } from './story/storyArt.jsx';
+import { Rays, Sparkles, Burst as StarBurst, HeartSticker, Waves, TypeBands } from './story/storyArt.jsx';
 
 // "ayna Wrapped" from the app: a short story shown right after the quiz.
 // Every slide is built from the person's answers and the real picks; slides
@@ -249,14 +249,13 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             </div>
           </>}
           {active === 'categories' && <>
-            {/* Dec 15 restart ("My top genres" inspo): what she asked for help with, as planets on an orbit. */}
-            <div className="ays-words"><p className="ays-kicker">What you asked for help with</p><Kinetic text={`${picks.length} ${picks.length === 1 ? 'match' : 'matches'} for ${byArea.length} ${groupWord}`} /></div>
-            {/* One or two needs: her matches themselves orbit (photos as planets), so the screen is never empty. */}
-            <Orbit items={byArea.length >= 3
-              ? byArea.map((a) => ({ label: a.label, count: a.items.length }))
-              : top.slice(0, 5).map((p) => ({ label: p.name, count: null, art: plate(p, 'sa-planet__plate') }))} />
-            {byArea.length < 3 && byArea.length > 0 && <p className="ay-wr-tip wr2-orbit-need">All for {byArea.map((a) => a.label.toLowerCase()).join(' and ')}.</p>}
-            {byArea.length > 5 && <p className="ay-wr-tip">Plus {byArea.length - 5} more in your ecosystem.</p>}
+            {/* Dec 15 v3 (founder: "not the planets, center the text"; Wrapped research: the typeface itself is the
+                graphic, looping across the canvas): what she asked for help with runs in two tilted bands of big type,
+                and her matches deal out as a fan of cards. */}
+            <span className="wr2-art" aria-hidden="true"><TypeBands words={byArea.map((a) => a.label)} /></span>
+            <div className="ays-words wr2-center"><p className="ays-kicker">What you asked for help with</p><Kinetic text={`${picks.length} ${picks.length === 1 ? 'match' : 'matches'} for ${byArea.length} ${groupWord}`} /></div>
+            <div className="wr2-fan">{top.slice(0, 3).map((p, i, arr) => <span key={p.id} style={{ '--i': i, '--r': `${(i - (arr.length - 1) / 2) * 9}deg` }}>{tapPlate(p, 'wr2-fan__plate')}</span>)}</div>
+            <p className="ays-body wr2-center wr2-needline">{byArea.slice(0, 3).map((a) => a.label).join(' · ')}</p>
           </>}
           {active === 'match' && first && <>
             {/* Dec 15 restart ("Tame your mane" + Simply Pop inspo): her #1 lands on a comic starburst, a heart sticker pops on. */}

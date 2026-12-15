@@ -129,3 +129,43 @@
 .sa-orbit__label { min-width: 0; max-width: none !important; flex: 1; font-size: 16px !important; }
 .sa-orbit__label { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sa-orbit__label small { display: block; }
+
+/* ---------- v3: centred words everywhere ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-words { text-align: center !important; justify-items: center !important; align-items: center !important; display: grid !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-card { text-align: center !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-top5, .ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-sky { text-align: left; }
+
+/* ---------- v3: type bands + dealt fan (needs screen) ---------- */
+.sa-bands { position: absolute; inset: 0; overflow: hidden; display: grid; align-content: center; gap: 18px; pointer-events: none; }
+.sa-bands__row { display: flex; width: max-content; white-space: nowrap; font: 800 64px/1 var(--s-display, 'ayna Display', 'Figtree', sans-serif); letter-spacing: -.02em; text-transform: lowercase; }
+.sa-bands__row.is-a { transform: rotate(-8deg) translateY(-140px); color: rgba(247, 186, 221, .22); animation: sa-marquee 28s linear infinite; }
+.sa-bands__row.is-b { transform: rotate(-8deg) translateY(150px); color: transparent; -webkit-text-stroke: 1.5px rgba(255, 237, 172, .3); animation: sa-marquee 34s linear infinite reverse; }
+.sa-bands__row span { padding-right: 24px; }
+@keyframes sa-marquee { from { translate: 0 0; } to { translate: -50% 0; } }
+.wr2-fan { position: relative; display: flex; justify-content: center; align-items: center; height: 200px; margin: 18px 0 8px; }
+.wr2-fan > span { margin: 0 -18px; transform: rotate(var(--r)); animation: sa-deal 650ms cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(300ms + var(--i) * 140ms); z-index: calc(3 - var(--i)); }
+.wr2-fan > span:nth-child(2) { z-index: 4; transform: rotate(var(--r)) translateY(-14px); }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-fan__plate .ays-plate { width: 132px; height: 160px; padding: 12px !important; border: 2.5px solid #3e2723 !important; border-radius: 20px !important; background: #fff !important; box-shadow: 5px 5px 0 #f7badd !important; }
+.wr2-needline { color: #f7badd !important; font-weight: 800 !important; }
+@keyframes sa-deal { from { opacity: 0; transform: translateY(80px) rotate(0); } to { opacity: 1; transform: rotate(var(--r)); } }
+
+/* ---------- v3: slide transition (colour wipe from the tap) ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-card { animation: sa-wipe 520ms cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes sa-wipe { from { clip-path: circle(0% at 88% 92%); } to { clip-path: circle(150% at 88% 92%); } }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-card.is-back { animation-name: sa-wipe-back; }
+@keyframes sa-wipe-back { from { clip-path: circle(0% at 12% 92%); } to { clip-path: circle(150% at 12% 92%); } }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-frame { transition: background-color 0s 260ms !important; }
+
+/* ---------- v3: stepped border on the share card (Wrapped 2024 card) ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ay-wr-card { box-shadow: 6px 6px 0 #ffedac, 12px 12px 0 #f7badd !important; animation: sa-flip 800ms cubic-bezier(.2, .9, .3, 1) .15s both; }
+@keyframes sa-flip { from { opacity: 0; transform: perspective(900px) rotateY(-70deg) scale(.9); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-bands__row, .wr2-fan > span, .ay-wr.ays .ays-card, .ay-wr.ays .ay-wr-card { animation: none !important; }
+}
+.ays.is-still :is(.sa-bands__row, .wr2-fan > span, .ays-card, .ay-wr-card) { animation: none !important; }
+.sa-bands { display: block !important; }
+.sa-bands__row { position: absolute; left: 0; }
+.sa-bands__row.is-a { top: 8%; transform: rotate(-8deg) !important; color: rgba(247, 186, 221, .26) !important; }
+.sa-bands__row.is-b { top: auto; bottom: 6%; transform: rotate(-8deg) !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ay-wr-card { text-align: left !important; }

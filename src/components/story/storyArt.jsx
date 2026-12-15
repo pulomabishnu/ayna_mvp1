@@ -74,3 +74,16 @@ export function Waves() {
     </span>
   );
 }
+
+// Her words as the graphic (Wrapped 2024: the typeface "looping and transforming across the canvas"): two tilted
+// bands of big type that slide in opposite directions, one filled, one outlined.
+export function TypeBands({ words = [] }) {
+  const text = (words.length ? words : ['ayna']).join('  ·  ');
+  const row = `${text}  ·  ${text}  ·  ${text}  ·  `;
+  return (
+    <span className="sa-bands" aria-hidden="true">
+      <span className="sa-bands__row is-a"><span>{row}</span><span>{row}</span></span>
+      <span className="sa-bands__row is-b"><span>{row}</span><span>{row}</span></span>
+    </span>
+  );
+}
