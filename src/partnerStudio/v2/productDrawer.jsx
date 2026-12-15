@@ -4,8 +4,9 @@
 import React, { useEffect, useRef } from 'react';
 import { Tag, Stat, TrendBars, Insight } from './ui.jsx';
 import { STATUS_LABEL } from '../engine/eligibility.js';
+import { ENG_LIVE } from '../engine/engagement.js';
 import { positionOf, shortName, LEVEL_LABEL, FACT_KEYS, competitorTakeaways } from '../engine/intel.js';
-import { monthlyTrend, trendInsight } from '../engine/scope.js';
+import { monthlyTrend, trendInsight, lastMonthKey } from '../engine/scope.js';
 import { listingQuality, relevantFacts, qualityLabel } from '../engine/listingQuality.js';
 
 const money = (n) => (n == null ? '–' : `$${Number(n).toFixed(n % 1 ? 2 : 0)}`);
@@ -54,9 +55,9 @@ export function ProductDrawer({ id, data, brand, onClose, go, onFilter }) {
         ) : null}
         {own && trend.length ? (
           <>
-            <h3>Shopper activity (last export)</h3>
+            <h3>{ENG_LIVE ? 'Shopper activity (live, app and website)' : 'Shopper activity (last export)'}</h3>
             <TrendBars label={`${nm} activity by month`} points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
-            <Insight>{trendInsight(trend, { partialLast: trend[trend.length - 1]?.key === '11' })}</Insight>
+            <Insight>{trendInsight(trend, { partialLast: trend[trend.length - 1]?.key === lastMonthKey() })}</Insight>
           </>
         ) : null}
         {own ? (
