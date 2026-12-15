@@ -2850,6 +2850,7 @@ function AccountRow({ title, sub, value, badge, badgeTone = 'neutral', onClick, 
 function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers, onOpenPassword, onEditProfile, onOpenDeleteAccount }) {
   const [phoneVerifyOpen, setPhoneVerifyOpen] = useState(false);
   const [phone, setPhone] = useState({ loading: true, number: '', verified: false });
+  const [findable, setFindable] = useState(null);
   // Real Supabase auth.updateUser() call, same first_name/full_name fields
   // the email/password signup form writes (see useSupabaseAuth.js), the
   // one place that data can be set for Google sign-ins, which never get a
@@ -2897,10 +2898,24 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
         setPhone({ loading: false, number: data?.phone_number || '', verified: data?.is_verified === true });
       })
       .catch(() => { if (!cancelled) setPhone({ loading: false, number: '', verified: false }); });
+    // Dec 14: "Let friends find me by my phone number" (column added by migration 20261215120000; an error
+    // before that just leaves the row off).
+    supabase.from('phone_numbers').select('discoverable').eq('user_id', authUser.id).maybeSingle()
+      .then(({ data, error }) => { if (!cancelled) setFindable(error ? null : data?.discoverable === true); })
+      .catch(() => { if (!cancelled) setFindable(null); });
     // Audit (Nov 12): a slow or dropped request left "Checking…" on screen for good. Give up after 8s.
     const giveUp = setTimeout(() => { if (!cancelled) setPhone((p) => (p.loading ? { loading: false, number: '', verified: false } : p)); }, 8000);
     return () => { cancelled = true; clearTimeout(giveUp); };
   }, [authUser?.id]);
+
+  const toggleFindable = async () => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !authUser?.id || findable == null) return;
+    const next = !findable;
+    setFindable(next);
+    const { error } = await supabase.from('phone_numbers').update({ discoverable: next }).eq('user_id', authUser.id);
+    if (error) setFindable(!next);
+  };
 
   if (phoneVerifyOpen) {
     return (
@@ -2964,6 +2979,15 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
             badgeTone={phone.verified ? 'verified' : 'unverified'}
             onClick={() => setPhoneVerifyOpen(true)}
           />
+          {phone.verified && findable != null && (
+            <AccountRow
+              title="Let friends find me"
+              sub="Friends who have your number can find you in Find friends"
+              badge={findable ? 'On' : 'Off'}
+              badgeTone={findable ? 'verified' : 'unverified'}
+              onClick={toggleFindable}
+            />
+          )}
           {hasPasswordAuth && (
             <AccountRow title="Password" sub="Change your password" onClick={onOpenPassword} />
           )}
@@ -2972,7 +2996,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
           )}
         </div>
         <div style={{ fontWeight: 500, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-text-faint)', lineHeight: 1.5, marginTop: 9, padding: '0 4px' }}>
-          Verify your phone to get alerts by text. You still sign in with your email{googleIdentity ? ' or Google login' : ''}.
+          Verify your phone to get alerts by text and to sign in with your number or username{googleIdentity ? ', or keep using Google' : ''}.
         </div>
 
         <div style={{ margin: '24px 0 11px', fontFamily: "var(--ayna-font-ui)", fontWeight: 600, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-accent-dark)' }}>About you</div>

@@ -154,7 +154,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
         ))}
       </ol>
       {asking && <QuestionsSheet status={status} onClose={() => setAsking(false)} onSaved={refresh} />}
-      {inviting && <InviteSheet url={inviteUrl} onClose={() => setInviting(false)} onDone={(how) => { if (how === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2000); } }} />}
+      {inviting && <InviteSheet url={inviteUrl} userId={userId} onClose={() => setInviting(false)} onDone={(how) => { if (how === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2000); } }} />}
     </section>
   );
 }

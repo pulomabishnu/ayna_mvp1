@@ -28,3 +28,18 @@ describe('invite friends', () => {
     expect(await shareInvite({})).toBe('failed');
   });
 });
+
+import { toE164, sha256Hex } from './invite.js';
+import { phoneHash } from '../../../api/find-friends.js';
+describe('find friends hashing', () => {
+  it('normalizes US numbers the same way the server does', () => {
+    expect(toE164('(347) 555-0199')).toBe('+13475550199');
+    expect(toE164('1 347 555 0199')).toBe('+13475550199');
+    expect(toE164('+1 347-555-0199')).toBe('+13475550199');
+    expect(toE164('+44 20 7946 0958')).toBeNull();
+    expect(toE164('555-0199')).toBeNull();
+  });
+  it('the phone and the server make the same hash', async () => {
+    expect(await sha256Hex('+13475550199')).toBe(phoneHash('+13475550199'));
+  });
+});

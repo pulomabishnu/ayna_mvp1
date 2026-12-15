@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { canPickContact, inviteFromContacts, shareInvite, INVITE_TEXT } from '../utils/invite.js';
+import FindFriendsSheet from './FindFriendsSheet.jsx';
 import './free-product-progress.css';
 
-/* "Invite a friend" (Dec 14 app sync: connect contacts). Two ways, one tap each:
-   - Pick from contacts (iPhone app): Apple's picker, then Messages with the invite typed in. She sends it.
+/* "Invite a friend" (Dec 14 app sync: connect contacts):
+   - Find friends in my contacts (iPhone, signed in): who's already on ayna (Add friend) and everyone else (Invite).
+   - Pick from contacts (iPhone): Apple's picker, then Messages with the invite typed in. She sends it.
    - Share link: the share sheet (Messages, WhatsApp, Instagram...), or copy on the web.
-   ayna never reads or uploads her contact list; only the one person she picks fills the message. */
-export default function InviteSheet({ url, onClose, onDone, text = INVITE_TEXT }) {
+   ayna never stores her contacts. */
+export default function InviteSheet({ url, userId = null, onClose, onDone, text = INVITE_TEXT }) {
   const [note, setNote] = useState('');
+  const [finding, setFinding] = useState(false);
   const contacts = canPickContact();
   const done = (how) => { try { onDone?.(how); } catch { /* analytics only */ } };
   const pick = async () => {
@@ -22,6 +25,7 @@ export default function InviteSheet({ url, onClose, onDone, text = INVITE_TEXT }
     if (r === 'shared') { done('shared'); onClose(); }
     if (r === 'failed') setNote(`Couldn't open sharing. Your link: ${url}`);
   };
+  if (finding) return <FindFriendsSheet userId={userId} inviteUrl={url} onClose={onClose} />;
   return (
     <div className="fpq-dim" role="presentation" onClick={onClose}>
       <div className="fpq fpi" role="dialog" aria-modal="true" aria-labelledby="fpi-h" onClick={(e) => e.stopPropagation()}>
@@ -32,8 +36,14 @@ export default function InviteSheet({ url, onClose, onDone, text = INVITE_TEXT }
         <h2 id="fpi-h">Who should try ayna?</h2>
         <p className="fpi__sub">It counts once they make a free account with your link.</p>
         <div className="fpi__acts">
+          {contacts && userId && (
+            <button type="button" className="fpq__save" onClick={() => setFinding(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3" /><circle cx="16.5" cy="10" r="2.4" /><path d="M3.5 19c.6-3.1 2.8-5 5.5-5s4.9 1.9 5.5 5M14.5 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3" /></svg>
+              Find friends in my contacts
+            </button>
+          )}
           {contacts && (
-            <button type="button" className="fpq__save" onClick={pick}>
+            <button type="button" className={userId ? 'fpq__back' : 'fpq__save'} onClick={pick}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.9-3.6 3.7-5.5 7-5.5s6.1 1.9 7 5.5" /></svg>
               Pick from contacts
             </button>
@@ -44,7 +54,7 @@ export default function InviteSheet({ url, onClose, onDone, text = INVITE_TEXT }
           </button>
         </div>
         {note && <p className="fpi__note" role="status">{note}</p>}
-        {contacts && <p className="fpq__note">ayna only sees the person you pick, to fill in the message. Your contacts are never uploaded.</p>}
+        {contacts && <p className="fpq__note">ayna never stores your contacts. Messages only send when you press send.</p>}
       </div>
     </div>
   );

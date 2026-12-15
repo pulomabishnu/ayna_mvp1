@@ -258,8 +258,9 @@ export default function SigninScreen({
     const next = {};
     const want = (k) => fields.includes(k);
     if (want('email')) {
-      if (!email.trim()) next.email = 'Add your email.';
-      else if (!EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
+      // Sign in also takes a username or phone number (Dec 14); sign up still needs an email.
+      if (!email.trim()) next.email = mode === 'signup' ? 'Add your email.' : 'Add your email, username or phone number.';
+      else if ((mode === 'signup' || email.trim().replace(/^@/, '').includes('@')) && !EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
     }
     if (want('password')) {
       if (!password) next.password = mode === 'signup' ? 'Add a password.' : 'Add your password.';
@@ -490,8 +491,8 @@ export default function SigninScreen({
           {/* Enter in Email or Password signs in or creates the account (it did nothing before, Nov 14). */}
           <div className="ay-auth-form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target?.tagName === 'INPUT' && e.target.type !== 'checkbox' && !loading) { e.preventDefault(); (mode === 'signup' ? handleSignUp : handleSignIn)(); } }}>
 
-          <Field label="Email" icon={EmailIcon} invalid={Boolean(fieldErrors.email)}>
-            <input type="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
+          <Field label={mode === 'signup' ? 'Email' : 'Email, username or phone'} icon={EmailIcon} invalid={Boolean(fieldErrors.email)}>
+            <input type={mode === 'signup' ? 'email' : 'text'} inputMode={mode === 'signup' ? 'email' : 'text'} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === 'signup' ? 'email' : 'username'} placeholder={mode === 'signup' ? 'you@email.com' : 'you@email.com, @username or phone'} value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
           </Field>
           <InlineError id={errId('email')}>{fieldErrors.email}</InlineError>
 

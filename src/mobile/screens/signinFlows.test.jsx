@@ -67,11 +67,23 @@ describe('sign-in flows (Dec 14)', () => {
     const p = base(); p.onSignIn.mockResolvedValue({});
     await render({ ...p, initialMode: 'signin' });
     const inputs = host.querySelectorAll('input');
-    await type([...inputs].find((i) => i.type === 'email'), 'me@x.co');
+    // Dec 14: the sign-in field takes an email, username or phone (type="text", autocomplete="username").
+    await type([...inputs].find((i) => i.autocomplete === 'username' || i.type === 'email'), 'me@x.co');
     await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
     await click(btn(/^\s*sign in\s*$/i) || btn(/sign in/i));
     await flush();
     expect(p.onSignIn).toHaveBeenCalledTimes(1);
     expect(p.onAuthenticated).toHaveBeenCalledTimes(1);
+  });
+  it('Username sign-in: no email error, signs in with the username', async () => {
+    const p = base(); p.onSignIn.mockResolvedValue({});
+    await render({ ...p, initialMode: 'signin' });
+    const inputs = host.querySelectorAll('input');
+    await type([...inputs].find((i) => i.autocomplete === 'username'), '@maya_k');
+    await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
+    await click(btn(/^\s*sign in\s*$/i) || btn(/sign in/i));
+    await flush();
+    expect(p.onSignIn).toHaveBeenCalledWith(expect.objectContaining({ email: '@maya_k' }));
+    expect(host.textContent).not.toMatch(/needs an @/);
   });
 });

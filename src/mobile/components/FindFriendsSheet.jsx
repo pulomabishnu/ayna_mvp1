@@ -1,0 +1,82 @@
+import React, { useEffect, useState } from 'react';
+import { getSupabaseClient } from '../../utils/supabaseClient';
+import { apiUrl } from '../../utils/apiUrl.js';
+import { sendFriendRequest } from '../../utils/community/communityStore.js';
+import { readContactsForMatching, openSms, INVITE_TEXT } from '../utils/invite.js';
+import './free-product-progress.css';
+
+/* Find friends (founder, Dec 14: "can they link their phone numbers so friends can find them... so they can
+   easily invite contacts"). Two lists from her contacts:
+   - On ayna: people who turned on "Let friends find me"; Add friend sends a Community friend request.
+   - Invite: everyone else; Invite opens Messages with the invite typed in, she sends it.
+   Contacts are read in the phone and only number hashes are sent to match; nothing is stored. */
+export default function FindFriendsSheet({ userId, inviteUrl, onClose }) {
+  const [state, setState] = useState({ phase: 'loading', contacts: [], friends: [], error: '' });
+  const [added, setAdded] = useState({});
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const contacts = await readContactsForMatching();
+        let friends = [];
+        try {
+          const supabase = getSupabaseClient();
+          const { data } = await supabase.auth.getSession();
+          const token = data?.session?.access_token;
+          const res = await fetch(apiUrl('/api/find-friends'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ hashes: contacts.map((c) => c.hash) }) });
+          friends = (await res.json().catch(() => ({}))).friends || [];
+        } catch { /* matching is a bonus; inviting still works */ }
+        if (live) setState({ phase: 'ready', contacts, friends, error: '' });
+      } catch (e) {
+        if (live) setState({ phase: 'error', contacts: [], friends: [], error: e?.code === 'denied' ? 'denied' : 'failed' });
+      }
+    })();
+    return () => { live = false; };
+  }, []);
+  const onAyna = new Set(state.friends.map((f) => f.hash));
+  const nameByHash = new Map(state.contacts.map((c) => [c.hash, c.name]));
+  const search = q.trim().toLowerCase();
+  const others = state.contacts.filter((c) => !onAyna.has(c.hash) && (!search || c.name.toLowerCase().includes(search))).slice(0, 200);
+  const add = async (f) => {
+    setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
+    try { await sendFriendRequest(getSupabaseClient(), userId, f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
+    catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already requested or friends */ }
+  };
+  const text = (c) => openSms(c.phone, `${INVITE_TEXT} ${inviteUrl}`);
+  return (
+    <div className="fpq-dim" role="presentation" onClick={onClose}>
+      <div className="fpq fpf" role="dialog" aria-modal="true" aria-labelledby="fpf-h" onClick={(e) => e.stopPropagation()}>
+        <div className="fpq__top"><span>From your contacts</span><button type="button" className="fpq__x" onClick={onClose} aria-label="Close">×</button></div>
+        <h2 id="fpf-h">Find friends</h2>
+        {state.phase === 'loading' && <p className="fpi__sub" role="status">Looking through your contacts…</p>}
+        {state.phase === 'error' && <p className="fpi__note" role="alert">{state.error === 'denied' ? 'Contacts are off for ayna. Turn them on in Settings › ayna › Contacts.' : 'Couldn’t open your contacts. Try again.'}</p>}
+        {state.phase === 'ready' && <>
+          {state.friends.length > 0 && <>
+            <p className="fpf__label">On ayna</p>
+            <ul className="fpf__list">
+              {state.friends.map((f) => (
+                <li key={f.userId}>
+                  <span className="fpf__who"><b>{nameByHash.get(f.hash) || f.displayName || f.username}</b><small>@{f.username}</small></span>
+                  <button type="button" className="fpf__btn is-add" disabled={Boolean(added[f.userId])} onClick={() => add(f)}>{added[f.userId] === 'sent' ? 'Requested' : 'Add friend'}</button>
+                </li>
+              ))}
+            </ul>
+          </>}
+          <p className="fpf__label">Invite to ayna</p>
+          <input className="fpf__search" type="search" placeholder="Search contacts" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search contacts" />
+          <ul className="fpf__list">
+            {others.map((c) => (
+              <li key={c.hash}>
+                <span className="fpf__who"><b>{c.name}</b></span>
+                <button type="button" className="fpf__btn" onClick={() => text(c)}>Invite</button>
+              </li>
+            ))}
+            {!others.length && <li className="fpf__empty">No contacts with a US phone number{q ? ' match' : ''}.</li>}
+          </ul>
+        </>}
+        <p className="fpq__note">Your contacts stay on your phone. ayna only checks which numbers belong to people who chose to be findable, and keeps nothing.</p>
+      </div>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { signInWithIdentifier } from '../utils/identifierLogin.js';
 import { authErrorText } from '../utils/authErrorText.js';
 import { picksAreasLine } from '../utils/needAreas.js';
 import { getSupabaseClient, setRememberMe } from '../utils/supabaseClient';
@@ -207,8 +208,8 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
   });
   const validate = () => {
     const next = {};
-    if (!email.trim()) next.email = 'Add your email.';
-    else if (!EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
+    if (!email.trim()) next.email = isSignup ? 'Add your email.' : 'Add your email, username or phone number.';
+    else if ((isSignup || email.trim().replace(/^@/, '').includes('@')) && !EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
     if (!password) next.password = isSignup ? 'Add a password.' : 'Add your password.';
     else if (isSignup && password.length < 8) next.password = 'Use at least 8 characters for your password.';
     if (isSignup && !aiConsent) next.aiConsent = AI_CONSENT_ERROR;
@@ -292,7 +293,10 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
           setNeedsConfirmation(true);
         }
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        // Dec 14: a username or phone number signs in through /api/login (identifierLogin.js).
+        let data; let error;
+        if (cleanEmail.replace(/^@/, '').includes('@')) ({ data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password }));
+        else { try { data = await signInWithIdentifier(supabase, cleanEmail, password); } catch (e) { error = e; } }
         if (error) {
           // Real, known failure mode (found live 2026-08-25): a user whose
           // email was never verified tries to sign in anyway. Offer the
@@ -835,16 +839,17 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
             </>
           ) : (
             <>
-          <Field id="auth-email" label="Email" error={fieldErrors.email}>
+          <Field id="auth-email" label={isSignup ? 'Email' : 'Email, username or phone'} error={fieldErrors.email}>
             <input
               id="auth-email"
               name="email"
-              type="email"
-              inputMode="email"
+              type={isSignup ? 'email' : 'text'}
+              inputMode={isSignup ? 'email' : 'text'}
+              autoCapitalize="none"
               value={email}
               onChange={(e) => { setEmail(e.target.value); clearFieldError('email'); }}
               style={styles.input}
-              autoComplete="email"
+              autoComplete={isSignup ? 'email' : 'username'}
               {...fieldProps('email')}
             />
           </Field>

@@ -84,7 +84,7 @@ export default function BadgesPanel({ userId, myProducts, quizAnswers, matchOpts
           <button type="button" onClick={copy}>{copied ? 'Copied' : variant === 'app' ? 'Invite' : 'Copy link'}</button>
         </div>
       )}
-      {inviting && <InviteSheet url={inviteLink} onClose={() => setInviting(false)} />}
+      {inviting && <InviteSheet url={inviteLink} userId={userId} onClose={() => setInviting(false)} />}
     </section>
   );
 }

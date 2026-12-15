@@ -41,6 +41,9 @@ export function bestPhone(contact) {
   return clean.replace(/\D/g, '').length >= 7 ? clean : null;
 }
 
+/** Opens Messages to one number with the invite typed in (Capacitor hands sms: links to iOS). */
+export function openSms(phone, text) { window.location.assign(smsHref(phone, text)); }
+
 /** sms: link with the invite typed in. iOS reads "&body=" after the number. */
 export function smsHref(phone, text) {
   return `sms:${phone}&body=${encodeURIComponent(text)}`;
@@ -93,4 +96,46 @@ export async function inviteFromContacts({ url, text = INVITE_TEXT } = {}) {
   const email = String(contact?.emails?.[0]?.address || '').trim();
   if (email) { window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Join me on ayna')}&body=${encodeURIComponent(body)}`; return 'emailed'; }
   return 'no-number';
+}
+
+// ---- Find friends from contacts (Dec 14) ----
+// Reads the phone's contacts only after she taps "Find friends" and allows it. Numbers are turned into
+// SHA-256 hashes on the phone; only the hashes go to /api/find-friends, which keeps nothing.
+
+/** US numbers to +1XXXXXXXXXX (matches api/_otp.js normalizeE164 with the default country list). */
+export function toE164(raw) {
+  const s = String(raw || '').trim();
+  if (/^\+[1-9]\d{6,14}$/.test(s.replace(/[\s().-]/g, ''))) {
+    const e = s.replace(/[\s().-]/g, '');
+    return e.startsWith('+1') && e.length === 12 ? e : null;
+  }
+  const d = s.replace(/\D/g, '');
+  if (d.length === 10) return `+1${d}`;
+  if (d.length === 11 && d.startsWith('1')) return `+${d}`;
+  return null;
+}
+
+export async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Contacts as [{ name, phone (E.164), hash }], one row per person (first usable number). */
+export async function readContactsForMatching() {
+  const { Contacts } = await import('@capacitor-community/contacts');
+  const perm = await Contacts.requestPermissions();
+  if (perm?.contacts !== 'granted' && perm?.contacts !== 'limited') { const e = new Error('denied'); e.code = 'denied'; throw e; }
+  const { contacts = [] } = await Contacts.getContacts({ projection: { name: true, phones: true } });
+  const out = [];
+  const seen = new Set();
+  for (const c of contacts) {
+    const name = String(c?.name?.display || [c?.name?.given, c?.name?.family].filter(Boolean).join(' ') || '').trim();
+    const phone = (c?.phones || []).map((p) => toE164(p?.number)).find(Boolean);
+    if (!phone || seen.has(phone)) continue;
+    seen.add(phone);
+    out.push({ name: name || phone, phone });
+  }
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  for (const row of out) row.hash = await sha256Hex(row.phone);
+  return out;
 }

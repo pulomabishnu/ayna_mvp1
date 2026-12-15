@@ -53,3 +53,15 @@ html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mo
 .fpi__acts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; width: 100%; }
 .fpi__acts svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fpi__note { margin: 12px 0 0; font: 600 13px/1.4 var(--ay-font-ui, 'Figtree', sans-serif); word-break: break-word; }
+/* Find friends sheet (Dec 14) */
+.fpf__label { margin: 14px 0 6px; font: 800 12px/1.2 var(--ay-font-ui, 'Figtree', sans-serif); letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.fpf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fpf__list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(62,39,35,.12); }
+.fpf__who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fpf__who b { font: 700 15px/1.25 var(--ay-font-ui, 'Figtree', sans-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpf__who small { font: 500 12.5px/1.2 var(--ay-font-ui, 'Figtree', sans-serif); opacity: .7; }
+.fpf__btn { flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #3e2723; background: transparent; color: #3e2723; font: 700 13px/1 var(--ay-font-ui, 'Figtree', sans-serif); cursor: pointer; }
+.fpf__btn.is-add { background: #3e2723; color: #ffedac; }
+.fpf__btn:disabled { opacity: .6; }
+.fpf__search { width: 100%; box-sizing: border-box; min-height: 42px; margin: 0 0 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(62,39,35,.4); background: rgba(255,255,255,0); color: #3e2723; font: 500 16px/1.2 var(--ay-font-ui, 'Figtree', sans-serif); }
+.fpf__empty { opacity: .7; font: 500 14px/1.4 var(--ay-font-ui, 'Figtree', sans-serif); }
