@@ -11,7 +11,8 @@
  * Columns: group|seen|opened|detail|buy|any (different people per action, and
  * different people with any product action). Server-only. No people, dates or
  * health data are kept. Refresh with the cohort query in the Partner Studio
- * project doc whenever engagement.js is refreshed.
+ * project doc whenever engagement.js is refreshed. Not refreshed on Dec 15, 2026
+ * (still Aug 29 to Nov 27): it gates nothing while COHORT_MIN is 0.
  */
 export const COHORT_MIN = 0;
 

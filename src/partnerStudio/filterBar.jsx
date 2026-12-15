@@ -27,7 +27,7 @@ export function FilterBar({ view, value, onChange, catalog, brand }) {
         <div className="ps-fbar-f"><span id="fb-period">Time period</span>
           {/* Four choices: shown as one row of buttons, not hidden in a menu (NN/g, USWDS: under ~6 options). */}
           <div className="ps-seg ps-fbar-seg" role="radiogroup" aria-labelledby="fb-period" onKeyDown={arrows('period', PERIODS)}>
-            {PERIODS.map((p) => <button key={p.id} type="button" role="radio" aria-checked={value.period === p.id} tabIndex={value.period === p.id || (!PERIODS.some((x) => x.id === value.period) && p === PERIODS[0]) ? 0 : -1} className="ps-seg-btn" title={p.short} onClick={() => set('period', p.id)}>{p.id === 'all' ? '3 months' : p.label.slice(0, 3)}</button>)}
+            {PERIODS.map((p) => <button key={p.id} type="button" role="radio" aria-checked={value.period === p.id} tabIndex={value.period === p.id || (!PERIODS.some((x) => x.id === value.period) && p === PERIODS[0]) ? 0 : -1} className="ps-seg-btn" title={p.short} onClick={() => set('period', p.id)}>{p.id === 'all' ? 'All' : p.label.slice(0, 3)}</button>)}
           </div>
         </div>
       ) : null}

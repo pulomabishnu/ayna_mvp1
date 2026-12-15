@@ -18,7 +18,7 @@ describe('filter row', () => {
     expect(f.catalog.find((p) => p.id === 'a1').src).toBeUndefined();
     expect(f.catalog.find((p) => p.id === 'a2').eng).toBeUndefined();
     expect(f.traffic.focus).toBe('2026-11');
-    expect(f.period.range).toBe('Nov 1 to Nov 27');
+    expect(f.period.range).toBe('Nov 1 to Nov 30');
   });
   it('category, your categories and brand partners narrow the comparison but keep your own products', () => {
     expect(applyFilters(data, 'Acme', { period: 'all', category: 'pad', compare: 'all', product: '' }).catalog.map((p) => p.id)).toEqual(['a1', 'p1', 'o1']);

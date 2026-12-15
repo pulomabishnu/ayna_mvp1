@@ -8,7 +8,7 @@
  * excluded. Card views were tracked from Oct 28 and product pages from Oct 26.
  */
 export const ENG_FROM = '2026-08-29';
-export const ENG_TO = '2026-11-27';
+export const ENG_TO = '2026-12-14';
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 export const ENG_RANGE = `${fmtDay(ENG_FROM)} to ${fmtDay(ENG_TO)}`;
 

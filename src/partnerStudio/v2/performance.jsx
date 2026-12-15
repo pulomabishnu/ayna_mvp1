@@ -42,14 +42,14 @@ const monthPair = (own, key) => {
   return `Oct ${b} vs Sep ${a || 'none'}${a && b !== a ? ` (${b > a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%)` : ''}. Small counts move a lot.`;
 };
 
-/* A tiny line of one product's monthly product views (Faire product performance). Sep, Oct, Nov; Nov runs to Nov 27. */
+/* A tiny line of one product's monthly product views (Faire product performance). Sep to Dec; Dec runs to Dec 14. */
 function Spark({ months, label }) {
-  const keys = ['9', '10', '11'];
+  const keys = ['9', '10', '11', '12'];
   const v = keys.map((k) => months?.[k]?.opened || 0);
   if (!v.some(Boolean)) return <span className="bs-muted">None</span>;
   const max = Math.max(1, ...v); const W = 64; const H = 20;
   const pts = v.map((n, i) => `${4 + (i * (W - 8)) / (v.length - 1)},${H - 3 - (n / max) * (H - 6)}`).join(' ');
-  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: product views Sep ${v[0]}, Oct ${v[1]}, Nov to the 27th ${v[2]}`}><polyline points={pts} fill="none" stroke="#3e2723" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />{v.map((n, i) => <circle key={keys[i]} cx={4 + (i * (W - 8)) / (v.length - 1)} cy={H - 3 - (n / max) * (H - 6)} r="2.2" fill="#769ebe" />)}</svg>;
+  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: product views Sep ${v[0]}, Oct ${v[1]}, Nov ${v[2]}, Dec to the 14th ${v[3]}`}><polyline points={pts} fill="none" stroke="#3e2723" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />{v.map((n, i) => <circle key={keys[i]} cx={4 + (i * (W - 8)) / (v.length - 1)} cy={H - 3 - (n / max) * (H - 6)} r="2.2" fill="#769ebe" />)}</svg>;
 }
 
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };

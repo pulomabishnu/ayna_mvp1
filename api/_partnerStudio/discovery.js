@@ -5,8 +5,8 @@
  *
  * Each number is how many different people opened the product card from that
  * place between DISC_FROM and DISC_TO: search results, browsing (Explore and
- * category pages) or anywhere else (for example a recommendation list). Only
- * website opens carry a source today; app opens don't, so they are left out.
+ * category pages) or anywhere else (for example a recommendation list). App opens
+ * carry source 'app' (no place inside the app), so they are left out.
  * ayna team accounts (on the event or the person) and detected bots are excluded. No people, queries,
  * dates or health data are kept.
  *
@@ -15,7 +15,7 @@
  * engagement.js. Rows: id|search|browse|other.
  */
 export const DISC_FROM = '2026-08-29';
-export const DISC_TO = '2026-11-27';
+export const DISC_TO = '2026-12-14';
 
 const RAW = `d-apple-health|0|1|0
 d-balance-menopause|0|1|0
@@ -56,6 +56,15 @@ disc-vella-pelvic-floor-exerciser|1|0|0
 disc-vital-proteins-women-s-collagen-peptides-powder|0|2|0
 disc-we-vibe-pelvic-floor-exerciser|1|0|0
 disc-womanizer-womanizer-premium|0|1|0
+gen-mtkbm7v5-1-e5rwux|1|0|0
+gen-mtkbom87-0-xbs462|1|0|0
+gen-mtkbom87-3-7k5ji9|1|0|0
+gen-mtnagp8k-7-7n46sq|1|0|0
+gen-mto1pvjs-0-0dg2oh|0|1|0
+gen-mtsuf66i-0-37ztmr|1|0|0
+gen-mucqpiq1-0-q483f0|1|0|0
+gen-mucwxyss-4-ti6ox3|1|0|0
+gen-mud260m1-0-sy2lzl|1|0|0
 p-aleve-naproxen-220|0|1|0
 p-alubri-calming-cream|1|3|0
 p-alubri-intimate-serum|1|1|0
@@ -70,7 +79,7 @@ p-b-complex|0|6|0
 p-bodily-kit|0|2|0
 p-bodyform-pad|0|1|0
 p-buni-bundle|0|8|0
-p-buni-rejuvenate-vulva-balm|1|8|0
+p-buni-rejuvenate-vulva-balm|2|8|0
 p-buni-soothe-nipple-lip-balm|1|8|0
 p-buni-transform-scar-body-oil|3|3|0
 p-cbb-13-in-1-womens-gummies|0|1|0
@@ -84,12 +93,13 @@ p-cystex|0|1|0
 p-d-mannose-now|0|1|0
 p-dame-arc|0|10|0
 p-depend-silhouette-underwear|0|3|0
+p-dr-anna-cabeca-mighty-maca-plus-superfood-drink-mix-for-hot-flashes|0|1|0
 p-elitone|1|6|0
 p-elitone-urge|1|5|0
 p-elvie-trainer|2|15|0
 p-estherformula-ceramide-strips|0|1|0
 p-evening-primrose|1|3|0
-p-flex-disc|0|4|0
+p-flex-disc|0|5|0
 p-flo-gummies|3|4|0
 p-gennev-care|0|1|0
 p-gina-insertion-applicator-refills|1|2|0
@@ -117,6 +127,7 @@ p-joylux-lets-spin|0|1|0
 p-joylux-reliefher|0|2|0
 p-joylux-shebar|0|1|0
 p-june-cup|0|2|0
+p-kiero-comfort-cleansing-balm|1|0|0
 p-kiero-pure-radiant-eye-cream|1|0|0
 p-kiero-refining-enzyme-cleanser|1|0|0
 p-kindra-lotion|0|1|0
@@ -172,6 +183,9 @@ p-oboo-smooth-daily|0|2|0
 p-oboo-woo|0|1|0
 p-oboo-woosh-warming-wand|0|4|0
 p-organyc-pad|1|0|0
+p-ozlo-sleepbuds-2|0|1|0
+p-panic-panties-mid-rise-lace-thong-single-2-pack-mid-rise-lace-thong|0|1|0
+p-paula-s-choice-10-azelaic-acid-booster|0|1|0
 p-pelvic-wand|1|2|0
 p-perelel-egg-freeze-support-pack|0|1|0
 p-perelel-perimenopause-support-pack|0|1|0
@@ -183,7 +197,7 @@ p-portable-heating|0|1|0
 p-proof-period|0|4|0
 p-proov-balance-bundle|0|2|0
 p-proov-complete|0|6|0
-p-proov-empower|0|8|1
+p-proov-empower|0|8|0
 p-proov-his-hers|0|5|0
 p-proov-path-to-pregnancy|0|1|0
 p-rael-organic-pad|0|9|0
@@ -198,6 +212,7 @@ p-snoogle-pillow|0|2|0
 p-sootheher-elaris-pod|0|6|0
 p-sootheher-gel-pad-refills|1|9|0
 p-spearmint-pcos|0|1|0
+p-stripes-the-full-monty-squalane-hydrating-vitamin-c-body-oil|1|0|0
 p-tampax-pure|1|0|0
 p-tampax-radiant|1|0|0
 p-tampontribe-pads-bulk-buy|0|1|0

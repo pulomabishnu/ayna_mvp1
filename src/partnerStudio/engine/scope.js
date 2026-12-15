@@ -31,7 +31,7 @@ export function scopeData(data, brand, scope = EMPTY_SCOPE) {
 }
 
 const MONTH_ORDER = ['8', '9', '10', '11', '12'];
-const MONTH_LABEL = { 8: 'Aug 29 to 31', 9: 'Sep', 10: 'Oct', 11: 'Nov 1 to 27', 12: 'Dec' };
+const MONTH_LABEL = { 8: 'Aug 29 to 31', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec 1 to 14' };
 
 /** Monthly activity from the export, summed over products (each product counted on its own). */
 export function monthlyTrend(own) {
@@ -94,7 +94,7 @@ export function sourceInsight(s) {
 /* Date filter on the export: activity is stored per calendar month (unique people per month), so a
    period uses the months it fully covers. Nothing is split or guessed: a month only partly inside
    the period is left out and said so, and a period with no full month shows "No data". */
-const MONTH_SPAN = { 8: ['2026-08-29', '2026-08-31'], 9: ['2026-09-01', '2026-09-30'], 10: ['2026-10-01', '2026-10-31'], 11: ['2026-11-01', ENG_TO] };
+const MONTH_SPAN = { 8: ['2026-08-29', '2026-08-31'], 9: ['2026-09-01', '2026-09-30'], 10: ['2026-10-01', '2026-10-31'], 11: ['2026-11-01', '2026-11-30'], 12: ['2026-12-01', ENG_TO] };
 const ENG_KEYS = ['seen', 'opened', 'detail', 'buy'];
 
 /** { data, coverage }. coverage.kind: 'all' (every month), 'some' (the months listed) or 'none'. */
