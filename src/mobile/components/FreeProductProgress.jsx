@@ -4,8 +4,8 @@ import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLin
 import './free-product-progress.css';
 
 /* "Earn a free product" on the app Profile (Dec 14, founder: badges toward a free product as one progress
-   bar; "make it smaller"; "they can answer the questions in the app"). Four badges: quiz, account, the
-   questions (answered right here), friends (share link right here). Answers, friends and eligibility all
+   bar; "make it smaller"; "they can answer the questions in the app"). Badges: quiz, account, the
+   questions (answered right here), friends (share link right here), 1 Community post (when the campaign asks). Answers, friends and eligibility all
    come from /api/campaign, decided server-side. Signed in with no live campaign and no claim, it shows
    nothing, so it never promises a prize that isn't on. Picking the product still opens the website page
    (the spin, the claim and the shipping address live there). */
@@ -16,6 +16,7 @@ const ICON = {
   quiz: <path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9V14M12 17.5h.01" />,
   account: <><circle cx="12" cy="9" r="3.2" /><path d="M5.5 19c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" /></>,
   answers: <path d="M5 5.5h14v10H10l-5 3.5V5.5Z" />,
+  post: <><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4 3v-3h-.5a2 2 0 0 1-2-2v-8Z" /><path d="M12 8v5M9.5 10.5h5" /></>,
   friends: <><circle cx="9" cy="9" r="3" /><circle cx="16.5" cy="10" r="2.4" /><path d="M3.5 19c.6-3.1 2.8-5 5.5-5s4.9 1.9 5.5 5M14.5 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3" /></>,
   gift: <><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9Zm0 0c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9Z" /></>,
 };
@@ -71,7 +72,7 @@ function QuestionsSheet({ status, onClose, onSaved }) {
   );
 }
 
-export default function FreeProductProgress({ signedIn = false, hasQuiz = false, userId = null, onSignIn, onStartQuiz }) {
+export default function FreeProductProgress({ signedIn = false, hasQuiz = false, userId = null, onSignIn, onStartQuiz, onPost }) {
   const [loaded, setStatus] = useState(null);
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -92,11 +93,16 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const needFriends = c?.referralsRequired ?? 3;
   const answers = Math.min(status?.feedbackComplete || 0, needAnswers);
   const friends = Math.min(status?.referralsVerified || 0, needFriends);
+  // Dec 14 (founder): "post 1 thing in ayna Community". The server says how many (0 = off, until the
+  // migration runs); signed out we show the 1 it will ask for.
+  const needPosts = c ? (c.postsRequired ?? 0) : 1;
+  const posts = Math.min(status?.postsDone || 0, needPosts);
   const steps = [
     { key: 'quiz', label: 'Quiz', done: hasQuiz },
-    { key: 'account', label: 'Account', done: signedIn },
-    { key: 'answers', label: `${answers}/${needAnswers} answers`, done: answers >= needAnswers, part: needAnswers ? answers / needAnswers : 1 },
-    { key: 'friends', label: `${friends}/${needFriends} friends`, done: friends >= needFriends, part: needFriends ? friends / needFriends : 1 },
+    { key: 'account', label: 'Join', sr: 'free account', done: signedIn },
+    { key: 'answers', label: 'Answers', count: `${answers}/${needAnswers}`, sr: `${answers} of ${needAnswers} answers`, done: answers >= needAnswers, part: needAnswers ? answers / needAnswers : 1 },
+    { key: 'friends', label: 'Friends', count: `${friends}/${needFriends}`, sr: `${friends} of ${needFriends} friends`, done: friends >= needFriends, part: needFriends ? friends / needFriends : 1 },
+    ...(needPosts > 0 ? [{ key: 'post', label: 'Post', count: needPosts > 1 ? `${posts}/${needPosts}` : null, sr: needPosts === 1 ? 'one Community post' : `${posts} of ${needPosts} posts`, done: posts >= needPosts, part: posts / needPosts }] : []),
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const pct = Math.round((steps.reduce((t, s) => t + (s.done ? 1 : (s.part || 0)), 0) / steps.length) * 100);
@@ -119,6 +125,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   else if (!hasQuiz && onStartQuiz) cta = { label: 'Take the quiz', go: onStartQuiz };
   else if (!signedIn && onSignIn) cta = { label: 'Sign in', go: onSignIn };
   else if (answers < needAnswers) cta = { label: 'Answer', go: () => setAsking(true) };
+  else if (posts < needPosts && onPost) cta = { label: 'Post', go: onPost }; // quick win before 3 friends
   else cta = { label: copied ? 'Link copied' : 'Invite', go: invite };
 
   return (
@@ -127,22 +134,25 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
         <span className="fpp__gift" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON.gift}</svg></span>
         <div className="fpp__head">
           <h2 id="fpp-h">{claimed ? 'Your free product' : ready ? 'Your free product is ready' : 'Earn a free product'}</h2>
-          <p>{claimed ? 'Claimed. Track it anytime.' : `${doneCount} of 4 badges${ends ? ` · ends ${ends}` : ''}`}</p>
+          <p>{claimed ? 'Claimed. Track it anytime.' : `${doneCount} of ${steps.length} badges${ends ? ` · ends ${ends}` : ''}`}</p>
         </div>
         <button type="button" className="fpp__cta" onClick={cta.go}>{cta.label}</button>
       </div>
       <div className="fpp__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={claimed ? 100 : pct} aria-label="Progress to your free product">
         <i style={{ width: `${claimed ? 100 : pct}%` }} />
       </div>
-      <ol className="fpp__badges">
+      <ol className="fpp__badges" style={{ '--n': steps.length }}>
         {steps.map((s) => (
-          <li key={s.key} className={s.done ? 'is-done' : ''}>
+          <li key={s.key} className={s.done ? 'is-done' : ''} style={{ position: 'relative' }}>
             {s.key === 'answers' && signedIn && !s.done
               ? <button type="button" className="fpp__badge-btn" onClick={() => setAsking(true)} aria-label="Answer the questions"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
               : s.key === 'friends' && signedIn && !s.done
                 ? <button type="button" className="fpp__badge-btn" onClick={invite} aria-label="Invite friends"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
-                : <span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span>}
-            <small>{s.label}</small>
+                : s.key === 'post' && signedIn && !s.done && onPost
+                  ? <button type="button" className="fpp__badge-btn" onClick={onPost} aria-label="Post in the ayna Community"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+                  : <span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span>}
+            {s.count && !s.done && <b className="fpp__n" aria-hidden="true">{s.count}</b>}
+            <small>{s.label}{s.sr && <span className="fpp__sr"> ({s.sr}{s.done ? ', done' : ''})</span>}</small>
           </li>
         ))}
       </ol>

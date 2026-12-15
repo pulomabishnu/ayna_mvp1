@@ -34,7 +34,9 @@ export const SUPPORT_GROUPS = [
   // Nov 5 all-hands: skin care is off the quiz until its recommendations are ready (acne and
   // hormone-related skin). Old answers that include them still read correctly.
   { label: 'Hair', items: ['Hair thinning or hair loss', 'Excess facial or body hair'] },
-  { label: 'Metabolic + physical wellness', items: ['Metabolism or weight support', 'Strength or fitness', 'Joint aches', 'Bone health'] },
+  // Dec 14 (founder: "not all pain is period pain").
+  { label: 'Aches + pain', items: ['Lower back pain', 'Headaches or migraines', 'Muscle aches or soreness', 'Joint aches'] },
+  { label: 'Metabolic + physical wellness', items: ['Metabolism or weight support', 'Strength or fitness', 'Bone health'] },
   { label: 'Care access', items: ['Finding a doctor or specialist', 'Finding a telehealth provider'] },
   { label: 'Right now', items: ['Nothing right now'] },
 ];
@@ -445,6 +447,9 @@ export const LEGACY_CONCERN_BY_ITEM = {
   'Hot flashes': 'Hot flashes and night sweats',
   'Night sweats': 'Hot flashes and night sweats',
   'Joint aches': 'Cramp and pain relief (devices, supplements, heat)',
+  'Lower back pain': 'Cramp and pain relief (devices, supplements, heat)',
+  'Headaches or migraines': 'Cramp and pain relief (devices, supplements, heat)',
+  'Muscle aches or soreness': 'Cramp and pain relief (devices, supplements, heat)',
   'Menopause-related body changes': 'Perimenopause and menopause support',
   'Mood swings': 'Mental health and cycle mood support',
   Irritability: 'Mental health and cycle mood support',

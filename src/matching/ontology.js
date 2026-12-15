@@ -84,6 +84,10 @@ export const NEEDS = [
   { id: 'vasomotor.hot_flashes', option: 'Hot flashes', phrase: 'hot flashes', family: 'vasomotor' },
   { id: 'vasomotor.night_sweats', option: 'Night sweats', phrase: 'night sweats', family: 'vasomotor' },
   { id: 'pain.joint', option: 'Joint aches', phrase: 'joint aches', family: 'pain' },
+  // Dec 14 (founder: "not all pain is period pain"): everyday aches with no cycle premise.
+  { id: 'pain.back', option: 'Lower back pain', phrase: 'lower back pain', family: 'pain' },
+  { id: 'pain.headache', option: 'Headaches or migraines', phrase: 'headaches', family: 'pain' },
+  { id: 'pain.muscle', option: 'Muscle aches or soreness', phrase: 'muscle aches', family: 'pain' },
   { id: 'menopause.body_changes', option: 'Menopause-related body changes', phrase: 'menopause-related body changes', family: 'menopause' },
   // Mood + mental wellbeing
   { id: 'mood.swings', option: 'Mood swings', phrase: 'mood swings', family: 'mood' },
@@ -272,6 +276,9 @@ export const NEED_POLICY = {
   'mood.pmdd': SYM({ boosts: ['pmdd'], prohibited: ['pmdd diagnosis'] }),
   'cycle.breast_tenderness': SYM({ boosts: ['pms'], prohibited: ['pregnancy'] }),
   'pain.cycle_headache': SYM({ prohibited: ['migraine with aura'] }),
+  'pain.headache': SYM({ prohibited: ['migraine with aura'] }),
+  'pain.back': SYM({}),
+  'pain.muscle': SYM({}),
   'condition_support.pcos': COND({ boosts: ['pcos'], prohibited: ['pcos diagnosis (unless selected under Diagnosed with?)'] }),
   'condition_support.endometriosis': COND({ boosts: ['endometriosis'], prohibited: ['endometriosis diagnosis'] }),
   'condition_support.fibroids': COND({ prohibited: ['fibroids diagnosis'] }),

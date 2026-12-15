@@ -379,6 +379,10 @@ const MARKETED_FOR = {
   // accounted for"). What a product is sold to help with is a match; the evidence grade sets the %.
   'energy.fatigue': { re: /\bfatigue\b|low energy|\btiredness\b|\bexhaustion\b|(steady|sustained|natural|daily|more|boost(s|ed)?( your)?) energy|energy (support|boost|levels?)/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !f.t(/energy drink warning|not for energy/) },
   'pain.joint': { re: /joint (pain|aches?|support|health|comfort|stiffness|mobility)|achy joints|aching joints|stiff joints/, ok: INGESTIBLE_OR_DEVICE },
+  // Dec 14: everyday aches. Same INGESTIBLE_OR_DEVICE gate as the other pain needs.
+  'pain.back': { re: /\b(lower |low )?back (pain|aches?|relief)\b|\bbackaches?\b|\blumbar\b/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !['skincare', 'skin', 'hair'].includes(f.cat) },
+  'pain.headache': { re: /\bheadaches?\b|\bmigraines?\b/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !['skincare', 'skin', 'hair'].includes(f.cat) },
+  'pain.muscle': { re: /\bmuscle (aches?|pain|soreness|tension|recovery|cramps?)\b|\bsore muscles\b|\bmuscular (aches?|pain)\b/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !['skincare', 'skin', 'hair'].includes(f.cat) },
   'metabolic.weight': { re: /\bmetabolism\b|metabolic (health|support)|weight (management|loss|support)|blood sugar|glucose|insulin (sensitivity|resistance)|cravings/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !['diagnostics'].includes(f.cat) },
   'urinary.incontinence': { re: /bladder (leaks?|leakage|control|support|weakness)|incontinence|leaks? when you (laugh|sneeze|cough)|light bladder/, ok: (f) => !PERIOD_CATEGORIES.has(f.cat) },
   'hormonal.general': { re: /hormon(e|al) (balance|support|health|symptoms)|balance (your )?hormones/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !f.t(/hormone[- ]free/) },
@@ -401,7 +405,9 @@ export const RELEVANCE_RULES = [
     set: (f) => Object.fromEntries(Object.entries(MARKETED_FOR).filter(([, m]) => m.ok(f) && (f.n(m.re) || f.cs(m.re))).map(([need, m]) => [need, f.n(m.re) ? DIRECT : STRONG])) },
   // ── OTC medicines and tests with guideline backing (evidence-backed basics, Oct 17) ──
   { id: 'otc_nsaid', why: 'An NSAID pain reliever; NSAIDs are first-line for period cramps (NHS, MedlinePlus). Nov 5: MedlinePlus lists nonprescription ibuprofen and naproxen for minor aches from muscle aches and arthritis, so joint aches are a direct use. Ibuprofen: NINDS lists OTC pain relievers such as ibuprofen for less-severe migraine (verified row), so a direct use for cycle headaches.',
-    when: (f) => f.n(/ibuprofen|naproxen/), set: (f) => ({ 'pain.menstrual_cramp': DIRECT, 'pain.pelvic': SECONDARY, 'pain.cycle_headache': (f.n(/ibuprofen|advil|motrin/) ? DIRECT : SECONDARY), 'pain.joint': DIRECT, 'condition_support.endometriosis': SECONDARY, 'condition_support.adenomyosis': SECONDARY }) },
+    when: (f) => f.n(/ibuprofen|naproxen/), set: (f) => ({ 'pain.menstrual_cramp': DIRECT, 'pain.pelvic': SECONDARY, 'pain.cycle_headache': (f.n(/ibuprofen|advil|motrin/) ? DIRECT : SECONDARY), 'pain.joint': DIRECT,
+      // OTC Drug Facts for ibuprofen and naproxen list headache, backache and muscular aches.
+      'pain.headache': DIRECT, 'pain.back': DIRECT, 'pain.muscle': DIRECT, 'condition_support.endometriosis': SECONDARY, 'condition_support.adenomyosis': SECONDARY }) },
   { id: 'otc_azole', why: 'An OTC azole antifungal, the standard treatment for an uncomplicated yeast infection (CDC).',
     when: (f) => f.n(/miconazole|clotrimazole|tioconazole|monistat/) && !f.n(/cleanser|\bwash\b|wipes?|maintain|chafing/),
     // Nov 9 persona test: Monistat's cleanser is not an antifungal.
@@ -1702,6 +1708,10 @@ export function buildProductProfile(product) {
     const r = typeof rule.roles === 'function' ? rule.roles(f) : rule.roles;
     (r || []).forEach((x) => roles.add(x));
   }
+  // Dec 14: a product made for cycle headaches is a headache product (the headache hat, migraine glasses);
+  // "Headaches or migraines" any time gets at least the same relevance.
+  const ch = relevance['pain.cycle_headache'];
+  if (ch && ch.score > 0 && (entryFor('pain.headache').score < ch.score)) Object.assign(relevance['pain.headache'], { score: ch.score, rule: ch.rule, why: ch.why, broad: ch.broad });
   for (const [need, entry] of Object.entries(relevance)) {
     const cap = Math.min(caps[need] ?? 1, caps['*'] ?? 1);
     if (entry.score > cap) { entry.score = cap; entry.capped = true; }

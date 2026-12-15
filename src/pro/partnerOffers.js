@@ -28,7 +28,13 @@ export const PRO_PARTNER_OFFERS = [
   { brand: 'Anteros Bio', code: 'AYNA20', amountOff: 20, terms: 'Confirm which tests qualify', active: true, evidence: 'Brand email; already public in catalog copy' },
   { brand: 'AltroCare', code: 'AYNAHEALTH', percentOff: 20, terms: 'Binders, underwear and hip belt', active: true, evidence: 'Tracker; brand confirmation needed (not in catalog yet)' },
   { brand: 'Coconu', link: 'https://coconu.com/ayna', percentOff: 15, active: true, evidence: 'Signed agreement; applied by link (not in catalog yet)' },
-  // Codes still TBD in the tracker: Neycher 15%, Winx Health 15%, GoodCycle 30% off first month.
+  // Dec 14, from Ameera's inbox: GoodCycle email 2026-10-20 ("The code will be AYNAHEALTH for 30% off"; agreement says first month).
+  { brand: 'GoodCycle', productIds: ['p-goodcycle-dailybasis'], code: 'AYNAHEALTH', percentOff: 30, terms: 'First month', active: true, evidence: 'GoodCycle email 2026-10-20; brand said it would re-test codes after its rebrand' },
+  // Cool Comforts Shopify screenshot 2026-09-28: VPODANYA, 15% off the whole order, no minimum, ends 2027-03-31.
+  // VPod products are hidden right now, so this only shows once they go live.
+  { brand: 'VPod', code: 'VPODANYA', percentOff: 15, endsOn: '2027-03-31', active: true, evidence: 'Cool Comforts email 2026-09-28 (Shopify discount screenshot)' },
+  // Not in email (Dec 14 search): Neycher and LiM let Puloma make the code in their portals (UpPromote, GoAffPro);
+  // Winx never sent a platform; Elitone sent only the ?af=aynahealth link; Pinkmatter asked again Dec 11.
 ];
 
 const norm = (s) => String(s || '').trim().toLowerCase();

@@ -29,7 +29,7 @@ describe('Pro partner offers', () => {
   });
   it('every code is on (Ameera, Dec 14) and each has a code or a link and a discount', async () => {
     const { PRO_PARTNER_OFFERS } = await import('./partnerOffers.js');
-    expect(PRO_PARTNER_OFFERS.length).toBe(11);
+    expect(PRO_PARTNER_OFFERS.length).toBe(13);
     for (const o of PRO_PARTNER_OFFERS) {
       expect(o.active).toBe(true);
       expect(Boolean(o.code || o.link)).toBe(true);

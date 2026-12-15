@@ -25,20 +25,41 @@ beforeEach(() => { host = document.createElement('div'); document.body.appendChi
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('Earn a free product card', () => {
-  it('signed out: shows the 4 badges and Sign in, never calls the API', async () => {
+  it('signed out: shows the 5 badges (with 1 post) and Sign in, never calls the API', async () => {
     api.status = null;
     await render({ signedIn: false, hasQuiz: true, onSignIn: () => {} });
     expect(text()).toContain('Earn a free product');
-    expect(text()).toContain('2 of 4 badges'.replace('2', '1'));
+    expect(text()).toContain('1 of 5 badges');
+    expect(text()).toContain('one Community post');
     expect(text()).toContain('Sign in');
   });
   it('signed in, live campaign: shows progress and the end date', async () => {
     api.status = live({ feedbackComplete: 1, referralsVerified: 2 });
     await render({ signedIn: true, hasQuiz: true, userId: '1234567890abcdef' });
-    expect(text()).toContain('1/3 answers');
-    expect(text()).toContain('2/3 friends');
+    expect(text()).toContain('1 of 3 answers');
+    expect(text()).toContain('2 of 3 friends');
     expect(text()).toMatch(/ends Mar 31/);
     expect(text()).toContain('Answer');
+  });
+  it('no post badge until the server asks for one', async () => {
+    api.status = live();
+    await render({ signedIn: true, hasQuiz: true });
+    expect(text()).toContain('2 of 4 badges');
+    expect(text()).not.toContain('Community post');
+  });
+  it('post badge: Post opens the composer, done once the server counts it', async () => {
+    let posted = 0;
+    api.status = live({ campaign: { ...live().campaign, postsRequired: 1 }, feedbackComplete: 3, postsDone: 0 });
+    await render({ signedIn: true, hasQuiz: true, userId: '1234567890abcdef', onPost: () => { posted += 1; } });
+    expect(text()).toContain('3 of 5 badges');
+    const btn = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Post');
+    await act(async () => { btn.click(); });
+    expect(posted).toBe(1);
+    api.status = live({ campaign: { ...live().campaign, postsRequired: 1 }, feedbackComplete: 3, postsDone: 1 });
+    await render({ signedIn: false, hasQuiz: true });
+    await render({ signedIn: true, hasQuiz: true, userId: '1234567890abcdef', onPost: () => {} });
+    expect(text()).toContain('4 of 5 badges');
+    expect(text()).toContain('Invite');
   });
   it('hides itself when the campaign is not live', async () => {
     api.status = live({ campaign: { live: false } });
@@ -64,7 +85,7 @@ describe('Earn a free product card', () => {
       await click(save);
     }
     expect(api.saved.map((s) => s.key)).toEqual(['like', 'friction', 'change']);
-    expect(text()).toContain('3/3 answers');
+    expect(text()).toContain('3 of 3 answers, done');
   });
   it('blocks a too-short answer', async () => {
     api.status = live();

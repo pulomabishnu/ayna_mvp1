@@ -59,7 +59,7 @@ export const HELP_TOPIC_ITEMS = {
   'Mental wellness': group('Mood + mental wellbeing'),
   // Nov 5 all-hands: no Skin topic until skin care recommendations are ready.
   Hair: ['Hair thinning or hair loss', 'Excess facial or body hair'],
-  Pain: ['Cramps or period pain', 'Pelvic pain', 'Cycle-related headaches or migraines', 'Joint aches', 'Pain or discomfort during sex', 'Abdominal discomfort'],
+  Pain: ['Cramps or period pain', 'Pelvic pain', 'Lower back pain', 'Headaches or migraines', 'Cycle-related headaches or migraines', 'Muscle aches or soreness', 'Joint aches', 'Pain or discomfort during sex', 'Abdominal discomfort'],
 };
 export const SOMETHING_ELSE = 'Something else';
 export const HELP_TOPICS = [...Object.keys(HELP_TOPIC_ITEMS), SOMETHING_ELSE];

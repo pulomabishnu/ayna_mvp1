@@ -8,7 +8,10 @@
 export const SHELF_GROUPS = [
   { id: 'period', needs: ['period.product_support', 'period.heavy', 'period.light'],
     name: (ids) => (ids.includes('period.heavy') ? 'Period products for a heavy flow' : ids.includes('period.light') ? 'Period products for a light flow' : 'Period products') },
-  { id: 'pain', needs: ['pain.menstrual_cramp', 'pain.pelvic', 'pain.cycle_headache'], name: () => 'Cramps and period pain' },
+  // Dec 14 (founder: "not all pain is period pain"): only say "period" when cramps are one of them.
+  { id: 'pain', needs: ['pain.menstrual_cramp', 'pain.pelvic', 'pain.cycle_headache'],
+    name: (ids) => (ids.includes('pain.menstrual_cramp') ? 'Cramps and period pain' : 'Pelvic pain and cycle headaches') },
+  { id: 'aches', needs: ['pain.back', 'pain.muscle', 'pain.joint'], name: () => 'Back, muscle and joint aches' },
   { id: 'heat', needs: ['vasomotor.hot_flashes', 'vasomotor.night_sweats'], name: () => 'Hot flashes and night sweats' },
   { id: 'mood', needs: ['mood.swings', 'mood.irritability', 'mood.cycle_related', 'mood.pmdd'], name: () => 'Mood swings and irritability' },
   { id: 'pms', needs: ['cycle.pms', 'bloating.cycle_related'], name: () => 'PMS and bloating' },
