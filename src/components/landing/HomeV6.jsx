@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Rain } from './kit.jsx';
+import { wideRainCols, seededRandom, rainSeed } from './rainData.js';
 import { ALL_PRODUCTS, useCatalogReady } from '../../data/catalog.js';
 import { countJourneyStep } from '../../utils/journeyStep.js';
 import { trackLandingCta } from '../../utils/funnelEvents.js';
@@ -17,10 +19,6 @@ import './home-v6.css';
 const img = (id) => `/landing/v6/${id}.webp`;
 /* Dec 14 (founder: "some colors are off"): only products whose packs sit in the brand palette
    (pinks, creams, warm browns, lilac). Teal, mint, grey and black packs are left out. */
-const FLOAT = [
-  { id: 'p-thermacare', s: 'l1' }, { id: 'p-flo-gummies', s: 'l2' }, { id: 'p-proov-complete', s: 'l3' },
-  { id: 'p-diva-cup', s: 'r1' }, { id: 'p-saalt-cup', s: 'r2' }, { id: 'p-goodbug-gut-balance', s: 'r3' },
-];
 const TRIO = [
   { id: 'p-sootheher-elaris-pod', k: 'For cramps', n: 'SootheHer Elaris Pod' },
   { id: 'p-modibodi', k: 'For periods', n: 'Modibodi Period Underwear' },
@@ -33,6 +31,29 @@ const WHY = [
   { id: 'p-love-wellness-bloat', t: 'No paid rankings' },
 ];
 const TICKER = ['New on the App Store', 'Free 1-minute quiz', 'Brands can’t pay for a better match'];
+
+/* Soft wave between two sections (founder: "better transitions in between each section"). */
+function Wave({ from, to, flip = false }) {
+  return (
+    <div className={`h6-wave${flip ? ' is-flip' : ''}`} style={{ background: to }} aria-hidden="true">
+      <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><path d="M0 0h1440v18c-60 0-90 22-180 22S1140 18 1080 18s-90 22-180 22S780 18 720 18s-90 22-180 22S420 18 360 18s-90 22-180 22S60 18 0 18Z" fill={from} /></svg>
+    </div>
+  );
+}
+
+/* Sections fade up once as they scroll in (off with reduced motion). */
+function useRise(ref) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const els = [...root.querySelectorAll('[data-rise]')];
+    els.forEach((el) => el.classList.add('h6-rise'));
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ref]);
+}
 
 const step = (name, fn) => (...a) => { countJourneyStep(name); return fn?.(...a); };
 
@@ -51,7 +72,7 @@ function Faq({ onMoney }) {
   const [open, setOpen] = useState(-1);
   const list = [...LANDING_FAQ.slice(0, 4), { q: 'How does ayna make money?', a: 'Some product links earn a small commission, and ayna Pro is a paid plan. Neither changes your match.', more: true }];
   return (
-    <section className="h6-faq" aria-labelledby="h6-faq-h">
+    <section data-rise className="h6-faq" aria-labelledby="h6-faq-h">
       <h2 id="h6-faq-h" className="h6-h2">Questions</h2>
       <ul>
         {list.map((f, i) => {
@@ -74,6 +95,9 @@ function Faq({ onMoney }) {
 
 export default function HomeV6({ signedIn = false, hasProfile = false, onStartQuiz, onGoHome, onLogIn, onViewAbout, onOpenProduct, onViewHowWeMakeMoney }) {
   const ready = useCatalogReady();
+  const [rain] = useState(() => wideRainCols(seededRandom(rainSeed())));
+  const pageRef = useRef(null);
+  useRise(pageRef);
   const counts = useCommunityCounts();
   const members = membersLine(counts.members);
   const memberNum = members ? `${counts.members}+` : null;
@@ -91,7 +115,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
   };
 
   return (
-    <div id="ay-landing" className="h6">
+    <div id="ay-landing" className="h6" ref={pageRef}>
       <Ticker />
       <section className="h6-hero" aria-labelledby="h6-title">
         <nav className="h6-nav" aria-label="Main">
@@ -105,9 +129,9 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
             <a className="h6-pill" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={appTap('nav')}>Get the app</a>
           </div>
         </nav>
-        <div className="h6-float" aria-hidden="true">
-          {FLOAT.map((f) => <img key={f.id} src={img(f.id)} alt="" className={`h6-float__i is-${f.s}`} loading="eager" decoding="async" />)}
-        </div>
+        {/* Dec 14 (founder: "I really like the falling down pictures"): the site's raining product tiles,
+            two columns a side on desktop, a strip above the words on phones. */}
+        <Rain cols={4} layout={rain} className="h6-rain" />
         <div className="h6-copy">
           <h1 id="h6-title">Women’s health,<br />matched to you.</h1>
           <p>A 1-minute quiz finds the products that fit your body, and shows you why.</p>
@@ -122,11 +146,12 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         <div className="h6-hphone" aria-hidden="true"><img src="/landing/app/health-together.webp" alt="" /></div>
       </section>
 
-      <section className="h6-state">
+      <Wave from="var(--p)" to="var(--b)" />
+      <section data-rise className="h6-state">
         <h2>ayna checks every product against your body, your goals and your medicines. Then it tells you what fits.</h2>
       </section>
 
-      <section className="h6-trio" aria-label="Examples">
+      <section data-rise className="h6-trio" aria-label="Examples">
         {TRIO.map((t) => (
           <button key={t.id} type="button" className="h6-trio__c" onClick={() => open(t.id)} disabled={!byId.get(t.id)}>
             <span className="h6-trio__art"><img src={img(t.id)} alt="" loading="lazy" /></span>
@@ -135,6 +160,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         ))}
       </section>
 
+      <Wave from="var(--b)" to="var(--e)" />
       <section className="h6-press" aria-label="ayna in numbers">
         <span className="h6-press__lbl">As featured in</span>
         <span className="h6-press__bi">Beauty Independent</span>
@@ -149,7 +175,8 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         <span className="h6-press__n"><b>0</b> paid rankings</span>
       </section>
 
-      <section className="h6-why" aria-labelledby="h6-why-h">
+      <Wave from="var(--e)" to="var(--b)" flip />
+      <section data-rise className="h6-why" aria-labelledby="h6-why-h">
         <h2 id="h6-why-h" className="h6-h2">Why women use ayna</h2>
         <p className="h6-sub">No more 20 tabs open.</p>
         <div className="h6-why__row">
@@ -162,7 +189,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         </div>
       </section>
 
-      <section className="h6-quotes" aria-labelledby="h6-q-h">
+      <section data-rise className="h6-quotes" aria-labelledby="h6-q-h">
         <h2 id="h6-q-h" className="h6-h2">From our beta testers</h2>
         <div className="h6-quotes__row">
           {BETA_QUOTES.slice(0, 3).map((q, i) => (
@@ -171,6 +198,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         </div>
       </section>
 
+      <Wave from="var(--b)" to="var(--e)" />
       <section className="h6-app" aria-labelledby="h6-app-h">
         <div className="h6-app__copy">
           <h2 id="h6-app-h">ayna, in your pocket.</h2>
@@ -186,7 +214,8 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
         </div>
       </section>
 
-      <section className="h6-us" aria-labelledby="h6-us-h">
+      <Wave from="var(--e)" to="var(--b)" flip />
+      <section data-rise className="h6-us" aria-labelledby="h6-us-h">
         <div className="h6-us__pol"><img src="/team/ayna-founders-960.webp" alt="ayna’s three founders, Puloma, Eliz and Ameera" loading="lazy" /></div>
         <div>
           <h2 id="h6-us-h">Built by three women who wanted better answers.</h2>
@@ -197,6 +226,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
 
       <Faq onMoney={onViewHowWeMakeMoney ? step('cta_how_we_make_money', onViewHowWeMakeMoney) : null} />
 
+      <Wave from="var(--b)" to="var(--p)" />
       <section className="h6-end">
         <h2>Find what fits you.</h2>
         <div className="h6-ctas">

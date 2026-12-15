@@ -215,3 +215,45 @@
   .h6-live { width: 100%; justify-content: center; border: 0; padding: 4px 0; gap: 8px 22px; }
   .h6-live__t { margin-left: -14px; }
 }
+
+/* ---- Dec 14 pass 4 (founder: keep the falling pictures, better transitions, cute, not overwhelming) ---- */
+/* Raining product tiles on the pink hero: two columns a side, the middle kept clear for the words and phone. */
+.h6 .h6-rain { --lk-field: transparent; --lk-fg: #3e2723; --lk-accent: #3e2723; --lk-line: rgba(62,39,35,.35); --lk-gap: 0px; --lk-colgap: 24px; --lk-pad: clamp(16px, 3vw, 48px); --lk-slot: 176px; --lk-prod-max: 120px; z-index: 1; top: 84px; }
+.h6 .h6-rain .lk-prod__in { border-radius: 18px; background: #fff; overflow: hidden; padding: 9%; outline: 2px solid #3e2723; outline-offset: 4px; box-shadow: 8px 8px 0 rgba(62,39,35,.12); }
+.h6 .h6-rain .lk-prod img { mix-blend-mode: normal; }
+.h6 .h6-rain .lk-pill, .h6 .h6-rain .lk-bubble { border-color: #3e2723; color: #3e2723; background: #ffedac; }
+.h6 .h6-rain .lk-pill svg { fill: #3e2723; }
+.h6 .h6-rain .lk-dots i.is-on, .h6 .h6-rain .lk-month i.is-p { background: #3e2723; border-color: #3e2723; }
+.h6 .h6-rain .lk-ring__arc { stroke: #ffedac; }
+@media (min-width: 900px) {
+  .h6 .h6-rain .lk-rain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 660px) minmax(0, 1fr) minmax(0, 1fr); }
+  .h6 .h6-rain .lk-rain__col:nth-child(2) { grid-column: 2; }
+  .h6 .h6-rain .lk-rain__col:nth-child(3) { grid-column: 4; }
+  .h6 .h6-rain .lk-rain__col:nth-child(4) { grid-column: 5; }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .h6 .h6-rain .lk-rain { grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr); }
+  .h6 .h6-rain .lk-rain__col:nth-child(2) { grid-column: 3; }
+  .h6 .h6-rain .lk-rain__col:nth-child(n + 3) { display: none; }
+}
+@media (max-width: 899px) {
+  .h6 .h6-rain { position: relative; inset: auto; top: auto; height: 170px; margin: 0 0 4px; --lk-pad: 12px; --lk-colgap: 14px; --lk-slot: 120px; --lk-prod-max: 82px; }
+  .h6 .h6-rain .lk-rain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h6 .h6-rain .lk-rain__col:nth-child(4) { display: none; }
+  .h6 .h6-rain .lk-ring { width: 44px; height: 44px; }
+  .h6 .h6-copy { margin-top: 8px; }
+}
+.h6 .h6-copy, .h6 .h6-hphone, .h6 .h6-sticker, .h6 .h6-nav { z-index: 3; }
+
+/* Waves between sections. */
+.h6-wave { line-height: 0; margin-top: -1px; }
+.h6-wave svg { display: block; width: 100%; height: 34px; }
+@media (max-width: 720px) { .h6-wave svg { height: 22px; } }
+
+/* Sections fade up once as they arrive. */
+.h6-rise { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.h6-rise.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .h6-rise { opacity: 1; transform: none; transition: none; } }
+/* the hero phone sits over the first wave */
+.h6-hero + .h6-wave { position: relative; z-index: 1; }
+.h6-hero { z-index: 2; }
