@@ -1904,7 +1904,9 @@ function App() {
       ]);
     }
     signingOutRef.current = false;
-    getSupabaseClient()?.auth.signOut();
+    // This device only (founder, Dec 14): the default 'global' sign-out also ended her sessions
+    // on every other device, including Brand Studio and the app.
+    getSupabaseClient()?.auth.signOut({ scope: 'local' });
     forgetSharedIntake();
     // A shelf layout saved before layouts were per account belongs to whoever is signing out now.
     try {
@@ -3693,7 +3695,7 @@ function App() {
             onAgreed={(updatedUser) => { if (updatedUser) setUser(updatedUser); setConsentGateOpen(false); }}
             onDecline={async () => {
               setConsentGateOpen(false);
-              try { await getSupabaseClient()?.auth.signOut(); } catch { /* ignore */ }
+              try { await getSupabaseClient()?.auth.signOut({ scope: 'local' }); } catch { /* ignore */ }
             }}
           />
         )}
