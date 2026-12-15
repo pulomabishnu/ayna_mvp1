@@ -17,3 +17,7 @@
 :is([data-theme*='dark']) .ay-trialofr .ay-trial__btn { background: #ffedac; color: #3e2723; }
 @keyframes ay-trialofr-up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ay-trialofr__panel { animation: none; } }
+
+/* Dec 15: the billed price sits right above the free-trial button, larger than the fine print (3.1.2(c)). */
+.ay-trial__price { margin: 0 0 8px; text-align: center; font: 500 16px/1.3 var(--ay-font-ui, inherit); }
+.ay-trial__price b { font-weight: 800; font-size: 20px; }

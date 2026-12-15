@@ -380,7 +380,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
               <hr />
               <dl className="wr2-receipt__totals">
                 <div><dt>Matches</dt><dd>{counts ? counts.products : picks.length}</dd></div>
-                {counts && counts.needs > 0 && <div><dt>Needs covered</dt><dd>{counts.needsCovered}/{counts.needs}</dd></div>}
+                {counts && counts.needs > 0 && <div><dt>Needs covered</dt><dd>{counts.needsCovered} of {counts.needs}</dd></div>}
                 {pct != null && <div className="is-total"><dt>#1 match</dt><dd>{pct}%</dd></div>}
               </dl>
               <p className="wr2-receipt__bar" aria-hidden="true" />

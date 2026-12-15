@@ -1,3 +1,5 @@
+import { shareInvite } from '../../mobile/utils/invite.js';
+import { Capacitor } from '@capacitor/core';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import '../../styles/free-product.css';
 import ViewSkeleton from '../skeletons/ViewSkeleton';
@@ -228,6 +230,8 @@ function FeedbackCard({ index, q, saved, minChars, userId, allSaved, onSaved, lo
 
 /* --------------------------------- Referrals -------------------------------- */
 
+const isNativeApp = () => { try { return Capacitor.isNativePlatform(); } catch { return false; } };
+
 function Friends({ status, user, toast }) {
   const link = joinLinkFor(user.id);
   const required = status.campaign.referralsRequired;
@@ -236,7 +240,9 @@ function Friends({ status, user, toast }) {
   const ignored = status.referrals.filter((r) => !r.counts && r.status !== 'unverified');
   const slots = [...counted, ...pending];
   while (slots.length < required) slots.push(null);
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  // Dec 15 (TestFlight: "share link does nothing"): Web Share isn't reliable inside the iPhone app, so the app
+  // uses its native share sheet (same helper as Community's invite).
+  const canShare = isNativeApp() || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
   const copy = async () => {
     try {
@@ -248,10 +254,9 @@ function Friends({ status, user, toast }) {
     }
   };
   const share = async () => {
-    try {
-      await navigator.share({ title: 'ayna', text: "I'm using ayna to find health products that actually fit. Join with my link:", url: link });
-      api.track('campaign_referral_link_shared', { method: 'native' });
-    } catch { /* dismissed */ }
+    const r = await shareInvite({ url: link });
+    if (r === 'shared') api.track('campaign_referral_link_shared', { method: 'native' });
+    else if (r === 'copied') toast('Link copied');
   };
 
   return (

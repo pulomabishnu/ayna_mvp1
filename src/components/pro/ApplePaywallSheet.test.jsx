@@ -15,9 +15,10 @@ vi.mock('../../pro/appleIap.js', async (orig) => {
 
 describe('Apple paywall free trial (Nov 27)', async () => {
   const { default: ApplePaywallSheet } = await import('./ApplePaywallSheet.jsx');
-  it('billed amount is the button (3.1.2(c)); trial is the smaller line and states price, renewal and how to cancel', () => {
+  it('Dec 15: button says the free trial; the plan card keeps the billed price biggest (3.1.2(c)); terms line and states price, renewal and how to cancel', () => {
     const html = renderToStaticMarkup(<ApplePaywallSheet titleId="t" onClose={() => {}} />).replace(/<!-- -->/g, '');
-    expect(html).toContain('>Subscribe · $89.99/year</button>');
+    expect(html).toContain('>Start 14-day free trial</button>');
+    expect(html).toContain('pro-plan__price">$89.99</strong>');
     const terms = html;
     expect(terms).toContain('14 days free, then $89.99/year');
     expect(html).toContain('How the free trial works');

@@ -6,6 +6,6 @@
 export function authErrorText(err, fallback) {
   const m = String(err?.message ?? '').trim();
   if (!m || /^[[{]/.test(m) || /^(fetch failed|failed to fetch|load failed|network ?error|\d{3})$/i.test(m) || Number(err?.status) >= 500) return fallback;
-  if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Try again, or reset your password.';
+  if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Try again, or tap Forgot password?';
   return m;
 }

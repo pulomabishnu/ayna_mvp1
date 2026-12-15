@@ -201,6 +201,8 @@ export default function SigninScreen({
   const [googleLoading, setGoogleLoading] = useState(false);
   const [appleLoading, setAppleLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetNote, setResetNote] = useState('');
+  const [resetting, setResetting] = useState(false);
   // Nov 16 (founder): signing up with an email that already has an account says so, with a Sign in button.
   // Per-field required errors, shown inline under each field or box.
   const [fieldErrors, setFieldErrors] = useState({});
@@ -335,6 +337,26 @@ export default function SigninScreen({
       setError(authErrorText(e, 'We couldn’t sign you in. Check your connection and try again.'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Dec 15 (TestFlight: the wrong-password message said "reset your password" with no way to do it).
+  // The emailed link opens aynahealth.co/auth/callback, which asks for the new password; then she signs in here.
+  const handleForgot = async () => {
+    const clean = email.trim().toLowerCase();
+    setError(''); setResetNote('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { setFieldErrors((prev) => ({ ...prev, email: 'Type the email you signed up with, then tap Forgot password.' })); return; }
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    setResetting(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(clean, { redirectTo: 'https://www.aynahealth.co/auth/callback' });
+      if (resetError) throw resetError;
+      setResetNote(`If ${clean} has an ayna account, we sent a link to reset your password. Open it, pick a new password, then sign in here.`);
+    } catch {
+      setError('We couldn’t send the reset email right now. Try again in a minute.');
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -534,6 +556,10 @@ export default function SigninScreen({
               <span style={{ fontFamily: "var(--ayna-font-ui)", lineHeight: 1.45, fontSize: 'calc(15px * var(--ayna-text-scale, 1))', fontWeight: 400, color: 'var(--legacy-ink, #3e2723)' }}>Remember me</span>
             </label>
           )}
+          {mode === 'signin' && (
+            <button type="button" className="ay-auth-invite-link ay-auth-forgot" onClick={handleForgot} disabled={resetting}>{resetting ? 'Sending…' : 'Forgot password?'}</button>
+          )}
+          {mode === 'signin' && resetNote && <p className="ay-auth-invite-hint" role="status">{resetNote}</p>}
 
           {error && <div className="ay-auth-error" role="alert">{error}</div>}
           <InlineError className="ay-inline-err--summary">{summary}</InlineError>

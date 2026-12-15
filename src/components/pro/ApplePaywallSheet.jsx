@@ -121,7 +121,7 @@ export default function ApplePaywallSheet({ titleId, unlocking, signedOut, onSig
 
         {signedOut
           ? <button type="button" className="pro-sheet__cta" onClick={onSignIn}>Sign in to get ayna Pro</button>
-          : <button type="button" className="pro-sheet__cta" disabled={!chosen || Boolean(busy)} aria-busy={busy === 'buy' ? 'true' : undefined} onClick={buy}>{busy === 'buy' ? 'Opening the App Store…' : chosen ? `Subscribe · ${trialDays ? price : intro || price}` : 'Subscribe'}</button>}
+          : <button type="button" className="pro-sheet__cta" disabled={!chosen || Boolean(busy)} aria-busy={busy === 'buy' ? 'true' : undefined} onClick={buy}>{busy === 'buy' ? 'Opening the App Store…' : chosen ? (trialDays ? `Start ${trialDays}-day free trial` : `Subscribe · ${intro || price}`) : 'Subscribe'}</button>}
 
         {chosen && (
           <p className="pro-sheet__billing pro-app__fine">
