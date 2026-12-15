@@ -207,3 +207,59 @@
 .wr2-top5 li:first-child .wr2-top5__n { color: #f7badd !important; -webkit-text-stroke: 0 !important; }
 .wr2-sky { width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; }
 .wr2-sky li { padding-left: 32px !important; padding-right: 32px !important; }
+
+/* ---------- v5: why = annotated #1 (stickers on leader lines) ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-why .ays-card { justify-content: center !important; }
+.wr2-anno { position: relative; width: 100%; height: 380px; margin: 10px 0 6px; }
+.wr2-anno__ring { position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; margin: -115px 0 0 -115px; border: 2.5px dashed rgba(62, 39, 35, .35); border-radius: 50%; animation: sa-spin-slow 50s linear infinite; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: sa-pop 700ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate .ays-plate { width: 168px; height: 168px; padding: 14px !important; border: 3px solid #3e2723 !important; border-radius: 50% !important; background: #fff !important; box-shadow: 6px 6px 0 #f7badd !important; }
+.wr2-anno__tag { position: absolute; z-index: 2; max-width: 168px; padding: 10px 14px; border: 2.5px solid #3e2723; border-radius: 16px; background: #f7badd; color: #3e2723; font: 800 15px/1.25 var(--s-ui, 'Figtree', sans-serif); text-align: left; box-shadow: 3px 3px 0 #3e2723; animation: sa-tag 520ms cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: var(--d); }
+.wr2-anno__tag i { position: absolute; border-top: 2.5px dotted #3e2723; width: 46px; }
+.wr2-anno__tag.is-p0 { left: 0; top: 6px; transform: rotate(-4deg); }
+.wr2-anno__tag.is-p0 i { right: -30px; bottom: -14px; transform: rotate(35deg); }
+.wr2-anno__tag.is-p1 { right: 0; top: 46%; transform: rotate(3deg); background: #3e2723; color: #ffedac; box-shadow: 3px 3px 0 #f7badd; }
+.wr2-anno__tag.is-p1 i { left: -40px; top: 50%; }
+.wr2-anno__tag.is-p2 { left: 4px; bottom: 4px; transform: rotate(-2deg); background: #fff6d4; }
+.wr2-anno__tag.is-p2 i { right: -32px; top: -10px; transform: rotate(-35deg); }
+.wr2-anno__fine { font-size: 14px !important; opacity: .8; }
+@keyframes sa-tag { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+
+/* ---------- v5: finish = a receipt that prints out ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-finish .ays-card { justify-content: flex-start !important; padding-top: 6px !important; }
+.wr2-printer { position: relative; z-index: 3; height: 18px; margin: 4px 6px 0; border-radius: 12px; background: #ffedac; box-shadow: inset 0 -6px 0 rgba(62, 39, 35, .25); }
+.wr2-printer span { position: absolute; left: 14px; right: 14px; top: 9px; height: 4px; border-radius: 2px; background: #3e2723; }
+.wr2-receipt { position: relative; z-index: 2; margin: -8px 22px 18px; padding: 22px 20px 26px; background: #fffaf0; color: #3e2723; font: 600 14px/1.35 ui-monospace, 'SF Mono', Menlo, monospace; text-align: left; transform-origin: top center;
+  -webkit-mask: radial-gradient(circle at 8px 100%, transparent 7px, #000 7.5px) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle at 8px 100%, transparent 7px, #000 7.5px) 0 0 / 16px 100% repeat-x;
+  animation: sa-print 1.6s steps(14, end) .2s both; }
+.wr2-receipt__logo { margin: 0; text-align: center; font: 800 34px/1 var(--s-display, 'ayna Display', 'Figtree', sans-serif); letter-spacing: -.02em; }
+.wr2-receipt__meta { margin: 6px 0 0; text-align: center; font-size: 12px; letter-spacing: .06em; opacity: .75; }
+.wr2-receipt hr { margin: 12px 0; border: 0; border-top: 2px dashed rgba(62, 39, 35, .45); }
+.wr2-receipt__items { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wr2-receipt__items li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; }
+.wr2-receipt__items b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr2-receipt__items em { font-style: normal; font-weight: 800; }
+.wr2-receipt__totals { display: grid; gap: 4px; margin: 0; }
+.wr2-receipt__totals div { display: flex; justify-content: space-between; }
+.wr2-receipt__totals dt, .wr2-receipt__totals dd { margin: 0; text-transform: uppercase; }
+.wr2-receipt__totals .is-total { margin-top: 4px; font-size: 18px; font-weight: 800; }
+.wr2-receipt__bar { height: 34px; margin: 14px 0 8px; background: repeating-linear-gradient(90deg, #3e2723 0 2px, transparent 2px 4px, #3e2723 4px 7px, transparent 7px 9px, #3e2723 9px 10px, transparent 10px 13px); }
+.wr2-receipt__thanks { margin: 0; text-align: center; font-size: 12px; letter-spacing: .04em; }
+@keyframes sa-print { from { clip-path: inset(0 0 100% 0); transform: translateY(-30px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wr2-anno__ring, .wr2-anno__plate, .wr2-anno__tag, .wr2-receipt { animation: none !important; } }
+.ays.is-still :is(.wr2-anno__ring, .wr2-anno__plate, .wr2-anno__tag, .wr2-receipt) { animation: none !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate { left: 50% !important; top: 50% !important; transform: none !important; width: 168px !important; height: 168px !important; margin: -84px 0 0 -84px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate .ays-plate { overflow: hidden !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate .ays-plate > span { border-radius: 50%; overflow: hidden; }
+.wr2-anno__tag.is-p1 { top: 40% !important; right: -6px !important; }
+.wr2-anno { height: 430px !important; }
+.wr2-anno__ring { top: 54% !important; width: 200px !important; height: 200px !important; margin: -100px 0 0 -100px !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate { top: 54% !important; width: 150px !important; height: 150px !important; margin: -75px 0 0 -75px !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate .ays-plate { width: 150px !important; height: 150px !important; }
+.wr2-anno__tag { max-width: 158px !important; }
+.wr2-anno__tag.is-p0 { left: 0 !important; top: 0 !important; }
+.wr2-anno__tag.is-p0 i { right: -26px !important; bottom: -16px !important; transform: rotate(45deg) !important; width: 40px !important; }
+.wr2-anno__tag.is-p1 { right: 0 !important; left: auto !important; top: 44px !important; }
+.wr2-anno__tag.is-p1 i { left: 6px !important; top: auto !important; bottom: -22px !important; transform: rotate(120deg) !important; width: 36px !important; }
+.wr2-anno__tag.is-p2 { left: 50% !important; right: auto !important; bottom: 0 !important; translate: -50% 0; max-width: 240px !important; }
+.wr2-anno__tag.is-p2 i { left: 50% !important; right: auto !important; top: -22px !important; transform: rotate(90deg) !important; width: 24px !important; margin-left: -12px; }

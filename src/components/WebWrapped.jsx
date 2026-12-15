@@ -286,17 +286,17 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             ); })}</ol>
           </>}
           {active === 'why' && firstWhyFit && <>
-            {/* Dec 15 restart ("My skincare diary" inspo): each reason is its own band of sky with a scalloped edge. */}
-            <div className="ays-words wr2-center"><p className="ays-kicker">{first?.name ? `Why ${first.brand || first.name} is your #1` : 'Why this is your #1'}</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
-            <ul className="wr2-sky">
-              {[...firstWhyFit.reasons, ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : []), 'Checked against your answers. Brands can’t pay for it.'].slice(0, 3).map((r, i) => (
-                <li key={r} className={`is-b${i}`} style={{ '--d': `${i * 160}ms` }}>
-                  <span className="wr2-sky__art" aria-hidden="true">{i === 0 ? <svg viewBox="0 0 40 40"><path d="M28 6a14 14 0 1 0 6 26A16 16 0 0 1 28 6z" /></svg> : i === 1 ? <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" />{Array.from({ length: 12 }, (_, k) => <path key={k} d="M20 2l2 8h-4z" transform={`rotate(${k * 30} 20 20)`} />)}</svg> : <svg viewBox="0 0 40 40"><path d="M20 3c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z" /></svg>}</span>
-                  <span>{r}</span>
-                </li>
+            {/* Dec 15 v5 (founder: restart this one): her #1 annotated like a product teardown. Each reason is a
+                sticker on a dotted leader line that pops on around the photo, one after another. */}
+            <div className="ays-words wr2-center"><p className="ays-kicker">Why it’s your #1</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
+            <div className="wr2-anno">
+              <span className="wr2-anno__ring" aria-hidden="true" />
+              {tapPlate(first, 'wr2-anno__plate')}
+              {[...firstWhyFit.reasons.slice(0, 1), ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : []), 'Checked against your answers'].slice(0, 3).map((r, i) => (
+                <span key={r} className={`wr2-anno__tag is-p${i}`} style={{ '--d': `${500 + i * 380}ms` }}><i aria-hidden="true" />{r}</span>
               ))}
-            </ul>
-            {checked?.held > 0 && <p className="ay-wr-fine">{checked.held} {checked.held === 1 ? 'product was' : 'products were'} left out for your safety.</p>}
+            </div>
+            <p className="ays-body wr2-center wr2-anno__fine">Brands can’t pay for a better match.{checked?.held > 0 ? ` ${checked.held} ${checked.held === 1 ? 'product was' : 'products were'} left out for your safety.` : ''}</p>
           </>}
           {active === 'checked' && checked && <>
             <div className="ays-words"><p className="ays-kicker">What ayna checked</p><Kinetic text="Every pick, checked against you" /></div>
@@ -327,18 +327,23 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
                 Now it is her picks themselves, big, like the #1 slide, with one line and one button. */}
             {/* Wrapped's summary card: her photos, her top picks and her needs, one big number. */}
             <h1 className="sr-only">Your ayna summary</h1>
-            <span className="wr2-art" aria-hidden="true"><Rays className="is-soft" /><Sparkles n={6} /></span>
-            <div className="ays-words wr2-center wr2-finishhead"><p className="ays-kicker">Your ayna summary</p><Kinetic text="That’s your ayna." /></div>
-            <div className="ay-wr-stack"><span className="ay-wr-pcard__back is-a" aria-hidden="true" /><span className="ay-wr-pcard__back is-b" aria-hidden="true" /><div className="ay-wr-card">
-              <div className={`ay-wr-card__photos is-n${Math.min(picks.length, 4)}`}>{top.slice(0, 4).map((p) => <span key={p.id}>{tapPlate(p)}</span>)}</div>
-              <div className="ay-wr-card__list"><p>Top picks</p><ol>{top.slice(0, 5).map((p, i) => <li key={p.id}><i>{i + 1}</i><span>{p.name}</span></li>)}</ol></div>
-              {byArea.length > 0 && <ul className="ay-wr-card__needs" aria-label={byNeed.length ? 'Picked for' : 'Areas'}>{byArea.slice(0, 4).map((a) => <li key={a.label}>{a.label}</li>)}</ul>}
-              <div className="ay-wr-card__stats">
-                <p><small>Products</small><b>{counts ? counts.products : picks.length}</b></p>
-                {pct != null ? <p><small>#1 match</small><b>{pct}%</b></p> : counts && counts.needs > 0 ? <p><small>Needs covered</small><b>{counts.needsCovered}/{counts.needs}</b></p> : null}
-              </div>
-              <p className="ay-wr-card__brand">ayna</p>
-            </div></div>
+            {/* Dec 15 v5 (founder: restart this one): the share card is a receipt that prints out (the Receiptify
+                share format people already post). Only product names, match % and counts; never symptoms. */}
+            <div className="wr2-printer" aria-hidden="true"><span /></div>
+            <div className="wr2-receipt">
+              <p className="wr2-receipt__logo">ayna</p>
+              <p className="wr2-receipt__meta">YOUR MATCHES · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+              <hr />
+              <ol className="wr2-receipt__items">{top.slice(0, 5).map((p, i) => { const pc = pctOf(p); return <li key={p.id}><span>{i + 1}</span><b>{p.name}</b><em>{pc != null ? `${pc}%` : ''}</em></li>; })}</ol>
+              <hr />
+              <dl className="wr2-receipt__totals">
+                <div><dt>Matches</dt><dd>{counts ? counts.products : picks.length}</dd></div>
+                {counts && counts.needs > 0 && <div><dt>Needs covered</dt><dd>{counts.needsCovered}/{counts.needs}</dd></div>}
+                {pct != null && <div className="is-total"><dt>#1 match</dt><dd>{pct}%</dd></div>}
+              </dl>
+              <p className="wr2-receipt__bar" aria-hidden="true" />
+              <p className="wr2-receipt__thanks">Thank you for shopping for your body.</p>
+            </div>
             <div className="ays-act">
               <button type="button" className="ays-cta" onClick={onPrimary || onClose}>{primaryLabel}</button>
               {/* Nov 17 (founder): no "Answer more questions first" here; the extra questions live on her results page. */}
