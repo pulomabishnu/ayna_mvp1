@@ -696,7 +696,7 @@ function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [
       <div className="ay-you-body">
         {/* Dec 14: the free product card below carries Sign in, so the old "Find your products" card is gone. */}
         {/* Dec 14 (founder): badges toward a free product, as one progress bar. */}
-        <SignInContext.Consumer>{(signIn) => <FreeProductProgress signedIn={signedIn} hasQuiz={Boolean(intake)} onSignIn={signIn || undefined} onStartQuiz={!intake ? onEditProfile : undefined} />}</SignInContext.Consumer>
+        <SignInContext.Consumer>{(signIn) => <FreeProductProgress signedIn={signedIn} userId={authUserId || null} hasQuiz={Boolean(intake)} onSignIn={signIn || undefined} onStartQuiz={!intake ? onEditProfile : undefined} />}</SignInContext.Consumer>
         {/* The one "Upgrade to ayna Pro" row lives in YouBento (shared with the website), so it shows once. */}
 
         {quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}

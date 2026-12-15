@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { getCampaignStatus } from '../../components/freeProduct/campaignClient';
+import { getCampaignStatus, saveFeedback } from '../../components/freeProduct/campaignClient';
+import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLinkFor } from '../../utils/freeProductCampaign';
 import './free-product-progress.css';
 
-/* "Earn a free product" on the app Profile (Dec 14, founder: "make a thing for badges to get a free
-   product, like a progress bar, cute"). Four badges on one track: take the quiz, make an account,
-   answer the questions, invite friends. The last two come from /api/campaign (the real free product
-   campaign, decided server-side). Signed in with no live campaign and no claim, it shows nothing,
-   so it never promises a prize that isn't on. */
-const FREE_PRODUCT_URL = 'https://www.aynahealth.co/free-product';
+/* "Earn a free product" on the app Profile (Dec 14, founder: badges toward a free product as one progress
+   bar; "make it smaller"; "they can answer the questions in the app"). Four badges: quiz, account, the
+   questions (answered right here), friends (share link right here). Answers, friends and eligibility all
+   come from /api/campaign, decided server-side. Signed in with no live campaign and no claim, it shows
+   nothing, so it never promises a prize that isn't on. Picking the product still opens the website page
+   (the spin, the claim and the shipping address live there). */
+const SITE = 'https://www.aynahealth.co';
+const FREE_PRODUCT_URL = `${SITE}/free-product`;
 
 const ICON = {
   quiz: <path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9V14M12 17.5h.01" />,
@@ -17,11 +20,63 @@ const ICON = {
   gift: <><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9Zm0 0c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9Z" /></>,
 };
 
-const open = () => { try { window.open(FREE_PRODUCT_URL, '_blank', 'noopener'); } catch { /* blocked */ } };
+const openSite = () => { try { window.open(FREE_PRODUCT_URL, '_blank', 'noopener'); } catch { /* blocked */ } };
+const endsLabel = (iso) => {
+  const t = Date.parse(iso || '');
+  if (!Number.isFinite(t)) return null;
+  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
 
-export default function FreeProductProgress({ signedIn = false, hasQuiz = false, onSignIn, onStartQuiz }) {
+/** One question at a time, saved to /api/campaign as she goes. */
+function QuestionsSheet({ status, onClose, onSaved }) {
+  const saved = Object.fromEntries((status?.feedback || []).map((f) => [f.key, f]));
+  const firstOpen = Math.max(0, FEEDBACK_QUESTIONS.findIndex((q) => !saved[q.key]?.complete));
+  const [i, setI] = useState(firstOpen);
+  const [texts, setTexts] = useState(() => Object.fromEntries(FEEDBACK_QUESTIONS.map((q) => [q.key, saved[q.key]?.response || ''])));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const minChars = status?.campaign?.feedbackMinChars || FEEDBACK_MIN_CHARS;
+  const q = FEEDBACK_QUESTIONS[i];
+  const others = FEEDBACK_QUESTIONS.filter((x) => x.key !== q.key).map((x) => texts[x.key]);
+  const check = validateFeedbackAnswer(texts[q.key], others, { minChars });
+  const last = i === FEEDBACK_QUESTIONS.length - 1;
+  const save = async () => {
+    if (!check.ok || busy) return;
+    setBusy(true); setError('');
+    try {
+      await saveFeedback(q.key, texts[q.key]);
+      await onSaved();
+      if (last) onClose(); else setI(i + 1);
+    } catch { setError('Couldn’t save that. Check your connection and try again.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fpq-dim" role="presentation" onClick={onClose}>
+      <div className="fpq" role="dialog" aria-modal="true" aria-labelledby="fpq-h" onClick={(e) => e.stopPropagation()}>
+        <div className="fpq__top">
+          <span>Question {i + 1} of {FEEDBACK_QUESTIONS.length}</span>
+          <button type="button" className="fpq__x" onClick={onClose} aria-label="Close">×</button>
+        </div>
+        <h2 id="fpq-h">{q.question}</h2>
+        <textarea value={texts[q.key]} onChange={(e) => setTexts({ ...texts, [q.key]: e.target.value })} placeholder={q.placeholder} rows={6} maxLength={1500} />
+        <p className={`fpq__hint${check.ok ? ' is-ok' : ''}`} aria-live="polite">{check.ok ? 'Looks good.' : check.message}</p>
+        {error && <p className="fpq__err" role="alert">{error}</p>}
+        <div className="fpq__acts">
+          {i > 0 && <button type="button" className="fpq__back" onClick={() => setI(i - 1)}>Back</button>}
+          <button type="button" className="fpq__save" onClick={save} disabled={!check.ok || busy}>{busy ? 'Saving…' : last ? 'Save and finish' : 'Save and next'}</button>
+        </div>
+        <p className="fpq__note">Your answers go to the ayna team. Please leave out personal health details.</p>
+      </div>
+    </div>
+  );
+}
+
+export default function FreeProductProgress({ signedIn = false, hasQuiz = false, userId = null, onSignIn, onStartQuiz }) {
   const [loaded, setStatus] = useState(null);
+  const [asking, setAsking] = useState(false);
+  const [copied, setCopied] = useState(false);
   const status = signedIn ? loaded : null;
+  const refresh = () => getCampaignStatus().then((s) => setStatus(s || null)).catch(() => setStatus({ error: true }));
   useEffect(() => {
     if (!signedIn) return undefined;
     let live = true;
@@ -47,22 +102,34 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const pct = Math.round((steps.reduce((t, s) => t + (s.done ? 1 : (s.part || 0)), 0) / steps.length) * 100);
   const claimed = Boolean(status?.claim);
   const ready = claimed || status?.eligible;
+  const ends = endsLabel(c?.endsAt);
+
+  const invite = async () => {
+    const link = joinLinkFor(userId, SITE);
+    if (!link) return;
+    try {
+      if (navigator.share) await navigator.share({ title: 'ayna', text: 'Find the women’s health products that fit you. Join me on ayna:', url: link });
+      else { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    } catch { /* dismissed */ }
+  };
 
   let cta;
-  if (claimed) cta = { label: 'See your free product', go: open };
-  else if (ready) cta = { label: 'Pick your free product', go: open };
+  if (claimed) cta = { label: 'See it', go: openSite };
+  else if (ready) cta = { label: 'Pick it', go: openSite };
   else if (!hasQuiz && onStartQuiz) cta = { label: 'Take the quiz', go: onStartQuiz };
-  else if (!signedIn && onSignIn) cta = { label: 'Sign in to start', go: onSignIn };
-  else cta = { label: answers < needAnswers ? 'Answer the questions' : 'Invite friends', go: open };
+  else if (!signedIn && onSignIn) cta = { label: 'Sign in', go: onSignIn };
+  else if (answers < needAnswers) cta = { label: 'Answer', go: () => setAsking(true) };
+  else cta = { label: copied ? 'Link copied' : 'Invite', go: invite };
 
   return (
     <section className={`fpp${ready ? ' is-ready' : ''}`} aria-labelledby="fpp-h">
       <div className="fpp__top">
         <span className="fpp__gift" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON.gift}</svg></span>
-        <div>
+        <div className="fpp__head">
           <h2 id="fpp-h">{claimed ? 'Your free product' : ready ? 'Your free product is ready' : 'Earn a free product'}</h2>
-          <p>{claimed ? 'Claimed. Track it anytime.' : `${doneCount} of 4 badges`}</p>
+          <p>{claimed ? 'Claimed. Track it anytime.' : `${doneCount} of 4 badges${ends ? ` · ends ${ends}` : ''}`}</p>
         </div>
+        <button type="button" className="fpp__cta" onClick={cta.go}>{cta.label}</button>
       </div>
       <div className="fpp__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={claimed ? 100 : pct} aria-label="Progress to your free product">
         <i style={{ width: `${claimed ? 100 : pct}%` }} />
@@ -70,12 +137,16 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
       <ol className="fpp__badges">
         {steps.map((s) => (
           <li key={s.key} className={s.done ? 'is-done' : ''}>
-            <span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span>
+            {s.key === 'answers' && signedIn && !s.done
+              ? <button type="button" className="fpp__badge-btn" onClick={() => setAsking(true)} aria-label="Answer the questions"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+              : s.key === 'friends' && signedIn && !s.done
+                ? <button type="button" className="fpp__badge-btn" onClick={invite} aria-label="Invite friends"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+                : <span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span>}
             <small>{s.label}</small>
           </li>
         ))}
       </ol>
-      <button type="button" className="fpp__cta" onClick={cta.go}>{cta.label} <span aria-hidden="true">→</span></button>
+      {asking && <QuestionsSheet status={status} onClose={() => setAsking(false)} onSaved={refresh} />}
     </section>
   );
 }
