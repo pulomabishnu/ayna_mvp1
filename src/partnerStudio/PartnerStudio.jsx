@@ -12,6 +12,7 @@ import { Icon } from './ui.jsx';
 import { Inbox } from './inboxView.jsx';
 import { BrandAccess } from './accessView.jsx';
 import { accessTokenFromBrowser, readLocal } from './auth.js';
+import { setEngRange } from './engine/engagement.js';
 import { initPartnerAnalytics, setPartnerContext, track } from './analytics.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
 import { SearchBox } from './searchBox.jsx';
@@ -269,6 +270,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         }
         const json = await res.json();
         if (cancelled) return;
+        setEngRange(json.engRange); // live counts move every date label and filter to today
         setData(json);
         setStatus('ok');
         if (!brand) setBrand(json.brand.name);
