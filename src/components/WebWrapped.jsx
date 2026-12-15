@@ -18,6 +18,7 @@ import { StoryTop } from './story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from './story/storyKit.js';
 import './story/story.css';
 import './story/wrapped-story.css';
+import './story/wrapped-dec15.css';
 
 // "ayna Wrapped" from the app: a short story shown right after the quiz.
 // Every slide is built from the person's answers and the real picks; slides
@@ -106,7 +107,6 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
   const raw = first && quizResults ? (percentFor ? percentFor(first) : getProfileMatchPercentForProduct(first, quizResults, healthProfile, matchOpts)) : null;
   const firstMatch = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
   const firstWhy = firstMatch ? (whyFor ? whyFor(first) : whyLine(first, getProductMatchDetailsForProduct(first, quizResults))) : '';
-  const goals = (intake?.supportSelections || []).filter((s) => s !== 'Nothing right now').length;
   // Founder, Oct 29: matches per category (animated), each with its top match
   // and "Show another" to swap it; more personal answers offered BEFORE the
   // story; the end says "See all your matches".
@@ -235,14 +235,18 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
         <section className={`ays-card${dir < 0 ? ' is-back' : ''}`} key={active}>
           {active === 'intro' && <>
             {careNote}
-            <TypeWall value={counts ? counts.products : picks.length} />
-            <div className="ays-visual"><Burst className="is-corner" />{counts
-              // App: the same numbers, in the same words, as her Ecosystem hero (utils/ecosystemCounts).
-              ? <Ring share={counts.needs > 0 ? counts.needsCovered / counts.needs : 1}><b><CountUp value={counts.products} on={active === 'intro'} reduced={reduced} buzz /></b><small>{counts.products === 1 ? 'product' : 'products'}</small></Ring>
-              : <Ring share={Math.min(1, byArea.length / Math.max(1, goals || byArea.length))}><b><CountUp value={picks.length} on={active === 'intro'} reduced={reduced} buzz /></b><small>{picks.length === 1 ? 'match' : 'matches'}</small></Ring>}</div>
+            {/* Dec 15 redesign (Wrapped research, founder's Dec 5 brief): ayna means mirror, so the reveals happen in an
+                arched vanity mirror. One thing per screen; her number counts up inside it. */}
+            <div className="ays-visual ay-wr-mirrorwrap">
+              <div className="ay-wr-mirror" aria-hidden="true">
+                <span className="ay-wr-mirror__shine" />
+                <b className="ay-wr-mirror__num"><CountUp value={counts ? counts.products : picks.length} on={active === 'intro'} reduced={reduced} buzz /></b>
+                <span className="ay-wr-mirror__label">{(counts ? counts.products : picks.length) === 1 ? 'product picked for you' : 'products picked for you'}</span>
+              </div>
+            </div>
             <div className="ays-words">
-              <p className="ays-kicker">Your ecosystem is ready</p>
-              <Kinetic text="Your ayna, wrapped" outlineLast />
+              <p className="ays-kicker">Your ayna summary</p>
+              <Kinetic text="Your results are in." />
               {/* Nov 13 (founder's Wrapped inspo: "Streams · Fans · Hours"): her numbers in one row. */}
               <dl className="ay-wr-statrow">
                 {counts && counts.needs > 0 ? <div><dt>Needs covered</dt><dd>{counts.needsCovered} of {counts.needs}</dd></div> : <div><dt>{groupWord === 'need' || groupWord === 'needs' ? 'Needs' : 'Areas'}</dt><dd>{byArea.length}</dd></div>}
@@ -267,12 +271,15 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             <p className="ay-wr-tip">Tap a product to see it.</p>
           </>}
           {active === 'match' && first && <>
-            <TypeWall value={pct != null ? `${pct}%` : '#1'} />
-            <div className="ays-visual">
-              <div className="ay-wr-hero">
-                {tapPlate(first)}
-                {firstMatch && (pct != null ? <span className="ay-wr-match"><strong>{pct}%</strong>match</span> : <span className="ay-wr-match is-partial">{PARTIAL_FIT}</span>)}
+            <div className="ays-visual ay-wr-mirrorwrap">
+              {/* Her #1 rises into the mirror, a shine passes over it, then the match % counts up. */}
+              <div className="ay-wr-mirror is-product">
+                <span className="ay-wr-mirror__shine" aria-hidden="true" />
+                <div className="ay-wr-hero">{tapPlate(first)}</div>
               </div>
+              {firstMatch && (pct != null
+                ? <span className="ay-wr-match is-big"><strong><CountUp value={pct} on={active === 'match'} reduced={reduced} />%</strong>match</span>
+                : <span className="ay-wr-match is-partial">{PARTIAL_FIT}</span>)}
             </div>
             <div className="ays-words">
               <p className="ays-kicker">Your #1 match</p>

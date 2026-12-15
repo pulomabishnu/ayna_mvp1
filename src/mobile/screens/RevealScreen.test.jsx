@@ -16,8 +16,10 @@ describe('intake results preview', () => {
     />);
     // Same story as the website: intro, matches by category, #1 match, finish.
     expect(html).toContain('Story 1 of 4');
-    expect(html).toMatch(/<b>2<\/b><small>products<\/small>/);
-    expect(html).toContain('Your ecosystem is ready');
+    // Dec 15 redesign: the count sits in the mirror, then "Your results are in."
+    expect(html).toMatch(/ay-wr-mirror__num">2<\/b>/);
+    expect(html).toContain('products picked for you');
+    expect(html).toContain('Your ayna summary');
     expect(html).not.toContain('0 products');
   });
 

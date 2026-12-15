@@ -440,3 +440,13 @@
 /* Nov 25: the period page has a question and answers under its day strip; the strip needs less room so all of it
    fits on one screen without scrolling. */
 .ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays):is(#ays-d, .ays):is(#ays-e, .ays):is(#ays-f, .ays).is-period .ays-card.has-art .ays-visual { min-height: 96px !important; }
+
+/* Dec 15 (founder, all week: "overstimulated", "make it cute but not too much"): the rundown keeps one bold colour
+   and one big thing per card; the drifting blobs behind every card and the empty decoration circle are gone, and the
+   closing confetti falls behind the words instead of over them. */
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays) .ays-frame::before,
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays) .ays-frame::after { display: none !important; }
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays).is-closing .ays-stage::before { display: none !important; } /* confetti sat over the recap text */
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays).is-closing .ays-card { position: relative; z-index: 1; }
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays):is(#rd5, .ays) .ays-card.is-fact::before,
+.ay-rd.ays:is(#rd1, .ays):is(#rd2, .ays):is(#rd3, .ays):is(#rd4, .ays):is(#rd5, .ays) .ays-card.is-fact::after { display: none !important; }
