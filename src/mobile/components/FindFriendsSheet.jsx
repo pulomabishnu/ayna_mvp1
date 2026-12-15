@@ -10,7 +10,16 @@ import './free-product-progress.css';
    - On ayna: people who turned on "Let friends find me"; Add friend sends a Community friend request.
    - Invite: everyone else; Invite opens Messages with the invite typed in, she sends it.
    Contacts are read in the phone and only number hashes are sent to match; nothing is stored. */
-export default function FindFriendsSheet({ userId, inviteUrl, onClose }) {
+async function matchOnServer(contacts) {
+  const supabase = getSupabaseClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  const res = await fetch(apiUrl('/api/find-friends'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ hashes: contacts.map((c) => c.hash) }) });
+  return (await res.json().catch(() => ({}))).friends || [];
+}
+
+// loadContacts / matchFriends / addFriend can be swapped in tests and previews.
+export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadContacts = readContactsForMatching, matchFriends = matchOnServer, addFriend = (id) => sendFriendRequest(getSupabaseClient(), userId, id) }) {
   const [state, setState] = useState({ phase: 'loading', contacts: [], friends: [], error: '' });
   const [added, setAdded] = useState({});
   const [q, setQ] = useState('');
@@ -18,15 +27,9 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose }) {
     let live = true;
     (async () => {
       try {
-        const contacts = await readContactsForMatching();
+        const contacts = await loadContacts();
         let friends = [];
-        try {
-          const supabase = getSupabaseClient();
-          const { data } = await supabase.auth.getSession();
-          const token = data?.session?.access_token;
-          const res = await fetch(apiUrl('/api/find-friends'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ hashes: contacts.map((c) => c.hash) }) });
-          friends = (await res.json().catch(() => ({}))).friends || [];
-        } catch { /* matching is a bonus; inviting still works */ }
+        try { friends = await matchFriends(contacts); } catch { /* matching is a bonus; inviting still works */ }
         if (live) setState({ phase: 'ready', contacts, friends, error: '' });
       } catch (e) {
         if (live) setState({ phase: 'error', contacts: [], friends: [], error: e?.code === 'denied' ? 'denied' : 'failed' });
@@ -40,7 +43,7 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose }) {
   const others = state.contacts.filter((c) => !onAyna.has(c.hash) && (!search || c.name.toLowerCase().includes(search))).slice(0, 200);
   const add = async (f) => {
     setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
-    try { await sendFriendRequest(getSupabaseClient(), userId, f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
+    try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
     catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already requested or friends */ }
   };
   const text = (c) => openSms(c.phone, `${INVITE_TEXT} ${inviteUrl}`);

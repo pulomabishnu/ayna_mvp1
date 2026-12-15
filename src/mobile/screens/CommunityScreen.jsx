@@ -1,5 +1,9 @@
 // Topic pods here are the curated ayna list (src/utils/community/topics.js).
 import { trackCommunity } from '../../utils/community/communityAnalytics.js';
+import FindFriendsSheet from '../components/FindFriendsSheet.jsx';
+import InviteSheet from '../components/InviteSheet.jsx';
+import { canPickContact } from '../utils/invite.js';
+import { inviteLinkFor } from '../../utils/badges.js';
 import TopicBands from '../../components/community/TopicBands.jsx';
 import PhotoThumbs from '../../components/community/PhotoThumbs.jsx';
 import { playlistDoor } from '../../pro/proDoor.js';
@@ -313,6 +317,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
   const [friendships, setFriendships] = useState([]);
   const [friendProfiles, setFriendProfiles] = useState([]);
   const [selectedFriendIds, setSelectedFriendIds] = useState([]);
+  const [inviteMode, setInviteMode] = useState(null); // 'find' | 'invite' (Dec 14)
   const [page, setPage] = useState(null); // { type: 'post' | 'playlist' | 'profile' | 'notifications', id }
   const [details, setDetails] = useState(null);
   const [comments, setComments] = useState([]);
@@ -1220,6 +1225,12 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
               <label className="am-field-label" htmlFor="am-friend-handle">Add a friend by username</label>
               <div className="am-friend-add-row"><span aria-hidden="true">@</span><input id="am-friend-handle" value={friendHandle.replace(/^@+/, '')} onChange={(e) => setFriendHandle(e.target.value)} placeholder="username" autoCapitalize="none" autoCorrect="off" spellCheck="false" maxLength={25} /><button type="submit" className="am-primary" disabled={busy || friendHandle.trim().replace(/^@+/, '').length < 3}>Send request</button></div>
             </form>
+            {/* Dec 14 (founder: "can friends find each other by phone... easily invite contacts"): find friends
+                already on ayna from your contacts (iPhone), or invite anyone with your link. */}
+            <div className="am-friend-find">
+              {canPickContact() && <button type="button" className="am-primary" onClick={() => setInviteMode('find')}>Find friends in my contacts</button>}
+              <button type="button" className="am-secondary" onClick={() => setInviteMode('invite')}>Invite friends to ayna</button>
+            </div>
             {incoming.length > 0 && <><h3 className="am-friends-heading">Requests <span>{incoming.length}</span></h3>{incoming.map((r) => row(r, <span className="am-friend-actions"><button type="button" className="am-primary" disabled={busy} onClick={() => answerFriendRequest(r, true)}>Accept</button><button type="button" className="am-secondary" disabled={busy} onClick={() => answerFriendRequest(r, false)}>Decline</button></span>))}</>}
             <h3 className="am-friends-heading">Your friends <span>{friendsRows.length}</span></h3>
             {/* Nov 16 (founder): unfriend, with a one-tap "Sure?" so it's never by accident. Either friend can end it. */}
@@ -1229,6 +1240,8 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
             {sent.length > 0 && <><h3 className="am-friends-heading">Sent <span>{sent.length}</span></h3>{sent.map((r) => row(r, <button type="button" className="am-secondary" disabled={busy} onClick={() => answerFriendRequest(r, false)}>Cancel</button>))}</>}
           </section>;
         })()}
+        {inviteMode === 'find' && authUser && <FindFriendsSheet userId={authUser.id} inviteUrl={inviteLinkFor(authUser.id)} onClose={() => { setInviteMode(null); setRefresh((v) => v + 1); }} />}
+        {inviteMode === 'invite' && authUser && <InviteSheet url={inviteLinkFor(authUser.id)} userId={authUser.id} onClose={() => setInviteMode(null)} />}
         {page.type === 'notifications' && authUser && <FriendRecs supabase={supabase} userId={authUser.id} productsById={productsById} onOpenProduct={onOpenProduct} />}
         {/* Nov 16 (founder): each update says who, and has the next step right there: accept a friend request,
             follow back, or open the post. */}
