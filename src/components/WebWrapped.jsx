@@ -291,9 +291,14 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             <div className="ays-words wr2-center"><p className="ays-kicker">Why it’s your #1</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
             <div className="wr2-anno">
               <span className="wr2-anno__ring" aria-hidden="true" />
+              <svg className="wr2-anno__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="50" y1="15" x2="50" y2="31" style={{ '--d': '420ms' }} />
+                <line x1="27" y1="78" x2="38" y2="68" style={{ '--d': '800ms' }} />
+                <line x1="73" y1="78" x2="62" y2="68" style={{ '--d': '1180ms' }} />
+              </svg>
               {tapPlate(first, 'wr2-anno__plate')}
               {[...firstWhyFit.reasons.slice(0, 1), ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : []), 'Checked against your answers'].slice(0, 3).map((r, i) => (
-                <span key={r} className={`wr2-anno__tag is-p${i}`} style={{ '--d': `${500 + i * 380}ms` }}><i aria-hidden="true" />{r}</span>
+                <span key={r} className={`wr2-anno__tag is-p${i}`} style={{ '--d': `${560 + i * 380}ms` }}>{r}</span>
               ))}
             </div>
             <p className="ays-body wr2-center wr2-anno__fine">Brands can’t pay for a better match.{checked?.held > 0 ? ` ${checked.held} ${checked.held === 1 ? 'product was' : 'products were'} left out for your safety.` : ''}</p>

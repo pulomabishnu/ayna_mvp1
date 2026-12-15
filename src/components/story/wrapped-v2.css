@@ -263,3 +263,17 @@
 .wr2-anno__tag.is-p1 i { left: 6px !important; top: auto !important; bottom: -22px !important; transform: rotate(120deg) !important; width: 36px !important; }
 .wr2-anno__tag.is-p2 { left: 50% !important; right: auto !important; bottom: 0 !important; translate: -50% 0; max-width: 240px !important; }
 .wr2-anno__tag.is-p2 i { left: 50% !important; right: auto !important; top: -22px !important; transform: rotate(90deg) !important; width: 24px !important; margin-left: -12px; }
+
+/* v6: a tidy, symmetric breakdown (founder: "this is off"): product in the middle, one sticker above, two below,
+   each joined to the circle by a dotted line that draws in before its sticker pops. */
+.wr2-anno { height: 440px !important; }
+.wr2-anno__ring { top: 50% !important; width: 196px !important; height: 196px !important; margin: -98px 0 0 -98px !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-anno__plate { top: 50% !important; }
+.wr2-anno__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+.wr2-anno__lines line { stroke: #3e2723; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 6; vector-effect: non-scaling-stroke; animation: sa-fade 300ms ease-out both; animation-delay: var(--d); }
+@keyframes sa-fade { from { opacity: 0; } to { opacity: 1; } }
+.wr2-anno__tag { text-align: center !important; max-width: none !important; transform: none !important; translate: none !important; }
+.wr2-anno__tag.is-p0 { left: 50% !important; right: auto !important; top: 0 !important; bottom: auto !important; width: 72%; margin-left: -36%; rotate: -2deg; background: #f7badd !important; color: #3e2723 !important; box-shadow: 3px 3px 0 #3e2723 !important; }
+.wr2-anno__tag.is-p1 { left: 0 !important; right: auto !important; top: auto !important; bottom: 0 !important; width: 47%; rotate: -3deg; background: #3e2723 !important; color: #ffedac !important; box-shadow: 3px 3px 0 #f7badd !important; }
+.wr2-anno__tag.is-p2 { left: auto !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: 47%; rotate: 3deg; background: #fff6d4 !important; color: #3e2723 !important; box-shadow: 3px 3px 0 #3e2723 !important; }
+@media (prefers-reduced-motion: reduce) { .wr2-anno__lines line { animation: none !important; } }
