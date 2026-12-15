@@ -377,7 +377,8 @@ export function useSupabaseAuth() {
 
   async function signOut() {
     const supabase = getSupabaseClient();
-    if (supabase) await supabase.auth.signOut();
+    // This device only: a global sign-out also signed her out of the website and Brand Studio.
+    if (supabase) await supabase.auth.signOut({ scope: 'local' });
     trackAuth(AUTH_EVENTS.LOGOUT_COMPLETED, { surface: 'app' });
     resetChipPosition();
   }

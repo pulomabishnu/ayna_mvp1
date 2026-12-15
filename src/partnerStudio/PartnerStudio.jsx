@@ -85,7 +85,7 @@ function SignIn({ onDone, switching }) {
   const google = async () => {
     setError(''); setBusy('google');
     try {
-      if (switching) await supabase.auth.signOut();
+      if (switching) await supabase.auth.signOut({ scope: 'local' });
       const { error: e } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: 'select_account' } } });
       if (e) throw e;
     } catch (e) { setError(e?.message || 'Couldn’t start Google sign-in.'); setBusy(''); }
@@ -96,7 +96,7 @@ function SignIn({ onDone, switching }) {
     // Clear messages (founder, Dec 3): no account yet, already have one, or not invited.
     const lookup = async () => { try { const r = await fetch('/api/brand-studio-account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim() }) }); return r.ok ? (await r.json()).status : null; } catch { return null; } };
     try {
-      if (switching) await supabase.auth.signOut();
+      if (switching) await supabase.auth.signOut({ scope: 'local' });
       if (mode === 'up') {
         const st = await lookup();
         if (st === 'has_account') { setMode('in'); setPassword(''); throw new Error('You already have an account with this email. Sign in with your password, or use Continue with Google.'); }
@@ -211,7 +211,8 @@ function Account({ team, name, onEditName, onGuide }) {
   }, []);
   const signOut = async () => {
     setBusy(true);
-    try { await getSupabaseClient()?.auth.signOut(); } catch { /* reload anyway */ }
+    // This device only: the default 'global' sign-out ended her sessions everywhere (founder, Dec 14).
+    try { await getSupabaseClient()?.auth.signOut({ scope: 'local' }); } catch { /* reload anyway */ }
     window.location.reload();
   };
   return (
