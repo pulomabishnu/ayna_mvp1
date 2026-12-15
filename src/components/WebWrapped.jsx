@@ -277,7 +277,8 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             <span className="wr2-art" aria-hidden="true"><Waves /></span>
             <div className="ays-words wr2-center"><p className="ays-kicker">Your top {Math.min(5, picks.length)}</p><Kinetic text="Your best matches" /></div>
             <ol className="wr2-top5">{top.slice(0, 5).map((p, i) => { const pc = pctOf(p); return (
-              <li key={p.id} style={{ '--d': `${i * 140}ms` }}>
+              <li key={p.id} className={i % 2 ? 'is-r' : 'is-l'} style={{ '--d': `${i * 140}ms` }}>
+                {i === 0 && <span className="wr2-top5__crown" aria-hidden="true">your #1</span>}
                 <b className="wr2-top5__n" aria-hidden="true">{i + 1}</b>
                 {tapPlate(p, 'wr2-top5__plate')}
                 <span className="wr2-top5__txt"><span>{p.name}</span>{pc != null && <small>{pc}% match</small>}</span>
@@ -288,14 +289,14 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             {/* Dec 15 restart ("My skincare diary" inspo): each reason is its own band of sky with a scalloped edge. */}
             <div className="ays-words wr2-center"><p className="ays-kicker">{first?.name ? `Why ${first.brand || first.name} is your #1` : 'Why this is your #1'}</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
             <ul className="wr2-sky">
-              {[...firstWhyFit.reasons, ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : [])].slice(0, 3).map((r, i) => (
+              {[...firstWhyFit.reasons, ...(firstWhyFit.evidence ? [`Evidence: ${firstWhyFit.evidence.word}`] : []), ...(firstWhyFit.price ? [firstWhyFit.price.word] : []), 'Checked against your answers. Brands can’t pay for it.'].slice(0, 3).map((r, i) => (
                 <li key={r} className={`is-b${i}`} style={{ '--d': `${i * 160}ms` }}>
                   <span className="wr2-sky__art" aria-hidden="true">{i === 0 ? <svg viewBox="0 0 40 40"><path d="M28 6a14 14 0 1 0 6 26A16 16 0 0 1 28 6z" /></svg> : i === 1 ? <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" />{Array.from({ length: 12 }, (_, k) => <path key={k} d="M20 2l2 8h-4z" transform={`rotate(${k * 30} 20 20)`} />)}</svg> : <svg viewBox="0 0 40 40"><path d="M20 3c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z" /></svg>}</span>
                   <span>{r}</span>
                 </li>
               ))}
             </ul>
-            {checked && <p className="ay-wr-fine">Every pick was checked against your answers{checked.held > 0 ? `, and ${checked.held} ${checked.held === 1 ? 'was' : 'were'} left out for your safety` : ''}. Brands can’t pay for a better match.</p>}
+            {checked?.held > 0 && <p className="ay-wr-fine">{checked.held} {checked.held === 1 ? 'product was' : 'products were'} left out for your safety.</p>}
           </>}
           {active === 'checked' && checked && <>
             <div className="ays-words"><p className="ays-kicker">What ayna checked</p><Kinetic text="Every pick, checked against you" /></div>
@@ -327,6 +328,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             {/* Wrapped's summary card: her photos, her top picks and her needs, one big number. */}
             <h1 className="sr-only">Your ayna summary</h1>
             <span className="wr2-art" aria-hidden="true"><Rays className="is-soft" /><Sparkles n={6} /></span>
+            <div className="ays-words wr2-center wr2-finishhead"><p className="ays-kicker">Your ayna summary</p><Kinetic text="That’s your ayna." /></div>
             <div className="ay-wr-stack"><span className="ay-wr-pcard__back is-a" aria-hidden="true" /><span className="ay-wr-pcard__back is-b" aria-hidden="true" /><div className="ay-wr-card">
               <div className={`ay-wr-card__photos is-n${Math.min(picks.length, 4)}`}>{top.slice(0, 4).map((p) => <span key={p.id}>{tapPlate(p)}</span>)}</div>
               <div className="ay-wr-card__list"><p>Top picks</p><ol>{top.slice(0, 5).map((p, i) => <li key={p.id}><i>{i + 1}</i><span>{p.name}</span></li>)}</ol></div>

@@ -169,3 +169,41 @@
 .sa-bands__row.is-a { top: 8%; transform: rotate(-8deg) !important; color: rgba(247, 186, 221, .26) !important; }
 .sa-bands__row.is-b { top: auto; bottom: 6%; transform: rotate(-8deg) !important; }
 .ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ay-wr-card { text-align: left !important; }
+
+/* ---------- v4: why / top 5 / finish (founder: keep the #1 screen, lift the other three) ---------- */
+/* why: the sky fills the screen, bigger words and art */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-why .ays-card { justify-content: flex-start !important; padding-top: 18px !important; }
+.wr2-sky { flex: 1; align-content: end; margin-bottom: -24px !important; }
+.wr2-sky li { min-height: 128px !important; padding: 30px 28px 24px !important; font-size: 20px !important; line-height: 1.3 !important; }
+.wr2-sky li::before { top: -17px !important; height: 18px !important; background-size: 34px 18px !important; background-image: radial-gradient(circle at 17px 18px, var(--band) 17px, transparent 18px) !important; }
+.wr2-sky__art { width: 60px !important; height: 60px !important; }
+.wr2-sky li.is-b2 { --band: #3e2723 !important; background: #3e2723 !important; color: #ffedac !important; }
+.wr2-sky li.is-b0 { --band: #f7badd !important; background: #f7badd !important; color: #3e2723 !important; }
+.wr2-sky li.is-b0 .wr2-sky__art svg { fill: #3e2723 !important; }
+.wr2-sky li.is-b1 { --band: #fff6d4 !important; background: #fff6d4 !important; }
+.wr2-sky li.is-b1 .wr2-sky__art svg { fill: #f7badd !important; }
+.wr2-sky li.is-b2 .wr2-sky__art svg { fill: #ffedac !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-why .ay-wr-fine { position: relative; z-index: 2; color: #ffedac; margin: 0 !important; padding: 0 0 6px; }
+
+/* top 5: tilted sticker cards from alternating sides, big outlined numbers, a sticker on #1 */
+.wr2-top5 { gap: 14px !important; margin-top: 14px !important; }
+.wr2-top5 li { position: relative; grid-template-columns: 56px 72px minmax(0, 1fr) !important; padding: 10px 14px 10px 8px; border: 2.5px solid #3e2723; border-radius: 20px; background: #ffedac; box-shadow: 4px 4px 0 #3e2723; }
+.wr2-top5 li.is-l { transform: rotate(-1.5deg); animation-name: sa-in-l !important; }
+.wr2-top5 li.is-r { transform: rotate(1.5deg); animation-name: sa-in-r !important; }
+.wr2-top5 li:first-child { background: #3e2723; }
+.wr2-top5 li:first-child .wr2-top5__txt span, .wr2-top5 li:first-child .wr2-top5__txt small { color: #ffedac !important; }
+.wr2-top5 li:first-child .wr2-top5__n { color: #f7badd; -webkit-text-stroke: 0; }
+.wr2-top5__n { font-size: 52px !important; color: transparent !important; -webkit-text-stroke: 2px #3e2723; }
+.wr2-top5__crown { position: absolute; right: -8px; top: -14px; padding: 6px 12px; border: 2px solid #3e2723; border-radius: 999px; background: #f7badd; color: #3e2723; font: 800 13px/1 var(--s-ui, 'Figtree', sans-serif); transform: rotate(8deg); animation: sa-sticker 600ms cubic-bezier(.2, 1.7, .4, 1) .9s both; }
+@keyframes sa-in-l { from { opacity: 0; transform: translateX(-110%) rotate(-8deg); } to { opacity: 1; transform: rotate(-1.5deg); } }
+@keyframes sa-in-r { from { opacity: 0; transform: translateX(110%) rotate(8deg); } to { opacity: 1; transform: rotate(1.5deg); } }
+
+/* finish: a headline above the card, her words looping behind */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-finishhead { margin: 4px 0 14px; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-finish .ay-wr-stack { transform: rotate(-2deg); }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-finish .sa-bands__row.is-a { top: 4% !important; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-finish .sa-bands__row.is-b { bottom: 18% !important; }
+@media (prefers-reduced-motion: reduce) { .wr2-top5__crown { animation: none !important; } }
+.wr2-top5 li:first-child .wr2-top5__n { color: #f7badd !important; -webkit-text-stroke: 0 !important; }
+.wr2-sky { width: 100vw; max-width: 100vw; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; }
+.wr2-sky li { padding-left: 32px !important; padding-right: 32px !important; }
