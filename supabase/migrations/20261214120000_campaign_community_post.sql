@@ -78,7 +78,8 @@ begin
   select count(*) into v_posts_ok
   from public.community_posts p
   where p.author_id = p_user
-    and p.hidden_at is null
+    -- hidden_at only exists once community_topic_privacy_2026-10-25.sql has run; read it softly.
+    and (to_jsonb(p) ->> 'hidden_at') is null
     and (c.starts_at is null or p.created_at >= c.starts_at);
 
   select id into v_claim from public.reward_claims where campaign_id = p_campaign and user_id = p_user;
