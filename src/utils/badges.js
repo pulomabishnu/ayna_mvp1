@@ -65,6 +65,21 @@ export function captureReferralFromUrl() {
   return pending;
 }
 
+/** Dec 15: a friend's invite code typed in the app (no ?ref in a capacitor:// page). Counts for accounts up to 7 days old, like the database policy. */
+export function savePendingReferralCode(raw) {
+  const code = String(raw || '').trim().toLowerCase().replace(/^.*[?&]ref=/, '').replace(/[^a-z0-9]/g, '');
+  if (!CODE_RE.test(code)) return null;
+  const pending = { code, at: Date.now(), manual: true };
+  safeSet(PENDING_REF_KEY, pending);
+  return pending;
+}
+
+/** The invite code inside an invite link (https://www.aynahealth.co/?ref=abc123def0). */
+export function codeFromInviteLink(url) {
+  const m = /[?&]ref=([a-z0-9]{6,20})/i.exec(String(url || ''));
+  return m ? m[1].toLowerCase() : null;
+}
+
 const isDuplicate = (error) => error?.code === '23505' || /duplicate key/i.test(error?.message || '');
 
 /**
@@ -82,7 +97,7 @@ export async function attachPendingReferral(supabase) {
   if (!user?.id) return false;
   const meta = user.user_metadata || {};
   const created = Date.parse(user.created_at || '');
-  const isNewAccount = Number.isFinite(created) && created >= pending.at - 10 * 60 * 1000;
+  const isNewAccount = Number.isFinite(created) && created >= pending.at - (pending.manual ? 7 * 864e5 : 10 * 60 * 1000);
   // First touch wins: a code already on the account (set at sign-up) beats this one.
   const code = CODE_RE.test(String(meta.referred_by || '')) ? meta.referred_by : pending.code;
   if (code === referralCodeFor(user.id) || (!meta.referred_by && !isNewAccount)) {

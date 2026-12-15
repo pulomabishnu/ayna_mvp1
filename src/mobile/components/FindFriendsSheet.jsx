@@ -3,6 +3,7 @@ import { getSupabaseClient } from '../../utils/supabaseClient';
 import { apiUrl } from '../../utils/apiUrl.js';
 import { sendFriendRequest } from '../../utils/community/communityStore.js';
 import { readContactsForMatching, openSms, INVITE_TEXT } from '../utils/invite.js';
+import { codeFromInviteLink } from '../../utils/badges.js';
 import './free-product-progress.css';
 
 /* Find friends (founder, Dec 14: "can they link their phone numbers so friends can find them... so they can
@@ -46,7 +47,8 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
     try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
     catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already requested or friends */ }
   };
-  const text = (c) => openSms(c.phone, `${INVITE_TEXT} ${inviteUrl}`);
+  const code = codeFromInviteLink(inviteUrl);
+  const text = (c) => openSms(c.phone, `${code ? `${INVITE_TEXT.replace(/:\s*$/, '')} (in the app, use my invite code ${code}):` : INVITE_TEXT} ${inviteUrl}`);
   return (
     <div className="fpq-dim" role="presentation" onClick={onClose}>
       <div className="fpq fpf" role="dialog" aria-modal="true" aria-labelledby="fpf-h" onClick={(e) => e.stopPropagation()}>

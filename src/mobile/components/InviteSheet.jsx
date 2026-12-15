@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { canPickContact, inviteFromContacts, shareInvite, INVITE_TEXT } from '../utils/invite.js';
 import FindFriendsSheet from './FindFriendsSheet.jsx';
+import InviteCodeEntry from './InviteCodeEntry.jsx';
+import { codeFromInviteLink } from '../../utils/badges.js';
 import './free-product-progress.css';
 
 /* "Invite a friend" (Dec 14 app sync: connect contacts):
@@ -8,7 +10,10 @@ import './free-product-progress.css';
    - Pick from contacts (iPhone): Apple's picker, then Messages with the invite typed in. She sends it.
    - Share link: the share sheet (Messages, WhatsApp, Instagram...), or copy on the web.
    ayna never stores her contacts. */
-export default function InviteSheet({ url, userId = null, onClose, onDone, text = INVITE_TEXT, welcome = false, friendsNeeded = 3 }) {
+export default function InviteSheet({ url, userId = null, onClose, onDone, text: baseText = INVITE_TEXT, welcome = false, friendsNeeded = 3 }) {
+  // Dec 15: friends who get the app instead of opening the link type this code, so it rides along in every invite.
+  const myCode = codeFromInviteLink(url);
+  const text = myCode ? `${baseText.replace(/:\s*$/, '')} (in the app, use my invite code ${myCode}):` : baseText;
   const [note, setNote] = useState('');
   const [finding, setFinding] = useState(false);
   const contacts = canPickContact();
@@ -57,6 +62,7 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text 
         </div>
         {note && <p className="fpi__note" role="status">{note}</p>}
         {contacts && <p className="fpq__note">ayna never stores your contacts. Messages only send when you press send.</p>}
+        {welcome && <InviteCodeEntry />}
         {welcome && <button type="button" className="fpi__later" onClick={onClose}>Not now</button>}
       </div>
     </div>

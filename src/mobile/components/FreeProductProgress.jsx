@@ -3,15 +3,15 @@ import { getCampaignStatus, saveFeedback } from '../../components/freeProduct/ca
 import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLinkFor } from '../../utils/freeProductCampaign';
 import InviteSheet from './InviteSheet.jsx';
 import './free-product-progress.css';
+import FreeProductSheet from './FreeProductSheet.jsx';
 
 /* "Earn a free product" on the app Profile (Dec 14, founder: badges toward a free product as one progress
    bar; "make it smaller"; "they can answer the questions in the app"). Badges: quiz, account, the
    questions (answered right here), friends (share link right here), 1 Community post (when the campaign asks). Answers, friends and eligibility all
    come from /api/campaign, decided server-side. Signed in with no live campaign and no claim, it shows
-   nothing, so it never promises a prize that isn't on. Picking the product still opens the website page
-   (the spin, the claim and the shipping address live there). */
+   nothing, so it never promises a prize that isn't on. Dec 15: picking, claiming and
+   the shipping address happen in the app too (FreeProductSheet), no website. */
 const SITE = 'https://www.aynahealth.co';
-const FREE_PRODUCT_URL = `${SITE}/free-product`;
 
 const ICON = {
   quiz: <path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9V14M12 17.5h.01" />,
@@ -22,7 +22,6 @@ const ICON = {
   gift: <><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9Zm0 0c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9Z" /></>,
 };
 
-const openSite = () => { try { window.open(FREE_PRODUCT_URL, '_blank', 'noopener'); } catch { /* blocked */ } };
 const endsLabel = (iso) => {
   const t = Date.parse(iso || '');
   if (!Number.isFinite(t)) return null;
@@ -78,6 +77,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [sheet, setSheet] = useState(null); // 'progress' | 'reward': the whole flow in the app (Dec 15)
   const status = signedIn ? loaded : null;
   const refresh = () => getCampaignStatus().then((s) => setStatus(s || null)).catch(() => setStatus({ error: true }));
   useEffect(() => {
@@ -117,8 +117,8 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   const invite = () => { if (inviteUrl) setInviting(true); };
 
   let cta;
-  if (claimed) cta = { label: 'See it', go: openSite };
-  else if (ready) cta = { label: 'Pick it', go: openSite };
+  if (claimed) cta = { label: 'See it', go: () => setSheet('reward') };
+  else if (ready) cta = { label: 'Pick it', go: () => setSheet('reward') };
   else if (!hasQuiz && onStartQuiz) cta = { label: 'Take the quiz', go: onStartQuiz };
   else if (!signedIn && onSignIn) cta = { label: 'Sign in', go: onSignIn };
   else if (answers < needAnswers) cta = { label: 'Answer', go: () => setAsking(true) };
@@ -155,6 +155,8 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
       </ol>
       {asking && <QuestionsSheet status={status} onClose={() => setAsking(false)} onSaved={refresh} />}
       {inviting && <InviteSheet url={inviteUrl} userId={userId} onClose={() => setInviting(false)} onDone={(how) => { if (how === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2000); } }} />}
+      {signedIn && !claimed && <button type="button" className="fpp__more" onClick={() => setSheet('progress')}>See rules, friends and your answers</button>}
+      {sheet && <FreeProductSheet stage={sheet} onClose={() => { setSheet(null); refresh(); }} onSignIn={onSignIn} onStartQuiz={onStartQuiz} />}
     </section>
   );
 }
