@@ -78,18 +78,21 @@ function Rules({ minChars = FEEDBACK_MIN_CHARS }) {
   return (
     <section className="fp-rules" aria-labelledby="fp-rules-h">
       <h2 id="fp-rules-h">The rules</h2>
-      {/* Glance first: the six rules by name; the full wording is one tap away. */}
+      {/* Glance first: the rules by name; the full wording is one tap away. */}
       <ul className="fp-rules__glance">
-        {['Substantial feedback', '3 verified friends', 'A limited pool', 'Respin until you claim', 'Claiming is final', 'One per person'].map((t) => <li key={t}>{t}</li>)}
+        {['Substantial feedback', '3 verified friends', 'One Community post', 'A limited pool', 'Respin until you claim', 'Claiming is final', 'One per person', 'US addresses'].map((t) => <li key={t}>{t}</li>)}
       </ul>
       <ReadMore label="Read the full rules" as="div">
         <ol>
           <li><b>Substantial feedback.</b> Answer 3 short questions in your own words, at least {minChars} characters each. Repeated, copied or near-identical answers don’t count.</li>
           <li><b>3 verified friends.</b> A friend counts once they make a new ayna account with your link and verify it. Clicks and invites alone don’t count.</li>
+          <li><b>One Community post.</b> Share one post in the ayna Community, about anything. It doesn’t have to be about a product, and it never has to be positive.</li>
           <li><b>A limited pool.</b> Products are limited and go to whoever claims them first.</li>
           <li><b>Respin until you claim.</b> Not for you? Spin again. You can claim anything you landed on.</li>
           <li><b>Claiming is final.</b> Once you claim a product, it’s yours and can’t be swapped.</li>
           <li><b>One per person.</b> One free product per person.</li>
+          <li><b>US addresses.</b> We ship to addresses in the United States, at no cost to you.</li>
+          <li><b>Ends when the campaign ends.</b> If the campaign has an end date, it shows at the top. Claims after it closes aren’t accepted.</li>
         </ol>
       </ReadMore>
       <p className="fp-muted">Your free product is a thank-you for your feedback and referrals.</p>
