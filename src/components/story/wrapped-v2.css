@@ -1,0 +1,131 @@
+/* Dec 15 summary restart (founder: "start from the top... use animation, be creative, make it actually cool").
+   Inspo she sent: an orbit of planets ("My top genres"), a skincare diary in scalloped sky bands, a product on a
+   comic starburst with a heart sticker, a numbered top 5 on pink waves, sun rays and sparkles.
+   Research kept from the Wrapped work: one bold colour per screen, one idea per screen, a big number first, motion
+   that plays once on arrival (loops only in slow ambient art), all of it still under prefers-reduced-motion.
+   Brand only: espresso #3e2723, butter #ffedac, pink #f7badd. The id chain wins over the older story rules. */
+
+/* ---------- colour per screen ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays):is(.is-intro, .is-categories, .is-finish, .is-persona) {
+  --s-bg: #3e2723; --s-fg: #ffedac; --s-muted: rgba(255, 237, 172, .82); --s-line: #ffedac; --s-panel: #4a302b; --s-btn: #ffedac; --s-on-btn: #3e2723; --s-track: rgba(255, 237, 172, .22); --s-pink: #f7badd; --wr-kicker: #f7badd;
+}
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays):is(.is-match, .is-top5, .is-checked) {
+  --s-bg: #f7badd; --s-fg: #3e2723; --s-muted: rgba(62, 39, 35, .82); --s-line: #3e2723; --s-panel: #f9cde6; --s-btn: #3e2723; --s-on-btn: #ffedac; --s-track: rgba(62, 39, 35, .18); --s-pink: #3e2723; --wr-kicker: #3e2723;
+}
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays).is-why {
+  --s-bg: #ffedac; --s-fg: #3e2723; --s-muted: rgba(62, 39, 35, .82); --s-line: #3e2723; --s-panel: #fff6d4; --s-btn: #3e2723; --s-on-btn: #ffedac; --s-track: rgba(62, 39, 35, .18); --s-pink: #f7badd; --wr-kicker: #3e2723;
+}
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-frame { background: var(--s-bg) !important; color: var(--s-fg); }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-card { position: relative; isolation: isolate; overflow: visible; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-kicker { color: var(--wr-kicker) !important; font: 800 14px/1.2 var(--s-ui, 'Figtree', sans-serif) !important; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px !important; opacity: .9; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-words :is(h1, h2, .ays-title, .ays-kinetic) { font-size: clamp(32px, 9vw, 42px) !important; line-height: 1.04 !important; letter-spacing: -.02em; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-center { text-align: center; justify-items: center; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-body { font-size: 17px !important; line-height: 1.4 !important; }
+
+/* ---------- ambient art ---------- */
+.sa-rays { position: absolute; left: 50%; top: 34%; width: 170vmax; height: 170vmax; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(247, 186, 221, .22) 0deg 7deg, transparent 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 58%); mask-image: radial-gradient(circle, #000 18%, transparent 58%);
+  animation: sa-spin 60s linear infinite; }
+.sa-rays.is-soft { opacity: .55; top: 40%; }
+.sa-sparkles { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sa-sparkles svg { position: absolute; width: 18px; height: 18px; fill: #ffedac; animation: sa-twinkle 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 330ms); }
+.is-pink .sa-sparkles svg, .is-match .sa-sparkles svg { fill: #3e2723; }
+.sa-sparkles svg:nth-child(3n) { width: 11px; height: 11px; fill: #f7badd; }
+@keyframes sa-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes sa-twinkle { 0%, 100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+/* ---------- 1. intro: the sun ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-intro { position: relative; display: grid; place-items: center; min-height: 300px; }
+.wr2-sun { display: grid; place-items: center; align-content: center; width: min(58vw, 230px); aspect-ratio: 1; border-radius: 50%; background: #ffedac; color: #3e2723; box-shadow: 0 0 0 14px rgba(255, 237, 172, .14), 0 0 0 30px rgba(255, 237, 172, .07);
+  animation: sa-rise 900ms cubic-bezier(.2, 1.3, .4, 1) both; }
+.wr2-sun b { font: 800 clamp(76px, 24vw, 112px)/.85 var(--s-display, 'ayna Display', 'Figtree', sans-serif); letter-spacing: -.04em; }
+.wr2-sun small { margin-top: 6px; font: 800 15px/1.1 var(--s-ui, 'Figtree', sans-serif); }
+.wr2-sub { margin-top: 10px !important; }
+.wr2-inline { padding: 0 6px; border: 0; border-radius: 8px; background: #f7badd; color: #3e2723; font: inherit; font-weight: 800; cursor: pointer; }
+@keyframes sa-rise { from { opacity: 0; transform: translateY(40px) scale(.7); } to { opacity: 1; transform: none; } }
+
+/* ---------- 2. needs: the orbit ---------- */
+.sa-orbit { position: relative; min-height: 360px; margin: 8px -24px 0; }
+.sa-orbit__sun { position: absolute; left: -46%; top: 50%; width: 92%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 60% 50%, #ffedac 0 55%, #f7badd 56% 62%, transparent 63%); box-shadow: 0 0 60px rgba(255, 237, 172, .35); animation: sa-pulse 4s ease-in-out infinite; }
+.sa-orbit__path { position: absolute; left: 0; top: 0; width: 70%; height: 100%; fill: none; stroke: rgba(255, 237, 172, .45); stroke-width: .6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.sa-orbit__list { position: relative; display: grid; gap: 12px; margin: 0; padding: 12px 0; list-style: none; }
+.sa-orbit__list li { display: flex; align-items: center; gap: 14px; padding-left: var(--x); min-height: 56px; animation: sa-in 600ms cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(250ms + var(--i) * 160ms); }
+.sa-orbit__label { display: grid; color: #ffedac; font: 800 18px/1.2 var(--s-ui, 'Figtree', sans-serif); }
+.sa-orbit__label b { display: inline; margin-right: 6px; color: #f7badd; }
+.sa-orbit__label small { font: 600 13px/1.2 var(--s-ui, 'Figtree', sans-serif); opacity: .75; }
+.sa-planet { position: relative; flex: none; width: 46px; height: 46px; animation: sa-bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -600ms); }
+.sa-planet i { position: absolute; inset: 9px; border-radius: 50%; background: var(--pc); }
+.sa-planet.is-c0 { --pc: #ffedac; } .sa-planet.is-c1 { --pc: #f7badd; } .sa-planet.is-c2 { --pc: #fff; }
+.sa-planet.is-ring::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 12px; margin-top: -6px; border: 3px solid #f7badd; border-radius: 50%; transform: rotate(-18deg); }
+.sa-planet.is-spiky i { inset: 6px; border-radius: 0; clip-path: polygon(50% 0, 61% 30%, 95% 25%, 70% 50%, 95% 75%, 61% 70%, 50% 100%, 39% 70%, 5% 75%, 30% 50%, 5% 25%, 39% 30%); animation: sa-spin-planet 12s linear infinite; }
+.sa-planet.is-flower i { inset: 6px; border-radius: 0; clip-path: path('M17 0a7 7 0 0 1 7 7a7 7 0 0 1 10 10a7 7 0 0 1-7 7a7 7 0 0 1-10 10a7 7 0 0 1-7-7a7 7 0 0 1-10-10a7 7 0 0 1 7-7a7 7 0 0 1 10 0z'); }
+@keyframes sa-pulse { 50% { box-shadow: 0 0 90px rgba(255, 237, 172, .5); } }
+@keyframes sa-bob { 50% { transform: translateY(-6px); } }
+@keyframes sa-spin-planet { to { transform: rotate(360deg); } }
+@keyframes sa-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 3. #1 match: starburst + heart sticker ---------- */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-match { position: relative; display: grid; place-items: center; min-height: 320px; }
+.sa-burst { position: relative; display: grid; place-items: center; width: min(78vw, 310px); aspect-ratio: 1; animation: sa-pop 700ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.sa-burst__shape { position: absolute; inset: 0; width: 100%; height: 100%; animation: sa-spin-slow 40s linear infinite; }
+.sa-burst__fill { fill: #ffedac; stroke: #3e2723; stroke-width: 1.4; stroke-linejoin: round; }
+.sa-burst__shadow { fill: #3e2723; }
+.sa-burst__inner { position: relative; width: 52%; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-hero .ays-plate { border: 0 !important; background: #fff !important; border-radius: 22px !important; box-shadow: none !important; }
+.sa-heart { position: absolute; right: 6%; top: 4%; display: grid; place-items: center; width: 104px; height: 96px; transform: rotate(12deg); animation: sa-sticker 600ms cubic-bezier(.2, 1.7, .4, 1) .55s both; }
+.sa-heart svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #3e2723; filter: drop-shadow(3px 3px 0 #ffedac); }
+.sa-heart span { position: relative; display: grid; justify-items: center; margin-top: -6px; color: #ffedac; font: 800 12px/1 var(--s-ui, 'Figtree', sans-serif); }
+.sa-heart b { font-size: 26px; line-height: 1; }
+@keyframes sa-pop { from { opacity: 0; transform: scale(.3) rotate(-30deg); } to { opacity: 1; transform: none; } }
+@keyframes sa-spin-slow { to { transform: rotate(360deg); } }
+@keyframes sa-sticker { from { opacity: 0; transform: rotate(40deg) scale(0); } to { opacity: 1; transform: rotate(12deg) scale(1); } }
+
+/* ---------- 4. top 5: numbered, on pink waves ---------- */
+.sa-waves { position: absolute; inset: -80px -24px; z-index: -1; pointer-events: none; overflow: hidden; }
+.sa-waves svg { position: absolute; left: -20%; width: 140%; height: 70px; fill: #ffedac; animation: sa-drift 7s ease-in-out infinite alternate; }
+.sa-waves .is-top { top: 0; } .sa-waves .is-bottom { bottom: 0; animation-direction: alternate-reverse; }
+@keyframes sa-drift { to { transform: translateX(10%); } }
+.wr2-top5 { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
+.wr2-top5 li { display: grid; grid-template-columns: 40px 72px minmax(0, 1fr); align-items: center; gap: 12px; animation: sa-in 520ms cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(300ms + var(--d)); }
+.wr2-top5__n { font: 800 40px/1 var(--s-display, 'ayna Display', 'Figtree', sans-serif); color: #3e2723; text-align: center; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-top5__plate .ays-plate { width: 72px; height: 72px; padding: 6px !important; border: 0 !important; border-radius: 14px !important; background: #fff !important; box-shadow: 3px 3px 0 #3e2723 !important; }
+.wr2-top5__txt { display: grid; gap: 2px; min-width: 0; }
+.wr2-top5__txt span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 800 16px/1.25 var(--s-ui, 'Figtree', sans-serif); color: #3e2723; }
+.wr2-top5__txt small { font: 700 13px/1.2 var(--s-ui, 'Figtree', sans-serif); color: rgba(62, 39, 35, .75); }
+
+/* ---------- 5. why: sky bands with scalloped edges ---------- */
+.wr2-sky { display: grid; margin: 10px -24px 0; padding: 0; list-style: none; }
+.wr2-sky li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 22px 28px 18px; font: 800 18px/1.3 var(--s-ui, 'Figtree', sans-serif); animation: sa-band 600ms cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(250ms + var(--d)); }
+.wr2-sky li::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 16px; background: radial-gradient(circle at 14px 16px, var(--band) 14px, transparent 15px) 0 0 / 28px 16px repeat-x; }
+.wr2-sky li.is-b0 { --band: #3e2723; background: #3e2723; color: #ffedac; }
+.wr2-sky li.is-b1 { --band: #f7badd; background: #f7badd; color: #3e2723; }
+.wr2-sky li.is-b2 { --band: #fff6d4; background: #fff6d4; color: #3e2723; }
+.wr2-sky__art { flex: none; width: 46px; height: 46px; }
+.wr2-sky__art svg { width: 100%; height: 100%; fill: currentColor; animation: sa-bob 3s ease-in-out infinite; }
+.wr2-sky li.is-b0 .wr2-sky__art svg { fill: #ffedac; } .wr2-sky li.is-b1 .wr2-sky__art svg { fill: #3e2723; } .wr2-sky li.is-b2 .wr2-sky__art svg { fill: #f7badd; }
+@keyframes sa-band { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- reduced motion: everything still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sa-rays, .sa-sparkles svg, .wr2-sun, .sa-orbit__sun, .sa-orbit__list li, .sa-planet, .sa-planet i, .sa-burst, .sa-burst__shape, .sa-heart, .sa-waves svg, .wr2-top5 li, .wr2-sky li, .wr2-sky__art svg { animation: none !important; }
+}
+.ays.is-still :is(.sa-rays, .sa-sparkles svg, .wr2-sun, .sa-orbit__sun, .sa-orbit__list li, .sa-planet, .sa-planet i, .sa-burst, .sa-burst__shape, .sa-heart, .sa-waves svg, .wr2-top5 li, .wr2-sky li, .wr2-sky__art svg) { animation: none !important; }
+
+/* ambient art never takes space in the card's flow */
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .ays-card > .wr2-art { position: absolute !important; inset: 0 !important; z-index: -1 !important; margin: 0 !important; pointer-events: none; overflow: visible; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-intro > .sa-rays, .ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-intro > .sa-sparkles { position: absolute !important; }
+/* calmer rays (founder: not overstimulating) */
+.sa-rays { background: repeating-conic-gradient(from 0deg, rgba(247, 186, 221, .13) 0deg 5deg, transparent 5deg 20deg) !important; -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 46%) !important; mask-image: radial-gradient(circle, #000 14%, transparent 46%) !important; }
+/* product photos as planets */
+.sa-planet.is-photo { width: 62px; height: 62px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 3px #f7badd; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .sa-planet.is-photo .ays-plate { width: 100%; height: 100%; padding: 6px !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; box-shadow: none !important; }
+.sa-orbit__label { max-width: 210px; }
+.ay-wr.ays:is(#w1, .ays):is(#w2, .ays):is(#w3, .ays):is(#w4, .ays):is(#w5, .ays) .wr2-orbit-need { color: #f7badd; font-weight: 800; text-align: right; }
+.sa-orbit__sun { left: -58% !important; width: 88% !important; }
+.sa-waves svg { fill: #fff6d4 !important; }
+.sa-orbit__list li { padding-right: 16px; }
+.sa-orbit__label { min-width: 0; max-width: none !important; flex: 1; font-size: 16px !important; }
+.sa-orbit__label { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sa-orbit__label small { display: block; }
