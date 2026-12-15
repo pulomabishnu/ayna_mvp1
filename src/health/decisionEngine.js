@@ -560,7 +560,9 @@ function checkInCandidate(logs, today, phase, needs) {
   }
   const relevant = new Set(['sleep', 'mood']);
   if (needs.period_pain || needs.pregnancy_pain || phase?.id === 'period') { relevant.add('pain'); relevant.add('flow'); }
-  if (needs.pms || phase?.id === 'luteal') relevant.add('pms');
+  // Dec 14 (founder): never ask about PMS while she's on her period (by her cycle or today's logged flow).
+  const bleedingToday = phase?.id === 'period' || ['light', 'medium', 'heavy'].includes(todays?.flow);
+  if ((needs.pms || phase?.id === 'luteal') && !bleedingToday) relevant.add('pms');
   const missing = LOG_FIELD_LIST.filter((f) => relevant.has(f) && (todays == null || todays[f] == null));
   if (!missing.length) return null;
   return item({
