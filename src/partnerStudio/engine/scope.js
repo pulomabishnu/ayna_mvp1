@@ -30,8 +30,27 @@ export function scopeData(data, brand, scope = EMPTY_SCOPE) {
   return { data: { ...data, catalog: catalog.filter(keep) }, scope: { product: product?.id || '', category: product ? '' : category }, active: true };
 }
 
-const MONTH_ORDER = ['8', '9', '10', '11', '12'];
-const MONTH_LABEL = { 8: 'Aug 29 to 31', 9: 'Sep', 10: 'Oct', 11: 'Nov 1 to 27', 12: 'Dec' };
+// Months are keyed by number. Activity starts Aug 29, 2026, so 8 to 12 are 2026 and 1 to 7 are 2027.
+const MONTH_ORDER = ['8', '9', '10', '11', '12', '1', '2', '3', '4', '5', '6', '7'];
+const SHORT = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const yearOf = (k) => (Number(k) >= 8 ? 2026 : 2027);
+const pad = (n) => String(n).padStart(2, '0');
+/** The month key that holds ENG_TO (the last day with activity). */
+export const lastMonthKey = () => String(Number(ENG_TO.slice(5, 7)));
+/** [first day, last day] of a month key, clipped to Aug 29 and to ENG_TO. */
+function monthSpan(k) {
+  const y = yearOf(k); const m = Number(k);
+  const first = m === 8 && y === 2026 ? ENG_FROM : `${y}-${pad(m)}-01`;
+  const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  return [first, end > ENG_TO ? ENG_TO : end];
+}
+function monthLabel(k) {
+  const [a, b] = monthSpan(k);
+  const full = a.endsWith('-01') && b === new Date(Date.UTC(yearOf(k), Number(k), 0)).toISOString().slice(0, 10);
+  return full ? SHORT[Number(k)] : `${SHORT[Number(k)]} ${Number(a.slice(8))} to ${Number(b.slice(8))}`;
+}
+/** Month keys from Aug 2026 through the month of ENG_TO. */
+const activeMonths = () => MONTH_ORDER.slice(0, MONTH_ORDER.indexOf(lastMonthKey()) + 1);
 
 /** Monthly activity from the export, summed over products (each product counted on its own). */
 export function monthlyTrend(own) {
@@ -45,7 +64,7 @@ export function monthlyTrend(own) {
   const have = MONTH_ORDER.filter((m) => out[m]);
   if (!have.length) return [];
   const span = MONTH_ORDER.slice(MONTH_ORDER.indexOf(have[0]), MONTH_ORDER.indexOf(have[have.length - 1]) + 1);
-  return span.map((m) => ({ key: m, label: MONTH_LABEL[m] || m, ...(out[m] || { seen: 0, opened: 0, store: 0 }) }));
+  return span.map((m) => ({ key: m, label: monthLabel(m), ...(out[m] || { seen: 0, opened: 0, store: 0 }) }));
 }
 
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -94,14 +113,15 @@ export function sourceInsight(s) {
 /* Date filter on the export: activity is stored per calendar month (unique people per month), so a
    period uses the months it fully covers. Nothing is split or guessed: a month only partly inside
    the period is left out and said so, and a period with no full month shows "No data". */
-const MONTH_SPAN = { 8: ['2026-08-29', '2026-08-31'], 9: ['2026-09-01', '2026-09-30'], 10: ['2026-10-01', '2026-10-31'], 11: ['2026-11-01', ENG_TO] };
 const ENG_KEYS = ['seen', 'opened', 'detail', 'buy'];
 
 /** { data, coverage }. coverage.kind: 'all' (every month), 'some' (the months listed) or 'none'. */
 export function applyDates(data, range) {
+  const SPANS = activeMonths().map((k) => [k, monthSpan(k)]); // array, so Jan 2027 stays after Dec 2026
+  const MONTH_SPAN = Object.fromEntries(SPANS);
   if (!range || (range.from <= ENG_FROM && range.to >= ENG_TO)) return { data, coverage: { kind: 'all' } };
-  const keep = Object.entries(MONTH_SPAN).filter(([, [a, b]]) => range.from <= a && range.to >= b).map(([k]) => k);
-  const overlaps = Object.entries(MONTH_SPAN).some(([, [a, b]]) => range.from <= b && range.to >= a);
+  const keep = SPANS.filter(([, [a, b]]) => range.from <= a && range.to >= b).map(([k]) => k);
+  const overlaps = SPANS.some(([, [a, b]]) => range.from <= b && range.to >= a);
   const window = `ayna has activity from ${niceYear(ENG_FROM)} to ${niceYear(ENG_TO)}.`;
   if (!keep.length) {
     const why = overlaps ? `Activity is counted by full month, and this period doesn’t cover a full month. ${window}` : `No activity in this period. ${window}`;
@@ -120,7 +140,7 @@ export function applyDates(data, range) {
     const months = Object.fromEntries(keep.filter((k) => p.months[k]).map((k) => [k, p.months[k]]));
     return { ...rest, months, eng: sumOf(p.months) };
   });
-  const partial = Object.entries(MONTH_SPAN).some(([k, [a, b]]) => !keep.includes(k) && range.from <= b && range.to >= a);
+  const partial = SPANS.some(([k, [a, b]]) => !keep.includes(k) && range.from <= b && range.to >= a);
   const note = `Showing ${span}${keep.length > 1 ? '. A shopper active in more than one month counts once per month' : ''}.${partial ? ' Months only partly in your dates are left out, since activity is counted by full month.' : ''}`;
   return { data: { ...data, catalog }, coverage: { kind: 'some', months: keep, note } };
 }
