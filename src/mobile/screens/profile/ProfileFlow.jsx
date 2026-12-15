@@ -1219,6 +1219,9 @@ const RESEND_COOLDOWN_SECONDS = 30;
 // Two-step phone verification, reusing the same real endpoints as the
 // desktop flow (src/components/PhoneVerification.jsx), not a separate
 // implementation, just this app's own visual language.
+// Dec 15 (founder: "let's skip the phone for now"): no text-message provider is set up, so phone rows are hidden.
+const PHONE_ENABLED = false;
+
 function PhoneVerifyPanel({ onBack, onVerified }) {
   const [step, setStep] = useState('phone'); // 'phone' | 'code'
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -1781,7 +1784,7 @@ function ChannelsScreen({ onBack }) {
             <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '5px 18px' }}>
               {[
                 ['push', 'Push', null],
-                ['sms', 'Text message', prefs.phoneVerified ? 'Verified' : 'Verify to use'],
+                ...(PHONE_ENABLED ? [['sms', 'Text message', prefs.phoneVerified ? 'Verified' : 'Verify to use']] : []),
                 ['email', 'Email only', null],
               ].map(([key, label, badge], i) => (
                 <button type="button" className="ay-plain-btn is-block" key={key} onClick={() => selectChannel(key)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '15px 0', borderTop: i === 0 ? 'none' : '1px solid var(--ayna-border)', cursor: 'pointer' }}>
@@ -2972,6 +2975,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
             badge={authUser.email_confirmed_at ? 'Verified' : 'Unverified'}
             badgeTone={authUser.email_confirmed_at ? 'verified' : 'unverified'}
           />
+          {PHONE_ENABLED && <>
           <AccountRow
             title="Phone number"
             sub={phone.loading ? 'Checking…' : phone.number ? maskPhone(phone.number) : 'Not added yet'}
@@ -2988,6 +2992,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
               onClick={toggleFindable}
             />
           )}
+          </>}
           {hasPasswordAuth && (
             <AccountRow title="Password" sub="Change your password" onClick={onOpenPassword} />
           )}
@@ -2996,7 +3001,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
           )}
         </div>
         <div style={{ fontWeight: 500, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-text-faint)', lineHeight: 1.5, marginTop: 9, padding: '0 4px' }}>
-          Verify your phone to get alerts by text and to sign in with your number or username{googleIdentity ? ', or keep using Google' : ''}.
+          {PHONE_ENABLED ? <>Verify your phone to get alerts by text and to sign in with your number or username{googleIdentity ? ', or keep using Google' : ''}.</> : <>You sign in with your email{googleIdentity ? ' or Google' : ''}.</>}
         </div>
 
         <div style={{ margin: '24px 0 11px', fontFamily: "var(--ayna-font-ui)", fontWeight: 600, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-accent-dark)' }}>About you</div>

@@ -52,11 +52,15 @@ describe('sign-in flows (Dec 14)', () => {
     const p = base(); p.onSignUp.mockResolvedValue({ needsConfirmation: true });
     await render({ ...p, initialMode: 'signup' });
     const inputs = host.querySelectorAll('input');
+    // Dec 15: sign-up asks for a username, email and password.
+    await type([...inputs].find((i) => i.autocomplete === 'username'), 'maya_k');
     await type([...inputs].find((i) => i.type === 'email'), 'new@x.co');
     await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
     await click(btn(/create account/i));
     await flush();
     expect(p.onSignUp).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('ayna_pending_username')).toBe('maya_k');
+    localStorage.removeItem('ayna_pending_username'); // test the profile step itself below
     await render({ ...p, initialMode: 'signup', authUser: USER });
     await flush();
     expect(text()).toMatch(/username/i);
@@ -67,7 +71,6 @@ describe('sign-in flows (Dec 14)', () => {
     const p = base(); p.onSignIn.mockResolvedValue({});
     await render({ ...p, initialMode: 'signin' });
     const inputs = host.querySelectorAll('input');
-    // Dec 14: the sign-in field takes an email, username or phone (type="text", autocomplete="username").
     await type([...inputs].find((i) => i.autocomplete === 'username' || i.type === 'email'), 'me@x.co');
     await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
     await click(btn(/^\s*sign in\s*$/i) || btn(/sign in/i));
@@ -75,15 +78,26 @@ describe('sign-in flows (Dec 14)', () => {
     expect(p.onSignIn).toHaveBeenCalledTimes(1);
     expect(p.onAuthenticated).toHaveBeenCalledTimes(1);
   });
-  it('Username sign-in: no email error, signs in with the username', async () => {
+  it('Dec 15: sign-in asks for an email only; a username is rejected with an email message', async () => {
     const p = base(); p.onSignIn.mockResolvedValue({});
     await render({ ...p, initialMode: 'signin' });
     const inputs = host.querySelectorAll('input');
-    await type([...inputs].find((i) => i.autocomplete === 'username'), '@maya_k');
+    await type([...inputs].find((i) => i.type === 'email'), '@maya_k');
     await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
     await click(btn(/^\s*sign in\s*$/i) || btn(/sign in/i));
     await flush();
-    expect(p.onSignIn).toHaveBeenCalledWith(expect.objectContaining({ email: '@maya_k' }));
-    expect(host.textContent).not.toMatch(/needs an @/);
+    expect(p.onSignIn).not.toHaveBeenCalled();
+    expect(host.textContent).toMatch(/needs an @/);
+  });
+  it('Dec 15: sign-up without a username asks for one', async () => {
+    const p = base();
+    await render({ ...p, initialMode: 'signup' });
+    const inputs = host.querySelectorAll('input');
+    await type([...inputs].find((i) => i.type === 'email'), 'new@x.co');
+    await type([...inputs].find((i) => i.type === 'password'), 'longpassword1');
+    await click(btn(/create account/i));
+    await flush();
+    expect(p.onSignUp).not.toHaveBeenCalled();
+    expect(host.textContent).toMatch(/Pick a username/);
   });
 });

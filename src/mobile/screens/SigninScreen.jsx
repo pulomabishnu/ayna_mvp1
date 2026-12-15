@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authErrorText } from '../../utils/authErrorText.js';
-import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
+import ProfileSetupStep, { usernameProblem, savePendingUsername } from '../../components/ProfileSetupStep.jsx';
+import { isUsernameTaken, normalizeHandle } from '../../utils/community/communityStoreCore.js';
 import PostSignupSteps from '../components/PostSignupSteps.jsx';
 import { savePendingReferralCode, pendingReferralCode } from '../../utils/badges.js';
 import LegalFooter from '../components/LegalFooter.jsx';
@@ -20,8 +21,8 @@ import '../../styles/flow.css';
 // Same one AI-processing box and acknowledgement sentence as the website
 // (src/utils/signupConsent.js), onboarding audit (Oct 25). Her name comes
 // from the quiz; "Where did you hear about us?" is asked after sign-up.
-const ERROR_ORDER = ['email', 'password', 'aiConsent'];
-const FIELD_IDS = { email: 'ay-auth-email', password: 'ay-auth-password', aiConsent: 'ay-auth-consent-ai' };
+const ERROR_ORDER = ['username', 'email', 'password', 'aiConsent'];
+const FIELD_IDS = { username: 'ay-auth-username', email: 'ay-auth-email', password: 'ay-auth-password', aiConsent: 'ay-auth-consent-ai' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const errId = (key) => `${FIELD_IDS[key]}-err`;
 
@@ -58,6 +59,12 @@ const EmailIcon = (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ayna-border)" strokeWidth="1.75" style={{ flex: 'none' }}>
     <rect x="3" y="5" width="18" height="14" rx="3" />
     <path d="M4 7l8 6 8-6" />
+  </svg>
+);
+const UserIcon = (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ayna-border)" strokeWidth="1.75" style={{ flex: 'none' }}>
+    <circle cx="12" cy="8.5" r="3.5" />
+    <path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4" />
   </svg>
 );
 const LockIcon = (
@@ -186,6 +193,8 @@ export default function SigninScreen({
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
   const [email, setEmail] = useState(pending?.email || '');
+  // Dec 15 (founder: "when signing up: username, email and password"; sign in is email only).
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
   const [trialOptIn, setTrialOptInState] = useState(() => peekTrialOptIn());
@@ -266,10 +275,13 @@ export default function SigninScreen({
   const validateRequired = (fields, action) => {
     const next = {};
     const want = (k) => fields.includes(k);
+    if (want('username')) {
+      const bad = usernameProblem(username);
+      if (bad) next.username = bad;
+    }
     if (want('email')) {
-      // Sign in also takes a username or phone number (Dec 14); sign up still needs an email.
-      if (!email.trim()) next.email = mode === 'signup' ? 'Add your email.' : 'Add your email, username or phone number.';
-      else if ((mode === 'signup' || email.trim().replace(/^@/, '').includes('@')) && !EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
+      if (!email.trim()) next.email = 'Add your email.';
+      else if (!EMAIL_RE.test(email.trim())) next.email = 'Check your email. It needs an @ and a domain, like you@email.com.';
     }
     if (want('password')) {
       if (!password) next.password = mode === 'signup' ? 'Add a password.' : 'Add your password.';
@@ -288,7 +300,7 @@ export default function SigninScreen({
   };
   // Nov 25 (App Review 5.1.2(i) / 5.1.1(iv)): the AI box is optional; if she leaves it, the first AI
   // feature she uses asks. Nothing else here changed.
-  const SIGNUP_FIELDS = ['email', 'password'];
+  const SIGNUP_FIELDS = ['username', 'email', 'password'];
   const SOCIAL_SIGNUP_FIELDS = [];
   const summary = errorSummary(fieldErrors, ['aiConsent'], summaryAction);
 
@@ -297,6 +309,16 @@ export default function SigninScreen({
     setTrialOptIn(trialOptIn);
     setError('');
     setLoading(true);
+    const handle = normalizeHandle(username);
+    try {
+      if (await isUsernameTaken(getSupabaseClient(), handle)) {
+        setLoading(false);
+        setFieldErrors((prev) => ({ ...prev, username: `@${handle} is taken. Try another.` }));
+        window.requestAnimationFrame(() => revealField(document.getElementById(FIELD_IDS.username)));
+        return;
+      }
+    } catch { /* can't check right now: the profile step checks again after sign-up */ }
+    savePendingUsername(handle);
     // Signup always persists the new session (the Remember me choice is a
     // sign-in option); see src/utils/supabaseClient.js.
     setRememberMe(true);
@@ -526,8 +548,14 @@ export default function SigninScreen({
           {/* Enter in Email or Password signs in or creates the account (it did nothing before, Nov 14). */}
           <div className="ay-auth-form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target?.tagName === 'INPUT' && e.target.type !== 'checkbox' && !loading) { e.preventDefault(); (mode === 'signup' ? handleSignUp : handleSignIn)(); } }}>
 
-          <Field label={mode === 'signup' ? 'Email' : 'Email, username or phone'} icon={EmailIcon} invalid={Boolean(fieldErrors.email)}>
-            <input type={mode === 'signup' ? 'email' : 'text'} inputMode={mode === 'signup' ? 'email' : 'text'} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === 'signup' ? 'email' : 'username'} placeholder={mode === 'signup' ? 'you@email.com' : 'you@email.com, @username or phone'} value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
+          {mode === 'signup' && <>
+            <Field label="Username" icon={UserIcon} invalid={Boolean(fieldErrors.username)}>
+              <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" maxLength={24} placeholder="@yourname" value={username} onChange={(e) => { setUsername(e.target.value.replace(/^@+/, '').toLowerCase()); clearField('username'); }} style={inputStyle} {...invalidProps('username')} />
+            </Field>
+            <InlineError id={errId('username')}>{fieldErrors.username}</InlineError>
+          </>}
+          <Field label="Email" icon={EmailIcon} invalid={Boolean(fieldErrors.email)}>
+            <input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === 'signup' ? 'email' : 'username'} placeholder="you@email.com" value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
           </Field>
           <InlineError id={errId('email')}>{fieldErrors.email}</InlineError>
 
