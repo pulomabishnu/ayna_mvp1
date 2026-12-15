@@ -472,6 +472,8 @@ export default function WebYou({ onUpdateIntakeLocal = null, onEditAnswerAt = nu
               health: { caption: 'My health', sub: 'Dashboard, tracking, apps', onClick: () => goSection('health') },
               activity: { caption: 'Activity', sub: 'Questions, posts, reviews', onClick: () => goSection('activity') },
               settings: { caption: 'Settings & privacy', sub: 'Account and your data', onClick: () => goSection('settings') },
+              // Dec 14 focus group: brand partners couldn't find Brand Studio after logging in.
+              brands: { caption: 'Brand Studio', sub: 'For brand partners: your dashboard', onClick: () => { window.location.href = '/brand-studio'; } },
               logout: onSignOut ? { caption: 'Log out', onClick: onSignOut } : null,
             }}
           />
