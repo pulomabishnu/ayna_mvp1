@@ -165,6 +165,8 @@ import './brand-audit-nov12.css';
 import './app-clean-nov15.css';
 import './big-text.css';
 import { noteAppDay, maybeAskForReview } from './utils/appReview.js';
+import FriendsPrompt from './components/FriendsPrompt.jsx';
+import { inviteLinkFor } from '../utils/badges.js';
 try { noteAppDay(); } catch { /* storage blocked */ }
 import './app-polish-dec14.css';
 import OfflineBanner from './components/OfflineBanner.jsx';
@@ -2398,6 +2400,8 @@ export default function MobileApp() {
       {authUser && !heardDismissed && screen !== 'signin' && shouldAskHeardAbout(authUser) && <HeardAboutPrompt variant="app" onDone={() => setHeardDismissed(true)} />}
       {/* Nov 16 (founder): right after sign-up (once the "where did you hear" step is done), offer the free Pro week. */}
       {authUser && screen !== 'signin' && !(!heardDismissed && shouldAskHeardAbout(authUser)) && Date.now() - Date.parse(authUser.created_at || 0) < 2 * 864e5 && <TrialOffer />}
+      {/* Dec 15 (founder): new accounts get one "invite 3 friends" prompt once nothing else is open. */}
+      {realAuthUser && inviteLinkFor(realAuthUser.id) && <FriendsPrompt userId={realAuthUser.id} url={inviteLinkFor(realAuthUser.id)} ready={!splash && APP_CONSENT_SCREENS.has(screen) && !overlayType && !askAynaOpen && !(!heardDismissed && shouldAskHeardAbout(realAuthUser))} />}
       {/* First-visit tips (src/mobile/tutorial): one overlay, reads data-tour anchors. */}
       <TutorialLayer userId={authUser?.id || null} accountCreatedAt={authUser?.created_at || null} ready={Boolean(lastQuizAnswers || hasEcosystem)} />
     </div>

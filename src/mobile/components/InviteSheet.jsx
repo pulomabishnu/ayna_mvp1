@@ -8,7 +8,7 @@ import './free-product-progress.css';
    - Pick from contacts (iPhone): Apple's picker, then Messages with the invite typed in. She sends it.
    - Share link: the share sheet (Messages, WhatsApp, Instagram...), or copy on the web.
    ayna never stores her contacts. */
-export default function InviteSheet({ url, userId = null, onClose, onDone, text = INVITE_TEXT }) {
+export default function InviteSheet({ url, userId = null, onClose, onDone, text = INVITE_TEXT, welcome = false, friendsNeeded = 3 }) {
   const [note, setNote] = useState('');
   const [finding, setFinding] = useState(false);
   const contacts = canPickContact();
@@ -30,11 +30,13 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text 
     <div className="fpq-dim" role="presentation" onClick={onClose}>
       <div className="fpq fpi" role="dialog" aria-modal="true" aria-labelledby="fpi-h" onClick={(e) => e.stopPropagation()}>
         <div className="fpq__top">
-          <span>Invite a friend</span>
+          <span>{welcome ? 'Welcome to ayna' : 'Invite a friend'}</span>
           <button type="button" className="fpq__x" onClick={onClose} aria-label="Close">×</button>
         </div>
-        <h2 id="fpi-h">Who should try ayna?</h2>
-        <p className="fpi__sub">It counts once they make a free account with your link.</p>
+        <h2 id="fpi-h">{welcome ? `Invite ${friendsNeeded} friends toward a free product` : 'Who should try ayna?'}</h2>
+        <p className="fpi__sub">{welcome
+          ? `Each friend who makes a free account with your link fills your Friends badge. ${friendsNeeded} friends is one step to a free product.`
+          : 'It counts once they make a free account with your link.'}</p>
         <div className="fpi__acts">
           {contacts && userId && (
             <button type="button" className="fpq__save" onClick={() => setFinding(true)}>
@@ -55,6 +57,7 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text 
         </div>
         {note && <p className="fpi__note" role="status">{note}</p>}
         {contacts && <p className="fpq__note">ayna never stores your contacts. Messages only send when you press send.</p>}
+        {welcome && <button type="button" className="fpi__later" onClick={onClose}>Not now</button>}
       </div>
     </div>
   );

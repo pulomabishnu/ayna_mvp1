@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authErrorText } from '../../utils/authErrorText.js';
 import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
+import { markFriendsPrompt } from '../utils/invite.js';
 import LegalFooter from '../components/LegalFooter.jsx';
 import { setTrialOptIn, takeTrialOptIn, peekTrialOptIn } from '../../pro/trialOptIn.js';
 import { stashPendingSignupMeta } from '../../utils/pendingConsent.js';
@@ -419,7 +420,7 @@ export default function SigninScreen({
       </button>
       {mode === 'profile' && authUser ? (
         <div className="ay-psetup-card">
-          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => (profileStep && onProfileDone ? onProfileDone() : onAuthenticated(firstName || undefined))} />
+          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => { markFriendsPrompt(authUser?.id); if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
         </div>
       ) : mode === 'check-email' ? (
         <>

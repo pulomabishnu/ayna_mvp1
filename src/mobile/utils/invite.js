@@ -139,3 +139,20 @@ export async function readContactsForMatching() {
   for (const row of out) row.hash = await sha256Hex(row.phone);
   return out;
 }
+
+/* Dec 15 (founder: "after you sign up it asks to add contacts or invite... invite 3 friends, it counts toward
+   your badge for a free product"): a new account gets ONE friendly prompt, never a gate (App Review 5.1.1;
+   forced invites backfired for Amo). Marked when the username step finishes; shown once, then forgotten. */
+const FRIENDS_PROMPT = 'ayna:friends-prompt:';
+export function markFriendsPrompt(userId) {
+  if (!userId) return;
+  try { localStorage.setItem(FRIENDS_PROMPT + userId, 'pending'); } catch { /* storage off: no prompt */ }
+}
+export function takeFriendsPrompt(userId) {
+  if (!userId) return false;
+  try {
+    if (localStorage.getItem(FRIENDS_PROMPT + userId) !== 'pending') return false;
+    localStorage.setItem(FRIENDS_PROMPT + userId, 'shown');
+    return true;
+  } catch { return false; }
+}

@@ -65,3 +65,6 @@ html body .ayna-mobile:is(#ay,.ayna-mobile):is(#ay,.ayna-mobile):is(#ay,.ayna-mo
 .fpf__btn:disabled { opacity: .6; }
 .fpf__search { width: 100%; box-sizing: border-box; min-height: 42px; margin: 0 0 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(62,39,35,.4); background: rgba(255,255,255,0); color: #3e2723; font: 500 16px/1.2 var(--ay-font-ui, 'Figtree', sans-serif); }
 .fpf__empty { opacity: .7; font: 500 14px/1.4 var(--ay-font-ui, 'Figtree', sans-serif); }
+
+/* Dec 15: "Not now" on the welcome invite prompt: quiet text link under the actions, full-width tap area */
+.ayna-mobile .fpi__later, .fpi__later { display: block; width: 100%; margin: 10px 0 0; padding: 12px 0; border: 0; background: none; color: inherit; opacity: .75; font: 600 15px/1.2 Figtree, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
