@@ -22,6 +22,8 @@ export function OnboardSteps({ step, total = 4 }) {
   );
 }
 
+const PRO_CHIPS = ['Health trends in your matches', 'Full health dashboard', '50 Ask ayna chats a month', 'Partner discount codes'];
+
 const PRO_POINTS = [
   'Your Apple Health trends in your matches',
   'Your full health dashboard',
@@ -121,14 +123,15 @@ function ApplePro({ onDone, onSkip }) {
           <b>{price}</b>
         </p>
       )}
-      <ul className="pss__list">{PRO_POINTS.map((t) => <li key={t}>{t}</li>)}</ul>
+      {/* Dec 15 (founder: "very hard to read"): what Pro adds as four short chips, the timeline as the one block. */}
+      <ul className="pss__chips" aria-label="What ayna Pro adds">{PRO_CHIPS.map((t) => <li key={t}>{t}</li>)}</ul>
       {status === 'loading' && <p className="pss__fine pss__fine--left" role="status">Loading prices…</p>}
       {(status === 'error' || status === 'empty') && <p className="pss__fine pss__fine--left" role="alert">ayna Pro isn’t available right now. You can get it later from Profile.</p>}
       {days > 0 && (
         <ol className="pss__tl" aria-label="How the free trial works">
-          <li><i aria-hidden="true" /><b>Today</b><span>Full ayna Pro, free</span></li>
-          <li><i aria-hidden="true" /><b>{day(days - 2)}</b><span>We remind you the trial is ending</span></li>
-          <li><i aria-hidden="true" /><b>{day(days)}</b><span>{price} starts. Cancel before and pay nothing.</span></li>
+          <li><i aria-hidden="true" /><b>Today</b><span>Pro unlocks, free</span></li>
+          <li><i aria-hidden="true" /><b>{day(days - 2)}</b><span>We remind you</span></li>
+          <li><i aria-hidden="true" /><b>{day(days)}</b><span>{price} starts, unless you cancel</span></li>
         </ol>
       )}
       {plans.length > 1 && (
@@ -140,8 +143,8 @@ function ApplePro({ onDone, onSkip }) {
       {error && <p className="pss__note" role="alert">{error}</p>}
       {note && <p className="pss__note" role="status">{note}</p>}
       <button type="button" className="pss__main pss__main--big" onClick={buy} disabled={!chosen || Boolean(busy)}>{busy === 'buy' ? 'Opening the App Store…' : days ? `Start my ${days}-day free trial` : `Subscribe · ${price}`}</button>
-      {chosen && <p className="pss__terms">{days ? `${days} days free, then ${price}` : price}, charged to your Apple ID. Renews automatically unless canceled at least 24 hours before the {days ? 'trial' : 'period'} ends. Cancel anytime in Settings › Subscriptions. <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms</a> · <a href={EULA_URL} target="_blank" rel="noopener noreferrer">EULA</a> · <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy</a> · <button type="button" className="pss__restore" onClick={restore} disabled={Boolean(busy)}>{busy === 'restore' ? 'Restoring…' : 'Restore'}</button></p>}
       <button type="button" className="pss__skip" onClick={onSkip} disabled={busy === 'buy'}>Not now</button>
+      {chosen && <p className="pss__terms">{days ? `${days} days free, then ${price}` : price}, charged to your Apple ID. Renews automatically unless canceled at least 24 hours before the {days ? 'trial' : 'period'} ends. Cancel anytime in Settings › Subscriptions. <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms</a> · <a href={EULA_URL} target="_blank" rel="noopener noreferrer">EULA</a> · <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy</a> · <button type="button" className="pss__restore" onClick={restore} disabled={Boolean(busy)}>{busy === 'restore' ? 'Restoring…' : 'Restore'}</button></p>}
     </>
   );
 }
