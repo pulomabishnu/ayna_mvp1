@@ -5,8 +5,9 @@ import { ENG_RANGE } from './engagement.js';
 import { nice } from './market.js';
 
 export const PERIODS = [
-  { id: 'all', label: 'Last 3 months', short: 'Aug 29 to Nov 27', range: ENG_RANGE },
-  { id: '11', label: 'November', short: 'Nov 1 to 27', range: 'Nov 1 to Nov 27' },
+  { id: 'all', label: 'All activity', short: 'Aug 29 to Dec 14', range: ENG_RANGE },
+  { id: '12', label: 'December', short: 'Dec 1 to 14', range: 'Dec 1 to Dec 14' },
+  { id: '11', label: 'November', short: 'Nov 1 to 30', range: 'Nov 1 to Nov 30' },
   { id: '10', label: 'October', short: 'Oct 1 to 31', range: 'Oct 1 to Oct 31' },
   { id: '9', label: 'September', short: 'Sep 1 to 30', range: 'Sep 1 to Sep 30' },
 ];
@@ -85,14 +86,14 @@ function monthTraffic(t, period) {
 /** Short sentence naming what's filtered, for headings and empty states. */
 export function filterSummary(data) {
   const f = data?.filters || {};
-  const parts = [data?.period ? `${data.period.label} (${data.period.short})` : 'Last 3 months'];
+  const parts = [data?.period ? `${data.period.label} (${data.period.short})` : 'All activity'];
   if (f.category) parts.push(f.category === MINE ? 'Your categories' : nice(f.category));
   if (f.productName) parts.push(f.productName);
   if (f.compare === 'partners') parts.push('compared with ayna partners');
   return parts.join(' · ');
 }
 
-export const MONTH_SHORT = { 8: 'Aug (from Aug 29)', 9: 'Sep', 10: 'Oct', 11: 'Nov' };
+export const MONTH_SHORT = { 8: 'Aug (from Aug 29)', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec' };
 /** The brand's own totals for the month before the selected one, or null (last-3-months view, or no earlier month). */
 export function previousMonth(data, products) {
   const id = data?.period?.id;

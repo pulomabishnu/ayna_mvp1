@@ -55,6 +55,9 @@ export const OPTION_INFO = {
   'Hot flashes': 'Sudden waves of heat, often in your face and chest, sometimes with sweating.',
   'Night sweats': 'Heavy sweating while you sleep that can soak your sheets.',
   'Joint aches': 'Stiff or achy joints.',
+  'Lower back pain': 'An ache in your lower back, any time of the month.',
+  'Headaches or migraines': 'Headaches or migraines, whether or not they follow your cycle.',
+  'Muscle aches or soreness': 'Sore or tight muscles, from workouts or everyday strain.',
   'Menopause-related body changes': 'Changes around menopause like weight shifts, dryness, sleep or skin changes.',
   // Mood
   'Mood swings': 'Quick shifts between feeling okay, upset, sad or irritable.',

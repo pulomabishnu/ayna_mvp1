@@ -1,5 +1,9 @@
 // Topic pods here are the curated ayna list (src/utils/community/topics.js).
 import { trackCommunity } from '../../utils/community/communityAnalytics.js';
+import FindFriendsSheet from '../components/FindFriendsSheet.jsx';
+import InviteSheet from '../components/InviteSheet.jsx';
+import { canPickContact } from '../utils/invite.js';
+import { inviteLinkFor } from '../../utils/badges.js';
 import TopicBands from '../../components/community/TopicBands.jsx';
 import PhotoThumbs from '../../components/community/PhotoThumbs.jsx';
 import { playlistDoor } from '../../pro/proDoor.js';
@@ -45,8 +49,12 @@ import { useComposerDraft } from '../../components/community/useComposerDraft.js
 import { draftKey, photosFromDraft, submitDraft } from '../../utils/community/composerDraft.js';
 import './community-mobile.css';
 import '../community-play.css';
+import '../tap-targets-dec16.css';
 import './community-notes.css';
 import './community-p9.css';
+import { PUSH_ASK_EVENT } from '../../components/today/rundownPush.js';
+import './community-feed-dec15.css';
+import '../dark-audit-dec15.css';
 import { relTime, fullTime, pickTeamQuote, PROMPTS, isOnlyStarter, sharePost, applyToggle, faceTone } from '../../utils/community/notes.js';
 import { CharRing, DefaultFace } from '../../components/community/notesKit.jsx';
 import { useMinuteNow as useNow } from '../../utils/relativeTime.js';
@@ -313,6 +321,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
   const [friendships, setFriendships] = useState([]);
   const [friendProfiles, setFriendProfiles] = useState([]);
   const [selectedFriendIds, setSelectedFriendIds] = useState([]);
+  const [inviteMode, setInviteMode] = useState(null); // 'find' | 'invite' (Dec 14)
   const [page, setPage] = useState(null); // { type: 'post' | 'playlist' | 'profile' | 'notifications', id }
   const [details, setDetails] = useState(null);
   const [comments, setComments] = useState([]);
@@ -953,6 +962,9 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       return;
     }
     setPosted({ id: saved.result?.id || null, text: kind === 'question' ? 'Your question is posted.' : kind === 'review' ? 'Your review is posted.' : 'Your post is live.' });
+    // Dec 15 (founder: community notifications never asked): after her first post, ask for notifications so she
+    // hears when someone replies. MobileApp asks once (PUSH_ASK_EVENT); iOS shows its own prompt.
+    try { window.dispatchEvent(new Event(PUSH_ASK_EVENT)); } catch { /* ignore */ }
     screenRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const viewPosted = async () => {
@@ -969,6 +981,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       const userId = authUser?.id || await ensureGuestSession();
       await community.createComment(client, userId, { postId: details.id, parentId: replyTo, body: commentBody, isAnonymous: !authUser || anonymous, productId });
       setComments(await community.listComments(client, details.id)); setCommentBody(''); setReplyTo(null); setProductId(null);
+      if (authUser) { try { window.dispatchEvent(new Event(PUSH_ASK_EVENT)); } catch { /* ignore */ } }
     } catch (e) { notifyError(e); } finally { setBusy(false); }
   };
 
@@ -1082,7 +1095,8 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
     // One card per post (founder Oct 27 01:11): her first sentence is the bold title, the rest is 3 lines in the feed.
     const { title, rest } = splitPostTitle(post.body);
     const topic = postTopic(post);
-    const long = !full && rest.length > 120;
+    // Dec 16 (founder: "make it like 2 lines and a small Read more"): the feed shows two lines of the post.
+    const long = !full && rest.length > 80;
     const armed = armedDelete === post.id;
     // One word everywhere (web and app): Helpful, never Like.
     const likeWord = 'Helpful';
@@ -1117,7 +1131,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       </div>}
       {title && (full ? <h2 className="ay-postcard__title">{title}</h2> : <h3 className="ay-postcard__title"><button type="button" onClick={() => openPost(post)}>{title}</button></h3>)}
       {rest && (full ? <p className="am-note-body">{rest}</p> : <button type="button" className={`am-note-body${long ? ' is-clamped' : ''}`} onClick={() => openPost(post)}>{rest}</button>)}
-      {long && <button type="button" className="am-readmore" onClick={() => openPost(post)}>Read the rest</button>}
+      {long && <button type="button" className="am-readmore" onClick={() => openPost(post)}>Read more</button>}
       {media.length > 0 && <div className={`am-polaroids n-${Math.min(media.length, 4)}`}>{media.slice(0, 4).map((photo, k) => <button type="button" key={photo.path} className="am-polaroid" onClick={() => openPost(post)} aria-label={`Open ${authorName}'s post, photo ${k + 1}`}><img src={publicMediaUrl(photo.path)} alt="" loading="lazy" /></button>)}</div>}
       {full && postProductIds(post).length > 0 && <p className="am-modnote">Experiences, not medical advice.</p>}
       {postProductIds(post).slice(0, 1).map((id) => <ProductMention key={id} productId={id} productsById={productsById} quizAnswers={quizAnswers} matchOpts={matchOpts} onOpenProduct={onOpenProduct} onSeeMatch={seeMatch} />)}
@@ -1220,6 +1234,12 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
               <label className="am-field-label" htmlFor="am-friend-handle">Add a friend by username</label>
               <div className="am-friend-add-row"><span aria-hidden="true">@</span><input id="am-friend-handle" value={friendHandle.replace(/^@+/, '')} onChange={(e) => setFriendHandle(e.target.value)} placeholder="username" autoCapitalize="none" autoCorrect="off" spellCheck="false" maxLength={25} /><button type="submit" className="am-primary" disabled={busy || friendHandle.trim().replace(/^@+/, '').length < 3}>Send request</button></div>
             </form>
+            {/* Dec 14 (founder: "can friends find each other by phone... easily invite contacts"): find friends
+                already on ayna from your contacts (iPhone), or invite anyone with your link. */}
+            <div className="am-friend-find">
+              {canPickContact() && <button type="button" className="am-primary" onClick={() => setInviteMode('find')}>Find friends in my contacts</button>}
+              <button type="button" className="am-secondary" onClick={() => setInviteMode('invite')}>Invite friends to ayna</button>
+            </div>
             {incoming.length > 0 && <><h3 className="am-friends-heading">Requests <span>{incoming.length}</span></h3>{incoming.map((r) => row(r, <span className="am-friend-actions"><button type="button" className="am-primary" disabled={busy} onClick={() => answerFriendRequest(r, true)}>Accept</button><button type="button" className="am-secondary" disabled={busy} onClick={() => answerFriendRequest(r, false)}>Decline</button></span>))}</>}
             <h3 className="am-friends-heading">Your friends <span>{friendsRows.length}</span></h3>
             {/* Nov 16 (founder): unfriend, with a one-tap "Sure?" so it's never by accident. Either friend can end it. */}
@@ -1229,6 +1249,8 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
             {sent.length > 0 && <><h3 className="am-friends-heading">Sent <span>{sent.length}</span></h3>{sent.map((r) => row(r, <button type="button" className="am-secondary" disabled={busy} onClick={() => answerFriendRequest(r, false)}>Cancel</button>))}</>}
           </section>;
         })()}
+        {inviteMode === 'find' && authUser && <FindFriendsSheet userId={authUser.id} inviteUrl={inviteLinkFor(authUser.id)} onClose={() => { setInviteMode(null); setRefresh((v) => v + 1); }} />}
+        {inviteMode === 'invite' && authUser && <InviteSheet url={inviteLinkFor(authUser.id)} userId={authUser.id} onClose={() => setInviteMode(null)} />}
         {page.type === 'notifications' && authUser && <FriendRecs supabase={supabase} userId={authUser.id} productsById={productsById} onOpenProduct={onOpenProduct} />}
         {/* Nov 16 (founder): each update says who, and has the next step right there: accept a friend request,
             follow back, or open the post. */}
@@ -1265,6 +1287,10 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       </div> : <>
         {authUser && !profile && profileState === 'ready' && <div className="am-card am-profile-setup"><strong>Join Community</strong><p>Health answers stay private.</p><div className="am-profile-setup-fields"><RuleField as="input" aria-label="Display name" value={profileName} maxLength={50} onChange={(e) => setProfileName(e.target.value)} placeholder="Display name" onShowRules={openRules} /><RuleField as="input" aria-label="Username" value={profileHandle} maxLength={30} onChange={(e) => setProfileHandle(e.target.value)} placeholder="Username" onShowRules={openRules} /></div><button type="button" disabled={busy || !profileName.trim() || !profileHandle.trim() || breaksCommunityRules(profileName, profileHandle)} onClick={saveProfile}>Create profile</button></div>}
         {(searchOpen || search) && <div className="am-search"><CommunityIcon name="search" size={19} /><input autoFocus={searchOpen && !search} value={search} onChange={(e) => { setSearch(e.target.value); setSearchResults(null); }} placeholder="Search people, posts, playlists" aria-label="Search community" />{search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(''); setSearchResults(null); }}>×</button>}</div>}
+        {/* Dec 15 (founder, Frenzy-style): in search, Invite a friend opens her contacts: Follow anyone already on ayna, Invite everyone else with a ready-made message. */}
+        {(searchOpen || search) && authUser && inviteLinkFor(authUser.id) && <button type="button" className="am-invite-row" onClick={() => setInviteMode(canPickContact() ? 'find' : 'invite')}><span className="am-invite-row__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" /><path d="M3.5 19c.6-3.1 2.8-5 5.5-5s4.9 1.9 5.5 5" /><path d="M18 8v6M15 11h6" /></svg></span><span className="am-invite-row__txt"><b>Invite a friend</b><small>{canPickContact() ? 'Find people from your contacts' : 'Share your invite link'}</small></span><span aria-hidden="true">›</span></button>}
+        {!page && inviteMode === 'find' && authUser && <FindFriendsSheet userId={authUser.id} inviteUrl={inviteLinkFor(authUser.id)} onClose={() => { setInviteMode(null); setRefresh((v) => v + 1); }} />}
+        {!page && inviteMode === 'invite' && authUser && <InviteSheet url={inviteLinkFor(authUser.id)} userId={authUser.id} onClose={() => setInviteMode(null)} />}
         {search ? <div className="am-search-results">{search.trim().length < 2 ? <p className="am-search-message">Type at least two letters to search Community.</p> : !searchResults ? <p className="am-search-message">Searching Community…</p> : <>
           {searchResults.people.length > 0 && <section><h2>People</h2>{searchResults.people.map((p) => <button type="button" className="am-list-row" key={p.user_id} onClick={() => openProfile(p.username)}><CommunityAvatar name={p.display_name} path={p.avatar_url} /><span>{p.display_name}<small>@{p.username}</small></span></button>)}</section>}
           {searchResults.posts.length > 0 && <section><h2>Posts</h2>{searchResults.posts.map(renderPost)}</section>}

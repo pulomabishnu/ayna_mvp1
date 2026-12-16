@@ -34,7 +34,9 @@ export const SUPPORT_GROUPS = [
   // Nov 5 all-hands: skin care is off the quiz until its recommendations are ready (acne and
   // hormone-related skin). Old answers that include them still read correctly.
   { label: 'Hair', items: ['Hair thinning or hair loss', 'Excess facial or body hair'] },
-  { label: 'Metabolic + physical wellness', items: ['Metabolism or weight support', 'Strength or fitness', 'Joint aches', 'Bone health'] },
+  // Dec 14 (founder: "not all pain is period pain").
+  { label: 'Aches + pain', items: ['Lower back pain', 'Headaches or migraines', 'Muscle aches or soreness', 'Joint aches'] },
+  { label: 'Metabolic + physical wellness', items: ['Metabolism or weight support', 'Strength or fitness', 'Bone health'] },
   { label: 'Care access', items: ['Finding a doctor or specialist', 'Finding a telehealth provider'] },
   { label: 'Right now', items: ['Nothing right now'] },
 ];
@@ -219,7 +221,34 @@ export const MEDICATION_SUGGESTIONS = [
   'Red clover', 'St. John’s wort', 'Valerian', 'Chamomile', 'Saw palmetto', 'Spearmint tea', 'Berberine',
   'Cranberry', 'D-mannose', 'Coenzyme Q10', 'L-theanine', 'Rhodiola', 'NAC (N-acetylcysteine)', 'DIM',
   'Vitamin K2', 'Methylfolate', 'Choline', 'Lactoferrin',
+  // Dec 10 (iOS Update #1, focus group asked for OLLY): gummy supplements, by form and common brand.
+  ...GUMMY_SUGGESTIONS(),
 ];
+
+function GUMMY_SUGGESTIONS() {
+  return [
+    'Multivitamin gummies', 'Melatonin gummies', 'Vitamin D gummies', 'Vitamin B12 gummies', 'Biotin gummies', 'Iron gummies',
+    'Magnesium gummies', 'Prenatal gummies', 'Probiotic gummies', 'Fiber gummies', 'Collagen gummies', 'Omega-3 gummies',
+    'Ashwagandha gummies', 'Apple cider vinegar gummies', 'Elderberry gummies', 'Zinc gummies',
+    'OLLY gummies', 'SmartyPants gummies', 'Vitafusion gummies', 'Nature Made gummies',
+  ];
+}
+
+// Supplements in the list above (the rest are medicines), so each suggestion can say which it is.
+const SUPPLEMENT_NAMES = new Set([
+  'Melatonin', 'Magnesium', 'Vitamin D', 'Vitamin B12', 'Iron', 'Folic acid', 'Prenatal vitamin', 'Omega-3', 'Probiotic',
+  'Multivitamin', 'Biotin', 'Inositol', 'Myo-inositol', 'Calcium', 'Vitamin C', 'Vitamin E', 'Vitamin B6', 'B complex',
+  'Zinc', 'Selenium', 'Potassium', 'Fish oil', 'Collagen', 'Fiber supplement', 'Psyllium', 'Creatine', 'Protein powder',
+  'Electrolytes', 'Ashwagandha', 'Turmeric', 'Ginger', 'Evening primrose oil', 'Black cohosh', 'Chasteberry (vitex)', 'Maca',
+  'Red clover', 'St. John’s wort', 'Valerian', 'Chamomile', 'Saw palmetto', 'Spearmint tea', 'Berberine', 'Cranberry',
+  'D-mannose', 'Coenzyme Q10', 'L-theanine', 'Rhodiola', 'NAC (N-acetylcysteine)', 'DIM', 'Vitamin K2', 'Methylfolate',
+  'Choline', 'Lactoferrin', ...GUMMY_SUGGESTIONS(),
+]);
+/** 'Supplement' or 'Medicine' for a name from MEDICATION_SUGGESTIONS; '' for anything she typed herself. */
+export function medicationKind(name) {
+  if (SUPPLEMENT_NAMES.has(name)) return 'Supplement';
+  return MEDICATION_SUGGESTIONS.includes(name) ? 'Medicine' : '';
+}
 
 export const COMMON_BRAND_SUGGESTIONS = [
   'LOLA', 'Cora', 'The Honey Pot', 'Rael', 'Saalt', 'August', 'Always', 'Tampax', 'U by Kotex',
@@ -418,6 +447,9 @@ export const LEGACY_CONCERN_BY_ITEM = {
   'Hot flashes': 'Hot flashes and night sweats',
   'Night sweats': 'Hot flashes and night sweats',
   'Joint aches': 'Cramp and pain relief (devices, supplements, heat)',
+  'Lower back pain': 'Cramp and pain relief (devices, supplements, heat)',
+  'Headaches or migraines': 'Cramp and pain relief (devices, supplements, heat)',
+  'Muscle aches or soreness': 'Cramp and pain relief (devices, supplements, heat)',
   'Menopause-related body changes': 'Perimenopause and menopause support',
   'Mood swings': 'Mental health and cycle mood support',
   Irritability: 'Mental health and cycle mood support',

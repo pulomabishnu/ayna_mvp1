@@ -22,6 +22,9 @@ import { trackPdpRetailerClicked, eventSurface } from '../../utils/analyticsEven
 import { haptic } from '../../utils/haptics.js';
 import { buyModel } from '../../components/pdp/buyModel.js';
 import { heroPriceView, MAX_PRICE_CHIPS } from '../../components/pdp/heroPrice.js';
+import ProPartnerOffer from '../../pro/ProPartnerOffer.jsx';
+import { memberPriceFor } from '../../pro/partnerOffers.js';
+import { useProStatus } from '../../pro/useProStatus.js';
 import { priceParts } from '../../data/passport/priceParts.js';
 import { matchLineState, topWarningFor, pageRecall, heroNotes, pregnancyFirstFrom, safetyLineFor, hasIud, cupOrDisc, keyFormat } from '../../components/pdp/pdpParts.js';
 import { useResearchState } from '../../data/researchLoader.js';
@@ -49,6 +52,7 @@ import { displayName } from '../utils/displayName.js';
 import { cardKind } from '../../utils/productCardFacts.js';
 import '../eco-needs.css';
 import '../app-pdp.css';
+import './pdp-dec16.css';
 import { fetchWithTimeout } from '../../utils/network.js';
 import { variantGroups } from '../../utils/variantGroups.js';
 import { productAskStarters, productMatchContext, PRODUCT_ASK_TITLE, PRODUCT_ASK_PLACEHOLDER } from '../../utils/productAsk.js';
@@ -254,9 +258,12 @@ export default function ProductDetailScreen({
   onCompare = null,
   // "ayna" in Works with opens You > Health data.
   onOpenHealthData = null,
+  // Signed-in user id: Pro and trial members see partner codes (AYNA-416).
+  userId = null,
 }) {
   // The same research layer the website loads (data/researchLoader.js), so the app shows every field.
   const { product, loaded: researchLoaded } = useResearchState(catalogProduct);
+  const proStatus = useProStatus(userId);
   const [shareCopied, setShareCopied] = useState(false);
   // Rendered locally (not through MobileApp's shared `overlay` state, which
   // only holds one layer) so "back" from here returns to this product
@@ -495,7 +502,13 @@ export default function ProductDetailScreen({
             {/* Nov 16 (founder: "we don't need the % match twice"): one match line, under the price, with See why. */}
             <h1>{shownName}</h1>
             {metaLine && <p className="ayv-metaline">{metaLine}</p>}
-            <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} />
+            {/* Dec 15: the Pro member price and code are on the price line itself. */}
+            {(() => {
+              const amount = parsePrice(product?.price).amount;
+              const mp = memberPriceFor(product, amount, proStatus.active);
+              const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+              return <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
+            })()}
             {headerNote && <p className="ay-pdp3-note">{headerNote}</p>}
           </div>
         </div>

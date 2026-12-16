@@ -36,8 +36,7 @@ describe('ecosystem counts', () => {
     expect(hero).toContain(`<b>${c.products}</b>products`);
     expect(hero).toContain(`<b>${c.needsCovered} of ${c.needs}</b> needs covered`);
     expect(hero).not.toContain('needs have picks');
-    expect(wrapped).toContain(`<b>${c.products}</b><small>products</small>`);
-    expect(wrapped).toContain(`<dt>Needs covered</dt><dd>${c.needsCovered} of ${c.needs}</dd>`); // Nov 13: in the stats row
+    expect(wrapped).toContain(`wr2-sun"><b>${c.products}</b>`); // Dec 15: the summary's opening count
   });
 
   it('a need the hero calls covered never shows an empty shelf', () => {

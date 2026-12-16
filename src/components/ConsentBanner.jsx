@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { askAnalyticsChoice } from '../mobile/utils/systemPopups.js'
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, isMandatoryGpcVisitor, isGpcActive, PRIVACY_CHOICES_EVENT } from '../utils/analyticsConsent'
 import '../styles/consent-app.css'
+import { Capacitor } from '@capacitor/core'
 
 /**
  * Bottom-of-screen analytics consent bar.
@@ -153,13 +155,17 @@ export default function ConsentBanner({ app = false, ready = true }) {
 
   if (app) {
     const accept = () => { acknowledgeAnalytics(ph); close() }
+    // Dec 14 (founder: "use the Apple popup"): in the iPhone and Android app the question is a real system
+    // alert (Capacitor Dialog). Not Apple's tracking prompt (ATT): Apple reserves that for linking data with
+    // other companies for ads, which ayna doesn't do. Same two equal choices; dismissing keeps it off.
+    if (Capacitor.isNativePlatform() && !forced) return <NativeConsentAsk onDone={close} />
     return (
       <div className="consent-app" role="presentation">
         <div ref={bannerRef} role="dialog" aria-modal="true" aria-labelledby="consent-app-title" className="consent-app__card">
-          <h2 id="consent-app-title" className="consent-app__title">Help make ayna better for you</h2>
+          <h2 id="consent-app-title" className="consent-app__title">Help us make ayna better</h2>
           <p className="consent-app__text">
-            Share how you use the app, like which screens and products you open. Never your quiz or health
-            answers, and never sold or used for ads.
+            Opt in to share how you use the app, like which screens and products you open, so we can see
+            what works and fix what doesn&apos;t. Never your quiz or health answers. Never sold or used for ads.
           </p>
           <p className="consent-app__fine">
             Until you choose, we only count anonymous totals. No thanks stops that too. You can change this
@@ -169,7 +175,7 @@ export default function ConsentBanner({ app = false, ready = true }) {
           {/* Equal buttons: same size, colour and weight. */}
           <div className="consent-app__actions">
             <button type="button" data-testid="consent-decline" onClick={keepAnalyticsOff}>No thanks</button>
-            <button type="button" data-testid="consent-accept" onClick={accept}>Sure</button>
+            <button type="button" data-testid="consent-accept" onClick={accept}>Opt in</button>
           </div>
         </div>
       </div>
@@ -213,4 +219,17 @@ export default function ConsentBanner({ app = false, ready = true }) {
       </div>
     </div>
   )
+}
+
+function NativeConsentAsk({ onDone }) {
+  const asked = useRef(false)
+  useEffect(() => {
+    if (asked.current) return
+    asked.current = true
+    // Dec 16 review: one shared alert for the whole app (askAnalyticsChoice), so this card and the sign-up steps
+    // can never show two. It records Allow or Don't Allow itself; if the alert fails to show, nothing is recorded
+    // (a failure is not a "no") and the question stays open for a later screen.
+    askAnalyticsChoice().then(() => onDone())
+  }, [onDone])
+  return null
 }

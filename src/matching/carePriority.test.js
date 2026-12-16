@@ -86,3 +86,12 @@ describe('ACOG care-first / FDA passport review / CDC diagnostic caution', () =>
     expect(notes.some(n=>n.code==='ttc_spironolactone' && n.source.includes('dailymed.nlm.nih.gov'))).toBe(true);
   });
 });
+describe('Dec 14 Update #1: symptom routing', () => {
+  it('belly pain in pregnancy gets pregnancy guidance; otherwise the general check', async () => {
+    const { careGuidanceFor } = await import('./carePriority.js');
+    expect(careGuidanceFor({ safety: { pregnant: true } }, 'pain.abdominal').code).toBe('pregnancy_abdominal_check');
+    expect(careGuidanceFor({ safety: {} }, 'pain.abdominal').code).toBe('abdominal_check');
+    expect(careGuidanceFor({ safety: {} }, 'energy.fatigue').code).toBe('fatigue_check');
+    expect(careGuidanceFor({ safety: {} }, 'period.cramps')).toBeNull();
+  });
+});

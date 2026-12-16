@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { withAuthRetry } from '../../utils/authToken.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getSupabaseClient } from '../../utils/supabaseClient.js';
 import { apiUrl } from '../../utils/apiUrl.js';
@@ -7,6 +8,7 @@ import { questionForAnswer } from '../../utils/sharedAnswer.js';
 import AskFollowUps from '../../components/AskFollowUps.jsx';
 import { chipsFor, followUpRequestFields } from '../../utils/askFollowUps.js';
 import { fetchWithTimeout } from '../../utils/network.js';
+import { quizContext } from '../utils/askQuizContext.js';
 import { haptic } from '../../utils/haptics.js';
 import { useSheetDrag } from '../hooks/useSheetDrag.js';
 import { AskStatCard } from '../../components/AskHome.jsx';
@@ -26,6 +28,8 @@ import ProLock from '../../components/ProLock.jsx';
 // (advanced tracking), Appointment note (appointment prep). Memory stays free.
 const PRO_GUIDE_PAGES = { recap: 'recap', trial: 'trial', report: 'appointment' };
 import { useAskHealthPref, ASK_HEALTH_LABEL } from '../../health/askHealthPref.js';
+import { useHealthData } from '../hooks/useHealthData.js';
+import { buildInsights } from '../../health/insights.js';
 import { trackAsk, askFailReason } from '../../utils/askAnalytics.js';
 import AiConsentCard from '../../components/AiConsentCard.jsx';
 import { grantAiConsent, hasAiConsent } from '../../utils/aiConsent.js';
@@ -67,9 +71,15 @@ function summarizeProfile(profile) {
   if (Array.isArray(profile.frustrations) && profile.frustrations.length) parts.push(`Concerns: ${profile.frustrations.join(', ')}.`);
   if (Array.isArray(profile.sensitivities) && profile.sensitivities.length) parts.push(`Sensitivities: ${profile.sensitivities.join(', ')}.`);
   if (Array.isArray(profile.productsToAvoid) && profile.productsToAvoid.length) parts.push(`Avoiding: ${profile.productsToAvoid.join(', ')}.`);
-  if (profile.preference) parts.push(`Priority: ${profile.preference}.`);
+  if (profile.preference && !(Array.isArray(profile.preference) && !profile.preference.length)) parts.push(`Priority: ${[].concat(profile.preference).join(', ')}.`);
+  // Dec 14 (Ameera: "Ask ayna doesn't read people's data"): the app passes her quiz answers, but only the old
+  // chat-profile fields above were read, so Ask never knew her life stage, conditions, allergies or medicines.
+  // These are the parts a safe answer needs, covered by the AI consent she gave ("limited relevant wellness context").
+  parts.push(...quizContext(profile.fullHealthIntake));
   return parts.join(' ');
 }
+
+
 
 // No opening bubble: the first screen (greeting, intro, prompts) does that job.
 function buildWelcome() {
@@ -190,6 +200,20 @@ export default function AskAynaModal({
   // A true full-height sheet over the tab bar (Ask critique, Oct 27): no half detent any more.
   // (The tab and Home's full-screen chat were always full.)
   // Prompts grouped About you · Safety · Products, Safety first when flagged (components/ask/useAskSetup.js).
+  // Dec 15 (founder: "can Ask ayna read people's data and give them answers and products based on that"): when she
+  // turned on "use my health data in Ask ayna", every question carries a short summary of her phone health trends
+  // (Apple Health / Health Connect and her own logs only: Oura and WHOOP terms don't allow sending their data).
+  const health = useHealthData(session?.user?.id || null);
+  const healthSummary = useMemo(() => {
+    const rows = (health.rows || []).filter((r) => ['apple_health', 'health_connect', 'manual', 'manual_import', 'checkin'].includes(r.source));
+    if (!rows.length) return '';
+    try {
+      const ins = buildInsights(rows, { today: new Date().toISOString().slice(0, 10) });
+      const lines = ins.sections.filter((x) => x.headline).map((x) => `${x.title}: ${x.headline}${x.change?.text ? ` (${x.change.text})` : ''}.`);
+      if (ins.timing?.summary) lines.push(`${ins.timing.summary}.`);
+      return lines.length ? `Her health trends from her phone (self-tracked, not a diagnosis): ${lines.join(' ')}`.slice(0, 700) : '';
+    } catch { return ''; }
+  }, [health.rows]);
   const { safety, groups } = useAskSetup({ open, profile, matchOpts, products, signedIn: Boolean(session?.access_token), focusProduct, hasHealthData });
   const [guidePage, setGuidePage] = useState('');
   // Today's free Ask ayna chats are used: the locked card sits above the composer.
@@ -348,9 +372,9 @@ export default function AskAynaModal({
     trackAsk('ask_message_sent', { surface: 'app', is_retry: false, history_len: messages.length });
 
     try {
-      const token = session?.access_token;
-      if (!token) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
-      const res = await fetchWithTimeout(apiUrl('/api/ask-ayna'), {
+      // Dec 16 review: a fresh token for each question (the one from when the chat opened can expire in a long
+      // session); on a 401 refresh once and send again. The server checks the token before counting the question.
+      const res = await withAuthRetry((token) => fetchWithTimeout(apiUrl('/api/ask-ayna'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -358,10 +382,11 @@ export default function AskAynaModal({
           profileSummary: [summarizeProfile(profile || {}), allowGuideContext ? guideContext(guide) : ''].filter(Boolean).join('\n').slice(0, 2000),
           // Text only: the stat cards beside answers are hers to see, not to send.
           chatHistory: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
-          ...(context ? { screenContext: context } : {}),
+          ...(context ? { screenContext: context } : askHealth.on && healthSummary ? { screenContext: healthSummary } : {}),
           ...followUpRequestFields({ products, reads, hasHealthData }),
         }),
-      });
+      }));
+      if (!res) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
       if (res.status === 429) throw Object.assign(new Error('weekly_limit_reached'), { code: 'weekly_limit_reached' });
@@ -369,7 +394,7 @@ export default function AskAynaModal({
       if (!res.ok || !data?.answer) throw new Error('Could not get an answer right now.');
 
       const profileSummary = [summarizeProfile(profile || {}), allowGuideContext ? guideContext(guide) : ''].filter(Boolean).join('\n');
-      const extras = await aiAnswerExtras(data, { msg, profileSent: Boolean(profileSummary), contextSent: Boolean(context), healthSent: Boolean(context && askHealth.on && healthAsk), resolveProduct, profile, matchOpts }).catch(() => ({ basedOn: ['ayna’s AI'], sources: [] }));
+      const extras = await aiAnswerExtras(data, { msg, profileSent: Boolean(profileSummary), contextSent: Boolean(context || (askHealth.on && healthSummary)), healthSent: Boolean((context && askHealth.on && healthAsk) || (!context && askHealth.on && healthSummary)), resolveProduct, profile, matchOpts }).catch(() => ({ basedOn: ['ayna’s AI'], sources: [] }));
       const newMessages = [...messagesWithUser, { role: 'assistant', text: data.answer, ...extras, followUps: Array.isArray(data.followUps) ? data.followUps : [], ...(stats?.length ? { stats } : {}) }];
 
       const merged = mergeProfileUpdate(profile || {}, data.profileUpdate || {});

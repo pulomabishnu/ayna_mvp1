@@ -50,3 +50,12 @@
 #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ayv-dk__decide :is(.ayv-acts button, .ayv-acts a) { background: transparent !important; }
 
 #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ayv-dk__decide select { background-color: transparent !important; }
+
+/* Dec 14 (founder): the four info cards (summary, clinical, literature, reviews) should show without scrolling on a laptop. */
+@media (min-width: 760px) {
+  html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack.is-index { margin-top: 28px !important; }
+  html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ayv-hero { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+}
+@media (min-width: 1000px) {
+  html body #pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4#pdp-v4 .ay-stack.is-index .ay-stack__grid.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}

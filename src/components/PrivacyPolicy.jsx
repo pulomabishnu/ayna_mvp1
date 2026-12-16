@@ -31,6 +31,9 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
             Depending on the features you use, we may collect account information such as your name, email address, authentication details, phone number and notification preferences; health-profile information you choose to provide such as symptoms, concerns, conditions, medications, allergies, cycle information, life stage, preferences and notes; products you save, track, hide, review or add to your ecosystem; support or feedback messages; and technical information needed to operate and secure the service.
           </p>
           <p>
+            If you tap Find friends in the iPhone app, ayna reads the phone numbers in your contacts on your phone, turns each one into a code (a SHA-256 hash) and sends only those codes to compare with the numbers of people who verified their number and chose to let friends find them. The codes are not stored or logged, and your contacts are never uploaded, saved or shared. Because a code made from a phone number can be matched back to that number, we do not describe it as anonymous.
+          </p>
+          <p>
             In the iPhone app, ayna Pro and its free 14-day trial are purchased through Apple. Apple processes the payment; ayna stores the product, purchase and expiry dates, renewal status and Apple transaction ID needed to give your account Pro access, and never receives your payment details.
           </p>
           <p>

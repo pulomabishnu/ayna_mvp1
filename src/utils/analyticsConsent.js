@@ -95,7 +95,9 @@ function persist(decision) {
  */
 export function applyStoredConsent(ph) {
   const stored = getStoredConsent();
-  if (stored === 'granted') return ph.opt_in_capturing();
+  // Dec 16 audit: re-applying a stored grant on every launch sent a fresh `$opt_in` event each time, inflating
+  // opt-in counts. Only a new decision (grantConsent) records `$opt_in`; a restore is silent.
+  if (stored === 'granted') return ph.opt_in_capturing({ captureEventName: false });
   if (stored === 'denied') return ph.opt_out_capturing();
 
   if (explicitSdkDecision(ph) !== undefined) return;
@@ -115,6 +117,7 @@ export const ANALYTICS_GRANTED_EVENT = 'ayna:analytics-granted';
 export function grantConsent(ph) {
   persist('granted');
   ph.opt_in_capturing();
+  try { ph.capture('analytics_choice', { choice: 'granted' }); } catch { /* never blocks */ }
   ph.capture('$pageview');
   try { window.dispatchEvent(new Event(ANALYTICS_GRANTED_EVENT)); } catch { /* no window */ }
 }
@@ -131,6 +134,9 @@ export function openPrivacyChoices() {
 
 /** Explicit opt-out used by the notice and privacy/account controls. */
 export function denyConsent(ph) {
+  // Dec 16: count the "no" too, before capture turns off. Sent in the anonymous tier (essentialAnalytics.js):
+  // only { choice } with the cookieless id, no person, no account. Gives the opt-in chart a real denominator.
+  try { ph.capture('analytics_choice', { choice: 'denied' }, { send_instantly: true, transport: 'fetch' }); } catch { /* never blocks */ }
   persist('denied');
   ph.opt_out_capturing();
 }

@@ -62,7 +62,8 @@ export function matchLineState({ details = null, percent = null, hasProfile = fa
   // Nov 4 (founder): every product gets a number; one made for a life stage she isn't in is 0%, with the reason.
   if (bf?.notForStage) return { kind: 'none', zero: true, text: bf.phrase ? `0% match. Made for ${bf.phrase}, which doesn’t fit your life stage.` : '0% match. Not for your life stage.' };
   if (bf && Number.isFinite(bf.percent) && bf.percent > 0) return { kind: 'browse', percent: Math.round(bf.percent), why: browseWhy(bf) };
-  return { kind: 'none', text: 'No clear match for what you told us' };
+  // Dec 14 (founder: "it just says See why, not 0%"): a product made for nothing she picked says so, with the number.
+  return { kind: 'none', zero: true, text: '0% match. Not made for what you told ayna.' };
 }
 
 // ---------------------------------------------------------------------------

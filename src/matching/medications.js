@@ -321,8 +321,17 @@ export const INTERACTION_TABLE = [
     message: "St. John's wort can make hormonal birth control less effective. Don't combine them without talking to your provider." },
   { medication_class: 'antidepressant', product_ingredient: 'stJohnsWort', verdict: 'avoid', legacy_severity: 'high',
     message: "St. John's wort can interact with antidepressants (serotonin syndrome risk). Do not combine without your doctor's approval.", ...LEGACY },
-  { medication: 'warfarin', product_ingredient: 'ginkgo', verdict: 'caution', legacy_severity: 'medium',
-    message: 'Ginkgo may increase bleeding risk when taken with blood thinners. Discuss with your provider.', ...LEGACY },
+  // Dec 15 audit: a warfarin user's #2 hot-flash pick was Estroven Mood Boost (ginkgo) with only a caution. NCCIH
+  // (Ginkgo, updated Feb 2025): "Ginkgo may increase the risk of bleeding in people who are taking anticoagulant
+  // drugs, such as warfarin." An optional supplement isn't worth that for someone on a blood thinner: held back.
+  { medication: 'warfarin', product_ingredient: 'ginkgo', verdict: 'avoid', legacy_severity: 'high', source: 'https://www.nccih.nih.gov/health/ginkgo', reviewed_on: '2026-12-15', reviewer: 'research', needs_clinical_review: true,
+    message: 'NCCIH says ginkgo may increase the risk of bleeding in people who take blood thinners such as warfarin. Ask your doctor before using it.' },
+  { medication_class: 'anticoagulant', product_ingredient: 'ginkgo', verdict: 'avoid', legacy_severity: 'high', source: 'https://www.nccih.nih.gov/health/ginkgo', reviewed_on: '2026-12-15', reviewer: 'research', needs_clinical_review: true,
+    message: 'NCCIH says ginkgo may increase the risk of bleeding in people who take blood thinners such as warfarin. Ask your doctor before using it.' },
+  // Dec 16 audit (#086): warfarin + recurrent UTI got AZO Cranberry at 91% with only a caution. NHS warfarin page,
+  // "Food, drink and alcohol with warfarin": "do not have cranberry juice or cranberry products". Held back.
+  { medication: 'warfarin', product_ingredient: 'cranberry', verdict: 'avoid', legacy_severity: 'high', source: 'https://www.nhs.uk/medicines/warfarin/', reviewed_on: '2026-12-16', reviewer: 'research', needs_clinical_review: true,
+    message: 'The NHS says not to have cranberry juice or cranberry products while taking warfarin. Ask your doctor about other ways to prevent UTIs.' },
   { medication: 'aspirin', product_ingredient: 'ginkgo', verdict: 'caution', legacy_severity: 'low',
     message: 'Ginkgo with aspirin may increase bleeding risk. Discuss with your provider.', ...LEGACY },
   { medication_class: 'blood_pressure', product_ingredient: 'melatonin', verdict: 'caution', legacy_severity: 'low',

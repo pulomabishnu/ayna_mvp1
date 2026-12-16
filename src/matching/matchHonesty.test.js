@@ -215,7 +215,9 @@ describe('distribution across needs stays stable', () => {
     // drift guard while allowing that deliberate population change.
     // Nov 16 (deliberate, founder chose "keep the %, sort only"): helping with other needs no longer
     // lowers the % (it only breaks ties), so the mean rose about 8.6 points.
-    expect(Math.abs(mean(other) - 63.0)).toBeLessThanOrEqual(2.5);
+    // Dec 14 (deliberate): three new pain options (lower back, headaches, muscle aches) joined the quiz, so the
+    // seeded random profiles pick different needs (population change; checked: with the old option list this passes unchanged). Mean 59.4.
+    expect(Math.abs(mean(other) - 59.4)).toBeLessThanOrEqual(2.5);
     expect(other.filter((x) => x >= 99).length / other.length).toBeLessThanOrEqual(0.02);
   });
   it('period products: no longer saturated at 99', () => {

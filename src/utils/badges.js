@@ -43,8 +43,12 @@ export function referralCodeFor(userId) {
 export function inviteLinkFor(userId, origin) {
   const code = referralCodeFor(userId);
   if (!code) return null;
-  const base = origin || (typeof window !== 'undefined' ? window.location.origin : 'https://aynahealth.com');
-  return `${base}/?ref=${code}`;
+  // Dec 14 (app sync: "the share link on the invite-a-friend badge doesn't work"): in the app the page is
+  // capacitor://localhost, so the link pointed at the phone itself. Off the web it uses the public site.
+  const webOrigin = !origin && typeof window !== 'undefined' && /^https?:$/.test(window.location?.protocol || '') ? window.location.origin : null;
+  const base = origin || webOrigin || 'https://www.aynahealth.co';
+  // Dec 15: /join opens the app when installed, otherwise the App Store page with her code (JoinHandoff.jsx).
+  return `${base}/join?ref=${code}`;
 }
 
 /** First touch wins: remember ?ref=<code> from the URL for a later sign-up. */
@@ -60,6 +64,27 @@ export function captureReferralFromUrl() {
   safeSet(PENDING_REF_KEY, pending);
   try { posthog.capture('campaign_referral_link_opened'); } catch { /* analytics never blocks */ }
   return pending;
+}
+
+/** Dec 15: a friend's invite code typed in the app (no ?ref in a capacitor:// page). Counts for accounts up to 7 days old, like the database policy. */
+export function savePendingReferralCode(raw) {
+  const code = String(raw || '').trim().toLowerCase().replace(/^.*[?&]ref=/, '').replace(/[^a-z0-9]/g, '');
+  if (!CODE_RE.test(code)) return null;
+  const pending = { code, at: Date.now(), manual: true };
+  safeSet(PENDING_REF_KEY, pending);
+  return pending;
+}
+
+/** Dec 15: the friend's code saved from an invite link (prefills the sign-up form), or null. */
+export function pendingReferralCode() {
+  const p = safeGet(PENDING_REF_KEY);
+  return p?.code && Date.now() - p.at < 30 * 864e5 ? p.code : null;
+}
+
+/** The invite code inside an invite link (https://www.aynahealth.co/?ref=abc123def0). */
+export function codeFromInviteLink(url) {
+  const m = /[?&]ref=([a-z0-9]{6,20})/i.exec(String(url || ''));
+  return m ? m[1].toLowerCase() : null;
 }
 
 const isDuplicate = (error) => error?.code === '23505' || /duplicate key/i.test(error?.message || '');
@@ -79,7 +104,7 @@ export async function attachPendingReferral(supabase) {
   if (!user?.id) return false;
   const meta = user.user_metadata || {};
   const created = Date.parse(user.created_at || '');
-  const isNewAccount = Number.isFinite(created) && created >= pending.at - 10 * 60 * 1000;
+  const isNewAccount = Number.isFinite(created) && created >= pending.at - (pending.manual ? 7 * 864e5 : 10 * 60 * 1000);
   // First touch wins: a code already on the account (set at sign-up) beats this one.
   const code = CODE_RE.test(String(meta.referred_by || '')) ? meta.referred_by : pending.code;
   if (code === referralCodeFor(user.id) || (!meta.referred_by && !isNewAccount)) {

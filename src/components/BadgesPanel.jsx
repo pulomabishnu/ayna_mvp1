@@ -4,6 +4,8 @@ import {
   SEASON, computeBadges, ecosystemCompletion, hasAppSignIn, inviteLinkFor, loadHasPosted, loadReferralStats,
   installReferralCapture,
 } from '../utils/badges';
+import InviteSheet from '../mobile/components/InviteSheet.jsx';
+import { shareInvite } from '../mobile/utils/invite.js';
 import './badges-panel.css';
 
 const ICONS = {
@@ -40,16 +42,17 @@ export default function BadgesPanel({ userId, myProducts, quizAnswers, matchOpts
   // only shows once it's earned (it shouldn't reward leaving the site).
   const badges = variant === 'web' ? all.filter((b) => b.key !== 'app' || b.earned) : all;
   const [copied, setCopied] = useState(false);
+  const [inviting, setInviting] = useState(false);
   if (!userId) return null;
   const earned = badges.filter((b) => b.earned).length;
+  // Dec 14 app sync ("the share link on the invite-a-friend badge doesn't work"): the link was built from the
+  // app's own capacitor:// address. It now uses the public site, and the app opens the invite sheet
+  // (contacts or share). The website keeps Copy link.
   const copy = async () => {
     if (!inviteLink) return;
-    try {
-      if (navigator.share && variant === 'app') await navigator.share({ title: 'ayna', url: inviteLink });
-      else await navigator.clipboard.writeText(inviteLink);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch { /* dismissed */ }
+    if (variant === 'app') { setInviting(true); return; }
+    const r = await shareInvite({ url: inviteLink });
+    if (r === 'copied' || r === 'shared') { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }
   };
   return (
     <section className={`ay-badges2 is-${variant}`} aria-labelledby={`ay-badges2-title-${variant}`}>
@@ -78,9 +81,10 @@ export default function BadgesPanel({ userId, myProducts, quizAnswers, matchOpts
       {inviteLink && (
         <div className="ay-badges2__invite">
           <span>Invite friends with your link</span>
-          <button type="button" onClick={copy}>{copied ? 'Copied' : variant === 'app' ? 'Share link' : 'Copy link'}</button>
+          <button type="button" onClick={copy}>{copied ? 'Copied' : variant === 'app' ? 'Invite' : 'Copy link'}</button>
         </div>
       )}
+      {inviting && <InviteSheet url={inviteLink} userId={userId} onClose={() => setInviting(false)} />}
     </section>
   );
 }

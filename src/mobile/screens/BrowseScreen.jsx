@@ -29,6 +29,7 @@ import SearchAssist from '../../components/search/SearchAssist.jsx';
 import { fetchSearchSuggestions } from '../../utils/fetchSearchSuggestions.js';
 import { analyticsPlatform } from '../../utils/analyticsPlatform.js';
 import { trackApp } from '../utils/appAnalytics.js';
+import { offerForProduct } from '../../pro/partnerOffers.js';
 import { featuredShopOrder, rankShopForProfile } from '../utils/shopOrder.js';
 import { hasQuizAnswers } from '../utils/personalReads.js';
 import { sortByBestMatch, bestMatchNeedsQuiz, shownMatchPercent } from '../../utils/bestMatchSort.js';
@@ -72,6 +73,28 @@ const TYPE_MERGE = { 'pelvic-floor-exerciser': 'pelvic-floor', 'pelvic-floor-tra
 const typeOf = (category) => TYPE_MERGE[category] || category;
 
 const PAGE_SIZE = 20;
+
+// Dec 15 (founder): "a filter with ayna Pro discounts on the Shop page". Products from partner brands with an
+// active ayna Pro code (src/pro/partnerOffers.js). Shown to everyone; Pro members see the member price on each card.
+/* One seed per app session (Dec 15 app sync): the Shop's order is steady while she browses and changes next time. */
+const SHOP_SESSION_SEED = Math.floor(Math.random() * 1e6);
+function sessionShuffle(list, seed) {
+  // Small deterministic PRNG (mulberry32) so the order doesn't jump between renders in one session.
+  let t = seed >>> 0;
+  const rnd = () => { t += 0x6D2B79F5; let x = Math.imul(t ^ (t >>> 15), 1 | t); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+function ProDealsToggle({ on, onClick }) {
+  return (
+    <button type="button" className="ay-for-me ay-pro-deals" role="switch" aria-checked={on} aria-label="Show ayna Pro discounts only" onClick={onClick}>
+      <span>Pro discounts</span>
+      <i aria-hidden="true"><b /></i>
+    </button>
+  );
+}
 
 function PersonalizedToggle({ on, disabled, onClick }) {
   return (
@@ -288,6 +311,7 @@ export default function BrowseScreen({
   // Falls back to local state only if no controlled value is passed in
   // (keeps this component usable/testable standalone).
   const [personalizedLocal, setPersonalizedLocal] = useState(false);
+  const [proDeals, setProDeals] = useState(false);
   const personalized = personalizedProp ?? personalizedLocal;
   const setPersonalized = (updater) => {
     const next = typeof updater === 'function' ? updater(personalized) : updater;
@@ -412,6 +436,7 @@ export default function BrowseScreen({
     filtered = filtered.filter((p) => itemMatchesMacroGroup(p, activeGroup));
   }
   if (avoidAttrs.length) filtered = filtered.filter((p) => passesAvoid(p, avoidAttrs));
+  if (proDeals) filtered = filtered.filter((p) => Boolean(offerForProduct(p)));
   filtered = filtered.filter((item) => {
     // ayna is 18+: products made for teens are not listed (same rule as the website's Shop, so both count the same).
     if (isTeenProduct(item)) return false;
@@ -470,9 +495,14 @@ export default function BrowseScreen({
   if (featuredOrder && !searchTermRaw && !personalized) {
     // One product per partner brand leads (the website's rule); the brand's
     // other products keep their normal place.
-    const lead = new Map();
-    for (const p of filtered) { const r = getPartnerBrandRank(p); if (r !== null && !lead.has(r)) lead.set(r, p.id); }
-    const leadIds = new Set(lead.values());
+    // Dec 15 (app sync, Eliz: "shuffle through products for different brands so you're not constantly seeing the
+    // same thing"): each partner brand's lead product rotates through that brand's products, one step per app
+    // session, and without a profile the rest of the Featured order is shuffled per session too. The partner
+    // order itself stays (PARTNER_BRAND_ORDER), and nothing moves inside a search or her personal order.
+    const byBrand = new Map();
+    for (const p of filtered) { const r = getPartnerBrandRank(p); if (r !== null) { if (!byBrand.has(r)) byBrand.set(r, []); byBrand.get(r).push(p.id); } }
+    const leadIds = new Set([...byBrand.entries()].map(([r, ids]) => ids[(SHOP_SESSION_SEED + r) % ids.length]));
+    if (!rankByProfile) filtered = sessionShuffle(filtered, SHOP_SESSION_SEED);
     const rank = (p) => (leadIds.has(p.id) ? getPartnerBrandRank(p) : Number.MAX_SAFE_INTEGER);
     filtered = [...filtered].sort((a, b) => rank(a) - rank(b));
     // Packshots she can buy now first, pre-orders last (Explore audit issue 6), same as the website.
@@ -482,11 +512,18 @@ export default function BrowseScreen({
   // Services with "My matches only" on and under 6 matches (critique Oct 27: 2 cards over an empty
   // screen read as broken): her matches as a peeking carousel, then every other service below.
   const allServices = filtered;
+  // iOS Update #1 (Dec 9 feedback: "My matches" returned zero products). When none of her matches are in
+  // the category or filters she picked, show everything there instead of an empty screen, and say so.
+  let noMatchesHere = false;
   if (narrowToMatches) {
-    if (searchTermRaw) moreResults = filtered.filter((p) => !personalizedIds.has(p.id));
-    filtered = filtered.filter((p) => personalizedIds.has(p.id));
+    const mine = filtered.filter((p) => personalizedIds.has(p.id));
+    if (!mine.length && !searchTermRaw && filtered.length) noMatchesHere = true;
+    else {
+      if (searchTermRaw) moreResults = filtered.filter((p) => !personalizedIds.has(p.id));
+      filtered = mine;
+    }
   }
-  const serviceSplit = servicesMode && narrowToMatches && !searchTermRaw && filtered.length < 6;
+  const serviceSplit = servicesMode && narrowToMatches && !noMatchesHere && !searchTermRaw && filtered.length < 6;
   const otherServices = serviceSplit ? allServices.filter((p) => !personalizedIds.has(p.id)) : [];
   const shownTotal = filtered.length + moreResults.length + otherServices.length;
   // Best match is always listed: first once she has a profile, last before.
@@ -606,6 +643,7 @@ export default function BrowseScreen({
               {activeFilterCount > 0 && <span aria-label={`${activeFilterCount} on`}>{activeFilterCount}</span>}
             </button>
             {hasProfile && <PersonalizedToggle on={personalized} disabled={!hasProfile} onClick={() => setPersonalized((v) => !v)} />}
+            <ProDealsToggle on={proDeals} onClick={() => { setProDeals((v) => !v); trackApp('shop_pro_deals_toggled', { on: !proDeals }); }} />
             <CompareToggle className="ay-shop-compare" dock />
             {!searchValue.trim() && <button type="button" className="ay-discover-cta" aria-label="Swipe through products: right to save, left to skip" onClick={() => setShowDeck(true)}>
               <svg className="ay-discover-fan" viewBox="0 0 56 44" aria-hidden="true">
@@ -641,6 +679,7 @@ export default function BrowseScreen({
           {!embedded && <div className="ay-shop-comparerow"><CompareToggle /></div>}
           {/* Founder Oct 26: "too much overcrowded writing". The count stays on one short line here.
               Oct 27: no commission note in the shop list; it sits beside every Buy button and in the footer. */}
+          {noMatchesHere && <p className="ay-shop-note" role="status">None of your matches are here yet, so this shows everything. Turn off a filter or pick another category to see your matches.</p>}
           {/* Nov 2 audit: with "My matches only" on, the count said 49 for 1 match. Say what is shown. */}
           {embedded && <p className="ay-shop-note is-embedded"><b role="status">{serviceSplit ? `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'} · ${otherServices.length} more` : `${shownTotal} ${shownTotal === 1 ? 'result' : 'results'}`}</b></p>}
         </>;

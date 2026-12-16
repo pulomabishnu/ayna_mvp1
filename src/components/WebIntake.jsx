@@ -27,7 +27,7 @@ import ReadyReveal from './onboarding/ReadyReveal.jsx';
 import { QuizFrame, QuizBlock, Chips as KitChips, Rows as KitRows, SubQuestion, GlossaryCard } from './quiz/QuizKit.jsx';
 import { isShortHelper } from './quiz/quizText.js';
 import MedicalNote from './MedicalNote.jsx';
-import { trackQuizStep, trackQuizAction } from '../utils/funnelEvents.js';
+import { trackQuizStep, trackQuizAction, trackQuizMilestone } from '../utils/funnelEvents.js';
 import { proNow } from '../pro/proDoor.js';
 import { rememberProReturn } from '../pro/paywall.js';
 import '../styles/onboarding.css';
@@ -409,7 +409,17 @@ export default function WebIntake({ onComplete, onBrowseLibrary, onExplore = nul
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   const viewedId = step.type === 'aboutYou' ? `aboutYou_${aboutPart}` : step.id;
+  const coreCompletionTracked = useRef(false);
   useEffect(() => {
+    // The reveal is not a question. Count reaching it once per mounted quiz,
+    // independently of saving the intake, viewing results or signing up.
+    if (onboarding && viewedId === 'ready') {
+      if (!coreCompletionTracked.current) {
+        coreCompletionTracked.current = true;
+        trackQuizMilestone('quiz_core_completed', 'web');
+      }
+      return;
+    }
     trackQuizStep({ stepId: viewedId, number: shownIndex, total: shownTotal, part: step.obPart === 'more' || phase === 'more' ? 'more' : 'core', surface: 'web' });
   }, [viewedId]); // eslint-disable-line react-hooks/exhaustive-deps
 

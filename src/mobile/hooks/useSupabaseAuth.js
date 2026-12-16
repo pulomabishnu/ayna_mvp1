@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { signInWithIdentifier, isEmail } from '../../utils/identifierLogin.js';
 import { isUnverifiedEmailUser, savePendingVerification, markCodeSent, shouldSendCode } from '../../utils/pendingVerification.js';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -247,9 +248,10 @@ export function useSupabaseAuth() {
     const supabase = getSupabaseClient();
     if (!supabase) throw new Error('Sign-in is not configured right now.');
     trackAuth(AUTH_EVENTS.LOGIN_STARTED, { method: 'email', surface: 'app', mode: 'signin' });
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { trackAuthFailure(AUTH_EVENTS.LOGIN_FAILED, error, { method: 'email', surface: 'app', mode: 'signin' }); throw error; }
-    trackAuth(AUTH_EVENTS.LOGIN_SUCCEEDED, { method: 'email', surface: 'app', mode: 'signin' });
+    // Dec 14: email, username or phone number (signInWithIdentifier routes the last two through /api/login).
+    const method = isEmail(email) ? 'email' : 'username_or_phone';
+    try { await signInWithIdentifier(supabase, email, password); } catch (error) { trackAuthFailure(AUTH_EVENTS.LOGIN_FAILED, error, { method, surface: 'app', mode: 'signin' }); throw error; }
+    trackAuth(AUTH_EVENTS.LOGIN_SUCCEEDED, { method, surface: 'app', mode: 'signin' });
   }
 
   async function resendConfirmation(email) {

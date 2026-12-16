@@ -1,0 +1,9 @@
+/* Dec 15: the website's free product page as a full-screen app sheet (butter, safe areas, own scroll). */
+.fps { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: #ffedac; color: #3e2723; }
+.fps__bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; border-bottom: 2px solid #3e2723; background: #ffedac; }
+.fps__x { width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid #3e2723; border-radius: 50%; background: transparent; color: #3e2723; cursor: pointer; flex: none; }
+.fps__x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.fps__title { font: 700 17px/1.2 Figtree, system-ui, sans-serif; }
+.fps__body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+.fps__wait { padding: 32px 20px; font: 600 15px Figtree, system-ui, sans-serif; }
+.fps .ay-ih__crumbs { display: none; } /* the website breadcrumb would leave the app */

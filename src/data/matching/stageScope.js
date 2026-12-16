@@ -27,8 +27,29 @@ const MENOPAUSE = {
 const PREGNANCY = { stages: ['pregnant', 'postpartum'], ask: [], phrase: 'pregnancy' };
 const NURSING = { stages: ['pregnant', 'postpartum', 'breastfeeding'], ask: [], phrase: 'breastfeeding and after birth' };
 const PRENATAL = { stages: ['ttc', 'pregnant', 'postpartum', 'breastfeeding'], ask: [], phrase: 'trying to conceive, pregnancy and after birth' };
+// Pomelo Care (Dec 14, iOS Update #1, Dec 9 user feedback: shown to someone with PCOS on birth control).
+// Its programs are preconception/pregnancy, postpartum (with baby care) and (peri)menopause
+// (pomelocare.com, read Dec 13). Nothing for PCOS, birth control or cycles outside those stages.
+const POMELO = {
+  stages: ['ttc', 'pregnant', 'postpartum', 'breastfeeding', 'perimenopause', 'menopause', 'postmenopause'],
+  ask: ['irregular_periods', 'no_periods'],
+  // She asked for fertility, pregnancy, postpartum or menopause support herself: fine.
+  needs: ['fertility.', 'pregnancy.', 'postpartum.', 'menopause.'],
+  phrase: 'pregnancy, after birth and menopause',
+};
+
+// Twentyeight Health's birth control listing (Dec 15 audit: shown to a 75-year-old who asked for a telehealth
+// provider). Its services are birth control, emergency contraception, family planning and vaginal/urinary urgent
+// care; no menopause care (twentyeighthealth.com, read Dec 15). Fine when she asks for contraception herself.
+const CONTRACEPTION = {
+  stages: ['regular_periods', 'irregular_periods', 'hormonal_birth_control', 'ttc', 'postpartum', 'breastfeeding'],
+  ask: ['perimenopause', 'no_periods'],
+  needs: ['sexual.contraception', 'sexual.sti', 'vaginal.', 'urinary.'],
+  phrase: 'birth control and reproductive care',
+};
 
 export const STAGE_SCOPE = {
+  'd-twentyeight-health-birth-control-emergency-contr': CONTRACEPTION,
   // Menopause-only formulas, care and apps
   'p-estroven-mood': MENOPAUSE,
   'p-remifemin': MENOPAUSE,
@@ -53,6 +74,8 @@ export const STAGE_SCOPE = {
   'p-bodily-kit': NURSING,
   // Prenatal vitamin
   'p-rituals-prenatal': PRENATAL,
+  // Virtual maternity and midlife care
+  'd-pomelo-care': POMELO,
 };
 
 // Published Supabase listings, reviewed by ID. The broad menopause tag is

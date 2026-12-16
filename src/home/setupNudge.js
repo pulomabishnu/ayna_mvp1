@@ -9,7 +9,7 @@ export const SETUP_NUDGE_ID = 9960;
 export function setupNudge(left, now = new Date()) {
   if (!(left > 0)) return null;
   const at = new Date(now); at.setDate(at.getDate() + 1); at.setHours(18, 30, 0, 0);
-  return { id: SETUP_NUDGE_ID, title: 'Finish setting up ayna', body: `${left} quick ${left === 1 ? 'step' : 'steps'} left. They make your matches more you.`, schedule: { at, allowWhileIdle: true }, extra: { route: 'today' } };
+  return { id: SETUP_NUDGE_ID, title: 'Finish setting up ayna', body: `${left} quick ${left === 1 ? 'step' : 'steps'} left. They make your matches more you.`, schedule: { at, allowWhileIdle: true }, extra: { route: 'today', type: 'setup' } };
 }
 
 export async function syncSetupNudge(left) {

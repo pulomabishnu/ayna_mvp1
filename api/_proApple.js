@@ -80,7 +80,26 @@ export async function handleAppleNotification(admin, signedPayload, verify = ver
   const row = subscriptionRow(tx, userId);
   if (renewal && typeof renewal.autoRenewStatus === 'number') row.auto_renew = renewal.autoRenewStatus === 1;
   if (['REFUND', 'REVOKE'].includes(note.notificationType) && !row.revoked_at) row.revoked_at = new Date().toISOString();
-  return { handled: true, type: note.notificationType, result: await saveAppleRow(admin, row), analytics: appleAnalyticsEvent(note, tx, renewal) };
+  const result = await saveAppleRow(admin, row);
+  // Dec 16 analytics audit: the server can't see whether she allowed analytics (that choice lives on her phone),
+  // and account_analytics ids exist for every signed-in account. So Apple's server events stay anonymous
+  // operational totals (hashed Apple id, no person). The app's own consented events (pro_trial_started etc.)
+  // are what show on her PostHog person. accountAnalyticsId stays exported for a future consent-aware link.
+  return { handled: true, type: note.notificationType, result, analytics: appleAnalyticsEvent(note, tx, renewal, null) };
+}
+
+const ANALYTICS_ID = /^ayna_[A-Za-z0-9_-]{8,80}$/;
+
+/**
+ * Dec 11 (founder: a trial was canceled and we couldn't tell who): the account's PostHog id from
+ * public.account_analytics (the random `ayna_…` id the app identifies her with, see src/utils/analyticsIdentity.js).
+ * PostHog still never gets the Supabase id or email. null if she has none yet; never fails the notification.
+ */
+export async function accountAnalyticsId(admin, userId) {
+  try {
+    const { data, error } = await admin.from('account_analytics').select('analytics_id').eq('user_id', userId).maybeSingle();
+    return !error && ANALYTICS_ID.test(String(data?.analytics_id || '')) ? data.analytics_id : null;
+  } catch { return null; }
 }
 
 const NAMES = {
@@ -93,8 +112,10 @@ const NAMES = {
  * Nov 27 (founder: "make sure it tracks on PostHog"): what Apple tells the server after the app closes (trial turned
  * paid, canceled, renewed, refunded) as a PostHog event. Pure (tested). Anonymous: keyed on a hash of Apple's
  * subscription id, no person profile, no health data. `environment` separates Sandbox tests from real customers.
+ * Dec 11: when the account has an analytics id (`ayna_…`), the event goes on her PostHog person instead, so a
+ * cancellation or renewal shows next to what she did in the app. The hashed Apple id stays as `apple_subscription`.
  */
-export function appleAnalyticsEvent(note, tx, renewal = null) {
+export function appleAnalyticsEvent(note, tx, renewal = null, analyticsId = null) {
   const type = note?.notificationType;
   const sub = note?.subtype || null;
   let event = NAMES[type];
@@ -102,8 +123,12 @@ export function appleAnalyticsEvent(note, tx, renewal = null) {
   if (!event || !tx?.originalTransactionId) return null;
   const inTrial = tx.offerDiscountType === 'FREE_TRIAL' || (tx.offerType === 1 && Number(tx.price) === 0);
   const sincePurchase = Number(tx.purchaseDate) - Number(tx.originalPurchaseDate);
+  const appleId = `pro_apple_${createHash('sha256').update(String(tx.originalTransactionId)).digest('hex').slice(0, 24)}`;
+  const linked = ANALYTICS_ID.test(String(analyticsId || ''));
   const props = {
-    distinct_id: `pro_apple_${createHash('sha256').update(String(tx.originalTransactionId)).digest('hex').slice(0, 24)}`,
+    distinct_id: linked ? analyticsId : appleId,
+    apple_subscription: appleId,
+    linked_to_account: linked,
     source: 'apple_notification',
     store: 'apple',
     plan: APPLE_PRO_PRODUCTS[tx.productId] || 'unknown',
@@ -113,7 +138,8 @@ export function appleAnalyticsEvent(note, tx, renewal = null) {
     amount: Number.isFinite(Number(tx.price)) ? Number(tx.price) / 1000 : undefined,
     currency: tx.currency || undefined,
     ...(note?.notificationUUID ? { $insert_id: `${event}:${note.notificationUUID}` } : {}),
-    $process_person_profile: false,
+    // Her existing person gets the event; an unlinked Apple id stays anonymous (no new person profile).
+    $process_person_profile: linked,
   };
   // The first paid renewal right after a free trial is the trial converting.
   if (type === 'DID_RENEW') props.trial_converted = Number.isFinite(sincePurchase) && sincePurchase > 0 && sincePurchase < 16 * 864e5 && !inTrial;

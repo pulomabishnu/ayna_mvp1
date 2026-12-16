@@ -31,7 +31,10 @@ describe('reveal with the published catalog', () => {
     const shown = Number((html.match(/class="ay-ob-count">(\d+)</) || [])[1]);
     expect(shown).toBe(saved.length);
     const mental = html.split('<h3>Mental wellbeing</h3>')[1].split('</ol>')[0];
-    expect((mental.match(/data-kind="product"/g) || []).length).toBeGreaterThan(1);
+    // Dec 15 audit: Embr Wave 2 (a cooling wristband marketed for "stress") no longer counts as an anxiety
+    // product, so the shelf holds one device plus apps and care (Finch, BetterHelp, Hers).
+    expect((mental.match(/data-kind="product"/g) || []).length).toBeGreaterThanOrEqual(1);
+    expect(mental).not.toContain('Embr');
     expect(html).not.toContain('Perimenopause Test Kit');
     expect(html).not.toContain('Estroven Menopause Relief Sleep Cool');
     expect(html).not.toContain('None yet');

@@ -24,6 +24,10 @@ import ProductEvidence from './pdp/ProductEvidence';
 import PdpIcon from './pdp/PdpIcon.jsx';
 import AskQuick from './pdp/AskQuick.jsx';
 import { EvidenceMark, SafetyLine, MatchLockup, PriceRow, ActionsRow, AskPanel } from './pdp/PdpParts.jsx';
+import ProPartnerOffer from '../pro/ProPartnerOffer.jsx';
+import { memberPriceFor } from '../pro/partnerOffers.js';
+import { useProStatus } from '../pro/useProStatus.js';
+import { parsePrice } from '../matching/productProfile.js';
 import { costPerUse, highlightsFor, metaLineFor, matchBreakdownFor, retailerOf } from './pdp/decision.js';
 import { trackPdpRetailerClicked, eventSurface } from '../utils/analyticsEvents.js';
 import { productAskStarters } from '../utils/productAsk';
@@ -549,6 +553,7 @@ export default function ProductModal({
   // Watched by the product bar that stays in view (StickyProductBar).
   const actionsRef = useRef(null);
 
+  const proStatus = useProStatus(user?.id || null); // before the early return (rules of hooks)
   if (!product) return null;
 
   const basePrice = priceParts(product);
@@ -777,7 +782,10 @@ export default function ProductModal({
   // Price: 22/600 and ayna's own per-cycle or per-day maths (never the brand's savings claim).
   const priceView = heroPriceView(product, { price, perUnit, glance, brand });
   const perUse = choice.variant?.priceLabel ? null : costPerUse(product);
-  const metaLine = metaLineFor(product, glance, keyFormat(product, brand));
+  // Dec 14 (founder: "it just repeats"): drop a meta part that only restates the product name.
+  const nameKey = String(displayName).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const metaLine = metaLineFor(product, glance, keyFormat(product, brand)).split(' · ')
+    .filter((part) => { const k = part.toLowerCase().replace(/[^a-z0-9]/g, ''); return k && !nameKey.includes(k); }).join(' · ');
   const highlights = highlightsFor(product, glance);
   const said = `${metaLine} ${highlights.map((h) => `${h.value} ${h.caption}`).join(' ')}`.toLowerCase();
   // At most two by the price (founder, Oct 27: "is all this necessary"); the rest are Product facts "Price details".
@@ -837,7 +845,13 @@ export default function ProductModal({
 
               {priceView.deposit || priceView.rx
                 ? <HeroPrice view={{ ...priceView, notes: priceNotes }} />
-                : <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} />}
+                : (() => {
+                  // Dec 15: the Pro member price and code are on the price line itself, same as the app.
+                  const amount = parsePrice(price?.main || product?.price)?.amount ?? null;
+                  const mp = memberPriceFor(product, amount, proStatus.active);
+                  const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+                  return <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
+                })()}
 
               <section className="ayp-buy__section ay-story--buy" aria-labelledby="ay-buy-h">
                 <h2 id="ay-buy-h" className="sr-only">Buy</h2>

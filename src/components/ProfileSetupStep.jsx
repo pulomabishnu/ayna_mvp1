@@ -22,15 +22,21 @@ export function usernameProblem(raw) {
   return '';
 }
 
+// Dec 15: the username she typed on the sign-up form, saved to her profile right after the account exists.
+const PENDING_USERNAME_KEY = 'ayna_pending_username';
+export function savePendingUsername(handle) { try { if (handle) window.localStorage.setItem(PENDING_USERNAME_KEY, handle); } catch { /* private mode */ } }
+function takePendingUsername() { try { const v = window.localStorage.getItem(PENDING_USERNAME_KEY) || ''; return normalizeHandle(v); } catch { return ''; } }
+function clearPendingUsername() { try { window.localStorage.removeItem(PENDING_USERNAME_KEY); } catch { /* private mode */ } }
+
 export function suggestUsername(user, firstName = '') {
   const base = String(firstName || user?.user_metadata?.first_name || String(user?.email || '').split('@')[0] || '')
     .toLowerCase().replace(/[^a-z0-9_.]+/g, '').slice(0, 18);
   return base.length >= 3 ? base : '';
 }
 
-export default function ProfileSetupStep({ supabase, user, firstName = '', onDone, allowLater = false }) {
+export default function ProfileSetupStep({ supabase, user, firstName = '', onDone, allowLater = false, kicker = 'Last step' }) {
   const [checking, setChecking] = useState(true);
-  const [handle, setHandle] = useState(() => suggestUsername(user, firstName));
+  const [handle, setHandle] = useState(() => takePendingUsername() || suggestUsername(user, firstName));
   const [taken, setTaken] = useState(false);
   const [checkedFor, setCheckedFor] = useState('');
   const [file, setFile] = useState(null);
@@ -47,7 +53,22 @@ export default function ProfileSetupStep({ supabase, user, firstName = '', onDon
     let live = true;
     if (!supabase || !user?.id) { setChecking(false); setOffline(true); return undefined; }
     getMyCommunityProfile(supabase, user.id)
-      .then((p) => { if (!live) return; if (p?.username) onDone?.(); else setChecking(false); })
+      .then(async (p) => {
+        if (!live) return;
+        if (p?.username) { clearPendingUsername(); onDone?.(); return; }
+        // She already picked a username on the sign-up form: save it and skip this step.
+        const picked = takePendingUsername();
+        if (picked && !usernameProblem(picked)) {
+          try {
+            const displayName = String(firstName || user?.user_metadata?.first_name || picked).trim().slice(0, 40);
+            await upsertCommunityProfile(supabase, user.id, { username: picked, displayName });
+            clearPendingUsername();
+            if (live) onDone?.();
+            return;
+          } catch { /* taken since, or offline: show the step with it filled in */ }
+        }
+        if (live) setChecking(false);
+      })
       .catch(() => { if (live) { setChecking(false); } });
     return () => { live = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,6 +100,7 @@ export default function ProfileSetupStep({ supabase, user, firstName = '', onDon
     try {
       const displayName = String(firstName || user?.user_metadata?.first_name || clean).trim().slice(0, 40);
       await upsertCommunityProfile(supabase, user.id, { username: clean, displayName });
+      clearPendingUsername();
       if (file) {
         try {
           // Centre square crop for the round avatar.
@@ -105,7 +127,7 @@ export default function ProfileSetupStep({ supabase, user, firstName = '', onDon
   const initial = (firstName || clean || '?').slice(0, 1).toUpperCase();
   return (
     <form className="ay-psetup" onSubmit={finish} noValidate>
-      <p className="ay-psetup__k">Last step</p>
+      <p className="ay-psetup__k">{kicker}</p>
       <h2 className="ay-psetup__t">Set up your profile</h2>
       <p className="ay-psetup__sub">Add a photo and pick a username. This is how you show up in Community.</p>
 

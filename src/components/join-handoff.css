@@ -1,0 +1,24 @@
+.jh { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 32px) 24px calc(env(safe-area-inset-bottom, 0px) + 32px); background: #3e2723; color: #ffedac; text-align: center; font-family: 'Figtree', system-ui, sans-serif; }
+.jh__logo { margin: 0; font: 700 36px/1 'ayna Display', 'Figtree', sans-serif; color: #f7badd; }
+.jh__h { margin: 0; max-width: 340px; font: 700 30px/1.15 'ayna Display', 'Figtree', sans-serif; }
+.jh__p { margin: 0; max-width: 320px; font-size: 17px; line-height: 1.4; color: rgba(255, 237, 172, .85); }
+.jh__code { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 340px; padding: 20px; border: 2px solid #ffedac; border-radius: 22px; box-shadow: 5px 5px 0 #f7badd; }
+.jh__label { font-size: 14px; font-weight: 600; color: #f7badd; }
+.jh__value { font-size: 32px; letter-spacing: .08em; }
+.jh__copy { min-height: 44px; padding: 0 20px; border: 1.5px solid #ffedac; border-radius: 999px; background: transparent; color: #ffedac; font: 700 15px/1 inherit; }
+.jh__hint { font-size: 14px; color: rgba(255, 237, 172, .75); }
+.jh__get { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; width: 100%; max-width: 340px; border-radius: 999px; background: #ffedac; color: #3e2723; font-weight: 700; font-size: 17px; text-decoration: none; box-shadow: 4px 4px 0 #f7badd; }
+.jh__web { color: #ffedac; font-size: 15px; }
+.jh__get:focus-visible, .jh__copy:focus-visible, .jh__web:focus-visible { outline: 3px solid #f7badd; outline-offset: 3px; }
+main.jh h1.jh__h { color: #ffedac !important; } /* a global h1 colour was winning */
+/* Dec 15 (founder: "cuter"): friends sticker, numbered steps, softer code card. */
+.jh { gap: 14px; }
+.jh__art { color: #ffedac; margin: 4px auto 6px; }
+.jh__code { border: 0; background: #ffedac; color: #3e2723; transform: rotate(-1.5deg); box-shadow: 5px 5px 0 #f7badd; }
+.jh__label { color: #3e2723; opacity: .7; }
+.jh__value { color: #3e2723; font-weight: 800; }
+.jh__copy { border-color: #3e2723; color: #3e2723; background: #f7badd; }
+.jh__hint { color: rgba(62, 39, 35, .75); }
+.jh__steps { display: grid; gap: 8px; width: 100%; max-width: 340px; margin: 6px 0 4px; padding: 0; list-style: none; text-align: left; }
+.jh__steps li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+.jh__steps b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #f7badd; color: #3e2723; font-size: 15px; }

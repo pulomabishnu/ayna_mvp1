@@ -44,7 +44,7 @@ try {
 console.warn = quiet;
 
 // Only ship it if it is the guest landing with its headline (never a skeleton or an error page).
-if (!/<h1[^>]*id="hm-hero-title"/.test(html) || /ay-home-skeleton/.test(html)) {
+if (!/<h1[^>]*id="(hm-hero-title|h6-title)"/.test(html) || /ay-home-skeleton/.test(html)) {
   console.warn('prerender-home: skipped (the render was not the guest landing).');
   process.exit(0);
 }

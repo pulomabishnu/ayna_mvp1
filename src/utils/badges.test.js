@@ -45,6 +45,6 @@ describe('badges', () => {
   it('derives a stable invite code from the user id', () => {
     expect(referralCodeFor('3F2A9C1E-1234-5678-9abc-def012345678')).toBe('3f2a9c1e12');
     expect(referralCodeFor('')).toBeNull();
-    expect(inviteLinkFor('3f2a9c1e-1234-5678-9abc-def012345678', 'https://x.test')).toBe('https://x.test/?ref=3f2a9c1e12');
+    expect(inviteLinkFor('3f2a9c1e-1234-5678-9abc-def012345678', 'https://x.test')).toBe('https://x.test/join?ref=3f2a9c1e12');
   });
 });

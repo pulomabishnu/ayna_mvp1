@@ -17,9 +17,14 @@ import { productImageOverride } from '../../data/productImageOverrides.js';
 import '../../styles/onboarding.css';
 import './ReadyReveal.css';
 import { eventSurface, trackFirstMatchShown } from '../../utils/analyticsEvents.js';
+import { trackQuizMilestone } from '../../utils/funnelEvents.js';
 import { shelfQualitySummary, trackShelfQuality } from '../../utils/recommendationAnalytics.js';
 import { groupRevealRows } from '../../matching/shelfGroups.js';
 import { loadProductCatalog } from '../../utils/productCatalog.js';
+import { diversifyTop, productKind } from '../../matching/diversify.js';
+import { buildProductProfile } from '../../matching/productProfile.js';
+import { mechKey } from '../../matching/ecosystem.js';
+const kindOfProduct = (p) => { try { return mechKey(buildProductProfile(p)); } catch { return ''; } };
 
 /**
  * The first personalized reveal (UX spec section 5), app and website.
@@ -128,6 +133,12 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
   // Nov 17: in the app, tapping one of her top matches opens it in the product sheet over this page.
   const sheet = useContext(ProductSheetContext);
   const [liveReady, setLiveReady] = useState(() => typeof window === 'undefined');
+  // Dec 15 (TestFlight screenshot: results opened scrolled, top under the clock): always start at the top.
+  useEffect(() => {
+    try { window.scrollTo(0, 0); } catch { /* noop */ }
+    let el = typeof document !== 'undefined' ? document.querySelector('.ay-ob-ready') : null;
+    while (el) { if (el.scrollTop) el.scrollTop = 0; el = el.parentElement; }
+  }, []);
   useEffect(() => { let active = true; loadProductCatalog().finally(() => { if (active) setLiveReady(true); }); return () => { active = false; }; }, []);
   const matches = useMemo(() => (ready && liveReady ? firstMatches(answers, 5) : []), [answers, ready, liveReady]);
   // Nov 17: the top-3 preview ranks ALL her picks (it ranked only the first five, so her real #1 at 92% could be
@@ -187,11 +198,28 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
   if (stage === 'personal' && ready && total > 0) {
     // Signed in: her ayna Wrapped (results), then Home. Signed out: Wrapped, ending with "Save to a free account".
     const seeGo = onWatchWrapped || (signedIn ? onSeeToday : onCreateAccount) || (() => setStage('matches'));
-    // Nov 17 (founder): while a step is still open, the main button says it skips them.
-    const stepsLeft = (onConnect && !connected) || (canMore && (safetyLeft > 0 || remaining > 0));
+    // Dec 10 (iOS Update #1, Ruth: "Skip and view my 6 matches" read like skipping the matches): one plain main
+    // button, first, on the app and the website (PR #189 did the website). The extra steps sit under it, optional.
+    const isWeb = variant === 'web';
+    // Safety questions are part of the extra questions; count the rest separately so each row says its real number.
+    const otherLeft = Math.max(0, remaining - safetyLeft);
+    // App only: on the website the results button is the main way on (earlier founder decision, see test).
+    const stepsLeft = !isWeb && ((canMore && (safetyLeft > 0 || otherLeft > 0)) || Boolean(onConnect && !connected));
+    const onViewMatches = () => {
+      if (isWeb) trackQuizMilestone('quiz_results_clicked', 'web');
+      seeGo();
+    };
     const seeBtn = (
       <div className="ay-pz__go">
-        <button type="button" className="ay-pz__see" onClick={seeGo}>{`${stepsLeft ? 'Skip and view' : 'View'} ${total === 1 ? 'my match' : `my ${total} matches`}`} <Arrow /></button>
+        {/* Dec 14 (founder, on TestFlight: "you have to scroll down to see the 'See my 3 matches', that's really
+            confusing"): her matches are already on screen, so the button says what it does next. It stays
+            pinned to the bottom of the app screen so it's always visible without scrolling. */}
+        {/* Dec 15 (founder: "it's not Continue, it's no thank you"): while steps are left this button skips them,
+            so it says so. Research: honest skip labels beat vague ones like "Maybe later"; say what happens and
+            that it can be done later. It is the quieter outlined button; the highlighted step stays the main one. */}
+        {stepsLeft
+          ? <button type="button" className="ay-pz__see is-skip" onClick={onViewMatches}>Skip for now <Arrow /></button>
+          : <button type="button" className="ay-pz__see" onClick={onViewMatches}>See my matches <Arrow /></button>}
       </div>
     );
     return (
@@ -202,14 +230,17 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Nov 12 (research: show the personal result before the account ask; Funnelfox web2app
             patterns, "result before the gate"): her top three, real photos and match, right here. */}
         {(() => {
-          const top = previewPool.filter((m) => !m.hold).map((m) => ({ ...m, pc: pctFor(m.product) })).sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1)).slice(0, 3);
+          // Dec 14 (team: the top 3 were three heat products): different kinds first when the fit is close.
+          const ranked = previewPool.filter((m) => !m.hold).map((m) => ({ ...m, pc: pctFor(m.product) })).sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1));
+          const top = diversifyTop(ranked.map((m) => ({ ...m, score: m.pc ?? 0 })), (m) => productKind(m.product, kindOfProduct(m.product)), 3).slice(0, 3);
           if (!top.length) return null;
           // Focus group, Nov 16 (Alyssa: "why do they suggest this? what is this page?"): say what these are and
           // why each one, in a line, before anything else is asked of her.
           return (<>
             {/* Nov 17 focus group (Elizabeth: "it said 10 matches but only three photos popped up"): say these are
                 a preview of the total, and that the % is right here on each one. */}
-            <h2 className="ay-pz__toph">{top.length < total ? `Your top ${top.length} of ${total}` : total === 1 ? 'Your match' : `Your ${total} matches`}</h2>
+            {/* Dec 14: when all her matches are shown, the big "3 matches ready" above already says it. */}
+            {top.length < total && <h2 className="ay-pz__toph">{`Your top ${top.length} of ${total}`}</h2>}
             <ul className="ay-pz__top" aria-label="Your top matches">
               {top.map((m, k) => {
                 const { pc } = m;
@@ -235,7 +266,10 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
             clear main step right under her matches. The extra steps below are optional. */}
         {/* Nov 17 (founder: "really crowded, you should see everything without scrolling, we don't need all the
             subtext"): one line per thing, no notes. */}
-        <h2 id="ay-pz-h" className="ay-pz__h">Make your matches more personal</h2>
+        {isWeb ? <>
+        {seeBtn}
+        <h2 id="ay-pz-h" className="ay-pz__h">Optional: make your matches more personal</h2>
+        {safetyLeft > 0 && canMore && <p className="ay-pz__gonote">Some products need additional safety checks before we can recommend them.</p>}
         <ul className="ay-pz__list">
           {/* Focus group, Nov 16 (Alyssa, Puloma agreed): linking her health data is the one step that matters most
               here, so it comes first. */}
@@ -248,20 +282,77 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
               </button>
             </li>
           )}
-          {canMore && (
+          {canMore && safetyLeft > 0 && (
             <li style={{ '--i': 1 }}>
-              <button type="button" onClick={safetyLeft > 0 ? (onSafety || onMorePersonal) : onMorePersonal}>
+              <button type="button" onClick={onSafety || onMorePersonal}>
+                <span className="ay-pz__blob is-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z" /><path d="M9 12l2 2 4-4" /></svg></span>
+                <span className="ay-pz__txt"><b>{`Answer ${safetyLeft} safety ${safetyLeft === 1 ? 'question' : 'questions'}`}</b></span><em className="ay-pz__min is-rec">Recommended</em>
+                <Arrow />
+              </button>
+            </li>
+          )}
+          {canMore && (safetyLeft === 0 || otherLeft > 0) && (
+            <li style={{ '--i': 2 }}>
+              <button type="button" onClick={onMorePersonal}>
                 <span className="ay-pz__blob is-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9.5a4 4 0 1 1 5.5 3.7c-.9.4-1.5 1.2-1.5 2.2V16" /><circle cx="12" cy="19.5" r=".6" /></svg></span>
-                <span className="ay-pz__txt"><b>{safetyLeft > 0 ? 'Answer the safety questions' : remaining > 0 ? `Answer ${remaining} more ${remaining === 1 ? 'question' : 'questions'}` : 'Review your answers'}</b></span>{(safetyLeft > 0 || remaining > 0) && <em className="ay-pz__min">2 min</em>}
+                <span className="ay-pz__txt"><b>{otherLeft > 0 ? `Answer ${otherLeft} more ${otherLeft === 1 ? 'question' : 'questions'}` : 'Review your answers'}</b></span>{otherLeft > 0 && <em className="ay-pz__min">{`${Math.max(1, Math.ceil(otherLeft / 4))} min`}</em>}
                 <Arrow />
               </button>
             </li>
           )}
         </ul>
+        </> : <>
+        {/* Dec 10 (founder: "these need to be more obvious so people know it's there and don't skip through it").
+            Setup-checklist research (Chameleon, Appcues, Atticus Li; screensdesign on post-quiz personalization):
+            a short list with the finished quiz already ticked (endowed progress), "1 of 4 done", each step saying
+            what it gets her and how long it takes, the next step highlighted as the main action, and "See my
+            matches" still visible below as the quieter way on. */}
+        {(() => {
+          const tick = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>;
+          const items = [{ id: 'quiz', done: true, title: 'Take the quiz', sub: `${total} ${total === 1 ? 'match' : 'matches'} found` }];
+          if (canMore) items.push(safetyLeft > 0
+            ? { id: 'safety', title: `Answer ${safetyLeft} safety ${safetyLeft === 1 ? 'question' : 'questions'}`, sub: 'So nothing clashes with your health', time: '1 min', rec: true, go: onSafety || onMorePersonal }
+            : { id: 'safety', done: true, title: 'Safety questions', sub: 'Answered' });
+          if (onConnect) items.push(connected
+            ? { id: 'connect', done: true, title: 'Health data linked', sub: 'Your matches follow your sleep and cycle', go: onConnect }
+            : { id: 'connect', title: 'Link your health data', sub: 'Picks that follow your sleep and cycle', time: '1 min', go: onConnect });
+          if (canMore) items.push(otherLeft > 0
+            ? { id: 'more', title: `Answer ${otherLeft} more ${otherLeft === 1 ? 'question' : 'questions'}`, sub: 'Budget, brands and formats', time: `${Math.max(1, Math.ceil(otherLeft / 4))} min`, go: onMorePersonal }
+            : { id: 'more', done: true, title: 'Extra questions', sub: 'Review your answers', go: onMorePersonal });
+          const doneCount = items.filter((it) => it.done).length;
+          const next = items.find((it) => !it.done);
+          return (
+            <section className="ay-pz__setup" aria-labelledby="ay-pz-h">
+              <div className="ay-pz__setuphead">
+                <h2 id="ay-pz-h" className="ay-pz__h">Make your matches fit you better</h2>
+                <span className="ay-pz__count">{`${doneCount} of ${items.length} done`}</span>
+              </div>
+              <div className="ay-pz__meter" aria-hidden="true"><span style={{ width: `${Math.round((doneCount / items.length) * 100)}%` }} /></div>
+              <ol className="ay-pz__steps">
+                {items.map((it, k) => {
+                  const inner = <>
+                    <span className="ay-pz__check" aria-hidden="true">{it.done ? tick : k + 1}</span>
+                    <span className="ay-pz__txt">
+                      {it.rec && !it.done && <em className="ay-pz__rec">Recommended</em>}
+                      <b>{it.title}</b>
+                      <small>{it.time && !it.done ? `${it.sub} · ${it.time}` : it.sub}</small>
+                    </span>
+                    {it.go && <Arrow />}
+                  </>;
+                  const cls = `ay-pz__step${it.done ? ' is-done' : ''}${it === next ? ' is-next' : ''}`;
+                  return <li key={it.id} style={{ '--i': k }}>{it.go
+                    ? <button type="button" className={cls} onClick={it.go} aria-label={`${it.title}${it.done ? ', done' : ''}${it.time ? `, ${it.time}` : ''}`}>{inner}</button>
+                    : <div className={cls}>{inner}<span className="sr-only">Done</span></div>}</li>;
+                })}
+              </ol>
+            </section>
+          );
+        })()}
+        {seeBtn}
+        </>}
         {/* Nov 17 (founder: "have people click link your wearables and answer the safety questions, but it's still
             intuitive that you don't have to and can skip"): the two steps sit right under her matches, and the main
             button, last on the screen, skips them. */}
-        {seeBtn}
       </Tag>
     );
   }
@@ -349,8 +440,8 @@ export default function ReadyReveal({ prefsDone = false, answers = null, variant
         {/* Team run-through, Nov 11: "nothing right now" still feels personal: one tap to her personalized Shop. */}
         {everydayBasics && onExplore && <button type="button" className="ay-ob-next__link" onClick={onExplore}>See my personalized Shop</button>}
         {onWatchWrapped && total > 0 && (signedIn
-          ? <button type="button" className="ay-ob-next__link" onClick={onSeeToday}>Skip to my matches</button>
-          : onCreateAccount && <button type="button" className="ay-ob-next__link" onClick={onCreateAccount}>Skip, save my matches</button>)}
+          ? <button type="button" className="ay-ob-next__link" onClick={onSeeToday}>Go straight to my matches</button>
+          : onCreateAccount && <button type="button" className="ay-ob-next__link" onClick={onCreateAccount}>Save my matches now</button>)}
       </div>
     </Tag>
   );

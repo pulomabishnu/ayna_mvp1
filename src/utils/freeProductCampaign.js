@@ -134,6 +134,8 @@ const CANONICAL_ORIGIN = 'https://www.aynahealth.co';
  */
 export function shareOrigin() {
   if (typeof window === 'undefined') return CANONICAL_ORIGIN;
+  // The iPhone/Android app runs at capacitor://localhost: links must point at the public site (Dec 14).
+  if (!/^https?:$/.test(window.location?.protocol || '')) return CANONICAL_ORIGIN;
   const host = window.location.hostname || '';
   return host === 'aynahealth.co' || host.endsWith('.aynahealth.co') ? CANONICAL_ORIGIN : window.location.origin;
 }

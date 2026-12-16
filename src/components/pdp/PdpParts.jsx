@@ -74,6 +74,14 @@ export function MatchLine({ state, onWhy = null, onFix = null, onQuiz = null }) 
       ? <button type="button" className="ayv-match is-browse" data-tour="pdp-why" onClick={onWhy} aria-label={`${matchText(state.percent)}. ${state.why} See why`}>{body}</button>
       : <p className="ayv-match is-browse" data-tour="pdp-why">{body}</p>;
   }
+  // Dec 16 (founder: "it just needs to say 0%, what's the point of See why if you're already saying why"): a
+  // zero shows the pill and See why; the reason lives behind See why (and in the button's label).
+  if (state.kind === 'none' && state.zero) {
+    const pill = <span className="ay-match-pill is-sm is-zero"><strong>0%</strong><span>match</span></span>;
+    return onWhy
+      ? <button type="button" className="ayv-match is-none is-zero" data-tour="pdp-why" onClick={onWhy} aria-label={`${state.text} See why`}>{pill}<span className="ayv-match__go">See why</span></button>
+      : <p className="ayv-match is-none is-zero" data-tour="pdp-why" aria-label={state.text}>{pill}</p>;
+  }
   if (state.kind === 'none') {
     return onWhy
       ? <button type="button" className="ayv-match is-none" data-tour="pdp-why" onClick={onWhy}><span className="ayv-match__why">{state.text}</span><span className="ayv-match__go">See why</span></button>
@@ -352,17 +360,21 @@ export function MatchLockup({ state, breakdown = null, onAskWhy = null, onFull =
 }
 
 /** Price 22/600 (web) or 20/600 (app), then ayna's own per-cycle or per-day maths, muted, prefixed with ≈. */
-export function PriceRow({ main = '', perUse = null, notes = [] }) {
-  if (!main && !perUse && !notes.length) return null;
+// Dec 15: `member` = { now, was } shows the ayna Pro member price with the regular price crossed out; `chip` sits on the same line.
+export function PriceRow({ main = '', perUse = null, notes = [], member = null, chip = null }) {
+  if (!main && !perUse && !notes.length && !chip) return null;
   // Outside the US (founder decision, Nov 15): the USD price stays; a labelled local estimate and one line on why.
   const local = main ? localEstimate(main) : '';
   return (
     <>
-      <p className="ayv-pricerow">
-        {main && <span className="ayv-pricerow__main">{main}</span>}
+      <p className="ayv-pricerow" data-chip={chip ? '' : undefined}>
+        {member
+          ? <span className="ayv-pricerow__main">{member.now}<s className="ayv-pricerow__was"><span className="sr-only">Regular price </span>{member.was}</s></span>
+          : main && <span className="ayv-pricerow__main">{main}</span>}
         {local && <LocalPriceEstimate price={main} />}
         {perUse && <span className="ayv-pricerow__per is-chip" title={perUse.math}>{perUse.text}<span className="sr-only">. {perUse.math}</span></span>}
         {!perUse && notes.length > 0 && <span className="ayv-pricerow__per">{notes.join(' · ')}</span>}
+        {chip}
       </p>
       {local && <PriceRegionNote className="ayp-buy__fine" />}
     </>

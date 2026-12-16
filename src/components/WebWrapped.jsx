@@ -18,6 +18,8 @@ import { StoryTop } from './story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from './story/storyKit.js';
 import './story/story.css';
 import './story/wrapped-story.css';
+import './story/wrapped-v2.css';
+import { Rays, Sparkles, Burst as StarBurst, HeartSticker, Waves, TypeBands } from './story/storyArt.jsx';
 
 // "ayna Wrapped" from the app: a short story shown right after the quiz.
 // Every slide is built from the person's answers and the real picks; slides
@@ -64,6 +66,43 @@ function useBeats(beats, key, reduced) {
 }
 function CountUp({ value, on, reduced, buzz = false }) { return <>{useCountUp(value, on, reduced, buzz)}</>; }
 
+/* Dec 15 (founder: "these are so uninsightful"): the three stickers say something she didn't know, from the
+   product's own catalog facts: what it does (its summary), what the research says (the graded evidence's source
+   line, e.g. MedlinePlus), and what buyers or a clinician say, or what was checked for her. Never invented;
+   each falls back to the next real fact. */
+const firstSentence = (t, max = 96) => {
+  const x = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!x) return '';
+  const one = (x.match(/^.+?[.!?](\s|$)/) || [x])[0].trim().replace(/[.!?]$/, '');
+  if (one.length <= max) return one;
+  // Too long: end at the last comma before the limit (a whole clause), else at a word, with no ellipsis.
+  const cut = one.slice(0, max);
+  const comma = cut.lastIndexOf(',');
+  return (comma > max * 0.45 ? cut.slice(0, comma) : cut.replace(/\s+\S*$/, '')).trim();
+};
+function howFirst(p) {
+  const h = p?.howToUse;
+  if (!h) return '';
+  if (typeof h === 'string') return h;
+  if (Array.isArray(h)) return typeof h[0] === 'string' ? h[0] : '';
+  return Array.isArray(h.steps) && typeof h.steps[0] === 'string' ? h.steps[0] : '';
+}
+
+function whyTags(p, fit) {
+  const out = [];
+  const add = (t) => { if (t && !out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t); };
+  add(firstSentence(p?.summary) || fit.reasons[0]);
+  let ev = null; try { ev = evidenceLevel(p); } catch { ev = null; }
+  const rationale = ev?.graded?.[0]?.rationale;
+  add(rationale ? firstSentence(rationale, 90) : fit.evidence ? `Research: ${fit.evidence.word.toLowerCase()}` : firstSentence(p?.doctorOpinion, 90));
+  if (p?.userRating && p?.userRatingSourceUrl) add(`Buyers rate it ${p.userRating} out of 5`);
+  else if (fit.checks.length) add(`Checked for you: ${fit.checks.slice(0, 2).join(', ').toLowerCase()}`);
+  else if (howFirst(p)) add(`How to use: ${firstSentence(howFirst(p), 60).replace(/^./, (c) => c.toLowerCase())}`);
+  else if (p?.communityReview) add(firstSentence(p.communityReview, 70));
+  else add(fit.price?.word || 'Checked against your answers');
+  return out.filter(Boolean).slice(0, 3);
+}
+
 // The inspo's pink starburst: eight thin points, slowly turning.
 function Burst({ className = '' }) {
   const pts = [];
@@ -106,7 +145,6 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
   const raw = first && quizResults ? (percentFor ? percentFor(first) : getProfileMatchPercentForProduct(first, quizResults, healthProfile, matchOpts)) : null;
   const firstMatch = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
   const firstWhy = firstMatch ? (whyFor ? whyFor(first) : whyLine(first, getProductMatchDetailsForProduct(first, quizResults))) : '';
-  const goals = (intake?.supportSelections || []).filter((s) => s !== 'Nothing right now').length;
   // Founder, Oct 29: matches per category (animated), each with its top match
   // and "Show another" to swap it; more personal answers offered BEFORE the
   // story; the end says "See all your matches".
@@ -195,7 +233,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
 
   // Nov 11 (founder: "better than Spotify Wrapped"): every slide is its own flat brand colour, like Wrapped's
   // colour-per-card rhythm: espresso, butter, pink. Never a tint or a fourth colour.
-  const SURFACE = { intro: 'is-espresso', categories: 'is-butter', match: 'is-pink', top5: 'is-butter', why: 'is-pink', checked: 'is-pink', persona: 'is-espresso', finish: 'is-espresso', empty: 'is-butter' };
+  const SURFACE = { intro: 'is-espresso', categories: 'is-espresso', match: 'is-pink', top5: 'is-pink', why: 'is-butter', checked: 'is-pink', persona: 'is-espresso', finish: 'is-espresso', empty: 'is-butter' };
   const surface = SURFACE[active] || 'is-butter';
   // Top 5 and the summary card: one product per brand first (research: diversify.js). #1 stays #1.
   const top = diversifyByBrand(picks, 5);
@@ -235,44 +273,35 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
         <section className={`ays-card${dir < 0 ? ' is-back' : ''}`} key={active}>
           {active === 'intro' && <>
             {careNote}
-            <TypeWall value={counts ? counts.products : picks.length} />
-            <div className="ays-visual"><Burst className="is-corner" />{counts
-              // App: the same numbers, in the same words, as her Ecosystem hero (utils/ecosystemCounts).
-              ? <Ring share={counts.needs > 0 ? counts.needsCovered / counts.needs : 1}><b><CountUp value={counts.products} on={active === 'intro'} reduced={reduced} buzz /></b><small>{counts.products === 1 ? 'product' : 'products'}</small></Ring>
-              : <Ring share={Math.min(1, byArea.length / Math.max(1, goals || byArea.length))}><b><CountUp value={picks.length} on={active === 'intro'} reduced={reduced} buzz /></b><small>{picks.length === 1 ? 'match' : 'matches'}</small></Ring>}</div>
+            {/* Dec 15 restart (founder's inspo: sun rays, sparkles, one big number): her count rises out of a butter sun. */}
+            <div className="ays-visual wr2-intro" aria-hidden="true">
+              <Rays />
+              <Sparkles />
+              <span className="wr2-sun"><b><CountUp value={counts ? counts.products : picks.length} on={active === 'intro'} reduced={reduced} buzz /></b><small>{(counts ? counts.products : picks.length) === 1 ? 'pick for you' : 'picks for you'}</small></span>
+            </div>
             <div className="ays-words">
-              <p className="ays-kicker">Your ecosystem is ready</p>
-              <Kinetic text="Your ayna, wrapped" outlineLast />
-              {/* Nov 13 (founder's Wrapped inspo: "Streams · Fans · Hours"): her numbers in one row. */}
-              <dl className="ay-wr-statrow">
-                {counts && counts.needs > 0 ? <div><dt>Needs covered</dt><dd>{counts.needsCovered} of {counts.needs}</dd></div> : <div><dt>{groupWord === 'need' || groupWord === 'needs' ? 'Needs' : 'Areas'}</dt><dd>{byArea.length}</dd></div>}
-                {/* Nov 17 (founder: "you can't click your #1 match"): the stat opens it. */}
-                {pct != null && <div><dt>#1 match</dt><dd>{first ? <button type="button" className="ay-wr-statbtn" onClick={(e) => { e.stopPropagation(); setPeek(first); }} onPointerDown={(e) => e.stopPropagation()} aria-label={`${pct}% match. Open ${first.name}`}><span>{pct}%</span><small>{first.name}</small></button> : `${pct}%`}</dd></div>}
-              </dl>
+              <p className="ays-kicker">Your ayna summary</p>
+              <Kinetic text="Your results are in." />
+              {pct != null && first && <p className="ays-body wr2-sub">Your #1 is a <button type="button" className="wr2-inline" onClick={(e) => { e.stopPropagation(); setPeek(first); }} onPointerDown={(e) => e.stopPropagation()}>{pct}% match</button>. Let’s see it.</p>}
             </div>
           </>}
           {active === 'categories' && <>
-            <div className="ays-words"><p className="ays-kicker">What we found for you</p><Kinetic text={`${picks.length} ${picks.length === 1 ? 'match' : 'matches'} for ${byArea.length} ${groupWord}`} /></div>
-            {/* Founder, Nov 10: each need with its top picks as photos; tap one for its page. */}
-            <ul className={`ay-wr-needs is-n${Math.min(byArea.length, 4)}`}>{byArea.slice(0, 4).map((a, i) => (
-              <li key={a.label} role="group" aria-label={a.label} style={{ '--d': `${i * 120}ms` }}>
-                <p className="ay-wr-needs__head"><b>{a.label}</b><span><CountUp value={a.items.length} on={active === 'categories'} reduced={reduced} /> {a.items.length === 1 ? 'match' : 'matches'}</span></p>
-                <div className="ay-wr-needs__row">{a.items.slice(0, 3).map((p) => <span key={p.id}>{tapPlate(p, 'ay-wr-needs__plate')}<small className="ay-wr-needs__name">{p.brand || p.name}</small></span>)}</div>
-                {/* Nov 17 focus group (Elizabeth: "10 matches but only three photos"): say how many more. */}
-                {a.items.length > 3 && <small className="ay-wr-needs__more">+{a.items.length - 3} more in Your products</small>}
-              </li>
-            ))}</ul>
-            {/* Nov 11 run-through (Puloma: Wrapped showed 4 needs, the ecosystem showed all): say how many more. */}
-            {byArea.length > 4 && <p className="ay-wr-tip">Plus {byArea.length - 4} more {byArea.length - 4 === 1 ? (byNeed.length ? 'need' : 'area') : groupWord} in your ecosystem.</p>}
-            <p className="ay-wr-tip">Tap a product to see it.</p>
+            {/* Dec 15 v3 (founder: "not the planets, center the text"; Wrapped research: the typeface itself is the
+                graphic, looping across the canvas): what she asked for help with runs in two tilted bands of big type,
+                and her matches deal out as a fan of cards. */}
+            <span className="wr2-art" aria-hidden="true"><TypeBands words={byArea.map((a) => a.label)} /></span>
+            <div className="ays-words wr2-center"><p className="ays-kicker">What you asked for help with</p><Kinetic text={`${picks.length} ${picks.length === 1 ? 'match' : 'matches'} for ${byArea.length} ${groupWord}`} /></div>
+            <div className="wr2-fan">{top.slice(0, 3).map((p, i, arr) => <span key={p.id} style={{ '--i': i, '--r': `${(i - (arr.length - 1) / 2) * 9}deg` }}>{tapPlate(p, 'wr2-fan__plate')}</span>)}</div>
+            <p className="ays-body wr2-center wr2-needline">{byArea.slice(0, 3).map((a) => a.label).join(' · ')}</p>
           </>}
           {active === 'match' && first && <>
-            <TypeWall value={pct != null ? `${pct}%` : '#1'} />
-            <div className="ays-visual">
-              <div className="ay-wr-hero">
-                {tapPlate(first)}
-                {firstMatch && (pct != null ? <span className="ay-wr-match"><strong>{pct}%</strong>match</span> : <span className="ay-wr-match is-partial">{PARTIAL_FIT}</span>)}
-              </div>
+            {/* Dec 15 restart ("Tame your mane" + Simply Pop inspo): her #1 lands on a comic starburst, a heart sticker pops on. */}
+            <div className="ays-visual wr2-match">
+              <Sparkles n={5} />
+              <StarBurst>{tapPlate(first, 'wr2-hero')}</StarBurst>
+              {firstMatch && (pct != null
+                ? <HeartSticker><b><CountUp value={pct} on={active === 'match'} reduced={reduced} />%</b>match</HeartSticker>
+                : <span className="ay-wr-match is-partial">{PARTIAL_FIT}</span>)}
             </div>
             <div className="ays-words">
               <p className="ays-kicker">Your #1 match</p>
@@ -281,26 +310,35 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
             </div>
           </>}
           {active === 'top5' && <>
-            {/* Wrapped's "Top songs": her top five, numbered big, each with its photo; they land one by one. */}
-            <div className="ays-words"><p className="ays-kicker">Your top {Math.min(5, picks.length)}</p><Kinetic text="Your best matches" /></div>
-            <ol className="ay-wr-bars5">{top.slice(0, 5).map((p, i) => { const pc = pctOf(p); return (
-              // Nov 13 (founder): each pick is a brown or pink bar from the edge with its words inside,
-              // and its photo just outside the end. Bars get a little shorter down the list.
-              <li key={p.id} style={{ '--d': `${i * 140}ms`, '--k': 1 - i * 0.06 }}>
-                <span className="ay-wr-bars5__bar"><i>No {i + 1}</i><b>{p.name}</b>{pc != null && <small>{pc}% match</small>}</span>
-                {tapPlate(p, 'ay-wr-bars5__plate')}
+            {/* Dec 15 restart ("Your top 5 favourite products" inspo): big numbers, her photos, on drifting pink waves. */}
+            <span className="wr2-art" aria-hidden="true"><Waves /></span>
+            <div className="ays-words wr2-center"><p className="ays-kicker">Your top {Math.min(5, picks.length)}</p><Kinetic text="Your best matches" /></div>
+            <ol className="wr2-top5">{top.slice(0, 5).map((p, i) => { const pc = pctOf(p); return (
+              <li key={p.id} className={i % 2 ? 'is-r' : 'is-l'} style={{ '--d': `${i * 140}ms` }}>
+                {i === 0 && <span className="wr2-top5__crown" aria-hidden="true">your #1</span>}
+                <b className="wr2-top5__n" aria-hidden="true">{i + 1}</b>
+                {tapPlate(p, 'wr2-top5__plate')}
+                <span className="wr2-top5__txt"><span>{p.name}</span>{pc != null && <small>{pc}% match</small>}</span>
               </li>
             ); })}</ol>
           </>}
           {active === 'why' && firstWhyFit && <>
-            <div className="ays-words"><p className="ays-kicker">{first?.name ? `Why ${first.name} is your top match` : 'Why this is your top match'}</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
-            <ul className="ay-wr-why">
-              {firstWhyFit.reasons.map((r, i) => <li key={r} style={{ '--d': `${i * 140}ms` }}><span className="ay-wr-why__ic is-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{r}</li>)}
-              {firstWhyFit.evidence && <li style={{ '--d': `${firstWhyFit.reasons.length * 140}ms` }}><span className="ay-wr-why__bars" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={n <= firstWhyFit.evidence.level ? 'is-on' : ''} />)}</span>Evidence: {firstWhyFit.evidence.word}</li>}
-              {firstWhyFit.price && <li style={{ '--d': `${(firstWhyFit.reasons.length + 1) * 140}ms` }}><span className="ay-wr-why__ic" aria-hidden="true">$</span>{firstWhyFit.price.word}</li>}
-            </ul>
-            {firstWhyFit.checks.length > 0 && <p className="ay-wr-checks"><b>Checked for you:</b> {firstWhyFit.checks.join(', ')}</p>}
-            {checked && <p className="ay-wr-fine">Every pick was checked against your answers{checked.held > 0 ? `, and ${checked.held} ${checked.held === 1 ? 'was' : 'were'} left out for your safety` : ''}. Brands can’t pay for a better match.</p>}
+            {/* Dec 15 v5 (founder: restart this one): her #1 annotated like a product teardown. Each reason is a
+                sticker on a dotted leader line that pops on around the photo, one after another. */}
+            <div className="ays-words wr2-center"><p className="ays-kicker">Why it’s your #1</p><Kinetic text={firstWhyFit.forWhat ? `For ${firstWhyFit.forWhat.toLowerCase()}` : 'Made for what you told us'} /></div>
+            <div className="wr2-anno">
+              <span className="wr2-anno__ring" aria-hidden="true" />
+              <svg className="wr2-anno__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="50" y1="15" x2="50" y2="31" style={{ '--d': '420ms' }} />
+                <line x1="27" y1="78" x2="38" y2="68" style={{ '--d': '800ms' }} />
+                <line x1="73" y1="78" x2="62" y2="68" style={{ '--d': '1180ms' }} />
+              </svg>
+              {tapPlate(first, 'wr2-anno__plate')}
+              {whyTags(first, firstWhyFit).map((r, i) => (
+                <span key={r} className={`wr2-anno__tag is-p${i}`} style={{ '--d': `${560 + i * 380}ms` }}>{r}</span>
+              ))}
+            </div>
+            <p className="ays-body wr2-center wr2-anno__fine">Brands can’t pay for a better match.{checked?.held > 0 ? ` ${checked.held} ${checked.held === 1 ? 'product was' : 'products were'} left out for your safety.` : ''}</p>
           </>}
           {active === 'checked' && checked && <>
             <div className="ays-words"><p className="ays-kicker">What ayna checked</p><Kinetic text="Every pick, checked against you" /></div>
@@ -331,16 +369,23 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
                 Now it is her picks themselves, big, like the #1 slide, with one line and one button. */}
             {/* Wrapped's summary card: her photos, her top picks and her needs, one big number. */}
             <h1 className="sr-only">Your ayna summary</h1>
-            <div className="ay-wr-stack"><span className="ay-wr-pcard__back is-a" aria-hidden="true" /><span className="ay-wr-pcard__back is-b" aria-hidden="true" /><div className="ay-wr-card">
-              <div className={`ay-wr-card__photos is-n${Math.min(picks.length, 4)}`}>{top.slice(0, 4).map((p) => <span key={p.id}>{tapPlate(p)}</span>)}</div>
-              <div className="ay-wr-card__list"><p>Top picks</p><ol>{top.slice(0, 5).map((p, i) => <li key={p.id}><i>{i + 1}</i><span>{p.name}</span></li>)}</ol></div>
-              {byArea.length > 0 && <ul className="ay-wr-card__needs" aria-label={byNeed.length ? 'Picked for' : 'Areas'}>{byArea.slice(0, 4).map((a) => <li key={a.label}>{a.label}</li>)}</ul>}
-              <div className="ay-wr-card__stats">
-                <p><small>Products</small><b>{counts ? counts.products : picks.length}</b></p>
-                {pct != null ? <p><small>#1 match</small><b>{pct}%</b></p> : counts && counts.needs > 0 ? <p><small>Needs covered</small><b>{counts.needsCovered}/{counts.needs}</b></p> : null}
-              </div>
-              <p className="ay-wr-card__brand">ayna</p>
-            </div></div>
+            {/* Dec 15 v5 (founder: restart this one): the share card is a receipt that prints out (the Receiptify
+                share format people already post). Only product names, match % and counts; never symptoms. */}
+            <div className="wr2-printer" aria-hidden="true"><span /></div>
+            <div className="wr2-receipt">
+              <p className="wr2-receipt__logo">ayna</p>
+              <p className="wr2-receipt__meta">YOUR MATCHES · {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+              <hr />
+              <ol className="wr2-receipt__items">{top.slice(0, 5).map((p, i) => { const pc = pctOf(p); return <li key={p.id}><span>{i + 1}</span><b>{p.name}</b><em>{pc != null ? `${pc}%` : ''}</em></li>; })}</ol>
+              <hr />
+              <dl className="wr2-receipt__totals">
+                <div><dt>Matches</dt><dd>{counts ? counts.products : picks.length}</dd></div>
+                {counts && counts.needs > 0 && <div><dt>Needs covered</dt><dd>{counts.needsCovered} of {counts.needs}</dd></div>}
+                {pct != null && <div className="is-total"><dt>#1 match</dt><dd>{pct}%</dd></div>}
+              </dl>
+              <p className="wr2-receipt__bar" aria-hidden="true" />
+              <p className="wr2-receipt__thanks">Thank you for shopping for your body.</p>
+            </div>
             <div className="ays-act">
               <button type="button" className="ays-cta" onClick={onPrimary || onClose}>{primaryLabel}</button>
               {/* Nov 17 (founder): no "Answer more questions first" here; the extra questions live on her results page. */}

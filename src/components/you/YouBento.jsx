@@ -28,6 +28,7 @@ const ICON = {
   activity: <path d="M5 6h14M5 12h14M5 18h9" />,
   pro: <><path d="M12 3.5l2.2 5.3 5.3 2.2-5.3 2.2L12 18.5l-2.2-5.3L4.5 11l5.3-2.2Z" /><path d="M18.5 17.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" /></>,
   logout: <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />,
+  brands: <><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></>,
   settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>,
 };
 const ARROW = <svg className="yb-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>;
@@ -100,7 +101,7 @@ function useProOffer() {
 }
 
 export default function YouBento({ tiles = {}, products = [], intake = null, onOpenBlend = null, className = '', layout = 'bento' }) {
-  const { eco, saved, checkins, health, activity, settings, logout } = tiles;
+  const { eco, saved, checkins, health, activity, settings, logout, brands } = tiles;
   const shown = products.filter((p) => p?.id).slice(0, 3);
   const said = blendSaid(intake);
   const proOffer = useProOffer();
@@ -133,7 +134,7 @@ export default function YouBento({ tiles = {}, products = [], intake = null, onO
           <Row k="activity" t={activity} />
           {said && <Row k="blend" t={{ caption: 'What you prefer', sub: said, onClick: onOpenBlend }} />}
         </ul>
-        {(settings || logout) && <ul className="yb-list" aria-label="Settings"><Row k="settings" t={settings} /><Row k="logout" t={logout} /></ul>}
+        {(settings || logout || brands) && <ul className="yb-list" aria-label="Settings"><Row k="settings" t={settings} /><Row k="brands" t={brands} /><Row k="logout" t={logout} /></ul>}
       </div>
     );
   }

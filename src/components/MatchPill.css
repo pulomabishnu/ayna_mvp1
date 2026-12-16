@@ -46,3 +46,4 @@ button.ay-match-pill:focus-visible { outline: 3px solid var(--ay-peri, #f7badd);
 /* Safety hold: no number. Pink (care) pill with ink text, readable on both themes. */
 .ay-match-pill.is-hold { background: #f7badd; color: #3e2723; }
 .ay-match-pill.is-hold span { opacity: 1; font-weight: 600; }
+.ay-match-pill.is-zero { opacity: .8; }

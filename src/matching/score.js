@@ -314,7 +314,7 @@ export function evaluateSafety(productOrProfile, up) {
 
   // 0. Recalled / removed listings: suppressed regardless of personalization.
   // Passport states recalled / discontinued / unavailable count here too.
-  const STATUS_TEXT = { recalled: 'This product has an active recall', discontinued: 'This product has been discontinued', unavailable: 'We could not find this product for sale right now' };
+  const STATUS_TEXT = { recalled: 'This product has an active recall', discontinued: 'This product has been discontinued', unavailable: 'Sold out or not for sale right now' };
   if (pp.status && pp.status.state !== 'active') reasons.push({ code: `status_${pp.status.state}`, text: STATUS_TEXT[pp.status.state] || 'This listing is no longer available' });
   // 0b. Life-stage eligibility (src/matching/eligibility.js), before any
   //     preference: no cycle trackers or ovulation tests for someone who has
@@ -436,6 +436,13 @@ export function evaluateSafety(productOrProfile, up) {
         cautions.push({ code: 'condition_caution', condition: r.condition, text: r.message, source: r.source_url });
       }
     }
+  }
+
+  // 5a-1. Diarrhea + an osmotic laxative (Dec 15 audit): MiraLAX's Drug Facts label says "Stop use and ask a
+  //       doctor if you get diarrhea" (DailyMed setid 1771d3bf, read Dec 15 2026). She said she has diarrhea.
+  if ((up.healthIntent?.needs || []).some((n) => n.id === 'digestive.diarrhea') && /\b(miralax|polyethylene glycol|peg 3350)\b/i.test(String(pp.name || ''))) {
+    penalize('condition_caution', 'Laxative while you have diarrhea');
+    cautions.push({ code: 'label_diarrhea', text: 'You said you have diarrhea. Its Drug Facts label says to stop use and ask a doctor if you get diarrhea, so check with a clinician before using it.', source: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1771d3bf-954d-49ea-b260-3d356e5dcfa5' });
   }
 
   // 5a-2. Vulvar symptoms + fragrance: fragrance is a common cause of vulvar
@@ -843,6 +850,14 @@ function flowFit(pp, m) {
   const table = FLOW_CAPACITY_FIT[m.flow];
   if (!table || !pp.menstrual?.capacity) return 0.6;
   let fit = m.flow === 'varies' && pp.menstrual.versatile ? 1 : table[pp.menstrual.capacity] ?? 0.6;
+  // Dec 14 audit (team screenshot: "-4 absorbency not the best fit" next to "+1 holds up to 30 mL, for your
+  // moderate flow"): a measured capacity that covers her flow wins over the coarse capacity label, so the two
+  // never contradict. Only ever raises the fit; holding more than she needs is not a misfit for a cup or disc.
+  const mlMax = pp.menstrual.capacity_ml?.max;
+  if (Number.isFinite(mlMax)) {
+    const covered = m.flow === 'moderate' ? mlMax >= 20 : m.flow === 'heavy' ? mlMax >= 25 : m.flow === 'very_heavy' ? mlMax >= 40 : false;
+    if (covered) fit = Math.max(fit, 1);
+  }
   if (m.leakConcern && pp.menstrual.leak_protection && ['heavy', 'very_heavy'].includes(m.flow)) fit = Math.min(1, fit + 0.1);
   return fit;
 }
@@ -1220,6 +1235,8 @@ export function scoreProductForNeed(productOrProfile, up, needIdIn, opts = {}) {
   // Bleeding after menopause: evaluation first, no products for it (founder, Oct 24).
   const bleedingBlocked = rel.base > 0 && postmenopausalBleedingBlock(pp, up, needId);
   const pregnancyCareBlocked = rel.base > 0 && Boolean(careFirstForNeed(up, needId));
+  // Dec 16 (founder): an urgent answer keeps the care-first banner but does not empty the shelves ("some people
+  // just exaggerate"). The banner stays at the top: "Reach a clinician, urgent care, or emergency services first."
   const cycleBlocked = bleedingBlocked || pregnancyCareBlocked || notMenstruatingBlock(rel, up, needId);
   if (cycleBlocked) notes.filtered = bleedingBlocked ? 'postmenopausal_bleeding' : pregnancyCareBlocked ? 'pregnancy_bleeding_care' : 'not_menstruating';
   const base = cycleBlocked ? 0 : rel.base;

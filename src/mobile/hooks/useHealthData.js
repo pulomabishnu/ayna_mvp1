@@ -15,7 +15,7 @@ import { LIVE_ONLY_SOURCES } from '../../health/metrics.js';
 import { buildInsights } from '../../health/insights.js';
 import { healthMatchContext } from '../../health/matchContext.js';
 import { usableForInsights, usableForMatching } from '../../health/policy.js';
-import { healthStoreAvailability, nativeSourceForPlatform, readDailyHealth } from '../../health/native.js';
+import { healthStoreAvailability, lastReadDiag, nativeSourceForPlatform, readDailyHealth } from '../../health/native.js';
 import { deleteSavedRecords, hasRecords, loadSavedRecords, saveRecords } from '../../health/records.js';
 import { DEV_DEMO_CONNECTIONS, devDemoRows } from '../../health/devDemo.js';
 import { localToday } from '../../utils/localDate.js';
@@ -26,7 +26,11 @@ export const DEV_HEALTH_DEMO = Boolean(devPreviewOn() && typeof window !== 'unde
 /** DEVELOPMENT ONLY (?healthdemo=empty): a demo account with no health data, to check the empty dashboard. */
 export const DEV_HEALTH_DEMO_EMPTY = DEV_HEALTH_DEMO && new URLSearchParams(window.location.search).get('healthdemo') === 'empty';
 
-const AUTO_SYNC_MS = 6 * 3600000;
+// Dec 14 (founder: "it should always be updating, even at the end of the day if they walked a lot"):
+// the phone's own Apple Health / Health Connect is read again every time the app comes back to the front,
+// at most every 15 minutes (a local read, cheap). Cloud sources (Oura) stay at once an hour.
+const AUTO_SYNC_MS = 60 * 60000;
+const PHONE_SYNC_MS = 15 * 60000;
 
 /* One-line results shown on the Health data screen ("Oura connected"). */
 let flash = null;
@@ -163,7 +167,9 @@ export async function refreshLiveSource(provider, { force = false } = {}) {
   if (!active(connection)) { if (state.live?.[provider]) set({ live: { ...state.live, [provider]: undefined } }); return { skipped: 'not_connected' }; }
   if (!force && liveFetchedAt[provider] && Date.now() - liveFetchedAt[provider] < LIVE_TTL_MS) return { skipped: 'recent' };
   liveFetchedAt[provider] = Date.now();
+  const owner = state.userId;
   const out = await fetchLiveRows(provider);
+  if (state.userId !== owner) return { skipped: 'account_changed' }; // Dec 16: never show one account's rows to another
   set({ live: { ...state.live, [provider]: (out.rows || []).map((r) => ({ ...r, source: provider })) } });
   return { live: (out.rows || []).length, empty: !(out.rows || []).length };
 }
@@ -176,14 +182,19 @@ export async function syncPhoneSource({ force = false } = {}) {
   const connection = state.connections.find((c) => c.source === source);
   if (!source || !active(connection)) return { skipped: 'not_connected' };
   const key = `${state.userId}:${source}`;
-  if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < AUTO_SYNC_MS) return { skipped: 'recent' };
+  if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < PHONE_SYNC_MS) return { skipped: 'recent' };
   const availability = await healthStoreAvailability();
   if (!availability.available) return { skipped: availability.reason || 'unavailable' };
   lastAutoSync[key] = Date.now();
   try {
+    const owner = state.userId;
     const rows = await readDailyHealth(connection.categories, { days: phoneDays(connection.last_synced_at) });
+    // Dec 16 review: reading Apple Health can take a while. If she signed out (or someone else signed in) in the
+    // meantime, drop what was read instead of saving it to whoever is signed in now.
+    if (!owner || state.userId !== owner) return { skipped: 'account_changed' };
     const result = rows.length ? await syncDeviceRows(source, rows) : { saved: 0 };
-    await loadHealthData(state.userId, { force: true });
+    if (state.userId !== owner) return { skipped: 'account_changed' };
+    await loadHealthData(owner, { force: true });
     return { saved: result.saved || 0, empty: rows.length === 0 };
   } catch (e) {
     delete lastAutoSync[key]; // a failed sync can be retried right away
@@ -199,8 +210,10 @@ export async function syncCloudSource(provider, { force = false } = {}) {
   if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < AUTO_SYNC_MS) return { skipped: 'recent' };
   lastAutoSync[key] = Date.now();
   try {
+    const owner = state.userId;
     const result = await syncOAuthSource(provider);
-    await loadHealthData(state.userId, { force: true });
+    if (state.userId !== owner) return { skipped: 'account_changed' };
+    await loadHealthData(owner, { force: true });
     return result;
   } catch (e) {
     delete lastAutoSync[key];
@@ -225,13 +238,22 @@ export function useHealthData(userId, selectedNeedIds = []) {
     if (state.userId !== userId || !state.loadedAt) loadHealthData(userId);
   }, [userId]);
 
-  // Quiet background refresh at most every 6 hours per source, after load.
+  // Quiet background refresh after load, and again whenever the app comes back to the front.
   useEffect(() => {
-    if (s.status !== 'ready' || !userId || DEV_HEALTH_DEMO) return;
-    syncPhoneSource().catch(() => {});
-    syncCloudSource('oura').catch(() => {});
-    for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
-  }, [s.status, s.loadedAt, userId]);
+    if (s.status !== 'ready' || !userId || DEV_HEALTH_DEMO) return undefined;
+    const run = () => {
+      // Dec 15 (founder saw "Synced 11d ago"): report what the automatic phone sync did, so a silent failure shows up in PostHog.
+      syncPhoneSource()
+        .then((out) => { if (out?.skipped === 'recent') return; try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved', ...(out?.empty && lastReadDiag ? { diag_metrics: lastReadDiag.metrics, diag_reads: JSON.stringify(lastReadDiag.reads).slice(0, 300) } : {}) }); } catch { /* analytics never blocks */ } })
+        .catch((e) => { try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: 'error', errorCode: String(e?.code || e?.message || 'unknown').slice(0, 40) }); } catch { /* ignore */ } });
+      syncCloudSource('oura').catch(() => {});
+      for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
+    };
+    run();
+    const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [s.status, userId]);
 
   const allRows = useMemo(() => [...s.rows, ...Object.values(s.live || {}).filter(Boolean).flat()], [s.rows, s.live]);
   const insightRows = useMemo(() => allRows.filter(usableForInsights), [allRows]);

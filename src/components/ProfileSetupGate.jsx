@@ -16,11 +16,12 @@ export default function ProfileSetupGate({ user, firstName = '', variant = 'web'
     let live = true;
     setNeed(false);
     const supabase = getSupabaseClient();
-    if (!user?.id || !supabase || user.is_anonymous) return undefined;
+    if (!user?.id || !supabase || user.is_anonymous || blocked) return undefined;
     try { if (sessionStorage.getItem(LATER_KEY) === user.id) return undefined; } catch { /* storage blocked */ }
     getMyCommunityProfile(supabase, user.id).then((p) => { if (live && !p?.username) setNeed(true); }).catch(() => {});
     return () => { live = false; };
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Re-checked when it unblocks (Dec 14): she may have just set her username on the sign-in screen.
+  }, [user?.id, blocked]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!need || blocked) return null;
   const done = () => { try { sessionStorage.setItem(LATER_KEY, user.id); } catch { /* storage blocked */ } setNeed(false); };
   return (

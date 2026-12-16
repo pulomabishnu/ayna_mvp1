@@ -33,3 +33,16 @@ describe('ReadyReveal bleeding after menopause', () => {
     expect(html).toMatch(/We found .*match/);
   });
 });
+
+describe('Website results reveal', () => {
+  beforeAll(() => loadCatalog());
+  it('puts the results button before optional personalization, without skip wording', () => {
+    const html = renderToStaticMarkup(<ReadyReveal variant="web" answers={REGULAR_HEAVY} onWatchWrapped={() => {}} onMorePersonal={() => {}} onConnect={() => {}} />);
+    const button = html.indexOf('class="ay-pz__see"');
+    const optional = html.indexOf('Optional: make your matches more personal');
+    expect(button).toBeGreaterThan(-1);
+    expect(optional).toBeGreaterThan(button);
+    expect(html).not.toContain('Skip and view');
+    expect(html).toContain('Link your wearables');
+  });
+});

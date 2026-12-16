@@ -41,6 +41,10 @@ import { ALL_PRODUCTS, getSelectedNeeds } from '../../../data/products.js';
 import './about-scrapbook.css';
 import { buildShopperProfile } from '../../utils/shopperProfile.js';
 import BadgesPanel from '../../../components/BadgesPanel.jsx';
+import InviteCodeEntry from '../../components/InviteCodeEntry.jsx';
+import FreeProductProgress from '../../components/FreeProductProgress.jsx';
+import { APP_STORE_REVIEW_URL } from '../../utils/appReview.js';
+const isNativeApp = () => { try { return Capacitor.isNativePlatform(); } catch { return false; } };
 import ShopperCard from '../../components/ShopperCard.jsx';
 import { getMyCommunityProfile, getProfileStats, listPlaylists, setAvatarPath } from '../../../utils/community/communityStore.js';
 import ProductImage from '../../components/ProductImage.jsx';
@@ -72,6 +76,9 @@ import { openProPaywall } from '../../../pro/paywall.js';
 import { useProAccess } from '../../../pro/useProAccess.js';
 import { getStoredConsent, grantConsent, denyConsent } from '../../../utils/analyticsConsent.js';
 import { usesAppleIap, restoreApplePurchases, manageAppleSubscription } from '../../../pro/appleIap.js';
+import { NOTIFY_CATEGORIES, categorySettings } from '../../../utils/notifyCategories.js';
+import { cancelDisabled, writeNotifyPrefs } from '../../../utils/localNotifications.js';
+import { reminderNamesOn, setReminderNames, syncPlanReminders } from '../../../health/planReminders.js';
 
 const IS_NATIVE_APP = Capacitor.isNativePlatform();
 
@@ -479,7 +486,7 @@ function PlaylistCover({ playlist }) {
 const pickWord = (n) => `${fmtCount(n)} ${n === 1 ? 'product' : 'products'}`;
 
 
-function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [], intake = null, authUserId, name, initial, memberSince, ecosystemCount, savedCount, profileFilledPct, shopperAlertsCount, myProducts, savedProducts, readProgress, onOpen, onOpenSettings, onEditProfile, onOpenEcosystem, onOpenSaved, onOpenMonthlyCheckin, onOpenProduct, onOpenArticle, onOpenCommunity, quizDraft = null, onResumeQuiz, onStartOverQuiz, onRequestEcosystemReset = null }) {
+function ProfileHub({ view = 'hub', isNewAccount = false, onBack, healthConnected = [], recentAsks = [], intake = null, authUserId, name, initial, memberSince, ecosystemCount, savedCount, profileFilledPct, shopperAlertsCount, myProducts, savedProducts, readProgress, onOpen, onOpenSettings, onEditProfile, onOpenEcosystem, onOpenSaved, onOpenMonthlyCheckin, onOpenProduct, onOpenArticle, onOpenCommunity, quizDraft = null, onResumeQuiz, onStartOverQuiz, onRequestEcosystemReset = null }) {
   const { profile, stats, playlists, setProfile } = useMyCommunity(authUserId);
   const proCta = useProCta();
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -688,7 +695,12 @@ function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [
       <ProfileWave />
 
       <div className="ay-you-body">
-        {!signedIn && <SignedOutCard><b>Find your products</b><br />Keep your concerns, matches, saved products and health insights connected in one place.</SignedOutCard>}
+        {/* Dec 14: the free product card below carries Sign in, so the old "Find your products" card is gone. */}
+        {/* Dec 14 (founder): badges toward a free product, as one progress bar. */}
+        <SignInContext.Consumer>{(signIn) => <FreeProductProgress signedIn={signedIn} userId={authUserId || null} hasQuiz={Boolean(intake)} onSignIn={signIn || undefined} onStartQuiz={!intake ? onEditProfile : undefined} onPost={onOpenCommunity ? () => onOpenCommunity({ kind: 'post' }) : undefined} />}</SignInContext.Consumer>
+        {/* Dec 15 (founder): a friend's invite code is asked at the end of sign-up, and stays here on Profile for
+            the first 7 days (the server only counts codes on new accounts). */}
+        {signedIn && isNewAccount && <div className="ay-you-invitecode"><InviteCodeEntry /></div>}
         {/* The one "Upgrade to ayna Pro" row lives in YouBento (shared with the website), so it shows once. */}
 
         {quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}
@@ -1211,6 +1223,12 @@ const RESEND_COOLDOWN_SECONDS = 30;
 // Two-step phone verification, reusing the same real endpoints as the
 // desktop flow (src/components/PhoneVerification.jsx), not a separate
 // implementation, just this app's own visual language.
+// Dec 15: accounts made in the last 7 days can still add a friend's invite code (server rule).
+function isNewAccountAt(createdAt) { const t = Date.parse(createdAt || ''); return Number.isFinite(t) && Date.now() - t < 7 * 864e5; }
+
+// Dec 15 (founder: "let's skip the phone for now"): no text-message provider is set up, so phone rows are hidden.
+const PHONE_ENABLED = false;
+
 function PhoneVerifyPanel({ onBack, onVerified }) {
   const [step, setStep] = useState('phone'); // 'phone' | 'code'
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -1452,6 +1470,31 @@ function PreferencesScreen({
     });
   };
 
+  // Nov 25: her switches also live on the phone, so reminders scheduled here follow them (src/utils/localNotifications.js).
+  useEffect(() => {
+    if (!prefs) return;
+    writeNotifyPrefs({ notificationsEnabled: prefs.notificationsEnabled !== false, categories: prefs.categories || {}, soundsEnabled: prefs.soundsEnabled !== false });
+    cancelDisabled();
+  }, [prefs]);
+  const toggleCategory = (id) => {
+    const next = !categorySettings(prefs?.categories)[id];
+    const previous = prefs;
+    setPrefs((p) => ({ ...p, categories: { ...categorySettings(p?.categories), [id]: next } }));
+    patchNotificationPreferences({ categories: { [id]: next } }).catch((e) => {
+      setPrefs(previous);
+      showToast(friendlyPreferencesError(e.code || e.message));
+    });
+  };
+  // Discreet previews = no names in reminders (planReminders.js reminderNamesOn), saved to her account too.
+  const [discreet, setDiscreet] = useState(() => !reminderNamesOn());
+  const toggleDiscreet = () => {
+    const next = !discreet;
+    setDiscreet(next);
+    setReminderNames(!next);
+    syncPlanReminders({ today: rundownDayKey() }).catch(() => {});
+    patchNotificationPreferences({ discreet_enabled: next }).catch(() => {});
+  };
+
   // Mirrors the toggle into MobileApp's app-wide `personalizeWithData` state
   // immediately (so match %, For You toggles, and Ask Ayna's context react
   // right away everywhere, not just once this screen's own `prefs` update
@@ -1548,10 +1591,22 @@ function PreferencesScreen({
         )}
         {IS_NATIVE_APP && loadState === 'ready' && prefs && (
             <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>
-              <ToggleRow first title="Notifications" sub="Recalls and safety flags on things you own." on={prefs.notificationsEnabled} onClick={() => patchField('notifications_enabled', !prefs.notificationsEnabled, 'notificationsEnabled')} />
-              <ToggleRow title="Updates" sub="New matches and restocks, weekly digest." on={prefs.updatesEnabled} onClick={() => patchField('updates_enabled', !prefs.updatesEnabled, 'updatesEnabled')} />
+              <ToggleRow first title="Notifications" sub="All of ayna's notifications. Recalls on things you own always come through while this is on." on={prefs.notificationsEnabled} onClick={() => patchField('notifications_enabled', !prefs.notificationsEnabled, 'notificationsEnabled')} />
+              <ToggleRow title="ayna sounds" sub="A sound only for things worth opening. Likes, follows and nudges arrive quietly." on={prefs.soundsEnabled !== false} onClick={() => patchField('sounds_enabled', prefs.soundsEnabled === false, 'soundsEnabled')} />
+              <ToggleRow title="Discreet previews" sub="No medicine names or health details on your Lock Screen." on={discreet} onClick={toggleDiscreet} />
               <DrillRow title="Channels and quiet hours" sub={channelsSummary} onClick={onOpenChannels} />
             </div>
+        )}
+        {/* Nov 25 (founder): a switch for each kind of notification, all on until she turns one off. */}
+        {IS_NATIVE_APP && loadState === 'ready' && prefs && prefs.notificationsEnabled !== false && (
+            <>
+              <SectionLabel>What you get</SectionLabel>
+              <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>
+                {NOTIFY_CATEGORIES.map((c, i) => (
+                  <ToggleRow key={c.id} first={i === 0} title={c.label} sub={c.sub} on={categorySettings(prefs.categories)[c.id]} onClick={() => toggleCategory(c.id)} />
+                ))}
+              </div>
+            </>
         )}
         <SectionLabel>AI & personalization</SectionLabel>
         {loadState === 'ready' && prefs && <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '4px 18px' }}>
@@ -1736,7 +1791,7 @@ function ChannelsScreen({ onBack }) {
             <div style={{ background: 'var(--d-group)', border: 0, borderRadius: 20, padding: '5px 18px' }}>
               {[
                 ['push', 'Push', null],
-                ['sms', 'Text message', prefs.phoneVerified ? 'Verified' : 'Verify to use'],
+                ...(PHONE_ENABLED ? [['sms', 'Text message', prefs.phoneVerified ? 'Verified' : 'Verify to use']] : []),
                 ['email', 'Email only', null],
               ].map(([key, label, badge], i) => (
                 <button type="button" className="ay-plain-btn is-block" key={key} onClick={() => selectChannel(key)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '15px 0', borderTop: i === 0 ? 'none' : '1px solid var(--ayna-border)', cursor: 'pointer' }}>
@@ -1815,7 +1870,7 @@ function SettingsScreen({ onBack, onOpenPreferences, onOpenHowItWorks, onOpenAbo
   ] : [];
   const groups = [
     ['Preferences', 'butter', [{ icon: 'appearance', title: 'Appearance & preferences', keywords: 'theme text size notifications personalization health data ask ayna suggestions tips', onClick: onOpenPreferences }, { icon: 'texts', title: 'Text messages', keywords: 'sms phone alerts reminders', soon: true }]],
-    ['About', 'pink', [{ icon: 'how', title: 'How it works', keywords: 'matching evidence recommendations', onClick: onOpenHowItWorks }, { icon: 'about', title: 'About ayna', keywords: 'team company', onClick: onOpenAboutAyna }, { icon: 'brands', title: 'Brand partnerships', keywords: 'partners companies', href: BRAND_PARTNERSHIPS_URL }, { icon: 'campus', title: 'Campus resources', keywords: 'college university', href: CAMPUS_RESOURCES_URL }]],
+    ['About', 'pink', [{ icon: 'how', title: 'How it works', keywords: 'matching evidence recommendations', onClick: onOpenHowItWorks }, { icon: 'about', title: 'About ayna', keywords: 'team company', onClick: onOpenAboutAyna }, ...(isNativeApp() ? [{ icon: 'about', title: 'Rate ayna on the App Store', keywords: 'review rating stars app store', href: APP_STORE_REVIEW_URL }] : []), { icon: 'brands', title: 'Brand partnerships', keywords: 'partners companies', href: BRAND_PARTNERSHIPS_URL }, { icon: 'campus', title: 'Campus resources', keywords: 'college university', href: CAMPUS_RESOURCES_URL }]],
     ['Account', 'mint', [...appleRows, { icon: 'account', title: 'Account information', keywords: 'email password name delete download', onClick: onOpenAccountInfo }, { icon: 'privacy', title: 'Privacy & data', keywords: 'health data analytics delete export connected', onClick: onOpenPrivacyData }, { icon: 'legal', title: 'Legal', keywords: 'privacy terms licenses policy', onClick: onOpenLegal }, { icon: 'contact', title: 'Contact', keywords: 'help support feedback partnership press', onClick: onOpenContact }]],
   ];
   const normalizedQuery = query.trim().toLowerCase();
@@ -2805,6 +2860,7 @@ function AccountRow({ title, sub, value, badge, badgeTone = 'neutral', onClick, 
 function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers, onOpenPassword, onEditProfile, onOpenDeleteAccount }) {
   const [phoneVerifyOpen, setPhoneVerifyOpen] = useState(false);
   const [phone, setPhone] = useState({ loading: true, number: '', verified: false });
+  const [findable, setFindable] = useState(null);
   // Real Supabase auth.updateUser() call, same first_name/full_name fields
   // the email/password signup form writes (see useSupabaseAuth.js), the
   // one place that data can be set for Google sign-ins, which never get a
@@ -2852,10 +2908,24 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
         setPhone({ loading: false, number: data?.phone_number || '', verified: data?.is_verified === true });
       })
       .catch(() => { if (!cancelled) setPhone({ loading: false, number: '', verified: false }); });
+    // Dec 14: "Let friends find me by my phone number" (column added by migration 20261215120000; an error
+    // before that just leaves the row off).
+    supabase.from('phone_numbers').select('discoverable').eq('user_id', authUser.id).maybeSingle()
+      .then(({ data, error }) => { if (!cancelled) setFindable(error ? null : data?.discoverable === true); })
+      .catch(() => { if (!cancelled) setFindable(null); });
     // Audit (Nov 12): a slow or dropped request left "Checking…" on screen for good. Give up after 8s.
     const giveUp = setTimeout(() => { if (!cancelled) setPhone((p) => (p.loading ? { loading: false, number: '', verified: false } : p)); }, 8000);
     return () => { cancelled = true; clearTimeout(giveUp); };
   }, [authUser?.id]);
+
+  const toggleFindable = async () => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !authUser?.id || findable == null) return;
+    const next = !findable;
+    setFindable(next);
+    const { error } = await supabase.from('phone_numbers').update({ discoverable: next }).eq('user_id', authUser.id);
+    if (error) setFindable(!next);
+  };
 
   if (phoneVerifyOpen) {
     return (
@@ -2912,6 +2982,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
             badge={authUser.email_confirmed_at ? 'Verified' : 'Unverified'}
             badgeTone={authUser.email_confirmed_at ? 'verified' : 'unverified'}
           />
+          {PHONE_ENABLED && <>
           <AccountRow
             title="Phone number"
             sub={phone.loading ? 'Checking…' : phone.number ? maskPhone(phone.number) : 'Not added yet'}
@@ -2919,6 +2990,16 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
             badgeTone={phone.verified ? 'verified' : 'unverified'}
             onClick={() => setPhoneVerifyOpen(true)}
           />
+          {phone.verified && findable != null && (
+            <AccountRow
+              title="Let friends find me"
+              sub="Friends who have your number can find you in Find friends"
+              badge={findable ? 'On' : 'Off'}
+              badgeTone={findable ? 'verified' : 'unverified'}
+              onClick={toggleFindable}
+            />
+          )}
+          </>}
           {hasPasswordAuth && (
             <AccountRow title="Password" sub="Change your password" onClick={onOpenPassword} />
           )}
@@ -2927,7 +3008,7 @@ function AccountInfoScreen({ onBack, authUser, name, onNameChanged, quizAnswers,
           )}
         </div>
         <div style={{ fontWeight: 500, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-text-faint)', lineHeight: 1.5, marginTop: 9, padding: '0 4px' }}>
-          Verify your phone to get alerts by text. You still sign in with your email{googleIdentity ? ' or Google login' : ''}.
+          {PHONE_ENABLED ? <>Verify your phone to get alerts by text and to sign in with your number or username{googleIdentity ? ', or keep using Google' : ''}.</> : <>You sign in with your email{googleIdentity ? ' or Google' : ''}.</>}
         </div>
 
         <div style={{ margin: '24px 0 11px', fontFamily: "var(--ayna-font-ui)", fontWeight: 600, fontSize: 'calc(13px * var(--ayna-text-scale, 1))', color: 'var(--ayna-accent-dark)' }}>About you</div>
@@ -3797,6 +3878,7 @@ export default function ProfileFlow({
         name={name}
         initial={initial}
         memberSince={authUser?.created_at ? formatMemberSince(authUser.created_at) : ''}
+        isNewAccount={isNewAccountAt(authUser?.created_at)}
         ecosystemCount={ecosystemCount}
         savedCount={savedCount}
         profileFilledPct={profileFilledPct}

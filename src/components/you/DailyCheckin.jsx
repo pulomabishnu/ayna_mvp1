@@ -42,7 +42,11 @@ export function DailyCheckinCard({ variant = 'web', log, save, saveState = 'idle
   // "What kind of pain" sits right under Pain, only once she logged some pain.
   const painKnown = todays.pain != null && todays.pain >= 1;
   const ordered = LOG_FIELDS.filter((f) => !f.follows && !f.text).flatMap((f) => [f, ...LOG_FIELDS.filter((x) => x.follows === f.id)]);
-  const rows = ordered.filter((f) => (f.follows ? f.follows === 'pain' && painKnown : f.primary || more) && !(noCycle && POST_CYCLE_HIDDEN.has(f.id)))
+  // Dec 14 (founder: "if I'm on my period it asks if I'm PMSing, not relevant"): PMS is the days before a period,
+  // so it steps aside once she logs period flow today (it stays if she already logged it).
+  const onPeriod = ['light', 'medium', 'heavy'].includes(todays.flow);
+  const skipPms = (f) => f.id === 'pms' && onPeriod && todays.pms == null;
+  const rows = ordered.filter((f) => (f.follows ? f.follows === 'pain' && painKnown : f.primary || more) && !(noCycle && POST_CYCLE_HIDDEN.has(f.id)) && !skipPms(f))
     .map((f) => (noCycle && POST_CYCLE_LABELS[f.id] ? { ...f, label: POST_CYCLE_LABELS[f.id] } : f));
   return (
     <section className={app ? 'ay-you-section' : 'wy-sec'} aria-labelledby={headingId}>

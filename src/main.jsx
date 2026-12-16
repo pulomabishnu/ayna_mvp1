@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { firstTouch } from './utils/campaignAttribution.js';
 import { Capacitor } from '@capacitor/core'
+import JoinHandoff from './components/JoinHandoff.jsx'
 import { NATIVE_APP_INFO, saveNativeAppInfo, storeEnvLabel } from './utils/nativeAppInfo.js'
 import './styles/fonts.css'
 import './styles/ay-tokens.css'
@@ -84,8 +85,14 @@ if (Capacitor.isNativePlatform()) {
       const px = parseFloat(getComputedStyle(probe).fontSize) || 17;
       probe.remove();
       const scale = Math.min(1.3, Math.max(1, px / 17));
-      document.documentElement.style.zoom = scale === 1 ? '' : String(Math.round(scale * 100) / 100);
-      document.documentElement.style.setProperty('--ay-system-text-scale', String(scale));
+      // Dec 14 (founder on TestFlight: big iPhone text "hides all the buttons"): zooming the whole page
+      // left only ~300pt of width, pushing the header buttons off the right and the tab bar off the
+      // bottom. iOS's own text-size-adjust grows the text only; the page keeps the phone's real width.
+      const root = document.documentElement;
+      root.style.zoom = '';
+      root.style.webkitTextSizeAdjust = scale === 1 ? '100%' : `${Math.round(scale * 100)}%`;
+      root.style.setProperty('--ay-system-text-scale', String(scale));
+      root.classList.toggle('is-big-text', scale >= 1.12);
     } catch { /* no DOM */ }
   };
   if (document.body) applyTextSize(); else window.addEventListener('DOMContentLoaded', applyTextSize, { once: true });
@@ -290,9 +297,9 @@ if (!POSTHOG_KEY) {
       ph.register({ platform: ANALYTICS_PLATFORM, environment: analyticsEnvironment(Boolean(import.meta.env.DEV)) });
       // First-touch source on every event, so the TikTok funnel can be followed past the landing page.
       try { const ft = firstTouch(); if (ft.first_utm_source) ph.register(ft); } catch { /* storage blocked */ }
-      if (Capacitor.isNativePlatform()) registerNativeAppAnalytics(ph);
       // D1 / D7 / D30: one app_opened per local day (no health details).
-      trackAppOpened({ surface: Capacitor.isNativePlatform() ? 'app' : eventSurface() });
+      if (Capacitor.isNativePlatform()) registerNativeAppAnalytics(ph).then(() => trackAppOpened({ surface: 'app' }));
+      else trackAppOpened({ surface: eventSurface() });
     },
   });
 }
@@ -301,25 +308,25 @@ if (!POSTHOG_KEY) {
 // events never existed. Send the same names ("Application Opened" etc.) and
 // $app_version / $app_build, which the TestFlight dashboard already uses.
 function registerNativeAppAnalytics(ph) {
-  // Capture the open before loading the native plugin: a missing or slow
-  // plugin must not make the most basic app metric disappear.
-  try { ph.capture('Application Opened', { from_background: false }, { send_instantly: true, transport: 'fetch' }); } catch { /* ignore */ }
-  import('@capacitor/app').then(({ App: CapApp }) => {
-    try {
-      CapApp.getInfo().then((info) => {
-        saveNativeAppInfo({ $app_version: info?.version || '', $app_build: info?.build || '' }, ph);
-      }).catch(() => {});
-    } catch { /* app info unavailable */ }
+  // Dec 16 audit: the open used to be sent before the build lookup finished, so a first launch had no build and the
+  // first launch after an update carried the previous build. Wait for version, build and store (App Store /
+  // TestFlight / Xcode), up to 1.5 s, then send. A missing or slow plugin still never drops the open.
+  const info = import('@capacitor/app').then(({ App: CapApp }) => {
     try {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         try { ph.capture(isActive ? 'Application Opened' : 'Application Backgrounded', isActive ? { from_background: true } : {}); } catch { /* ignore */ }
       });
     } catch { /* listener unavailable */ }
+    return CapApp.getInfo().then((i) => saveNativeAppInfo({ $app_version: i?.version || '', $app_build: i?.build || '' }, ph));
   }).catch(() => { /* plugin missing in this build */ });
   // Which store this install came from. Older builds without the method just skip it.
-  import('capacitor-ayna-store').then(({ AynaStore }) => AynaStore.environment?.())
+  const store = import('capacitor-ayna-store').then(({ AynaStore }) => AynaStore.environment?.())
     .then((r) => { const env = storeEnvLabel(r?.environment); if (env) saveNativeAppInfo({ app_store_env: env }, ph); })
     .catch(() => { /* method missing or StoreKit unavailable */ });
+  const ready = Promise.race([Promise.allSettled([info, store]), new Promise((r) => { setTimeout(r, 1500); })]);
+  return ready.then(() => {
+    try { ph.capture('Application Opened', { from_background: false }, { send_instantly: true, transport: 'fetch' }); } catch { /* ignore */ }
+  });
 }
 
 // Vite's lazy-loaded chunks are hashed per deploy. A tab left open across a
@@ -493,11 +500,17 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 // Anonymous journey step counter: one "landed" per visit (journeyStep.js).
 try { countLanded() } catch { /* never blocks the page */ }
+// Dec 15: invite links go to the app (JoinHandoff), not the website.
+const isJoinPage = typeof window !== 'undefined' && !Capacitor.isNativePlatform() && /^\/join\/?$/.test(window.location.pathname);
+const joinCode = (() => { try { return new URLSearchParams(window.location.search).get('ref') || ''; } catch { return ''; } })();
+// Dev only: render one app screen on its own for screenshots (?harness=postsignup). Never in production builds.
+const devHarness = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('harness') : null;
+const DevHarness = import.meta.env.DEV ? React.lazy(() => import('./mobile/devHarness.jsx')) : () => null;
 function mountApp() {
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
       <ErrorBoundary>
-        {isMobilePreview ? (
+        {devHarness ? <React.Suspense fallback={null}><DevHarness name={devHarness} /></React.Suspense> : isJoinPage ? <JoinHandoff code={joinCode} /> : isMobilePreview ? (
           <React.Suspense fallback={<div style={{ minHeight: '100vh', background: mobileLoadingBackground() }} />}>
             <MobileApp />
           </React.Suspense>

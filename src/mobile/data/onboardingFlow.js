@@ -59,7 +59,7 @@ export const HELP_TOPIC_ITEMS = {
   'Mental wellness': group('Mood + mental wellbeing'),
   // Nov 5 all-hands: no Skin topic until skin care recommendations are ready.
   Hair: ['Hair thinning or hair loss', 'Excess facial or body hair'],
-  Pain: ['Cramps or period pain', 'Pelvic pain', 'Cycle-related headaches or migraines', 'Joint aches', 'Pain or discomfort during sex', 'Abdominal discomfort'],
+  Pain: ['Cramps or period pain', 'Pelvic pain', 'Lower back pain', 'Headaches or migraines', 'Cycle-related headaches or migraines', 'Muscle aches or soreness', 'Joint aches', 'Pain or discomfort during sex', 'Abdominal discomfort'],
 };
 export const SOMETHING_ELSE = 'Something else';
 export const HELP_TOPICS = [...Object.keys(HELP_TOPIC_ITEMS), SOMETHING_ELSE];
@@ -243,7 +243,8 @@ export const CORE_SCREENS = [1, 2, 3, 6, 7];
 export function onboardingProgress(step, part, list = []) {
   if (part === 'more') {
     const now = Math.max(1, list.findIndex((s) => s.id === step.id) + 1);
-    return { label: `More about you, ${now} of ${list.length}`, now, total: list.length };
+    // Dec 10 (iOS Update #1): optional questions say so up front.
+    return { label: `${step.optional ? 'Optional' : 'More about you'}, ${now} of ${list.length}`, now, total: list.length };
   }
   // Every screen she sees counts (critique, Oct 27: four sub-screens all said
   // "Step 2 of 5"). The total can grow when an answer adds a follow-up.

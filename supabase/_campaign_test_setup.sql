@@ -55,6 +55,8 @@ begin
     f := public.test_user('friend' || i || '.' || p_email, now() - interval '1 hour');
     perform public.test_refer(u, f);
   end loop;
+  -- Dec 14: the campaign can also require Community posts.
+  insert into public.community_posts (author_id) values (u);
   return u;
 end
 $$;

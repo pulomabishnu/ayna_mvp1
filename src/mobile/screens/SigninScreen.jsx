@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { authErrorText } from '../../utils/authErrorText.js';
 import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
+import PostSignupSteps, { OnboardSteps } from '../components/PostSignupSteps.jsx';
+import { askAnalyticsChoice } from '../utils/systemPopups.js';
+import { trackApp } from '../utils/appAnalytics.js';
+import { savePendingReferralCode, pendingReferralCode } from '../../utils/badges.js';
 import LegalFooter from '../components/LegalFooter.jsx';
-import { setTrialOptIn, takeTrialOptIn, peekTrialOptIn } from '../../pro/trialOptIn.js';
+import { setTrialOptIn, takeTrialOptIn } from '../../pro/trialOptIn.js';
 import { stashPendingSignupMeta } from '../../utils/pendingConsent.js';
-import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, LEGAL_LINKS, acknowledgementLead, consentMetadata, markAskHeardAbout } from '../../utils/signupConsent.js';
+import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, LEGAL_LINKS, consentMetadata, markAskHeardAbout } from '../../utils/signupConsent.js';
 import { cleanFirstName } from '../data/intakeModel.js';
 import { getSupabaseClient, setRememberMe } from '../../utils/supabaseClient.js';
 import { CODE_COPY, EMAIL_CODE_LENGTH, cleanCode, isEmailNotConfirmed, verifyEmailCode } from '../../utils/authCodes.js';
@@ -56,6 +60,12 @@ const EmailIcon = (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ayna-border)" strokeWidth="1.75" style={{ flex: 'none' }}>
     <rect x="3" y="5" width="18" height="14" rx="3" />
     <path d="M4 7l8 6 8-6" />
+  </svg>
+);
+const UserIcon = (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ayna-border)" strokeWidth="1.75" style={{ flex: 'none' }}>
+    <circle cx="12" cy="8.5" r="3.5" />
+    <path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4" />
   </svg>
 );
 const LockIcon = (
@@ -159,6 +169,8 @@ function AppleButton({ onClick, disabled }) {
 export default function SigninScreen({
   initialMode = 'signup',
   authUser,
+  profileStep = false,
+  onProfileDone = null,
   onSignUp,
   onSignIn,
   onGoogleSignIn,
@@ -174,12 +186,23 @@ export default function SigninScreen({
   // step with her email, not the start of sign-up (founder, Nov 2).
   const [pending] = useState(() => (authUser ? null : readPendingVerification()));
   const [mode, setMode] = useState(pending ? 'check-email' : initialMode); // 'signup' | 'signin' | 'check-email'
+  const [afterSignup, setAfterSignup] = useState(false);
+  // Dec 15 (founder): sign-up is four pages. 1 agree to the terms, 2 make the account, 3 username + photo, 4 ayna Pro.
+  const [signupStep, setSignupStep] = useState('agree');
+  const [agreed, setAgreed] = useState({ age: false, wellness: false, terms: false });
+  const allAgreed = agreed.age && agreed.wellness && agreed.terms;
+  // Dec 15: PostHog funnel for the 4 sign-up pages (signup_step_viewed: agree, account, profile, pro).
+  const stepName = afterSignup ? null : mode === 'profile' ? 'profile' : mode === 'signup' ? signupStep : null;
+  useEffect(() => { if (stepName) trackApp('signup_step_viewed', { step: stepName }); }, [stepName]);
+  // Dec 15 (founder: "is there a place to put referral codes when you're signing up"): optional, prefilled from an invite link.
+  const [inviteCode, setInviteCode] = useState(() => pendingReferralCode() || '');
+  const [inviteOpen, setInviteOpen] = useState(() => Boolean(pendingReferralCode()));
+  const keepInviteCode = () => { if (inviteCode.trim()) { const fromLink = pendingReferralCode() === inviteCode.trim().toLowerCase(); savePendingReferralCode(inviteCode); trackApp('referral_code_used', { source: fromLink ? 'link' : 'typed' }); } };
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
   const [email, setEmail] = useState(pending?.email || '');
   const [password, setPassword] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
-  const [trialOptIn, setTrialOptInState] = useState(() => peekTrialOptIn());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   // Remember me (sign-in): controls ONLY where the Supabase session token is
   // stored (localStorage vs sessionStorage, src/utils/supabaseClient.js).
@@ -192,6 +215,8 @@ export default function SigninScreen({
   const [googleLoading, setGoogleLoading] = useState(false);
   const [appleLoading, setAppleLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetNote, setResetNote] = useState('');
+  const [resetting, setResetting] = useState(false);
   // Nov 16 (founder): signing up with an email that already has an account says so, with a Sign in button.
   // Per-field required errors, shown inline under each field or box.
   const [fieldErrors, setFieldErrors] = useState({});
@@ -215,6 +240,13 @@ export default function SigninScreen({
   // leaving them stuck on "check your email" until they manually reopen
   // the app.
   // Email verified: photo + username first, then she's in (founder, Oct 29).
+  // Dec 14: back from Google/Apple with no username yet (MobileApp sets profileStep): same step here.
+  useEffect(() => { if (profileStep && authUser && mode !== 'profile') setMode('profile'); }, [profileStep, authUser]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 16 (founder, Dec 15: "the privacy should be the first thing after making an account and it should be through
+  // the App Store"; matches the outside review's order): the analytics Allow / Don't Allow alert shows as soon as the
+  // account exists, on the username + photo page, before the Pro offer. One shared alert (askAnalyticsChoice);
+  // skipped if she already chose.
+  useEffect(() => { if (mode === 'profile' && authUser?.id) askAnalyticsChoice(); }, [mode, authUser?.id]);
   useEffect(() => {
     if (mode === 'check-email' && authUser) setMode('profile');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -280,13 +312,15 @@ export default function SigninScreen({
 
   const handleSignUp = async () => {
     if (!validateRequired(SIGNUP_FIELDS, 'create your account')) return;
-    setTrialOptIn(trialOptIn);
+    setTrialOptIn(false);
     setError('');
     setLoading(true);
+
     // Signup always persists the new session (the Remember me choice is a
     // sign-in option); see src/utils/supabaseClient.js.
     setRememberMe(true);
     try {
+      keepInviteCode();
       const { needsConfirmation } = await onSignUp({ email: email.trim(), password, firstName: firstName || undefined, metadata: consentMetadata(undefined, { aiConsent }) });
       markAskHeardAbout();
       if (needsConfirmation) { setCheckNote(CODE_COPY.emailSent(email.trim())); setEmailCode(''); setMode('check-email'); }
@@ -325,6 +359,26 @@ export default function SigninScreen({
     }
   };
 
+  // Dec 15 (TestFlight: the wrong-password message said "reset your password" with no way to do it).
+  // The emailed link opens aynahealth.co/auth/callback, which asks for the new password; then she signs in here.
+  const handleForgot = async () => {
+    const clean = email.trim().toLowerCase();
+    setError(''); setResetNote('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { setFieldErrors((prev) => ({ ...prev, email: 'Type the email you signed up with, then tap Forgot password.' })); return; }
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    setResetting(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(clean, { redirectTo: 'https://www.aynahealth.co/auth/callback' });
+      if (resetError) throw resetError;
+      setResetNote(`If ${clean} has an ayna account, we sent a link to reset your password. Open it, pick a new password, then sign in here.`);
+    } catch {
+      setError('We couldn’t send the reset email right now. Try again in a minute.');
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const handleGoogle = async () => {
     // Same gate as desktop's AuthGate.jsx handleGoogle, the three consent
     // statements above only render in signup mode, so this is the one place
@@ -333,7 +387,7 @@ export default function SigninScreen({
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
     stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
-    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); }
+    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(false); keepInviteCode(); }
     // Before the OAuth redirect: the flag must already be set when the
     // returning setSession writes the session through the storage adapter.
     setRememberMe(mode === 'signup' ? true : rememberMe);
@@ -352,7 +406,7 @@ export default function SigninScreen({
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
     stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
-    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(trialOptIn); }
+    if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(false); keepInviteCode(); }
     setRememberMe(mode === 'signup' ? true : rememberMe);
     setAppleLoading(true);
     try {
@@ -409,12 +463,18 @@ export default function SigninScreen({
         animation: 'ay-page .25s ease-out',
       }}
     >
-      <button className="ayna-fresh-auth-back ay-auth-back" type="button" onClick={onAuthBack} aria-label="Back">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
-      </button>
-      {mode === 'profile' && authUser ? (
+      {!afterSignup && (
+      <button className="ayna-fresh-auth-back ay-auth-back" type="button" onClick={() => { if (mode === 'signup' && signupStep === 'account') setSignupStep('agree'); else onAuthBack(); }} aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+        </button>
+      )}
+      {afterSignup && authUser ? (
+        // Dec 15: privacy, then invite friends, as their own screens right after the account is made.
+        <PostSignupSteps startAt="pro" onDone={() => { if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
+      ) : mode === 'profile' && authUser ? (
         <div className="ay-psetup-card">
-          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} onDone={() => onAuthenticated(firstName || undefined)} />
+          <OnboardSteps step={3} />
+          <ProfileSetupStep supabase={getSupabaseClient()} user={authUser} firstName={firstName} kicker="Step 3 of 4" onDone={() => setAfterSignup(true)} />
         </div>
       ) : mode === 'check-email' ? (
         <>
@@ -452,29 +512,48 @@ export default function SigninScreen({
           <button type="button" className="ay-auth-link" onClick={startOver}>Wrong email? Start over</button>
           <div style={{ flex: 1 }} />
         </>
+      ) : mode === 'signup' && signupStep === 'agree' ? (
+        <section className="pss pss--light" aria-labelledby="pss-agree-h">
+          <OnboardSteps step={1} />
+          <p className="pss__step">Step 1 of 4</p>
+          <h1 id="pss-agree-h" className="pss__h">Before you start</h1>
+          <p className="pss__p">ayna is a wellness app for adults. Tick each one to continue.</p>
+          <div className="pss__checks">
+            {[
+              ['age', 'I am 18 or older.'],
+              ['wellness', 'ayna gives wellness information, not medical advice. What I share is self-reported, not a medical record.'],
+              ['terms', <>I agree to the {LEGAL_LINKS.map((l, i) => <span key={l.href}>{i > 0 && (i === LEGAL_LINKS.length - 1 ? ' and ' : ', ')}<a href={`https://www.aynahealth.co${l.href}`} target="_blank" rel="noopener noreferrer">{l.label.toLowerCase()}</a></span>)}.</>],
+            ].map(([k, label]) => (
+              <label key={k} className={`pss__check${agreed[k] ? ' is-on' : ''}`}>
+                <input type="checkbox" checked={agreed[k]} onChange={(e) => setAgreed((a) => ({ ...a, [k]: e.target.checked }))} />
+                <span className="pss__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                <span>{label}</span>
+              </label>
+            ))}
+            <label className={`pss__check is-optional${aiConsent ? ' is-on' : ''}`}>
+              <input type="checkbox" checked={aiConsent} onChange={toggleAiConsent} />
+              <span className="pss__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+              <span><b>Optional:</b> let Ask ayna use limited wellness context when I ask it something. You can say yes later instead.</span>
+            </label>
+          </div>
+          <div className="pss__spacer" />
+          <button type="button" className="pss__main" disabled={!allAgreed} onClick={() => { trackApp('signup_terms_agreed', { ai_consent: aiConsent }); setSignupStep('account'); try { window.scrollTo(0, 0); } catch { /* noop */ } }}>Continue</button>
+          {!allAgreed && <p className="pss__fine">Tick the first three to continue.</p>}
+          <button type="button" className="pss__skip" onClick={() => { setError(''); setFieldErrors({}); setMode('signin'); }}>Already have an account? Sign in</button>
+        </section>
       ) : (
         <>
+          {mode === 'signup' && <OnboardSteps step={2} />}
           <header className="ay-auth-head">
+            {mode === 'signup' && <p className="pss__step">Step 2 of 4</p>}
             {/* Offered as "save these" (onboarding audit section 6, #36 PITCH). */}
-            <h1>{mode === 'signup' ? 'Save your matches' : 'Sign in'}</h1>
+            <h1>{mode === 'signup' ? 'Make your account' : 'Sign in'}</h1>
           </header>
 
           {/* Nov 17 (focus group: Isabel left rather than give her email; Puloma and Ameera: plain English, like
               Verily): what ayna does with her data, before she types anything. */}
           {mode === 'signup' && <PrivacyPromise compact onMore={() => setPrivacyOpen(true)} />}
           {privacyOpen && <PrivacyPlainSheet onClose={() => setPrivacyOpen(false)} />}
-
-          {/* Nov 17 (founder: "make sure you can opt in for your 14 day free trial"): her choice, started once the
-              account exists (pro/TrialOffer.jsx). */}
-          {mode === 'signup' && (
-            <label className="ay-auth-trial-opt">
-              <input type="checkbox" checked={trialOptIn} onChange={(e) => setTrialOptInState(e.target.checked)} />
-              {/* Nov 27 (founder: "ayna Pro should still be on the sign up page"): in the iPhone app the trial is Apple's,
-                  so ticking this opens the Pro screen (price, trial, terms) once the account exists. Nothing is bought here. */}
-              {/* Nov 28: the website's trial is the app's too (card in checkout), so the same words everywhere. */}
-              <span><b>Show me ayna Pro.</b> See the plans and the 14-day free trial after you sign up.</span>
-            </label>
-          )}
 
           {/* Fastest way in first: Apple, then Google, then email (onboarding audit #1). */}
           <div className="ay-auth-social">
@@ -487,7 +566,7 @@ export default function SigninScreen({
           <div className="ay-auth-form" onKeyDown={(e) => { if (e.key === 'Enter' && e.target?.tagName === 'INPUT' && e.target.type !== 'checkbox' && !loading) { e.preventDefault(); (mode === 'signup' ? handleSignUp : handleSignIn)(); } }}>
 
           <Field label="Email" icon={EmailIcon} invalid={Boolean(fieldErrors.email)}>
-            <input type="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
+            <input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === 'signup' ? 'email' : 'username'} placeholder="you@email.com" value={email} onChange={(e) => { setEmail(e.target.value); clearField('email'); }} style={inputStyle} {...invalidProps('email')} />
           </Field>
           <InlineError id={errId('email')}>{fieldErrors.email}</InlineError>
 
@@ -495,6 +574,7 @@ export default function SigninScreen({
             <input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => { setPassword(e.target.value); clearField('password'); }} style={inputStyle} {...invalidProps('password')} />
           </Field>
           <InlineError id={errId('password')}>{fieldErrors.password}</InlineError>
+
 
           {mode === 'signin' && (
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', margin: '2px 2px 10px' }}>
@@ -507,6 +587,21 @@ export default function SigninScreen({
               <span style={{ fontFamily: "var(--ayna-font-ui)", lineHeight: 1.45, fontSize: 'calc(15px * var(--ayna-text-scale, 1))', fontWeight: 400, color: 'var(--legacy-ink, #3e2723)' }}>Remember me</span>
             </label>
           )}
+          {mode === 'signin' && (
+            <button type="button" className="ay-auth-invite-link ay-auth-forgot" onClick={handleForgot} disabled={resetting}>{resetting ? 'Sending…' : 'Forgot password?'}</button>
+          )}
+          {mode === 'signin' && resetNote && <p className="ay-auth-invite-hint" role="status">{resetNote}</p>}
+            {/* Dec 15 (founder: "the referral code should be at the bottom of the sign up", then "above create account"): a friend's invite code,
+                filled in when she came from a friend's link. Saved before the account is made; counts once she verifies. */}
+            {mode === 'signup' && (inviteOpen ? (
+              <label className="ay-auth-invite">
+                <span>Friend&apos;s invite code (optional)</span>
+                <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} placeholder="e.g. 0b1c2d3e4f" value={inviteCode} onChange={(e) => setInviteCode(e.target.value.trim())} aria-describedby="ay-invite-hint" />
+                <small id="ay-invite-hint">{pendingReferralCode() && pendingReferralCode() === inviteCode.toLowerCase() ? 'Added from your friend’s link. ' : ''}Your friend gets credit once you verify your email.</small>
+              </label>
+            ) : (
+              <button type="button" className="ay-auth-invite-link" onClick={() => setInviteOpen(true)}>Have a friend&apos;s invite code?</button>
+            ))}
 
           {error && <div className="ay-auth-error" role="alert">{error}</div>}
           <InlineError className="ay-inline-err--summary">{summary}</InlineError>
@@ -528,23 +623,6 @@ export default function SigninScreen({
             )}
             {/* Nov 17 (founder: "put it under the sign up"): the one required box, under the buttons. Apple, Google
                 and Create account still check it first, and point to it if it isn't ticked. */}
-            {mode === 'signup' && (
-              <div className="ay-auth-consent">
-                <div className="ay-auth-consent-item">
-                  <label className={`ay-auth-consent-row${fieldErrors.aiConsent ? ' ay-check-invalid' : ''}`}>
-                    <input type="checkbox" checked={aiConsent} onChange={toggleAiConsent} {...invalidProps('aiConsent')} />
-                    <span className="ay-auth-consent-text">{AI_CONSENT_TEXT}</span>
-                  </label>
-                  <InlineError id={errId('aiConsent')}>{fieldErrors.aiConsent}</InlineError>
-                </div>
-              </div>
-            )}
-            {mode === 'signup' && (
-              <p className="ay-auth-ack">
-                {acknowledgementLead('creating an account')}{' '}
-                {LEGAL_LINKS.map((l, i) => <span key={l.href}>{i > 0 && (i === LEGAL_LINKS.length - 1 ? ' and ' : ', ')}<a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></span>)}.
-              </p>
-            )}
           </div>
 
 
@@ -568,7 +646,8 @@ export default function SigninScreen({
         </>
       )}
       {/* Sign-up already links every policy above Create account; the footer repeated them. */}
-      {mode !== 'signup' && <LegalFooter variant="light" />}
+      {/* Dec 15 (TestFlight: the footer sat on top of sign-up page 4): only on the sign-in form, never on the sign-up pages. */}
+      {(mode === 'signin' || mode === 'check-email') && !afterSignup && <LegalFooter variant="light" />}
     </div>
   );
 }

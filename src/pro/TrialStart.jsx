@@ -32,6 +32,8 @@ export default function TrialStart({ source = 'paywall', onStarted, className = 
     try {
       let started = false;
       if (apple) {
+        // Dec 11: same event ApplePaywallSheet sends, so the moment she opens Apple's sheet shows in PostHog.
+        captureProEvent('pro_checkout_started', { plan: 'year', store: 'apple', source });
         const r = await startAppleFreeTrial('year');
         if (r !== 'success') { setBusy(false); return; } // cancelled, or waiting on Ask to Buy
         started = true;
@@ -55,7 +57,9 @@ export default function TrialStart({ source = 'paywall', onStarted, className = 
   return (
     <div className={`ay-trial ${className}`.trim()}>
       {/* 3.1.2(c): in the app the billed amount is the button; the free trial is the smaller line under it. */}
-      <button type="button" className="ay-trial__btn" onClick={start} disabled={busy}>{busy ? (apple ? 'Starting…' : 'Opening secure checkout…') : apple ? `Subscribe · ${perPeriod(year)}` : label || `Start ${days}-day free trial`}</button>
+      {/* Dec 15 sync: the button names the free trial; the price line right above it stays bigger than the fine print (3.1.2(c)). */}
+      {apple && <p className="ay-trial__price"><b>{perPeriod(year)}</b> after {days} days free</p>}
+      <button type="button" className="ay-trial__btn" onClick={start} disabled={busy}>{busy ? (apple ? 'Starting…' : 'Opening secure checkout…') : apple ? `Start ${days}-day free trial` : label || `Start ${days}-day free trial`}</button>
       <p className="ay-trial__fine">
         {apple ? `Starts with ${days} days free. Renews automatically; cancel before the trial ends and you pay nothing (Settings › Subscriptions).` : `${days} days free, then ${PLANS[0].price}/year. Renews automatically unless you cancel before the trial ends. Cancel anytime on your ayna Pro page.`}
       </p>

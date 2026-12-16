@@ -5,6 +5,7 @@
  */
 import posthog from 'posthog-js';
 import { getSupabaseClient } from '../../utils/supabaseClient';
+import { apiUrl } from '../../utils/apiUrl';
 
 export class CampaignRequestError extends Error {
   constructor(code, status, body) {
@@ -50,7 +51,8 @@ async function token({ forceRefresh = false } = {}) {
 async function request(path, { method = 'GET', body } = {}, accessToken) {
   let res;
   try {
-    res = await fetch(path, {
+    // apiUrl: the iPhone app has no server of its own (Dec 14, free product progress on app Profile).
+    res = await fetch(apiUrl(path), {
       method,
       headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,

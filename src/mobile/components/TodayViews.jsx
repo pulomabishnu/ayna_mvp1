@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PillTabs, pillPanelProps } from '../../components/ui/ay/index.js';
 import './today-views.css';
 
@@ -25,8 +25,21 @@ export default function TodayViews({ today, week, routine, initial = 'today' }) 
   ];
   const [view, setView] = useState(() => readView(initial));
   const current = tabs.some((t) => t.id === view) ? view : tabs[0].id;
-  const pick = (v) => { setView(v); saveView(v); };
   const root = useRef(null);
+  // Dec 16 (founder: "the routine page is so glitchy"): the panels have very different heights, so switching
+  // made the page jump under her thumb. Keep the toggle exactly where it was on screen across the switch.
+  const anchor = useRef(null);
+  const pick = (v) => { anchor.current = root.current?.getBoundingClientRect().top ?? null; setView(v); saveView(v); };
+  useLayoutEffect(() => {
+    const before = anchor.current;
+    anchor.current = null;
+    if (before == null || !root.current) return;
+    const delta = root.current.getBoundingClientRect().top - before;
+    if (Math.abs(delta) < 1) return;
+    let el = root.current.parentElement;
+    while (el && !(el.scrollHeight > el.clientHeight && /(auto|scroll)/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    (el || document.scrollingElement)?.scrollBy({ top: delta, behavior: 'auto' });
+  }, [current]);
   useEffect(() => {
     const show = () => { setView('routine'); saveView('routine'); window.setTimeout(() => root.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
     window.addEventListener(SHOW_ROUTINE_EVENT, show);

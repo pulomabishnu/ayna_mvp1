@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { membersLine, useMemberCount } from './memberCount.js';
 import { Picks, Proof, ReadsAndCommunity, Founders, ProAndEnd, useRiseOnView } from './LandingBody.jsx';
 import MedicalNote from '../MedicalNote.jsx';
 import '../../styles/editorial.css';
@@ -56,6 +57,7 @@ function Hero({ cta, onSearch, banner = null, draftLine = null }) {
           <p className="wl-one">Shop what fits your body.</p>
           <SlideToStart className="wl-sts" tour="landing-start" size="lg" hint={null} label={cta.slide} actionLabel={cta.label} onComplete={cta.go} tone="butter" />
           {draftLine}
+          <MembersLine />
           {/* Nov 9 (founder): the tester quote lives in its own section below, not under the button. */}
           <HeroSearch onSearch={onSearch} className="wl-search" />
           {banner && <div className="wl-banner">{banner}</div>}
@@ -64,6 +66,12 @@ function Hero({ cta, onSearch, banner = null, draftLine = null }) {
       <ScallopEdge shape="wave" tone="ink" className="wl-edge" />
     </section>
   );
+}
+
+// Dec 14: live member count (rounded down, confirmed accounts only, team left out).
+function MembersLine() {
+  const line = membersLine(useMemberCount());
+  return line ? <p className="wl-members">{line}</p> : null;
 }
 
 /* ---------- page ---------- */

@@ -100,7 +100,11 @@ export function routeForPush(data = {}) {
   if (data.productId) return { screen: 'product', productId: String(data.productId) };
   if (data.route === 'today') return { screen: 'today' };
   // Dec 8: an announcement push opens the Announcements tab.
-  if (data.route === 'community') return data.tab === 'announcements' ? { screen: 'community', tab: 'announcements' } : { screen: 'community' };
+  if (data.route === 'community' && data.tab === 'announcements') return { screen: 'community', tab: 'announcements' };
+  // Nov 25: a reply, comment or helpful vote opens that post; follows and friend requests open her updates.
+  if (data.route === 'community' && data.postId) return { screen: 'community-post', postId: String(data.postId) };
+  if (data.route === 'community') return { screen: 'community' };
+  if (data.route === 'saved') return { screen: 'saved' };
   return null;
 }
 
@@ -111,8 +115,10 @@ export function usePushRoutes(onRoute) {
   useEffect(() => {
     if (Capacitor.getPlatform() !== 'ios') return undefined;
     const handle = PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
-      try { posthog.capture('push_notification_opened'); } catch { /* ignore */ }
       const route = routeForPush(action?.notification?.data);
+      // iOS Update #1: which kind of push and where the tap went (never the message text or a product name).
+      const data = action?.notification?.data || {};
+      try { posthog.capture('push_notification_opened', { destination: route?.screen || 'none', pushType: typeof data.type === 'string' ? data.type.slice(0, 40) : null, category: typeof data.category === 'string' ? data.category.slice(0, 40) : null }); } catch { /* ignore */ }
       if (route) ref.current?.(route);
     });
     return () => { handle.then((h) => h.remove()).catch(() => {}); };

@@ -47,6 +47,7 @@ function WhySheet({ items, onClose, surface }) {
 export function QuizFrame({
   surface = 'app', stepKey, sub, direction = 'forward', progress, onBack, onSkip, skipLabel = 'Skip',
   title, helper, why = [], flag, lead, cta, hint, below, children, overlay, rootProps = {}, answerProps = {}, className = '',
+  skipInFoot = false,
 }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const whyItems = why.filter(Boolean);
@@ -66,6 +67,24 @@ export function QuizFrame({
     ro?.observe(el.firstElementChild || el);
     return () => { window.clearTimeout(t); el.removeEventListener('scroll', read); window.removeEventListener('resize', read); ro?.disconnect(); };
   }, [stepKey, sub]);
+  // Dec 10 (iOS Update #1, #32/#33): with the iPhone's Text Size (or ayna's own) turned up, answers stack in one
+  // column and the extra helper lines step aside, so more than two answers fit on screen (Apple HIG typography:
+  // stack side-by-side items and avoid truncation at large sizes).
+  const rootRef = useRef(null);
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    if (surface !== 'app') return undefined;
+    const read = () => {
+      try {
+        const sys = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ay-system-text-scale')) || 1;
+        const own = rootRef.current ? parseFloat(getComputedStyle(rootRef.current).getPropertyValue('--ayna-text-scale')) || 1 : 1;
+        setLarge(Math.max(sys, own) >= 1.12);
+      } catch { setLarge(false); }
+    };
+    read();
+    document.addEventListener('visibilitychange', read);
+    return () => document.removeEventListener('visibilitychange', read);
+  }, [surface]);
   // Nov 12 audit: when an answer adds follow-up questions the total grows ("3 of 4" then "4 of 6"),
   // and the bar used to jump backwards. Moving forward it never shrinks; going Back it can.
   const rawPct = progress ? Math.max(4, Math.min(100, (progress.now / Math.max(1, progress.total)) * 100)) : 0;
@@ -74,7 +93,7 @@ export function QuizFrame({
   const pct = forward ? Math.max(rawPct, pctRef.current.pct) : rawPct;
   useEffect(() => { if (progress) pctRef.current = { pct, now: progress.now }; });
   return (
-    <div className={`aq aq--${surface}${className ? ` ${className}` : ''}`} data-step={stepKey} data-sub={sub || undefined} data-direction={direction} {...rootProps}>
+    <div ref={rootRef} className={`aq aq--${surface}${large ? ' is-large' : ''}${skipInFoot && onSkip ? ' has-foot-skip' : ''}${className ? ` ${className}` : ''}`} data-step={stepKey} data-sub={sub || undefined} data-direction={direction} {...rootProps}>
       <div className="aq-col">
         <header className="aq-top">
           {onBack ? <button type="button" className="aq-icon" aria-label="Go back" onClick={onBack}><Arrow back /></button> : <span className="aq-icon is-spacer" aria-hidden="true" />}
@@ -83,7 +102,7 @@ export function QuizFrame({
               <span style={{ width: `${pct}%` }} />
             </div>
           )}
-          {onSkip ? <button type="button" className="aq-skip" onClick={onSkip}>{skipLabel}</button> : <span className="aq-skip is-spacer" aria-hidden="true" />}
+          {onSkip && !skipInFoot ? <button type="button" className="aq-skip" onClick={onSkip}>{skipLabel}</button> : <span className="aq-skip is-spacer" aria-hidden="true" />}
         </header>
         <div className={`aq-scroll${more ? ' has-more' : ''}`} ref={scrollRef}>
           <div className="aq-slide" key={`${stepKey}-${sub || ''}`}>
@@ -101,15 +120,21 @@ export function QuizFrame({
           </div>
         </div>
         <footer className="aq-foot">
-          {more && <button type="button" className="aq-more" onClick={() => scrollRef.current?.scrollBy({ top: Math.round((scrollRef.current?.clientHeight || 400) * 0.7), behavior: 'smooth' })}>More below<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}
+          {/* Dec 10: the app shows only the soft fade (the pill covered the answers at large text sizes). */}
+          {more && surface !== 'app' && <button type="button" className="aq-more" onClick={() => scrollRef.current?.scrollBy({ top: Math.round((scrollRef.current?.clientHeight || 400) * 0.7), behavior: 'smooth' })}>More below<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}
           {hint && <p className="aq-hint" role="status">{hint}</p>}
-          {cta && (
-            <button type="button" className="aq-cta" onClick={cta.onClick} disabled={cta.disabled}>
-              <span>{cta.label}</span>
-              {cta.count > 0 && <b aria-label={`${cta.count} picked`}>{cta.count}</b>}
-              <i aria-hidden="true"><Arrow /></i>
-            </button>
-          )}
+          {(() => {
+            const main = cta && (
+              <button type="button" className="aq-cta" onClick={cta.onClick} disabled={cta.disabled}>
+                <span>{cta.label}</span>
+                {cta.count > 0 && <b aria-label={`${cta.count} picked`}>{cta.count}</b>}
+                <i aria-hidden="true"><Arrow /></i>
+              </button>
+            );
+            // Dec 10 (iOS Update #1): on optional questions Skip sits beside Continue, always in the same place.
+            if (skipInFoot && onSkip) return <div className="aq-foot-row"><button type="button" className="aq-skip-foot" onClick={onSkip}>{skipLabel}</button>{main}</div>;
+            return main;
+          })()}
           {below}
         </footer>
       </div>

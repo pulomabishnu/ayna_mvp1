@@ -121,7 +121,9 @@ function Routine({ products }) {
   const others = products.filter((p) => routineMap[p.id] !== bucket);
   const placed = products.filter((p) => routineMap[p.id]).length;
   // Overlaps among the things she places in her routine (e.g. two chasteberry products).
-  const shared = findSharedActives(products.filter((p) => routineMap[p.id]), 3);
+  // Dec 15 (Puloma): shared-ingredient warning turned off, same as the app.
+  const SHARED_ACTIVES_ON = false;
+  const shared = SHARED_ACTIVES_ON ? findSharedActives(products.filter((p) => routineMap[p.id]), 3) : [];
   return <section className="wy-sec" aria-labelledby="wy-routine-h">
     <div className="wy-sec__head"><h2 className="ay-group__title" id="wy-routine-h">Routine</h2><span className="wy-count">{placed} of {products.length} placed</span></div>
     <div className="ay-group wy-routine">
@@ -472,6 +474,8 @@ export default function WebYou({ onUpdateIntakeLocal = null, onEditAnswerAt = nu
               health: { caption: 'My health', sub: 'Dashboard, tracking, apps', onClick: () => goSection('health') },
               activity: { caption: 'Activity', sub: 'Questions, posts, reviews', onClick: () => goSection('activity') },
               settings: { caption: 'Settings & privacy', sub: 'Account and your data', onClick: () => goSection('settings') },
+              // Dec 14 focus group: brand partners couldn't find Brand Studio after logging in.
+              brands: { caption: 'Brand Studio', sub: 'For brand partners: your dashboard', onClick: () => { window.location.href = '/brand-studio'; } },
               logout: onSignOut ? { caption: 'Log out', onClick: onSignOut } : null,
             }}
           />

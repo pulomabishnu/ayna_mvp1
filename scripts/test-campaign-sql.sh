@@ -52,15 +52,19 @@ run supabase/_local_bootstrap.sql
 run supabase/product_catalog.sql
 run supabase/seed/product_catalog.sql
 # my_referral_stats() reads community_posts; that table's DDL is not in the repo.
-q "create table if not exists public.community_posts (id uuid primary key default gen_random_uuid(), author_id uuid);" >/dev/null
+q "create table if not exists public.community_posts (id uuid primary key default gen_random_uuid(), author_id uuid, hidden_at timestamptz, created_at timestamptz not null default now());" >/dev/null
 run supabase/migrations/20261013150000_referrals.sql
 run supabase/migrations/20261019120000_referral_from_signup.sql
 run supabase/migrations/20261019120000_referral_from_signup.sql
 run supabase/migrations/20261015120000_free_product_campaign.sql
 # Idempotent: applying it twice must not fail or change anything.
 run supabase/migrations/20261015120000_free_product_campaign.sql
+run supabase/migrations/20261214120000_campaign_community_post.sql
+run supabase/migrations/20261214120000_campaign_community_post.sql
 run supabase/_campaign_test_setup.sql
 
+# The original behavioural tests cover feedback + friends; the post rule has its own test below.
+q "update public.reward_campaigns set posts_required = 0;" >/dev/null
 echo
 echo "── behavioural tests"
 PGOPTIONS='-c client_min_messages=notice' psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/_campaign_test.sql 2>&1 \
@@ -93,6 +97,21 @@ echo "   row=$ROW before_confirm=$S1 after_confirm=$S2 first_code_kept=$([ "$KEE
 [ "$ROW" = "$RC" ] && [ "$S1" = unverified ] && [ "$S2" = verified ] && [ "$KEEP" = "$RC" ] && [ "$NOROWS" = 0 ] \
   || { echo "❌ share link test failed"; exit 1; }
 echo "   ok  counted as soon as she confirms, from any device"
+
+echo
+echo "── Community post: 1 post needed, a hidden one does not count"
+q "update public.reward_campaigns set is_active = true, starts_at = now() - interval '1 day', ends_at = null, posts_required = 1 where id = '$C';" >/dev/null
+PU=$(q "select public.test_user('poster@example.com')")
+q "select public.test_feedback('$C', '$PU')" >/dev/null
+for i in 1 2 3; do PF=$(q "select public.test_user('pf$i@example.com', now() - interval '1 hour')"); q "select public.test_refer('$PU', '$PF')" >/dev/null; done
+P0=$(q "select (public.campaign_progress('$C', '$PU') ->> 'requirementsMet') || '/' || (public.campaign_progress('$C', '$PU') ->> 'postsDone')")
+q "insert into public.community_posts (author_id, hidden_at) values ('$PU', now());" >/dev/null
+P1=$(q "select (public.campaign_progress('$C', '$PU') ->> 'requirementsMet') || '/' || (public.campaign_progress('$C', '$PU') ->> 'postsDone')")
+q "insert into public.community_posts (author_id) values ('$PU');" >/dev/null
+P2=$(q "select (public.campaign_progress('$C', '$PU') ->> 'requirementsMet') || '/' || (public.campaign_progress('$C', '$PU') -> 'campaign' ->> 'postsRequired')")
+echo "   no_post=$P0 hidden_post=$P1 real_post=$P2"
+[ "$P0" = "false/0" ] && [ "$P1" = "false/0" ] && [ "$P2" = "true/1" ] || { echo "❌ community post test failed"; exit 1; }
+echo "   ok  needs one visible post"
 
 echo
 echo "── race: 20 people claim the same product with 5 units, all at once"

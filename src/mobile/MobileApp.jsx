@@ -12,6 +12,9 @@ import { trackApp, appScreenName } from './utils/appAnalytics.js';
 import { productIdentity } from '../utils/productEventProps.js';
 import { navTabFor, aynaRoute, initialAppRoute, homeScreenFor, showsEmptyHome } from './utils/navTab.js';
 import { useRecommendationViews } from '../utils/recommendationAnalytics.js';
+import { installTapToTop } from './utils/tapToTop.js';
+import './tap-targets-dec16.css';
+import './dark-audit-dec15.css';
 import './mobile.css';
 import './editorial.css';
 import './fresh.css';
@@ -25,6 +28,7 @@ import { ALL_PRODUCTS, getProductById, getEcosystemAlternatives, getEcosystemSee
 import { RELEASED_STARTUPS } from '../data/startups.js';
 import { loadProductCatalog } from '../utils/productCatalog.js';
 import { getSupabaseClient } from '../utils/supabaseClient.js';
+import { getMyCommunityProfile } from '../utils/community/communityStoreCore.js';
 import { loadEcosystemForUser, upsertProductState, upsertProductsBatch, clearEcosystemForUser } from '../utils/ecosystemStore.js';
 import { forYouPicks } from './utils/forYouPicks.js';
 import { loadHealthIntakeForCurrentUser, saveHealthIntakeForCurrentUser, clearHealthIntakeForCurrentUser, intakeLoadConfirmed } from '../utils/healthIntakeStore.js';
@@ -67,6 +71,9 @@ import { INTAKE_DRAFT_KEY, getIntakeSteps, isStepAnswered, reconstructIntakeFrom
 import { clearIntakeDraft, readDraftProgress } from './data/quizDraftProgress.js';
 import FinishQuizCard from '../components/FinishQuizCard.jsx';
 import FeedbackPrompts from '../components/FeedbackPrompts.jsx';
+import FreeProductSheet from './components/FreeProductSheet.jsx';
+import { Capacitor } from '@capacitor/core';
+import { savePendingReferralCode } from '../utils/badges.js';
 import MobileTabBar from './components/MobileTabBar.jsx';
 import AskAynaModal from './components/AskAynaModal.jsx';
 import HomeSwitch from './components/HomeSwitch.jsx';
@@ -162,6 +169,11 @@ import '../styles/focus-group-oct26.css';
 import './app-flat-nov9.css';
 import './brand-audit-nov12.css';
 import './app-clean-nov15.css';
+import './big-text.css';
+import { noteAppDay, maybeAskForReview } from './utils/appReview.js';
+
+try { noteAppDay(); } catch { /* storage blocked */ }
+import './app-polish-dec14.css';
 import OfflineBanner from './components/OfflineBanner.jsx';
 import TutorialLayer from './tutorial/TutorialLayer.jsx';
 import { growTransition } from '../utils/viewTransition.js';
@@ -340,6 +352,7 @@ const AUTH_VALUE = {
   'Ask ayna': 'ayna’s AI answers this from your health profile and checked sources. A free account keeps your questions private to you. Questions about your matches, what helped before and your day already work without one.',
   'health data': 'Connecting Apple Health or Oura needs a free account, so your data stays tied to you and only you can see it.',
   playlists: 'Saving a list to Community needs a free account, so it is yours to share or keep private.',
+  'your products': 'Make a free account to keep your results. Your matches and products stay saved to you, on any phone or the website.',
 };
 
 // Screens that make no sense to return to after signing in.
@@ -553,6 +566,8 @@ export default function MobileApp() {
   });
   // Tab switches cross-fade in 120ms (never slide); drill-ins push (PushLayer).
   const rootRef = useRef(null);
+  // Dec 15 app sync: tap the top bar to scroll back up.
+  useEffect(() => installTapToTop(), []);
   const prevScreenRef = useRef(screen);
   useEffect(() => {
     const TABS = ['ayna', 'explore', 'eco', 'ecointro', 'browse', 'library', 'community', 'saved'];
@@ -621,6 +636,15 @@ export default function MobileApp() {
     // (the render below already shows the landing in the meantime)
     Promise.resolve().then(() => setScreenRaw('landing'));
   }, [screen, homeView, homeVariant, authUser, hasEcosystem, lastQuizAnswers, session.pendingQuiz]);
+  // Dec 14 e2e: signed out, Home is always the landing (Oct 27 rule), so Home's products view
+  // would bounce her to the landing. Her matches live on My ecosystem instead.
+  // Dec 14 (Puloma, TestFlight): signed out with matches, My products sent her to the opening screen. Now a
+  // sheet asks for a free account to keep them, and opens them right after signing in.
+  const openMyProducts = () => {
+    const show = () => { setScreen('ayna'); setHomeView('products'); };
+    if (!authUser) { if (hasEcosystem) requestAuth('your products', show); else setScreen('ecointro'); return; }
+    show();
+  };
   const openLanding = () => { landingPinnedRef.current = true; setAskAynaOpen(false); setOverlay(null); setScreenRaw('landing'); };
   // Connect returns where she started (Puloma, Nov 10): after a provider's page reloads the web
   // app, the quiz's connect step reopens, otherwise Health data does.
@@ -695,6 +719,7 @@ export default function MobileApp() {
   const [saveSheet, setSaveSheet] = useState(null);
   const finishSave = (product) => {
     toggleSaved(product);
+    maybeAskForReview('saved_product');
     savedHaptic(); markPushMoment();
     // "Remind me later · Compare" next to what she saved (inline on its page).
     savePrompt.show(product);
@@ -742,6 +767,10 @@ export default function MobileApp() {
   const [askPush, setAskPush] = useState(() => { try { return localStorage.getItem('ayna_push_asked_v1') === '1'; } catch { return false; } });
   const markPushMoment = () => { if (askPush) return; try { localStorage.setItem('ayna_push_asked_v1', '1'); } catch { /* storage blocked */ } setAskPush(true); };
   usePushNotifications(authUser?.id, askPush);
+  // Dec 16 (founder, after research): no popups at launch (Apple HIG Alerts: "Avoid showing an alert when your app
+  // starts"; Privacy: ask "when people actually use an app feature"). Existing accounts get the analytics choice as
+  // the dismissible ConsentBanner card below, and the notification ask at the contextual push moments
+  // (markPushMoment: after a post, after her first Rundown). Nothing stacks and nothing blocks navigation.
   // Nov 25: Apple renewals and purchases made elsewhere reach ayna while the app is open.
   useEffect(() => { if (authUser?.id) listenForAppleTransactions(); }, [authUser?.id]);
   // Today's "Get your Daily Rundown each morning?" (after her first Rundown) is also a push moment.
@@ -786,7 +815,7 @@ export default function MobileApp() {
         if (ex.rundown || ex.route === 'pro') return; // handled above
         if (ex.open === 'log') openMonth();
         else if (ex.open === 'rundown') openRundown();
-        else if (ex.open === 'products') { setAskAynaOpen(false); setOverlay(null); setScreen('ayna'); setHomeView('products'); }
+        else if (ex.open === 'products') { setAskAynaOpen(false); setOverlay(null); openMyProducts(); }
         else if (ex.productId) showRoutine();
       }); } catch { return; } // web: no local notifications
       Promise.resolve(h).catch(() => {});
@@ -799,6 +828,8 @@ export default function MobileApp() {
     setAskAynaOpen(false);
     if (route.screen === 'today') { setOverlay(null); setScreen('today'); return; }
     // Nov 16: community pushes open her Community updates (who followed, replied, sent a friend request).
+    if (route.screen === 'saved') { setOverlay(null); setScreen('saved'); return; }
+    if (route.screen === 'community-post') { setOverlay(null); setCommunitySeed({ postId: route.postId, token: Date.now() }); setScreen('community'); return; }
     if (route.screen === 'community') { setOverlay(null); setCommunitySeed(null); setScreen('community'); setTimeout(() => { try { window.dispatchEvent(new CustomEvent(route.tab === 'announcements' ? 'ayna:open-community-announcements' : 'ayna:open-community-notifications')); } catch { /* old browser */ } }, 350); return; }
     if (route.screen === 'product') {
       const item = getProductById(route.productId) || ALL_PRODUCTS.find((p) => String(p.id) === route.productId);
@@ -806,6 +837,8 @@ export default function MobileApp() {
     }
   });
   const { textSizeIndex, setTextSizeIndex, textScale } = useTextSize();
+  // Dec 15: the App Store event's deep link (co.aynahealth.app://free-product) opens the free product sheet.
+  const [freeLinkOpen, setFreeLinkOpen] = useState(false);
   const [askAynaOpen, setAskAynaOpen] = useState(() => !!(import.meta.env.DEV && new URLSearchParams(window.location.search).get('ask')));
   useEffect(() => {
     try {
@@ -1245,6 +1278,8 @@ export default function MobileApp() {
   // once per real sign-in event, not on every ordinary reopen with an old
   // session, a returning user's local device has no synced ecosystem data
   // to show, so forcing them into 'eco' on every mount would just be empty.
+  const [signinProfileStep, setSigninProfileStep] = useState(false);
+  const afterProfileRef = useRef(null);
   useEffect(() => {
     if (!authUser) return;
     let justSignedInViaOAuth = false;
@@ -1255,16 +1290,25 @@ export default function MobileApp() {
     // Deferred a tick so the state updates run from a callback rather than
     // directly in the effect body, same one-time transition, just shaped
     // the way react-hooks/set-state-in-effect expects it.
-    Promise.resolve().then(() => {
+    Promise.resolve().then(async () => {
       updateSession((prev) => ({ userName: firstName || prev.userName }));
+      // Dec 14 (Ameera: "make the username part of the sign-in at the beginning"): a Google/Apple account
+      // with no username gets the photo + username step right here on the sign-in screen, then goes on,
+      // instead of a popup later. Email sign-ups already had it (check-email -> profile).
+      const go = () => {
+        if (session.pendingQuiz?.answers && authReturnScreenRef.current === 'connect') { setScreen('connect'); return; }
+        if (session.pendingQuiz?.answers && commitPendingQuizRef.current) { commitPendingQuizRef.current(); return; }
+        setScreen('ayna');
+      };
+      let needsName = false;
+      try { const p = await getMyCommunityProfile(getSupabaseClient(), authUser.id); needsName = !p?.username; } catch { needsName = false; }
+      if (needsName) { afterProfileRef.current = go; setSigninProfileStep(true); setScreen('signin'); return; }
       // Focus group, Nov 9: quiz > connect > "Save my matches" > Google dropped her
       // on Home with the quiz never saved, and "Finish my quiz" started over at
       // "How old are you?". A quiz waiting on its last step is saved now and her
       // matches open, the same as tapping "See my matches".
       // Came to sign in from "Link your wearables": back to linking them, quiz kept (founder, Nov 9).
-      if (session.pendingQuiz?.answers && authReturnScreenRef.current === 'connect') { setScreen('connect'); return; }
-      if (session.pendingQuiz?.answers && commitPendingQuizRef.current) { commitPendingQuizRef.current(); return; }
-      setScreen('ayna');
+      go();
     });
   }, [authUser]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1696,6 +1740,7 @@ export default function MobileApp() {
     // goes straight to her updated plan instead of back through the
     // onboarding "Connect your health data" step (deep round 2).
     onCheckinComplete: (quizAnswers) => {
+      maybeAskForReview('checkin_done');
       trackApp('intake_completed', { concernsCount: Array.isArray(quizAnswers?.primaryConcerns) ? quizAnswers.primaryConcerns.length : 0, mode: 'checkin' });
       armChange('checkin');
       updateSession({ pendingQuiz: { answers: quizAnswers, mode: 'add', fromCheckin: true } });
@@ -1746,7 +1791,15 @@ export default function MobileApp() {
         if (!allowed) { openProPaywall({ feature: 'quiz', featureName: 'Quiz retakes' }); return; }
       }
       const seededProducts = notRemoved(planSeeded.length ? planSeeded : seedEcosystemFromAnswers(quizAnswers, planMatchOpts));
-      const existingProducts = mode === 'add' ? myProducts : [];
+      // iOS Update #1 (Dec 9 feedback: old matches stayed after she changed her answers or budget).
+      // On a retake or edit, an ayna pick that no longer fits her new answers is taken out, unless she
+      // added it herself, tracks it or saved it. Everything she chose stays exactly where it was.
+      const freshIds = new Set(seededProducts.map((product) => product.id));
+      const keptByHer = (product) => product.intakeGenerated === false || product.userAdded
+        || Boolean(ecosystemFlagsRef.current.trackedProducts?.[product.id]) || Boolean(savedMap[product.id]);
+      const staleProducts = mode === 'add' ? myProducts.filter((product) => product.intakeGenerated && !keptByHer(product) && !freshIds.has(product.id)) : [];
+      const staleIds = new Set(staleProducts.map((product) => product.id));
+      const existingProducts = mode === 'add' ? myProducts.filter((product) => !staleIds.has(product.id)) : [];
       const existingIds = new Set(existingProducts.map((product) => product.id));
       const addedProducts = seededProducts.filter((product) => !existingIds.has(product.id));
       const nextProducts = [...existingProducts, ...addedProducts];
@@ -1759,10 +1812,11 @@ export default function MobileApp() {
         pendingQuiz: null,
       });
       if (mode === 'add') {
+        const swapped = staleProducts.length ? ` ${staleProducts.length} older pick${staleProducts.length === 1 ? '' : 's'} that no longer fit your answers ${staleProducts.length === 1 ? 'was' : 'were'} taken out.` : '';
         setEcosystemNotice(addedProducts.length
-          ? `${addedProducts.length} new product${addedProducts.length === 1 ? '' : 's'} added. Your products stayed the same.`
-          : 'No new strong matches this time. Your products stayed the same.');
-        if (addedProducts.length) setUpdatePop({ title: `${addedProducts.length} new ${addedProducts.length === 1 ? 'pick' : 'picks'} from your answers`, sub: 'Added to your products. Your existing ones stayed in place.', products: addedProducts });
+          ? `${addedProducts.length} new product${addedProducts.length === 1 ? '' : 's'} added.${swapped || ' Your products stayed the same.'}`
+          : `No new strong matches this time.${swapped || ' Your products stayed the same.'}`);
+        if (addedProducts.length) setUpdatePop({ title: `${addedProducts.length} new ${addedProducts.length === 1 ? 'pick' : 'picks'} from your answers`, sub: staleProducts.length ? `Added to your products.${swapped}` : 'Added to your products. Your existing ones stayed in place.', products: addedProducts });
       } else {
         setEcosystemNotice('');
       }
@@ -1776,6 +1830,11 @@ export default function MobileApp() {
         }).catch((error) => {
           console.warn('[Ayna] mobile generated ecosystem sync failed:', error);
         });
+        if (staleProducts.length) {
+          upsertProductsBatch(supabase, authUser.id, staleProducts, { inEcosystem: false, isTracked: false, isOmitted: false }).catch((error) => {
+            console.warn('[Ayna] mobile stale-pick sync failed:', error);
+          });
+        }
       } else {
         pendingQuizEcosystemRef.current = nextProducts;
       }
@@ -1825,6 +1884,8 @@ export default function MobileApp() {
     onGoogleSignIn: () => { const mode = authMode === 'signup' || lastQuizAnswers || session.pendingQuiz ? 'save' : 'signin'; markOAuthSource(mode); return signInWithGoogle({ mode }); },
     onAppleSignIn: () => { const mode = authMode === 'signup' || lastQuizAnswers || session.pendingQuiz ? 'save' : 'signin'; markOAuthSource(mode); return signInWithApple({ mode }); },
     onResendConfirmation: resendConfirmation,
+    profileStep: signinProfileStep,
+    onProfileDone: () => { setSigninProfileStep(false); const next = afterProfileRef.current; afterProfileRef.current = null; if (next) next(); else setScreen('ayna'); },
     onAuthenticated: (name) => {
       updateSession((prev) => ({ userName: name || prev.userName }));
       const resume = authMode === 'signin' ? authResumeRef.current : null;
@@ -1885,6 +1946,10 @@ export default function MobileApp() {
         if (!Capacitor.isNativePlatform()) return;
         const { App } = await import('@capacitor/app');
         const handle = await App.addListener('appUrlOpen', ({ url }) => {
+          // Dec 15: an invite link (www.aynahealth.co/join?ref=CODE) opened the app: keep the friend's code for her sign-up.
+          const inv = /^https:\/\/(?:www\.)?aynahealth\.co\/join\/?\?(.*)$/i.exec(String(url || ''));
+          if (inv) { try { const ref = new URLSearchParams(inv[1]).get('ref'); if (ref) savePendingReferralCode(ref); } catch { /* bad link */ } return; }
+          if (/^co\.aynahealth\.app:\/\/free-product\/?(\?.*)?$/i.test(String(url || ''))) { setOverlay(null); setAskAynaOpen(false); setSheetProduct(null); setFreeLinkOpen(true); return; }
           const m = /^co\.aynahealth\.app:\/\/ask\/?(?:\?(.*))?$/i.exec(String(url || ''));
           if (!m) return;
           let q = '';
@@ -1897,6 +1962,13 @@ export default function MobileApp() {
           if (q) setAskDraft({ id: Date.now(), text: q });
         });
         if (live) remove = handle; else handle.remove();
+        // Dec 16 review: an invite link that cold-starts the app may arrive before this listener exists; read the
+        // launch URL too (saving the same code twice is harmless).
+        try {
+          const launch = await App.getLaunchUrl();
+          const inv = /^https:\/\/(?:www\.)?aynahealth\.co\/join\/?\?(.*)$/i.exec(String(launch?.url || ''));
+          if (inv) { const ref = new URLSearchParams(inv[1]).get('ref'); if (ref) savePendingReferralCode(ref); }
+        } catch { /* no launch URL */ }
       } catch { /* not native */ }
     })();
     return () => { live = false; remove?.remove?.(); };
@@ -2071,7 +2143,7 @@ export default function MobileApp() {
         onOpenProduct={(p) => { setUpdatePop(null); setOverlay({ type: 'product', item: p }); }}
         onRemove={(p) => handleAddToEcosystem(p)}
         inEcosystem={(id) => myProducts.some((p) => p.id === id)}
-        onSeeAll={() => { setUpdatePop(null); setOverlay(null); setScreen('ayna'); setHomeView('products'); }}
+        onSeeAll={() => { setUpdatePop(null); setOverlay(null); openMyProducts(); }}
         onGoal={(g) => { setUpdatePop(null); handleAddGoal?.(g); }}
         onShop={(q) => { setUpdatePop(null); setOverlay(null); nav.onBrowse?.(q); }}
       />
@@ -2111,6 +2183,7 @@ export default function MobileApp() {
       {overlay?.type === 'product' && (
         <PushLayer key={`p-${overlay.item?.id}`} onBack={() => setOverlay(null)}>
           <ProductDetailScreen
+            userId={authUser?.id || null}
             onAddNeed={(needId) => handleAddGoal(needId, { quiet: true })}
             product={overlay.item}
             onBack={() => setOverlay(null)}
@@ -2231,7 +2304,7 @@ export default function MobileApp() {
           onBrowse={() => setScreen('browse')}
           // Founder, Nov 11 ("buttons take you to the wrong pages"): Products opens Your products, the same
           // page as Home's tile, not the old ecosystem intro.
-          onGoEcosystem={() => { setOverlay(null); setScreen('ayna'); setHomeView('products'); }}
+          onGoEcosystem={() => { setOverlay(null); openMyProducts(); }}
           onOpenSaved={() => setScreen('saved')}
           personalizeWithData={personalizeWithData}
           onPersonalizeWithDataChange={setPersonalizeWithData}
@@ -2315,6 +2388,7 @@ export default function MobileApp() {
           // "Read more": the full product page fills the sheet; Back returns to the sheet.
           renderFull={(item, back) => (
             <ProductDetailScreen
+            userId={authUser?.id || null}
               onAddNeed={(needId) => handleAddGoal(needId, { quiet: true })}
               product={item}
               onBack={back}
@@ -2339,7 +2413,9 @@ export default function MobileApp() {
       )}
       </ProductSheetContext.Provider>
       {/* Same 14-day feedback survey as the website, only on resting screens. */}
-      <FeedbackPrompts key={realAuthUser?.id || 'guest'} user={realAuthUser} authLoading={authLoading} currentView={overlayType || askAynaOpen ? 'busy' : screen} safeViews={APP_FEEDBACK_SCREENS} />
+      {/* Dec 15 (founder: "how are you liking ayna should be the Apple message to rate ayna, and it shouldn't show that early"):
+          the app uses only Apple's rating prompt (utils/appReview.js, after 3+ days of use); the custom survey stays on the website. */}
+      {!Capacitor.isNativePlatform() && <FeedbackPrompts key={realAuthUser?.id || 'guest'} user={realAuthUser} authLoading={authLoading} currentView={overlayType || askAynaOpen ? 'busy' : screen} safeViews={APP_FEEDBACK_SCREENS} />}
       {splash && <AppSplash onDone={endSplash} />}
       <OfflineBanner rootRef={rootRef} />
       {/* Nov 19: ask once. Dec 8 (founder): not as a website bar on the first screen; an app card once she is on a
@@ -2349,7 +2425,10 @@ export default function MobileApp() {
       {/* "Where did you hear about us?" once after sign-up, optional (onboarding audit #1). */}
       {authUser && !heardDismissed && screen !== 'signin' && shouldAskHeardAbout(authUser) && <HeardAboutPrompt variant="app" onDone={() => setHeardDismissed(true)} />}
       {/* Nov 16 (founder): right after sign-up (once the "where did you hear" step is done), offer the free Pro week. */}
+      {freeLinkOpen && <FreeProductSheet onClose={() => setFreeLinkOpen(false)} onSignIn={() => { setFreeLinkOpen(false); openAuth('signup'); }} onStartQuiz={() => { setFreeLinkOpen(false); startQuizOver(); }} />}
       {authUser && screen !== 'signin' && !(!heardDismissed && shouldAskHeardAbout(authUser)) && Date.now() - Date.parse(authUser.created_at || 0) < 2 * 864e5 && <TrialOffer />}
+      {/* Dec 15 (founder): new accounts get one "invite 3 friends" prompt once nothing else is open. */}
+      {/* Dec 15: invite friends is its own screen after sign-up (PostSignupSteps), not a popup. */}
       {/* First-visit tips (src/mobile/tutorial): one overlay, reads data-tour anchors. */}
       <TutorialLayer userId={authUser?.id || null} accountCreatedAt={authUser?.created_at || null} ready={Boolean(lastQuizAnswers || hasEcosystem)} />
     </div>
