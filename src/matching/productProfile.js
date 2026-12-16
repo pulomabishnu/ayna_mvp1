@@ -387,7 +387,9 @@ const MARKETED_FOR = {
   'urinary.incontinence': { re: /bladder (leaks?|leakage|control|support|weakness)|incontinence|leaks? when you (laugh|sneeze|cough)|light bladder/, ok: (f) => !PERIOD_CATEGORIES.has(f.cat) },
   'hormonal.general': { re: /hormon(e|al) (balance|support|health|symptoms)|balance (your )?hormones/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !f.t(/hormone[- ]free/) },
   'skin.hormonal': { re: /\b(peri)?menopaus(e|al)\b|midlife skin|hormonal (skin|acne|breakouts)|skin (changes|dryness) (in|during|with) (peri)?menopause/, ok: (f) => ['skincare', 'skin', 'body-care'].includes(f.cat) },
-  'cognition.concentration': { re: /\bfocus(ed)?\b|\bconcentration\b(?! of)|\bconcentrating\b/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && f.cat !== 'diagnostics' && !f.t(/focus(ed)? on (women|our|the)|we focus/) },
+  // Dec 16 audit (#020/#074/#096): a vibrator described as "clitoral-focused" matched Difficulty concentrating.
+  // "-focused" as part of a compound word is not a focus claim, and sexual-wellness products never count here.
+  'cognition.concentration': { re: /(^|[^-\w])focus(ed)?\b|\bconcentration\b(?! of)|\bconcentrating\b/, ok: (f) => INGESTIBLE_OR_DEVICE(f) && !['diagnostics', 'sex-tech', 'sexual-wellness', 'intimate-care'].includes(f.cat) && !f.t(/focus(ed)? on (women|our|the)|we focus|\bvibrat|clitoral/) },
 };
 // Rules that only set a placeholder from a tag or category. A brand claim may raise what they set
 // (Nov 9, founder: symptom management counts). Stricter rules (pms_named, safety and evidence gates) stay.

@@ -2146,6 +2146,12 @@ function careFlagsFor(up) {
     const riskCond = (up.safety.conditions || []).find((c) => ESTROGEN_BC_RISK[c.id]);
     const hormonalBc = (up.safety.medications || []).some((m) => (m.all_classes || m.classes || []).some((c) => c === 'hormonal_contraceptive' || c === 'combined_hormonal_contraceptive'));
     if (riskCond && hormonalBc) notes.push({ code: 'estrogen_bc_condition', prominent: true, short: `Birth control with estrogen isn’t advised with ${ESTROGEN_BC_RISK[riskCond.id]} (CDC). If yours has estrogen, ask your clinician.`, text: `You shared ${ESTROGEN_BC_RISK[riskCond.id]} and hormonal birth control. The CDC generally advises against birth control with estrogen for people with ${ESTROGEN_BC_RISK[riskCond.id]}. If yours has estrogen, talk to your clinician about other options.`, source: 'https://www.cdc.gov/contraception/hcp/usspr/classifications-mec-contraception.html' });
+    // Dec 16 audit (#046): trying to conceive (or pregnant) while taking isotretinoin got ovulation tests with no word
+    // about it. NHS: "You must not take isotretinoin during pregnancy, or if you're trying to get pregnant" and
+    // "stop taking it for at least one month before trying to get pregnant". Conception products are held too
+    // (eligibility.js teratogenHold). Never tells her to stop a prescription herself.
+    const teratogen = (up.safety.medications || []).find((m) => (m.all_classes || m.classes || []).includes('oral_retinoid'));
+    if (teratogen && (up.safety.ttc || up.safety.pregnant)) notes.push({ code: 'teratogen_ttc', prominent: true, short: 'Talk to your prescriber first: isotretinoin isn’t taken during pregnancy or while trying to get pregnant (NHS).', text: 'You shared isotretinoin and that you are trying to get pregnant or are pregnant. The NHS says isotretinoin must not be taken during pregnancy or while trying to get pregnant, and is stopped at least one month before trying. Please talk to your prescriber before trying to conceive, and don’t stop or change it on your own. We’re holding back conception products until then.', source: 'https://www.nhs.uk/medicines/isotretinoin-roaccutane/' });
     if (up.safety.pregnant) notes.push({ code: 'pregnancy_unknown', text: 'Pregnancy safety is not confirmed for most products. Check new products with your clinician.' });
     if (up.safety.breastfeeding === 'yes') notes.push({ code: 'breastfeeding_unknown', text: 'Breastfeeding safety is not confirmed for most products. Check new products with your clinician.' });
     if (up.physiology.confidenceFlags.includes('needs_clarification')) notes.push({ code: 'stage_needs_clarification', text: 'Some life stages you chose do not usually go together. Update your profile so we can match better.' });
@@ -2353,7 +2359,10 @@ export function withEverydayBasics(quizAnswers) {
     const support = Array.isArray(fi?.supportSelections) ? fi.supportSelections : null;
     if (!fi || !support || support.length !== 1 || support[0] !== 'Nothing right now') return null;
     const stages = Array.isArray(fi.lifeStageSelections) ? fi.lifeStageSelections : [];
-    if (!stages.some((x) => /get periods|irregular|hormonal birth control/i.test(String(x)))) return null;
+    // Dec 16 audit (#030): /get periods/ also matched "I do not currently get periods", so someone with no periods
+    // got pads, tampons and a cup as "everyday basics". Match the positive answers only.
+    if (stages.some((x) => /\b(do not|don['’]t|not currently)\b.*periods|no periods/i.test(String(x)))) return null;
+    if (!stages.some((x) => /get periods regularly|irregular|hormonal birth control/i.test(String(x)))) return null;
     if (stages.some((x) => /pregnant|postpartum|menopause/i.test(String(x)))) return null;
     return { ...quizAnswers, fullHealthIntake: { ...fi, supportSelections: ['Period product support'] } };
 }

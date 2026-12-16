@@ -113,6 +113,9 @@ const noCycle = (up) => ['none', 'paused'].includes(up?.physiology?.menstruation
 
 export const LIFE_STAGE_TEXT = {
   no_cycle_tracking: 'Built around tracking a menstrual cycle, and you told us you do not get periods now',
+  conception: 'Made to help you get pregnant, which doesn’t fit the life stage you shared',
+  tens: 'The NHS says not to use TENS in pregnancy unless your doctor or midwife says to',
+  teratogen: 'Held back until your prescriber has talked with you about isotretinoin and pregnancy',
 };
 
 /**
@@ -140,7 +143,28 @@ export function stageScopeCheck(pp, up) {
  */
 export function lifeStageBlock(pp, up) {
   if (noCycle(up) && isCycleTrackingProduct(pp)) return { code: 'life_stage_no_cycle', text: LIFE_STAGE_TEXT.no_cycle_tracking };
+  // Dec 16 audit (#060, #090): ovulation kits (including ovulation + pregnancy combo kits) and conception programs
+  // filed under telehealth or other categories slipped past the category check above. Read the product's purpose
+  // from its name. Pregnant, menopausal or no periods now: not shown, even when the quiz picks conflict.
+  if (noCycle(up) && isConceptionProduct(pp)) return { code: 'life_stage_no_cycle', text: LIFE_STAGE_TEXT.conception };
+  // Dec 16 audit (#054): a TENS unit led a third-trimester back-pain shelf. NHS (TENS, reviewed Feb 2025): "Do not
+  // use TENS if: you're pregnant, unless your doctor or midwife tells you to." Held back in pregnancy.
+  if (up?.safety?.pregnant && (pp?.mechanism?.modality === 'tens' || /\btens\b|electrical (nerve |muscle )?stimulat/i.test(String(pp?.name || '')))) return { code: 'pregnancy_tens', text: LIFE_STAGE_TEXT.tens };
+  // Dec 16 audit (#046): isotretinoin with trying to conceive: hold conception products until her prescriber weighs in.
+  if (isConceptionProduct(pp) && (up?.safety?.medications || []).some((m) => (m.all_classes || m.classes || []).includes('oral_retinoid'))) return { code: 'teratogen_ttc', text: LIFE_STAGE_TEXT.teratogen };
   return null;
+}
+
+/**
+ * Made to help someone get pregnant: ovulation / LH tests (combo kits too), fertility monitors and conception
+ * programs or supplements. From the name, so a miscategorized listing still counts. A plain pregnancy test or a
+ * prenatal vitamin is not one.
+ */
+export function isConceptionProduct(pp) {
+  const n = String(pp?.name || '').toLowerCase();
+  if (!n) return false;
+  if (/prenatal/.test(n)) return false;
+  return /ovulation|\blh\b|basal (body )?thermometer|\bbbt\b|path to pregnancy|\bconcei|conception|fertility (monitor|test|testing|tracker|kit|app|support|program|system)/.test(n);
 }
 
 // Relevance rules whose claim is about a current cycle (PMS, cyclical breast

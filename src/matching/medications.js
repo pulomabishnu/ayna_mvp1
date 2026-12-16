@@ -328,6 +328,10 @@ export const INTERACTION_TABLE = [
     message: 'NCCIH says ginkgo may increase the risk of bleeding in people who take blood thinners such as warfarin. Ask your doctor before using it.' },
   { medication_class: 'anticoagulant', product_ingredient: 'ginkgo', verdict: 'avoid', legacy_severity: 'high', source: 'https://www.nccih.nih.gov/health/ginkgo', reviewed_on: '2026-12-15', reviewer: 'research', needs_clinical_review: true,
     message: 'NCCIH says ginkgo may increase the risk of bleeding in people who take blood thinners such as warfarin. Ask your doctor before using it.' },
+  // Dec 16 audit (#086): warfarin + recurrent UTI got AZO Cranberry at 91% with only a caution. NHS warfarin page,
+  // "Food, drink and alcohol with warfarin": "do not have cranberry juice or cranberry products". Held back.
+  { medication: 'warfarin', product_ingredient: 'cranberry', verdict: 'avoid', legacy_severity: 'high', source: 'https://www.nhs.uk/medicines/warfarin/', reviewed_on: '2026-12-16', reviewer: 'research', needs_clinical_review: true,
+    message: 'The NHS says not to have cranberry juice or cranberry products while taking warfarin. Ask your doctor about other ways to prevent UTIs.' },
   { medication: 'aspirin', product_ingredient: 'ginkgo', verdict: 'caution', legacy_severity: 'low',
     message: 'Ginkgo with aspirin may increase bleeding risk. Discuss with your provider.', ...LEGACY },
   { medication_class: 'blood_pressure', product_ingredient: 'melatonin', verdict: 'caution', legacy_severity: 'low',
