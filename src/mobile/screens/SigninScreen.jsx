@@ -639,7 +639,8 @@ export default function SigninScreen({
         </>
       )}
       {/* Sign-up already links every policy above Create account; the footer repeated them. */}
-      {mode !== 'signup' && <LegalFooter variant="light" />}
+      {/* Dec 15 (TestFlight: the footer sat on top of sign-up page 4): only on the sign-in form, never on the sign-up pages. */}
+      {(mode === 'signin' || mode === 'check-email') && !afterSignup && <LegalFooter variant="light" />}
     </div>
   );
 }
