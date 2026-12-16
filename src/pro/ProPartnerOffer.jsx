@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { offerForProduct, offerLabel } from './partnerOffers.js';
+import { offerForProduct, offerLabel, proPriceFor } from './partnerOffers.js';
 import { openProPaywall } from './paywall.js';
 import './pro-partner-offer.css';
 
@@ -9,10 +9,11 @@ import './pro-partner-offer.css';
  * Member-price pattern (Amazon Prime, Target Circle, Ulta): PriceRow shows the member price with the regular price
  * crossed out (memberPriceFor); this chip sits beside it.
  * - Pro (paid or trial): "Code AYNA", tap to copy; the confirmation says where to use it.
- * - Not Pro: "Unlock 25% off with ayna Pro" (founder wording), opens the Pro screen.
+ * - Not Pro: "$84.99 with ayna Pro (save 15%)" (Puloma, Dec 15 TestFlight) when the price is known, else
+ *   "Unlock 15% off with ayna Pro". Opens the Pro screen.
  * Terms stay readable to screen readers and in the copied confirmation instead of an extra line.
  */
-export default function ProPartnerOffer({ product, isPro = false, canSellPro = true, offers }) {
+export default function ProPartnerOffer({ product, isPro = false, canSellPro = true, offers, price = null }) {
   const offer = offerForProduct(product, offers ? { offers } : undefined);
   const [copied, setCopied] = useState(false);
   if (!offer) return null;
@@ -21,6 +22,9 @@ export default function ProPartnerOffer({ product, isPro = false, canSellPro = t
   const copy = async () => {
     try { await navigator.clipboard.writeText(offer.code); setCopied(true); setTimeout(() => setCopied(false), 2400); } catch { /* clipboard blocked: the code is on screen */ }
   };
+  const pro = proPriceFor(Number(price), offer);
+  const save = offer.percentOff > 0 ? `save ${offer.percentOff}%` : `save ${offerLabel(offer).replace(/ off$/, '')}`;
+  const unlockText = pro != null ? `$${pro.toFixed(2)} with ayna Pro (${save})` : `Unlock ${offerLabel(offer)} with ayna Pro`;
   if (isPro) {
     return (
       <span className="ay-pro-chip is-member">
@@ -34,8 +38,8 @@ export default function ProPartnerOffer({ product, isPro = false, canSellPro = t
   }
   return (
     <span className="ay-pro-chip">
-      <button type="button" className="ay-pro-chip__btn is-unlock" onClick={() => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' })} aria-label={`Unlock ${offerLabel(offer)} with ayna Pro. ${terms}`}>
-        Unlock {offerLabel(offer)} with ayna Pro <span aria-hidden="true">›</span>
+      <button type="button" className="ay-pro-chip__btn is-unlock" onClick={() => openProPaywall({ feature: 'partner_offers', featureName: 'Partner discounts' })} aria-label={`${unlockText}. ${terms}`}>
+        {unlockText} <span aria-hidden="true">›</span>
       </button>
     </span>
   );

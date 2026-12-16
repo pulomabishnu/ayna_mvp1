@@ -121,7 +121,9 @@ function Routine({ products }) {
   const others = products.filter((p) => routineMap[p.id] !== bucket);
   const placed = products.filter((p) => routineMap[p.id]).length;
   // Overlaps among the things she places in her routine (e.g. two chasteberry products).
-  const shared = findSharedActives(products.filter((p) => routineMap[p.id]), 3);
+  // Dec 15 (Puloma): shared-ingredient warning turned off, same as the app.
+  const SHARED_ACTIVES_ON = false;
+  const shared = SHARED_ACTIVES_ON ? findSharedActives(products.filter((p) => routineMap[p.id]), 3) : [];
   return <section className="wy-sec" aria-labelledby="wy-routine-h">
     <div className="wy-sec__head"><h2 className="ay-group__title" id="wy-routine-h">Routine</h2><span className="wy-count">{placed} of {products.length} placed</span></div>
     <div className="ay-group wy-routine">

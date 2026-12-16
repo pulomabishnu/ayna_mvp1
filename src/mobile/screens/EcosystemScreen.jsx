@@ -173,7 +173,10 @@ export default function EcosystemScreen({
   const careFirst = Boolean(careFlags?.careFirst);
   const notes = careNotes(careFlags);
   const myIds = new Set(myProducts.map((p) => p.id));
-  const sharedActives = findSharedActives(myProducts.filter((product) => !routineExcluded?.[product.id]), 3);
+  // Dec 15 (Puloma, TestFlight): "there's this warning which we need to turn off". It flagged topical washes and gels
+  // (coco-glucoside, aloe) with "before taking them together". Off on app and website; the helper stays for Doctor prep.
+  const SHARED_ACTIVES_ON = false;
+  const sharedActives = SHARED_ACTIVES_ON ? findSharedActives(myProducts.filter((product) => !routineExcluded?.[product.id]), 3) : [];
 
   // Each current pick sits on the shelf of its best need (50+). Picks that fit
   // no selected need keep the old area grouping.

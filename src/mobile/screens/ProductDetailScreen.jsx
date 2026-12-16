@@ -506,7 +506,7 @@ export default function ProductDetailScreen({
               const amount = parsePrice(product?.price).amount;
               const mp = memberPriceFor(product, amount, proStatus.active);
               const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
-              return <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
+              return <PriceRow main={price ? shownPriceText(shownPrice.main) : ''} perUse={perUse} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} price={amount} /> : null} />;
             })()}
             {headerNote && <p className="ay-pdp3-note">{headerNote}</p>}
           </div>
