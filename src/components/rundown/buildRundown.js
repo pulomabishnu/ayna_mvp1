@@ -359,11 +359,26 @@ export function buildRundown(input = {}) {
 
   // 4. Current symptoms: one micro check-in for her top need, if today is not logged for it.
   const todays = log?.[today] || {};
-  const checkNeed = needs.find((n) => CHECKIN_BY_NEED[n] && todays[CHECKIN_BY_NEED[n].field] == null);
+  // Dec 16 (founder: "fix all the pain stuff", "don't show things that aren't relevant"): ask about period pain
+  // only around her period, and PMS only in the days before it, when ayna can place her in her cycle.
+  // MSD Manual (PMS, reviewed Jun 2026): dysmenorrhea comes "when menses begins", and PMS symptoms "typically
+  // start during the 5 days before menses". womenshealth.gov (PMS): diagnosed when symptoms "happen in the five
+  // days before your period". So pain: 2 days before to day 4; PMS: the 6 days before, not while bleeding.
+  // With no cycle estimate yet, the question stays (it is how the log learns).
+  // The same estimate the cycle card shows (it also reads health-app periods), then the log's own.
+  const posNow = (pc?.cycleDay && pc?.avgLength ? { cycleDay: pc.cycleDay, daysToNext: pc.avgLength - pc.cycleDay + 1 } : null) || cyclePosition(log, today);
+  const bleedingNow = ['light', 'medium', 'heavy', 'spotting'].includes(todays.flow);
+  const inWindow = (n) => {
+    if (!posNow) return true;
+    if (n === 'period_pain') return bleedingNow || posNow.cycleDay <= 4 || posNow.daysToNext <= 2;
+    if (n === 'pms') return !bleedingNow && posNow.cycleDay > 5 && posNow.daysToNext <= 6;
+    return true;
+  };
+  const checkNeed = needs.find((n) => CHECKIN_BY_NEED[n] && todays[CHECKIN_BY_NEED[n].field] == null && inWindow(n));
   if (checkNeed) {
     const c = CHECKIN_BY_NEED[checkNeed];
     add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Your check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field], body: 'One tap. It goes into your log and shapes tomorrow.' });
-  } else if (input.hasProfile && !needs.some((n) => CHECKIN_BY_NEED[n]) && todays.sleep == null) {
+  } else if (input.hasProfile && todays.sleep == null && !needs.some((n) => CHECKIN_BY_NEED[n] && inWindow(n) && todays[CHECKIN_BY_NEED[n].field] == null)) {
     // No cycle need to ask about (no goal picked yet, or a goal like hot
     // flashes that has no log field): one plain sleep check-in, so a first
     // rundown still has something real to do. Only once she has a profile.

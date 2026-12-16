@@ -117,18 +117,16 @@ export default function AppleProOffer({ titleId = 'apo-h', unlocking = '', signe
       {(status === 'error' || status === 'empty') && <p className="apo__fine" role="alert">ayna Pro isn’t available to buy right now. Try again later.</p>}
 
       {days > 0 && (
+        <>
+        <p className="apo__tlh" aria-hidden="true">How your free trial works</p>
         <ol className="apo__tl" aria-label="How the free trial works">
           <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.open}</svg></i><b>Today</b><span>All of Pro, free</span></li>
           <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{shortDate(days - 2)}</b><span>We send you a reminder</span></li>
           <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.card}</svg></i><b>{shortDate(days)}</b><span>{price} starts. Cancel before to pay nothing.</span></li>
         </ol>
+        </>
       )}
 
-      {plans.length > 1 && (
-        <button type="button" className="apo__switch" onClick={() => setPlan(plan === 'year' ? 'month' : 'year')} disabled={Boolean(busy)}>
-          {plan === 'year' ? `Prefer monthly? ${perPeriod(products.month)}` : `Switch to yearly${saving ? ` and save ${saving}%` : ''}`}
-        </button>
-      )}
 
       {error && <p className="apo__note" role="alert">{error}</p>}
       {note && <p className="apo__note" role="status">{note}</p>}
@@ -136,6 +134,11 @@ export default function AppleProOffer({ titleId = 'apo-h', unlocking = '', signe
       {signedOut
         ? <button type="button" className="apo__cta" onClick={onSignIn}>Sign in to get ayna Pro</button>
         : <button type="button" className="apo__cta" onClick={buy} disabled={!chosen || Boolean(busy)}>{busy === 'buy' ? 'Opening the App Store…' : days ? `Start my ${days}-day free trial` : `Subscribe · ${price || 'ayna Pro'}`}</button>}
+      {plans.length > 1 && (
+        <button type="button" className="apo__switch" onClick={() => setPlan(plan === 'year' ? 'month' : 'year')} disabled={Boolean(busy)}>
+          {plan === 'year' ? `Prefer monthly? ${perPeriod(products.month)}` : `Switch to yearly${saving ? ` and save ${saving}%` : ''}`}
+        </button>
+      )}
       {onSkip && <button type="button" className="apo__skip" onClick={onSkip} disabled={busy === 'buy'}>Not now</button>}
 
       {chosen && (

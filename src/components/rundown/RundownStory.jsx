@@ -233,9 +233,14 @@ function Body({ card, h, done }) {
     case 'closing':
       // The questions live on their own last card now (founder, Oct 27 13:51): this one only says goodbye.
       return (<>
-        {h.recap?.length > 0 && <ol className="ay-rd-recap">{h.recap.map(({ c, k }, j) => (
-          <li key={c.key}><button type="button" onClick={() => h.goTo(k)}><i>{j + 1}</i><span>{c.kicker ? `${c.kicker}: ` : ''}{String(c.title || '').length > 48 ? `${String(c.title).slice(0, 46)}…` : c.title}</span></button></li>
-        ))}</ol>}
+        {/* Dec 16 (founder: too much text): the recap is a row of small chips (what each card was about), each
+            one jumps back to its card. It used to repeat every card's sentence in a numbered list. */}
+        {h.recap?.length > 0 && <ul className="ay-rd-recap is-chips" aria-label="Today's cards">{h.recap.map(({ c, k }) => {
+          const short = { 'new for you today': 'For you', 'did you know?': 'Health fact', 'last night': 'Sleep', 'your check-in': 'Check-in' };
+          const raw = String(c.kicker || c.title || '');
+          const label = short[raw.toLowerCase()] || raw.replace(/^(your|an?|the)\s+/i, '').replace(/,.*$/, '').replace(/\s+today$/i, '');
+          return <li key={c.key}><button type="button" onClick={() => h.goTo(k)}>{label.charAt(0).toUpperCase() + label.slice(1)}</button></li>;
+        })}</ul>}
         <span className="ay-rd-actions">
           {h.remindTomorrow && <button type="button" className="ay-rd-primary" onClick={h.remindTomorrow}>Remind me tomorrow</button>}
           {h.explore && <button type="button" className="ay-rd-link" onClick={h.explore}>Explore for you</button>}

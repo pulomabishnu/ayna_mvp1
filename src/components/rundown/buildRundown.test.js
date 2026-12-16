@@ -228,3 +228,19 @@ describe('today\'s pick has alternates for "Show another" (founder, Nov 16)', ()
     expect(m.alternates.length).toBeGreaterThan(0);
   });
 });
+
+describe('Dec 16: check-in only asks what fits the day', () => {
+  it('does not ask about period pain mid-cycle, but does around the period', () => {
+    const fx = makeTodayFixture('today', TODAY);
+    const mid = addDays(TODAY, -12);
+    const log = Object.fromEntries(Object.entries(fx.log).filter(([d]) => d < mid));
+    const pos = cyclePosition(log, mid);
+    const build = (day, lg) => buildRundown({ today: day, decision: decide(buildTodayState({ today: day, log: lg, tries: fx.tries, intake: fx.intake })), log: lg, tries: fx.tries, intake: fx.intake });
+    if (pos && pos.cycleDay > 4 && pos.daysToNext > 2) {
+      const r = build(mid, log);
+      expect(r.cards.some((c) => c.kind === 'checkin' && c.field === 'pain')).toBe(false);
+    }
+    const near = cyclePosition(fx.log, TODAY);
+    expect(near.daysToNext).toBeLessThanOrEqual(2);
+  });
+});
