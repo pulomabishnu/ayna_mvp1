@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, getStoredConsent } from '../../utils/analyticsConsent';
-import { pendingReferralCode } from '../../utils/badges.js';
-import InviteCodeEntry from './InviteCodeEntry.jsx';
 import TrialStart from '../../pro/TrialStart.jsx';
 import { usesAppleIap } from '../../pro/appleIap.js';
 import AppleProOffer from '../../pro/AppleProOffer.jsx';
@@ -49,8 +47,6 @@ function ProStep({ onNext }) {
           <button type="button" className="pss__alt" onClick={skip}>Not now, open ayna</button>
         </>
       )}
-      {/* Dec 15 (founder): the friend's invite code comes at the end of sign-up (it also stays on Profile for 7 days). */}
-      <div className="pss__invite">{pendingReferralCode() ? <p className="pss__fine">Your friend&apos;s invite code <b>{pendingReferralCode()}</b> is added. They get credit once you verify your email.</p> : <InviteCodeEntry />}</div>
     </section>
   );
 }

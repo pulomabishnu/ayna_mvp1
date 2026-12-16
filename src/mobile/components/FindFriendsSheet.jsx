@@ -42,7 +42,12 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
   const onAyna = new Set(state.friends.map((f) => f.hash));
   const nameByHash = new Map(state.contacts.map((c) => [c.hash, c.name]));
   const search = q.trim().toLowerCase();
-  const others = state.contacts.filter((c) => !onAyna.has(c.hash) && (!search || c.name.toLowerCase().includes(search))).slice(0, 200);
+  // Dec 15 (TestFlight): real names A to Z first; contacts saved as just a number or emoji go last.
+  const hasName = (n) => /\p{L}/u.test(String(n || '')) && !/^\+?[\d\s()-]+$/.test(String(n || ''));
+  const others = state.contacts
+    .filter((c) => !onAyna.has(c.hash) && (!search || String(c.name || '').toLowerCase().includes(search) || String(c.phone || '').includes(search)))
+    .sort((a, b) => (hasName(b.name) - hasName(a.name)) || String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }))
+    .slice(0, 300);
   const add = async (f) => {
     setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
     try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }

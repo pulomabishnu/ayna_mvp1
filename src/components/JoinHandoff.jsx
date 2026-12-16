@@ -46,7 +46,7 @@ export default function JoinHandoff({ code: rawCode, ua = typeof navigator !== '
           <span className="jh__label">Your friend&apos;s invite code</span>
           <strong className="jh__value">{code}</strong>
           <button type="button" className="jh__copy" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-          <span className="jh__hint">We copy it for you. Paste it at the end of sign-up.</span>
+          <span className="jh__hint">We copy it for you. It’s filled in when you sign up.</span>
         </div>
       )}
       <ol className="jh__steps">

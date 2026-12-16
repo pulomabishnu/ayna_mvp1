@@ -29,6 +29,7 @@ import SearchAssist from '../../components/search/SearchAssist.jsx';
 import { fetchSearchSuggestions } from '../../utils/fetchSearchSuggestions.js';
 import { analyticsPlatform } from '../../utils/analyticsPlatform.js';
 import { trackApp } from '../utils/appAnalytics.js';
+import { offerForProduct } from '../../pro/partnerOffers.js';
 import { featuredShopOrder, rankShopForProfile } from '../utils/shopOrder.js';
 import { hasQuizAnswers } from '../utils/personalReads.js';
 import { sortByBestMatch, bestMatchNeedsQuiz, shownMatchPercent } from '../../utils/bestMatchSort.js';
@@ -72,6 +73,17 @@ const TYPE_MERGE = { 'pelvic-floor-exerciser': 'pelvic-floor', 'pelvic-floor-tra
 const typeOf = (category) => TYPE_MERGE[category] || category;
 
 const PAGE_SIZE = 20;
+
+// Dec 15 (founder): "a filter with ayna Pro discounts on the Shop page". Products from partner brands with an
+// active ayna Pro code (src/pro/partnerOffers.js). Shown to everyone; Pro members see the member price on each card.
+function ProDealsToggle({ on, onClick }) {
+  return (
+    <button type="button" className="ay-for-me ay-pro-deals" role="switch" aria-checked={on} aria-label="Show ayna Pro discounts only" onClick={onClick}>
+      <span>Pro discounts</span>
+      <i aria-hidden="true"><b /></i>
+    </button>
+  );
+}
 
 function PersonalizedToggle({ on, disabled, onClick }) {
   return (
@@ -288,6 +300,7 @@ export default function BrowseScreen({
   // Falls back to local state only if no controlled value is passed in
   // (keeps this component usable/testable standalone).
   const [personalizedLocal, setPersonalizedLocal] = useState(false);
+  const [proDeals, setProDeals] = useState(false);
   const personalized = personalizedProp ?? personalizedLocal;
   const setPersonalized = (updater) => {
     const next = typeof updater === 'function' ? updater(personalized) : updater;
@@ -412,6 +425,7 @@ export default function BrowseScreen({
     filtered = filtered.filter((p) => itemMatchesMacroGroup(p, activeGroup));
   }
   if (avoidAttrs.length) filtered = filtered.filter((p) => passesAvoid(p, avoidAttrs));
+  if (proDeals) filtered = filtered.filter((p) => Boolean(offerForProduct(p)));
   filtered = filtered.filter((item) => {
     // ayna is 18+: products made for teens are not listed (same rule as the website's Shop, so both count the same).
     if (isTeenProduct(item)) return false;
@@ -613,6 +627,7 @@ export default function BrowseScreen({
               {activeFilterCount > 0 && <span aria-label={`${activeFilterCount} on`}>{activeFilterCount}</span>}
             </button>
             {hasProfile && <PersonalizedToggle on={personalized} disabled={!hasProfile} onClick={() => setPersonalized((v) => !v)} />}
+            <ProDealsToggle on={proDeals} onClick={() => { setProDeals((v) => !v); trackApp('shop_pro_deals_toggled', { on: !proDeals }); }} />
             <CompareToggle className="ay-shop-compare" dock />
             {!searchValue.trim() && <button type="button" className="ay-discover-cta" aria-label="Swipe through products: right to save, left to skip" onClick={() => setShowDeck(true)}>
               <svg className="ay-discover-fan" viewBox="0 0 56 44" aria-hidden="true">

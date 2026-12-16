@@ -194,7 +194,8 @@ export default function SigninScreen({
   const stepName = afterSignup ? null : mode === 'profile' ? 'profile' : mode === 'signup' ? signupStep : null;
   useEffect(() => { if (stepName) trackApp('signup_step_viewed', { step: stepName }); }, [stepName]);
   // Dec 15 (founder: "is there a place to put referral codes when you're signing up"): optional, prefilled from an invite link.
-  const [inviteCode] = useState(() => pendingReferralCode() || '');
+  const [inviteCode, setInviteCode] = useState(() => pendingReferralCode() || '');
+  const [inviteOpen, setInviteOpen] = useState(() => Boolean(pendingReferralCode()));
   const keepInviteCode = () => { if (inviteCode.trim()) savePendingReferralCode(inviteCode); };
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
@@ -605,17 +606,17 @@ export default function SigninScreen({
             )}
             {/* Nov 17 (founder: "put it under the sign up"): the one required box, under the buttons. Apple, Google
                 and Create account still check it first, and point to it if it isn't ticked. */}
-            {mode === 'signup' && (
-              <div className="ay-auth-consent">
-                <div className="ay-auth-consent-item">
-                  <label className={`ay-auth-consent-row${fieldErrors.aiConsent ? ' ay-check-invalid' : ''}`}>
-                    <input type="checkbox" checked={aiConsent} onChange={toggleAiConsent} {...invalidProps('aiConsent')} />
-                    <span className="ay-auth-consent-text">{AI_CONSENT_TEXT}</span>
-                  </label>
-                  <InlineError id={errId('aiConsent')}>{fieldErrors.aiConsent}</InlineError>
-                </div>
-              </div>
-            )}
+            {/* Dec 15 (founder: "the referral code should be at the bottom of the sign up"): a friend's invite code,
+                filled in when she came from a friend's link. Saved before the account is made; counts once she verifies. */}
+            {mode === 'signup' && (inviteOpen ? (
+              <label className="ay-auth-invite">
+                <span>Friend&apos;s invite code (optional)</span>
+                <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} placeholder="e.g. 0b1c2d3e4f" value={inviteCode} onChange={(e) => setInviteCode(e.target.value.trim())} aria-describedby="ay-invite-hint" />
+                <small id="ay-invite-hint">{pendingReferralCode() && pendingReferralCode() === inviteCode.toLowerCase() ? 'Added from your friend’s link. ' : ''}Your friend gets credit once you verify your email.</small>
+              </label>
+            ) : (
+              <button type="button" className="ay-auth-invite-link" onClick={() => setInviteOpen(true)}>Have a friend&apos;s invite code?</button>
+            ))}
           </div>
 
 

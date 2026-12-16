@@ -9,6 +9,9 @@ import '../shop-card.css';
 import { displayName } from '../utils/displayName.js';
 import { brandOf } from '../data/brandFallback.js';
 import { formatPrice, isKnownPrice, shownPriceText } from '../../utils/formatPrice.js';
+import { useIsProMember } from '../../pro/useIsProMember.js';
+import { offerForProduct, proPriceFor } from '../../pro/partnerOffers.js';
+import { parsePrice } from '../../matching/productProfile.js';
 import { HEART_PATH } from '../utils/heart.js';
 import { matchBadge, isSafetyHold, SAFETY_HOLD, MATCH_UNAVAILABLE } from '../../utils/matchDisplay.js';
 import MatchPill from '../../components/MatchPill.jsx';
@@ -29,6 +32,8 @@ function openFromCard(e) {
 
 export default function ProductCard({ product, onClick, variant = 'grid', quizAnswers = null, isSaved = false, onToggleSaved, onOpenWhyMatch, matchOpts, needId = null, onSeeMatch = null }) {
   const { name, category, price, priceDisplay, image, imageUrl, images } = product || {};
+  // Dec 15 (founder): Pro members (paid or trial) see the partner price on the card, regular price crossed out.
+  const isPro = useIsProMember();
   const resolvedImage = image || imageUrl || (Array.isArray(images) ? images[0] : undefined);
   // Same price model as the website card: short main line + optional detail line.
   const shownPrice = formatPrice({ ...product, price: price || priceDisplay });
@@ -94,7 +99,14 @@ export default function ProductCard({ product, onClick, variant = 'grid', quizAn
           {kind && <p className="ay-pcard__cat">{kind}</p>}
           {(knownPrice || showMatch || held) && (
             <span className="ay-pcard__price">
-              {knownPrice && <span className="ay-pcard__amount">{facts.main}</span>}
+              {knownPrice && (() => {
+                const offer = isPro ? offerForProduct(product) : null;
+                const amount = offer ? parsePrice(product?.price).amount : null;
+                const now = offer ? proPriceFor(amount, offer) : null;
+                if (now == null) return <span className="ay-pcard__amount">{facts.main}</span>;
+                const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+                return <span className="ay-pcard__amount is-pro" aria-label={`${fmt(now)} with ayna Pro, was ${fmt(amount)}`}><b>{fmt(now)}</b><s aria-hidden="true">{fmt(amount)}</s></span>;
+              })()}
               {showMatch && <MatchPill percent={badge.percent} size="sm" className="ay-pcard__pill" label={`${badge.label}. Why this match for ${name}`} onClick={openWhy} />}
               {held && <MatchPill hold size="sm" className="ay-pcard__pill" label={`${SAFETY_HOLD}, ${MATCH_UNAVAILABLE.toLowerCase()} for ${name}`} onClick={openWhy} />}
             </span>

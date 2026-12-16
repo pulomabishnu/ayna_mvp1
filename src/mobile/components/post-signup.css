@@ -149,3 +149,9 @@ html body .ayna-mobile .ay-auth .pss .pss__main--big:not(:disabled) { animation:
 html body .ayna-mobile .ay-auth .pss--pro .pss__step { margin-bottom: 14px; }
 /* Dec 15 (TestFlight): the sign-up pages grow with their content and the page scrolls; nothing can sit on top of them. */
 html body .ayna-mobile .ay-auth .pss { flex: 1 0 auto !important; min-height: auto !important; }
+/* Dec 15: friend's invite code at the bottom of sign-up page 2. */
+html body .ayna-mobile .ay-auth .ay-auth-invite { display: grid; gap: 6px; margin: 16px 0 4px; font: 600 13px/1.3 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .ay-auth-invite input { min-height: 50px; padding: 10px 16px; border: 0; border-radius: 16px; background: rgba(62, 39, 35, .07); color: inherit; font: 500 16px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .ay-auth-invite input { background: rgba(255, 237, 172, .09); }
+html body .ayna-mobile .ay-auth .ay-auth-invite small { font-weight: 500; opacity: .75; }
+html body .ayna-mobile .ay-auth .ay-auth-invite-link { display: block; margin: 16px auto 0; }
