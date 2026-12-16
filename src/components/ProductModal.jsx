@@ -850,7 +850,7 @@ export default function ProductModal({
                   const amount = parsePrice(price?.main || product?.price)?.amount ?? null;
                   const mp = memberPriceFor(product, amount, proStatus.active);
                   const fmt = (n) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
-                  return <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} price={amount} /> : null} />;
+                  return <PriceRow main={priceView.known ? priceView.main : ''} perUse={perUse} notes={priceNotes} member={mp?.showMemberPrice ? { now: fmt(mp.proPrice), was: fmt(amount) } : null} chip={mp ? <ProPartnerOffer product={product} isPro={proStatus.active} /> : null} />;
                 })()}
 
               <section className="ayp-buy__section ay-story--buy" aria-labelledby="ay-buy-h">
