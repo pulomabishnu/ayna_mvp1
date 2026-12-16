@@ -402,7 +402,11 @@ export const RELEVANCE_RULES = [
   // whose only backing is its name below the bar; v2.gates G1).
   { id: 'marketed_for', why: 'The brand markets it for this.', fillOnly: true,
     when: (f) => f.type !== 'digital' && !f.t(/homeopath|\bdetox/) && Object.entries(MARKETED_FOR).some(([, m]) => m.ok(f) && (f.n(m.re) || f.cs(m.re))),
-    set: (f) => Object.fromEntries(Object.entries(MARKETED_FOR).filter(([, m]) => m.ok(f) && (f.n(m.re) || f.cs(m.re))).map(([need, m]) => [need, f.n(m.re) ? DIRECT : STRONG])) },
+    // Dec 15 audit (Embr Wave 2, a thermal wristband marketed for "stress", was an 88% Anxiety match, level with
+    // therapy): outside mental-health products (biofeedback and breathing tools keep their level), a brand saying
+    // "stress" is not a claim about anxiety, so that wording alone stays secondary.
+    set: (f) => Object.fromEntries(Object.entries(MARKETED_FOR).filter(([, m]) => m.ok(f) && (f.n(m.re) || f.cs(m.re))).map(([need, m]) => [need,
+      need === 'mood.general_anxiety' && f.cat !== 'mental-health' && !(f.n(/\banxi(ety|ous)\b/) || f.cs(/\banxi(ety|ous)\b/)) ? SECONDARY : f.n(m.re) ? DIRECT : STRONG])) },
   // ── OTC medicines and tests with guideline backing (evidence-backed basics, Oct 17) ──
   { id: 'otc_nsaid', why: 'An NSAID pain reliever; NSAIDs are first-line for period cramps (NHS, MedlinePlus). Nov 5: MedlinePlus lists nonprescription ibuprofen and naproxen for minor aches from muscle aches and arthritis, so joint aches are a direct use. Ibuprofen: NINDS lists OTC pain relievers such as ibuprofen for less-severe migraine (verified row), so a direct use for cycle headaches.',
     when: (f) => f.n(/ibuprofen|naproxen/), set: (f) => ({ 'pain.menstrual_cramp': DIRECT, 'pain.pelvic': SECONDARY, 'pain.cycle_headache': (f.n(/ibuprofen|advil|motrin/) ? DIRECT : SECONDARY), 'pain.joint': DIRECT,

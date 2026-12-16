@@ -6,7 +6,21 @@
 // safety. Rules only ever add caution; they never clear one.
 import RULES from '../data/matching/conditionRules.research.js';
 
-const COMPILED = RULES
+// Dec 15 audit (IBS persona with diarrhea and constipation got MiraLAX with no note): rules read straight from a
+// Drug Facts label. MiraLAX (DailyMed setid 1771d3bf, read Dec 15 2026): "Ask a doctor before use if you have
+// ... irritable bowel syndrome".
+export const LABEL_RULES = [
+  {
+    condition: 'ibs_digestive',
+    product_class: 'osmotic_laxative',
+    match: { name_regex: '\\b(miralax|polyethylene glycol|peg 3350)\\b', categories: [] },
+    verdict: 'caution',
+    message: 'Its Drug Facts label says to ask a doctor before use if you have irritable bowel syndrome.',
+    source_url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1771d3bf-954d-49ea-b260-3d356e5dcfa5',
+  },
+];
+
+const COMPILED = [...RULES, ...LABEL_RULES]
   .filter((r) => r && r.condition && r.verdict && r.match && (r.match.name_regex || (r.match.categories || []).length))
   .map((r) => {
     let re = null;

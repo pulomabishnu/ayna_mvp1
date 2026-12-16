@@ -38,7 +38,18 @@ const POMELO = {
   phrase: 'pregnancy, after birth and menopause',
 };
 
+// Twentyeight Health's birth control listing (Dec 15 audit: shown to a 75-year-old who asked for a telehealth
+// provider). Its services are birth control, emergency contraception, family planning and vaginal/urinary urgent
+// care; no menopause care (twentyeighthealth.com, read Dec 15). Fine when she asks for contraception herself.
+const CONTRACEPTION = {
+  stages: ['regular_periods', 'irregular_periods', 'hormonal_birth_control', 'ttc', 'postpartum', 'breastfeeding'],
+  ask: ['perimenopause', 'no_periods'],
+  needs: ['sexual.contraception', 'sexual.sti', 'vaginal.', 'urinary.'],
+  phrase: 'birth control and reproductive care',
+};
+
 export const STAGE_SCOPE = {
+  'd-twentyeight-health-birth-control-emergency-contr': CONTRACEPTION,
   // Menopause-only formulas, care and apps
   'p-estroven-mood': MENOPAUSE,
   'p-remifemin': MENOPAUSE,

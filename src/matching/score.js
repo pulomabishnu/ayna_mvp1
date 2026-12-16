@@ -438,6 +438,13 @@ export function evaluateSafety(productOrProfile, up) {
     }
   }
 
+  // 5a-1. Diarrhea + an osmotic laxative (Dec 15 audit): MiraLAX's Drug Facts label says "Stop use and ask a
+  //       doctor if you get diarrhea" (DailyMed setid 1771d3bf, read Dec 15 2026). She said she has diarrhea.
+  if ((up.healthIntent?.needs || []).some((n) => n.id === 'digestive.diarrhea') && /\b(miralax|polyethylene glycol|peg 3350)\b/i.test(String(pp.name || ''))) {
+    penalize('condition_caution', 'Laxative while you have diarrhea');
+    cautions.push({ code: 'label_diarrhea', text: 'You said you have diarrhea. Its Drug Facts label says to stop use and ask a doctor if you get diarrhea, so check with a clinician before using it.', source: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1771d3bf-954d-49ea-b260-3d356e5dcfa5' });
+  }
+
   // 5a-2. Vulvar symptoms + fragrance: fragrance is a common cause of vulvar
   //       irritation (ACOG; contact allergy in about a third of women with
   //       chronic vulvar complaints), so fragranced products that touch the

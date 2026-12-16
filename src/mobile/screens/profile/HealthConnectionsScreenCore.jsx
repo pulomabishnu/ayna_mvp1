@@ -82,7 +82,7 @@ function ConnectedRow({ source, connection, now, onOpen }) {
         try { await requestHealthAccess(connection.categories); out = await syncPhoneSource({ force: true }); } catch { /* keep the first result */ }
       }
       const outcome = out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved';
-      try { posthog.capture('health_sync_now', { source: source.id, outcome, saved: out?.saved || 0, ...readDiagProps() }); } catch { /* analytics never blocks */ }
+      try { posthog.capture('health_sync_now', { source: source.id, outcome, ...readDiagProps() }); } catch { /* analytics never blocks */ }
       setState(out?.empty || out?.skipped ? 'empty' : 'done');
     } catch (err) {
       try { posthog.capture('health_sync_now', { source: source.id, outcome: 'error', errorCode: String(err?.code || 'unknown').slice(0, 40) }); } catch { /* ignore */ }
