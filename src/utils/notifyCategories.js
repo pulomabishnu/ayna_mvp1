@@ -17,7 +17,8 @@ export const NOTIFY_CATEGORIES = [
   { id: 'community', label: 'Community', sub: 'Replies, recommendations, follows and friend requests.' },
   { id: 'reads', label: 'Reads', sub: 'Reads picked for your goals.' },
   { id: 'pro', label: 'Ask ayna & Pro', sub: 'Your trial, Pro and Ask ayna updates.' },
-  { id: 'offers', label: 'Offers & rewards', sub: 'Off until you turn it on. Free-product progress, new features and offers.' },
+  { id: 'news', label: 'ayna news', sub: 'Announcements from the ayna team.' },
+  { id: 'offers', label: 'Offers & rewards', sub: 'Off until you turn it on. Free-product progress, partner deals and offers.' },
 ];
 export const CATEGORY_IDS = NOTIFY_CATEGORIES.map((c) => c.id);
 const ALWAYS = new Set(['safety', 'account']);
@@ -63,8 +64,10 @@ export const NOTIFY_TYPES = {
   read: { category: 'reads', sound: null, level: 'passive' },
   // Ask ayna & Pro
   pro: { category: 'pro', sound: 'rundown', level: 'active' },
-  // Offers & announcements
-  announcement: { category: 'offers', sound: null, level: 'passive' },
+  // Dec 16: team news (Community announcements, broadcasts) has its own category, on by default. Anything
+  // promotional (deals, rewards nudges) is 'offer' and only goes to people who turned Offers & rewards on.
+  announcement: { category: 'news', sound: null, level: 'passive' },
+  offer: { category: 'offers', sound: null, level: 'passive' },
   // Always on (only the master switch stops them)
   recall: { category: 'safety', sound: 'match', level: 'timeSensitive' },
   account: { category: 'account', sound: 'rundown', level: 'active' },

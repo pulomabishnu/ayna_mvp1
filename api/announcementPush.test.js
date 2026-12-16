@@ -66,6 +66,14 @@ describe('announcement push', () => {
     expect(pushed).toEqual(['on', 'quiet']);
   });
 
+  it('Dec 16: ayna news turned off means no announcement push', async () => {
+    const admin = fakeAdmin({ anns: [ann('a1', 30)], users: ['newsoff', 'on'] });
+    const pushed = [];
+    const push = async (_a, userId) => { pushed.push(userId); return { sent: 1 }; };
+    const prefsFor = async () => new Map([['newsoff', { categories: { news: false } }]]);
+    await announcementSweep(admin, { now: NOW, push, prefsFor });
+    expect(pushed).toEqual(['on']);
+  });
   it('announcements older than 12 hours are not pushed late', async () => {
     const admin = fakeAdmin({ anns: [ann('old', 13 * 60)], users: ['u1'] });
     const s = await announcementSweep(admin, { now: NOW, push: async () => ({ sent: 1 }) });

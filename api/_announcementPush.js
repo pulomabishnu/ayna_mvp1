@@ -1,3 +1,4 @@
+import { allowedType } from '../src/utils/notifyCategories.js';
 /**
  * ayna announcements as phone notifications (Dec 8, founder: "shouldn't it put a notif on the app too").
  * Runs in the 15-minute cron (api/today-reminders.js), next to the community push.
@@ -39,7 +40,8 @@ export async function announcementSweep(admin, { now = Date.now(), push = pushTo
     for (const userId of users) {
       if (already.has(userId)) continue;
       const p = prefs.get(userId) || {};
-      if (p.notificationsEnabled === false) {
+      // Dec 16 review: respect the 'ayna news' category too, not just the master switch.
+      if (!allowedType('announcement', p)) {
         await admin.from('email_sends').upsert({ user_id: userId, kind: ANNOUNCEMENT_PUSH_KIND, ref }, { onConflict: 'user_id,kind,ref', ignoreDuplicates: true });
         stats.off += 1;
         continue;

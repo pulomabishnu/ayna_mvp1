@@ -61,10 +61,10 @@ describe('/api/push-broadcast', () => {
 });
 
 describe('Nov 25: announcements respect the Offers switch', () => {
-  it('skips people who turned Offers & announcements off', async () => {
+  it('skips people who turned ayna news off (Dec 16: news split from offers)', async () => {
     const { audienceTokens } = await import('./push-broadcast.js');
     state.tokens = [{ device_token: 'a', user_id: 'u1' }, { device_token: 'b', user_id: 'u2' }];
-    state.off = [{ user_id: 'u2', notifications_enabled: true, categories: { offers: false } }];
+    state.off = [{ user_id: 'u2', notifications_enabled: true, categories: { news: false } }];
     const { createClient } = await import('@supabase/supabase-js');
     const out = await audienceTokens(createClient());
     expect(out.tokens).toEqual(['a']);
