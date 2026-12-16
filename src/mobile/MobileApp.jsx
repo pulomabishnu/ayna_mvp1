@@ -12,6 +12,7 @@ import { trackApp, appScreenName } from './utils/appAnalytics.js';
 import { productIdentity } from '../utils/productEventProps.js';
 import { navTabFor, aynaRoute, initialAppRoute, homeScreenFor, showsEmptyHome } from './utils/navTab.js';
 import { useRecommendationViews } from '../utils/recommendationAnalytics.js';
+import { installTapToTop } from './utils/tapToTop.js';
 import './dark-audit-dec15.css';
 import './mobile.css';
 import './editorial.css';
@@ -564,6 +565,8 @@ export default function MobileApp() {
   });
   // Tab switches cross-fade in 120ms (never slide); drill-ins push (PushLayer).
   const rootRef = useRef(null);
+  // Dec 15 app sync: tap the top bar to scroll back up.
+  useEffect(() => installTapToTop(), []);
   const prevScreenRef = useRef(screen);
   useEffect(() => {
     const TABS = ['ayna', 'explore', 'eco', 'ecointro', 'browse', 'library', 'community', 'saved'];

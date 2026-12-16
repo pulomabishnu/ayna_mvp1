@@ -13,7 +13,7 @@ import {
   HealthApiError, connectDeviceSource, deleteAllHealthData, disconnectSource, pauseSource, requestSource, resumeSource,
   startOAuth, updateSourceCategories,
 } from '../../../health/healthApi.js';
-import { healthStoreAvailability, openHealthPermissions, requestHealthAccess } from '../../../health/native.js';
+import { healthStoreAvailability, lastReadDiag, openHealthPermissions, requestHealthAccess } from '../../../health/native.js';
 import { setHealthFlash, syncCloudSource, syncPhoneSource, takeHealthFlash, useHealthData } from '../../hooks/useHealthData.js';
 import HealthUploadScreen from './HealthUploadScreen.jsx';
 
@@ -64,6 +64,8 @@ const errorText = (e) => ERRORS[e?.code] || 'We couldn’t reach your health dat
 
 /* --------------------------------- List ---------------------------------- */
 /* Dec 15: a connected app, its last sync, and Sync now (the founder saw "Synced 11d ago" with no way to refresh). */
+const readDiagProps = () => (lastReadDiag ? { diag_metrics: lastReadDiag.metrics, diag_reads: JSON.stringify(lastReadDiag.reads).slice(0, 300) } : {});
+
 function ConnectedRow({ source, connection, now, onOpen }) {
   const [state, setState] = useState('idle'); // idle | busy | done | empty | error
   const status = statusLine(connection, now);
@@ -72,9 +74,15 @@ function ConnectedRow({ source, connection, now, onOpen }) {
     e.stopPropagation();
     setState('busy');
     try {
-      const out = device ? await syncPhoneSource({ force: true }) : await syncCloudSource(apiSourceFor(source.id), { force: true });
+      let out = device ? await syncPhoneSource({ force: true }) : await syncCloudSource(apiSourceFor(source.id), { force: true });
+      // Dec 15 (Puloma: steps stopped syncing): an empty phone read usually means iOS has a type switched off or
+      // never asked (Apple returns nothing, not an error). Ask again once (iOS only shows the sheet for types it
+      // has not asked about yet), then read again.
+      if (device && out?.empty && connection?.categories?.length) {
+        try { await requestHealthAccess(connection.categories); out = await syncPhoneSource({ force: true }); } catch { /* keep the first result */ }
+      }
       const outcome = out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved';
-      try { posthog.capture('health_sync_now', { source: source.id, outcome, saved: out?.saved || 0 }); } catch { /* analytics never blocks */ }
+      try { posthog.capture('health_sync_now', { source: source.id, outcome, saved: out?.saved || 0, ...readDiagProps() }); } catch { /* analytics never blocks */ }
       setState(out?.empty || out?.skipped ? 'empty' : 'done');
     } catch (err) {
       try { posthog.capture('health_sync_now', { source: source.id, outcome: 'error', errorCode: String(err?.code || 'unknown').slice(0, 40) }); } catch { /* ignore */ }

@@ -234,6 +234,9 @@ export function workoutRows(workouts, fallbackOrigin) {
 
 const toCelsius = (v, unit) => (unit === 'fahrenheit' ? Math.round(((v - 32) * 5 / 9) * 100) / 100 : v);
 
+/** What the last readDailyHealth did, for analytics: categories asked for, metric count, and per-read row counts or error text. */
+export let lastReadDiag = null;
+
 async function aggregated(dataType, metric, start, end, aggregation, origin, convert = (v) => v) {
   const out = await Health.queryAggregated({ dataType, startDate: start, endDate: end, bucket: 'day', aggregation });
   return (out?.samples || [])
@@ -249,6 +252,10 @@ export async function readDailyHealth(categories, { days = 90 } = {}) {
   const platform = Capacitor.getPlatform();
   const fallback = platform === 'ios' ? 'apple_health' : 'health_connect';
   const metrics = metricsForCategories(categories);
+  // Dec 15 (TestFlight: Puloma's steps stopped syncing, every sync came back empty): record what each read did
+  // (data / none / timeout / error code only: never values, counts or which categories she shares, per Apple 5.1.3),
+  // so the next empty sync says why in PostHog.
+  lastReadDiag = { metrics: metrics.length, reads: {} };
   if (!metrics.length) return [];
   const has = (m) => metrics.includes(m);
   const end = new Date();
@@ -257,12 +264,14 @@ export async function readDailyHealth(categories, { days = 90 } = {}) {
   const endIso = end.toISOString();
   const jobs = [];
   // One missing permission, or one type the phone never answers, never sinks the whole sync.
-  const quiet = (p) => Promise.race([p, new Promise((resolve) => setTimeout(() => { console.warn('[ayna health] read timed out'); resolve([]); }, 25000))])
-    .catch((err) => { console.warn('[ayna health] read failed', err?.message || err); return []; });
+  let jobIndex = 0;
+  const quiet = (p, label = `job${jobIndex += 1}`) => Promise.race([p, new Promise((resolve) => setTimeout(() => { console.warn('[ayna health] read timed out'); lastReadDiag.reads[label] = 'timeout'; resolve([]); }, 25000))])
+    .then((rows) => { if (lastReadDiag.reads[label] !== 'timeout') lastReadDiag.reads[label] = Array.isArray(rows) && rows.length ? 'data' : 'none'; return rows; })
+    .catch((err) => { console.warn('[ayna health] read failed', err?.message || err); lastReadDiag.reads[label] = `err:${String(err?.code || err?.message || err).slice(0, 60)}`; return []; });
 
-  if (has('sleep_minutes')) jobs.push(quiet(Health.readSamples({ dataType: 'sleep', startDate: startIso, endDate: endIso, limit: 10000, ascending: true }).then((r) => sleepRows(r?.samples, fallback))));
-  if (has('steps')) jobs.push(quiet(aggregated('steps', 'steps', startIso, endIso, 'sum', fallback, Math.round)));
-  if (has('active_energy_kcal')) jobs.push(quiet(aggregated('calories', 'active_energy_kcal', startIso, endIso, 'sum', fallback, Math.round)));
+  if (has('sleep_minutes')) jobs.push(quiet(Health.readSamples({ dataType: 'sleep', startDate: startIso, endDate: endIso, limit: 10000, ascending: true }).then((r) => sleepRows(r?.samples, fallback)), 'sleep'));
+  if (has('steps')) jobs.push(quiet(aggregated('steps', 'steps', startIso, endIso, 'sum', fallback, Math.round), 'steps'));
+  if (has('active_energy_kcal')) jobs.push(quiet(aggregated('calories', 'active_energy_kcal', startIso, endIso, 'sum', fallback, Math.round), 'energy'));
   if (has('resting_hr_bpm')) jobs.push(quiet(aggregated('restingHeartRate', 'resting_hr_bpm', startIso, endIso, 'average', fallback, Math.round)));
   if (has('hr_avg_bpm')) jobs.push(quiet(aggregated('heartRate', 'hr_avg_bpm', startIso, endIso, 'average', fallback, Math.round)));
   if (has('hrv_sdnn_ms') || has('hrv_rmssd_ms')) {

@@ -51,6 +51,7 @@ import './community-mobile.css';
 import '../community-play.css';
 import './community-notes.css';
 import './community-p9.css';
+import { PUSH_ASK_EVENT } from '../../components/today/rundownPush.js';
 import './community-feed-dec15.css';
 import '../dark-audit-dec15.css';
 import { relTime, fullTime, pickTeamQuote, PROMPTS, isOnlyStarter, sharePost, applyToggle, faceTone } from '../../utils/community/notes.js';
@@ -960,6 +961,9 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       return;
     }
     setPosted({ id: saved.result?.id || null, text: kind === 'question' ? 'Your question is posted.' : kind === 'review' ? 'Your review is posted.' : 'Your post is live.' });
+    // Dec 15 (founder: community notifications never asked): after her first post, ask for notifications so she
+    // hears when someone replies. MobileApp asks once (PUSH_ASK_EVENT); iOS shows its own prompt.
+    try { window.dispatchEvent(new Event(PUSH_ASK_EVENT)); } catch { /* ignore */ }
     screenRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const viewPosted = async () => {
@@ -976,6 +980,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       const userId = authUser?.id || await ensureGuestSession();
       await community.createComment(client, userId, { postId: details.id, parentId: replyTo, body: commentBody, isAnonymous: !authUser || anonymous, productId });
       setComments(await community.listComments(client, details.id)); setCommentBody(''); setReplyTo(null); setProductId(null);
+      if (authUser) { try { window.dispatchEvent(new Event(PUSH_ASK_EVENT)); } catch { /* ignore */ } }
     } catch (e) { notifyError(e); } finally { setBusy(false); }
   };
 

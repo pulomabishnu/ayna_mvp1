@@ -76,6 +76,17 @@ const PAGE_SIZE = 20;
 
 // Dec 15 (founder): "a filter with ayna Pro discounts on the Shop page". Products from partner brands with an
 // active ayna Pro code (src/pro/partnerOffers.js). Shown to everyone; Pro members see the member price on each card.
+/* One seed per app session (Dec 15 app sync): the Shop's order is steady while she browses and changes next time. */
+const SHOP_SESSION_SEED = Math.floor(Math.random() * 1e6);
+function sessionShuffle(list, seed) {
+  // Small deterministic PRNG (mulberry32) so the order doesn't jump between renders in one session.
+  let t = seed >>> 0;
+  const rnd = () => { t += 0x6D2B79F5; let x = Math.imul(t ^ (t >>> 15), 1 | t); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
 function ProDealsToggle({ on, onClick }) {
   return (
     <button type="button" className="ay-for-me ay-pro-deals" role="switch" aria-checked={on} aria-label="Show ayna Pro discounts only" onClick={onClick}>
@@ -484,9 +495,14 @@ export default function BrowseScreen({
   if (featuredOrder && !searchTermRaw && !personalized) {
     // One product per partner brand leads (the website's rule); the brand's
     // other products keep their normal place.
-    const lead = new Map();
-    for (const p of filtered) { const r = getPartnerBrandRank(p); if (r !== null && !lead.has(r)) lead.set(r, p.id); }
-    const leadIds = new Set(lead.values());
+    // Dec 15 (app sync, Eliz: "shuffle through products for different brands so you're not constantly seeing the
+    // same thing"): each partner brand's lead product rotates through that brand's products, one step per app
+    // session, and without a profile the rest of the Featured order is shuffled per session too. The partner
+    // order itself stays (PARTNER_BRAND_ORDER), and nothing moves inside a search or her personal order.
+    const byBrand = new Map();
+    for (const p of filtered) { const r = getPartnerBrandRank(p); if (r !== null) { if (!byBrand.has(r)) byBrand.set(r, []); byBrand.get(r).push(p.id); } }
+    const leadIds = new Set([...byBrand.entries()].map(([r, ids]) => ids[(SHOP_SESSION_SEED + r) % ids.length]));
+    if (!rankByProfile) filtered = sessionShuffle(filtered, SHOP_SESSION_SEED);
     const rank = (p) => (leadIds.has(p.id) ? getPartnerBrandRank(p) : Number.MAX_SAFE_INTEGER);
     filtered = [...filtered].sort((a, b) => rank(a) - rank(b));
     // Packshots she can buy now first, pre-orders last (Explore audit issue 6), same as the website.

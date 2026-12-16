@@ -15,7 +15,7 @@ import { LIVE_ONLY_SOURCES } from '../../health/metrics.js';
 import { buildInsights } from '../../health/insights.js';
 import { healthMatchContext } from '../../health/matchContext.js';
 import { usableForInsights, usableForMatching } from '../../health/policy.js';
-import { healthStoreAvailability, nativeSourceForPlatform, readDailyHealth } from '../../health/native.js';
+import { healthStoreAvailability, lastReadDiag, nativeSourceForPlatform, readDailyHealth } from '../../health/native.js';
 import { deleteSavedRecords, hasRecords, loadSavedRecords, saveRecords } from '../../health/records.js';
 import { DEV_DEMO_CONNECTIONS, devDemoRows } from '../../health/devDemo.js';
 import { localToday } from '../../utils/localDate.js';
@@ -235,7 +235,7 @@ export function useHealthData(userId, selectedNeedIds = []) {
     const run = () => {
       // Dec 15 (founder saw "Synced 11d ago"): report what the automatic phone sync did, so a silent failure shows up in PostHog.
       syncPhoneSource()
-        .then((out) => { if (out?.skipped === 'recent') return; try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved', saved: out?.saved || 0 }); } catch { /* analytics never blocks */ } })
+        .then((out) => { if (out?.skipped === 'recent') return; try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: out?.skipped ? `skipped_${out.skipped}` : out?.empty ? 'empty' : 'saved', saved: out?.saved || 0, ...(out?.empty && lastReadDiag ? { diag_metrics: lastReadDiag.metrics, diag_reads: JSON.stringify(lastReadDiag.reads).slice(0, 300) } : {}) }); } catch { /* analytics never blocks */ } })
         .catch((e) => { try { window.posthog?.capture?.('health_auto_sync', { source: 'phone', outcome: 'error', errorCode: String(e?.code || e?.message || 'unknown').slice(0, 40) }); } catch { /* ignore */ } });
       syncCloudSource('oura').catch(() => {});
       for (const p of LIVE_ONLY_SOURCES) refreshLiveSource(p).catch(() => {});
