@@ -1,5 +1,6 @@
 import AppPortal from './AppPortal.jsx';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import posthog from 'posthog-js';
 import { canPickContact, inviteFromContacts, shareInvite, INVITE_TEXT } from '../utils/invite.js';
 import FindFriendsSheet from './FindFriendsSheet.jsx';
 import InviteCodeEntry from './InviteCodeEntry.jsx';
@@ -19,7 +20,10 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
   const [note, setNote] = useState('');
   const [finding, setFinding] = useState(false);
   const contacts = canPickContact();
-  const done = (how) => { try { onDone?.(how); } catch { /* analytics only */ } };
+  // Dec 16 (founder: "make sure we have every metric we need"): the invite funnel. Counts and methods only.
+  const ev = (name, props = {}) => { try { posthog.capture(name, { surface: welcome ? 'after_signup' : 'sheet', ...props }); } catch { /* analytics never blocks */ } };
+  useEffect(() => { ev('invite_sheet_viewed'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = (how) => { ev('invite_sent', { method: how }); try { onDone?.(how); } catch { /* analytics only */ } };
   const pick = async () => {
     const r = await inviteFromContacts({ url, text });
     if (r === 'texted' || r === 'emailed') { done(r); onClose(); return; }
@@ -49,7 +53,7 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
           : 'It counts once they make a free account with your link.'}</p>
         <div className="fpi__acts">
           {contacts && userId && (
-            <button type="button" className="fpq__save" onClick={() => setFinding(true)}>
+            <button type="button" className="fpq__save" onClick={() => { ev('find_friends_opened'); setFinding(true); }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3" /><circle cx="16.5" cy="10" r="2.4" /><path d="M3.5 19c.6-3.1 2.8-5 5.5-5s4.9 1.9 5.5 5M14.5 15.2c.6-.3 1.3-.5 2-.5 2.1 0 3.6 1.5 4 4.3" /></svg>
               Find friends in my contacts
             </button>
@@ -68,7 +72,7 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
         {note && <p className="fpi__note" role="status">{note}</p>}
         {contacts && <p className="fpq__note">ayna never stores your contacts. Messages only send when you press send.</p>}
         {welcome && <InviteCodeEntry />}
-        {welcome && <button type="button" className="fpi__later" onClick={onClose}>Not now</button>}
+        {welcome && <button type="button" className="fpi__later" onClick={() => { ev('invite_skipped'); onClose(); }}>Not now</button>}
       </div>
     </div>
     </AppPortal>

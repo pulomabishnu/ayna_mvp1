@@ -196,7 +196,7 @@ export default function SigninScreen({
   // Dec 15 (founder: "is there a place to put referral codes when you're signing up"): optional, prefilled from an invite link.
   const [inviteCode, setInviteCode] = useState(() => pendingReferralCode() || '');
   const [inviteOpen, setInviteOpen] = useState(() => Boolean(pendingReferralCode()));
-  const keepInviteCode = () => { if (inviteCode.trim()) savePendingReferralCode(inviteCode); };
+  const keepInviteCode = () => { if (inviteCode.trim()) { const fromLink = pendingReferralCode() === inviteCode.trim().toLowerCase(); savePendingReferralCode(inviteCode); trackApp('referral_code_used', { source: fromLink ? 'link' : 'typed' }); } };
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
   const [email, setEmail] = useState(pending?.email || '');

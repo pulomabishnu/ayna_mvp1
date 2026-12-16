@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import '../../mobile/dark-audit-dec15.css';
 import { useHealthMatchPref } from '../../health/matchPref.js';
 import './health-shaped.css';
 
@@ -19,11 +20,11 @@ export default function HealthMatchToggle({ userId, className = '', compact = fa
   return (
     <div className={`ay-hmt${compact ? ' is-compact' : ''} ${className}`.trim()}>
       <div className="ay-hmt__text">
-        <span className="ay-hmt__title" id={id}>Use my health data in my matches</span>
+        <span className="ay-hmt__title" id={id}>Use health data in matches</span>
         <span className="ay-hmt__sub">
           {pref.on
-            ? 'Trends from apps like Apple Health can move picks up inside goals you chose. They never add a goal, skip a safety check or reach brands.'
-            : 'Off. Your matches use only your answers. Your health data still shows in your insights.'}
+            ? 'Your health trends can move picks up within your goals. Never shared with brands.'
+            : 'Off. Matches use only your answers.'}
         </span>
         {pref.error && <span className="ay-hmt__error" role="alert">{ERROR_TEXT[pref.error] || "That didn't save. Try again."}</span>}
       </div>

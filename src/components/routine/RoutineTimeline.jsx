@@ -5,6 +5,7 @@ import { Plate } from '../ui/ay/index.js';
 import { resolveCatalogProductImage } from '../ProductTileImage.jsx';
 import { slotFor, SLOTS, howLine } from '../../health/plan.js';
 import './routine-timeline.css';
+import './routine-dec16.css';
 
 /**
  * Her routine as a day timeline (founder Oct 26 21:45: "a day timeline, not a

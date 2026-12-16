@@ -35,7 +35,7 @@ export default function DevCommunity() {
               {p.kind === 'question' && <span className="ay-postcard__status is-open">Needs answers</span>}
             </div>
             <h3 className="ay-postcard__title"><button type="button">{p.title}</button></h3>
-            <button type="button" className="am-note-body">{p.body}</button>
+            <button type="button" className={`am-note-body${p.body.length > 80 ? ' is-clamped' : ''}`}>{p.body}</button>{p.body.length > 80 && <button type="button" className="am-readmore">Read more</button>}
             {p.photos && <div className={`am-polaroids n-${Math.min(p.photos.length, 4)}`}>{p.photos.map((src, k) => <button type="button" key={src} className="am-polaroid" aria-label={`Photo ${k + 1}`}><img src={src} alt="" /></button>)}</div>}
             <div className="am-note-actions">
               <button type="button" className="am-act-like" aria-pressed={i === 1}><Icon d={HEART} /><span>Helpful<b>{p.helpful}</b></span></button>

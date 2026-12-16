@@ -1094,7 +1094,8 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
     // One card per post (founder Oct 27 01:11): her first sentence is the bold title, the rest is 3 lines in the feed.
     const { title, rest } = splitPostTitle(post.body);
     const topic = postTopic(post);
-    const long = !full && rest.length > 120;
+    // Dec 16 (founder: "make it like 2 lines and a small Read more"): the feed shows two lines of the post.
+    const long = !full && rest.length > 80;
     const armed = armedDelete === post.id;
     // One word everywhere (web and app): Helpful, never Like.
     const likeWord = 'Helpful';
@@ -1129,7 +1130,7 @@ export default function CommunityScreen({ authUser, products = [], articles = nu
       </div>}
       {title && (full ? <h2 className="ay-postcard__title">{title}</h2> : <h3 className="ay-postcard__title"><button type="button" onClick={() => openPost(post)}>{title}</button></h3>)}
       {rest && (full ? <p className="am-note-body">{rest}</p> : <button type="button" className={`am-note-body${long ? ' is-clamped' : ''}`} onClick={() => openPost(post)}>{rest}</button>)}
-      {long && <button type="button" className="am-readmore" onClick={() => openPost(post)}>Read the rest</button>}
+      {long && <button type="button" className="am-readmore" onClick={() => openPost(post)}>Read more</button>}
       {media.length > 0 && <div className={`am-polaroids n-${Math.min(media.length, 4)}`}>{media.slice(0, 4).map((photo, k) => <button type="button" key={photo.path} className="am-polaroid" onClick={() => openPost(post)} aria-label={`Open ${authorName}'s post, photo ${k + 1}`}><img src={publicMediaUrl(photo.path)} alt="" loading="lazy" /></button>)}</div>}
       {full && postProductIds(post).length > 0 && <p className="am-modnote">Experiences, not medical advice.</p>}
       {postProductIds(post).slice(0, 1).map((id) => <ProductMention key={id} productId={id} productsById={productsById} quizAnswers={quizAnswers} matchOpts={matchOpts} onOpenProduct={onOpenProduct} onSeeMatch={seeMatch} />)}

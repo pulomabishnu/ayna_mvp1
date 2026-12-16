@@ -74,6 +74,14 @@ export function MatchLine({ state, onWhy = null, onFix = null, onQuiz = null }) 
       ? <button type="button" className="ayv-match is-browse" data-tour="pdp-why" onClick={onWhy} aria-label={`${matchText(state.percent)}. ${state.why} See why`}>{body}</button>
       : <p className="ayv-match is-browse" data-tour="pdp-why">{body}</p>;
   }
+  // Dec 16 (founder: "it just needs to say 0%, what's the point of See why if you're already saying why"): a
+  // zero shows the pill and See why; the reason lives behind See why (and in the button's label).
+  if (state.kind === 'none' && state.zero) {
+    const pill = <span className="ay-match-pill is-sm is-zero"><strong>0%</strong><span>match</span></span>;
+    return onWhy
+      ? <button type="button" className="ayv-match is-none is-zero" data-tour="pdp-why" onClick={onWhy} aria-label={`${state.text} See why`}>{pill}<span className="ayv-match__go">See why</span></button>
+      : <p className="ayv-match is-none is-zero" data-tour="pdp-why" aria-label={state.text}>{pill}</p>;
+  }
   if (state.kind === 'none') {
     return onWhy
       ? <button type="button" className="ayv-match is-none" data-tour="pdp-why" onClick={onWhy}><span className="ayv-match__why">{state.text}</span><span className="ayv-match__go">See why</span></button>

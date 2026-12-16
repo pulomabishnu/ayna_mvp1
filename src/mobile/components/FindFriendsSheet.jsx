@@ -1,5 +1,6 @@
 import AppPortal from './AppPortal.jsx';
 import React, { useEffect, useState } from 'react';
+import posthog from 'posthog-js';
 import { getSupabaseClient } from '../../utils/supabaseClient';
 import { apiUrl } from '../../utils/apiUrl.js';
 import { setFollowing } from '../../utils/community/communityStore.js';
@@ -33,8 +34,11 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
         let friends = [];
         try { friends = await matchFriends(contacts); } catch { /* matching is a bonus; inviting still works */ }
         if (live) setState({ phase: 'ready', contacts, friends, error: '' });
+        // Counts only, never names or numbers.
+        try { posthog.capture('find_friends_loaded', { has_contacts: contacts.length > 0, friends_on_ayna: friends.length }); } catch { /* ignore */ }
       } catch (e) {
         if (live) setState({ phase: 'error', contacts: [], friends: [], error: e?.code === 'denied' ? 'denied' : 'failed' });
+        try { posthog.capture('find_friends_failed', { reason: e?.code === 'denied' ? 'contacts_denied' : 'failed' }); } catch { /* ignore */ }
       }
     })();
     return () => { live = false; };
@@ -50,11 +54,12 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
     .slice(0, 300);
   const add = async (f) => {
     setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
+    try { posthog.capture('friend_followed_from_contacts'); } catch { /* ignore */ }
     try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
     catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already following */ }
   };
   const code = codeFromInviteLink(inviteUrl);
-  const text = (c) => openSms(c.phone, `${code ? `${INVITE_TEXT.replace(/:\s*$/, '')} (in the app, use my invite code ${code}):` : INVITE_TEXT} ${inviteUrl}`);
+  const text = (c) => { try { posthog.capture('invite_sent', { method: 'contact_sms', surface: 'find_friends' }); } catch { /* ignore */ } return openSms(c.phone, `${code ? `${INVITE_TEXT.replace(/:\s*$/, '')} (in the app, use my invite code ${code}):` : INVITE_TEXT} ${inviteUrl}`); };
   return (
     <AppPortal>
     <div className="fpq-dim" role="presentation" onClick={onClose}>
