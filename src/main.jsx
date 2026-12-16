@@ -297,9 +297,9 @@ if (!POSTHOG_KEY) {
       ph.register({ platform: ANALYTICS_PLATFORM, environment: analyticsEnvironment(Boolean(import.meta.env.DEV)) });
       // First-touch source on every event, so the TikTok funnel can be followed past the landing page.
       try { const ft = firstTouch(); if (ft.first_utm_source) ph.register(ft); } catch { /* storage blocked */ }
-      if (Capacitor.isNativePlatform()) registerNativeAppAnalytics(ph);
       // D1 / D7 / D30: one app_opened per local day (no health details).
-      trackAppOpened({ surface: Capacitor.isNativePlatform() ? 'app' : eventSurface() });
+      if (Capacitor.isNativePlatform()) registerNativeAppAnalytics(ph).then(() => trackAppOpened({ surface: 'app' }));
+      else trackAppOpened({ surface: eventSurface() });
     },
   });
 }
@@ -308,25 +308,25 @@ if (!POSTHOG_KEY) {
 // events never existed. Send the same names ("Application Opened" etc.) and
 // $app_version / $app_build, which the TestFlight dashboard already uses.
 function registerNativeAppAnalytics(ph) {
-  // Capture the open before loading the native plugin: a missing or slow
-  // plugin must not make the most basic app metric disappear.
-  try { ph.capture('Application Opened', { from_background: false }, { send_instantly: true, transport: 'fetch' }); } catch { /* ignore */ }
-  import('@capacitor/app').then(({ App: CapApp }) => {
-    try {
-      CapApp.getInfo().then((info) => {
-        saveNativeAppInfo({ $app_version: info?.version || '', $app_build: info?.build || '' }, ph);
-      }).catch(() => {});
-    } catch { /* app info unavailable */ }
+  // Dec 16 audit: the open used to be sent before the build lookup finished, so a first launch had no build and the
+  // first launch after an update carried the previous build. Wait for version, build and store (App Store /
+  // TestFlight / Xcode), up to 1.5 s, then send. A missing or slow plugin still never drops the open.
+  const info = import('@capacitor/app').then(({ App: CapApp }) => {
     try {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         try { ph.capture(isActive ? 'Application Opened' : 'Application Backgrounded', isActive ? { from_background: true } : {}); } catch { /* ignore */ }
       });
     } catch { /* listener unavailable */ }
+    return CapApp.getInfo().then((i) => saveNativeAppInfo({ $app_version: i?.version || '', $app_build: i?.build || '' }, ph));
   }).catch(() => { /* plugin missing in this build */ });
   // Which store this install came from. Older builds without the method just skip it.
-  import('capacitor-ayna-store').then(({ AynaStore }) => AynaStore.environment?.())
+  const store = import('capacitor-ayna-store').then(({ AynaStore }) => AynaStore.environment?.())
     .then((r) => { const env = storeEnvLabel(r?.environment); if (env) saveNativeAppInfo({ app_store_env: env }, ph); })
     .catch(() => { /* method missing or StoreKit unavailable */ });
+  const ready = Promise.race([Promise.allSettled([info, store]), new Promise((r) => { setTimeout(r, 1500); })]);
+  return ready.then(() => {
+    try { ph.capture('Application Opened', { from_background: false }, { send_instantly: true, transport: 'fetch' }); } catch { /* ignore */ }
+  });
 }
 
 // Vite's lazy-loaded chunks are hashed per deploy. A tab left open across a

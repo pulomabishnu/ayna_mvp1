@@ -21,19 +21,7 @@ export async function runSystemPopups(where = 'after_signup') {
   try { localStorage.setItem(LAUNCH_POPUPS_KEY, '1'); } catch { /* storage blocked */ }
   try {
     if (!Capacitor.isNativePlatform()) return;
-    const { Dialog } = await import('@capacitor/dialog');
-    if (!getStoredConsent()) {
-      const ph = await waitForPosthog();
-      if (ph && !hasRecordedChoice(ph)) {
-        const { value } = await Dialog.confirm({
-          title: 'Help us make ayna better',
-          message: 'Share how you use the app, like which screens you open, so we can fix what doesn’t work. Never your quiz or health answers. Never sold or used for ads. Change it anytime in Settings.',
-          okButtonTitle: 'Allow',
-          cancelButtonTitle: 'Don’t Allow',
-        });
-        try { (value ? acknowledgeAnalytics : denyConsent)(ph); } catch { /* analytics never blocks */ }
-      }
-    }
+    await askAnalyticsChoice();
     if (Capacitor.getPlatform() === 'ios') {
       const { PushNotifications } = await import('@capacitor/push-notifications');
       const p = await PushNotifications.checkPermissions();
@@ -47,3 +35,33 @@ export async function runSystemPopups(where = 'after_signup') {
   } catch { /* not native, or dismissed */ }
 }
 
+
+/**
+ * The analytics Allow / Don't Allow alert, only if she hasn't chosen yet. Dec 16 analytics audit: asked when a new
+ * person starts the quiz (before any answers), so sign-up friction can be measured for people who allow it; the
+ * after-sign-up run then skips it. A failure to show the alert is not a choice: nothing is recorded.
+ */
+let asking = null;
+export function askAnalyticsChoice() {
+  // One alert at a time: a second call while it is open waits for the same answer.
+  if (!asking) asking = askOnce().finally(() => { asking = null; });
+  return asking;
+}
+async function askOnce() {
+  try {
+    if (!Capacitor.isNativePlatform()) return;
+    const { Dialog } = await import('@capacitor/dialog');
+    if (!getStoredConsent()) {
+      const ph = await waitForPosthog();
+      if (ph && !hasRecordedChoice(ph)) {
+        const { value } = await Dialog.confirm({
+          title: 'Help us make ayna better',
+          message: 'Share how you use the app, like which screens you open, so we can fix what doesn’t work. Never your quiz or health answers. Never sold or used for ads. Change it anytime in Settings.',
+          okButtonTitle: 'Allow',
+          cancelButtonTitle: 'Don’t Allow',
+        });
+        try { (value ? acknowledgeAnalytics : denyConsent)(ph); } catch { /* analytics never blocks */ }
+      }
+    }
+  } catch { /* not shown: stays undecided */ }
+}

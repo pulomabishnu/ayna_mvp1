@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import posthog from 'posthog-js';
 import { getCampaignStatus, saveFeedback } from '../../components/freeProduct/campaignClient';
 import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLinkFor } from '../../utils/freeProductCampaign';
 import InviteSheet from './InviteSheet.jsx';
@@ -87,7 +88,17 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
     return () => { live = false; };
   }, [signedIn]);
 
+  // Dec 16 analytics audit: the card itself had no impression or tap events. One view per mount once it shows,
+  // and every tap with what it was. Only progress counts and the action name, nothing she wrote.
+  const viewed = useRef(false);
+  const track = (action) => { try { posthog.capture('free_product_card_tapped', { action, signed_in: signedIn }); } catch { /* never blocks */ } };
   const c = status?.campaign;
+  const hidden = (signedIn && status && !status.error && !status.claim && !c?.live) || (signedIn && status?.error) || (signedIn && !status);
+  useEffect(() => {
+    if (hidden || viewed.current) return;
+    viewed.current = true;
+    try { posthog.capture('free_product_card_viewed', { signed_in: signedIn, claimed: Boolean(status?.claim), eligible: Boolean(status?.eligible), answers: status?.feedbackComplete || 0, friends: status?.referralsVerified || 0, posts: status?.postsDone || 0 }); } catch { /* never blocks */ }
+  });
   if (signedIn && status && !status.error && !status.claim && !c?.live) return null;
   if (signedIn && status?.error) return null;
 
@@ -133,7 +144,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
           <h2 id="fpp-h">{claimed ? 'Your free product' : ready ? 'Your free product is ready' : 'Earn a free product'}</h2>
           <p>{claimed ? 'Claimed. Track it anytime.' : `${doneCount} of ${steps.length} badges${ends ? ` · ends ${ends}` : ''}`}</p>
         </div>
-        <button type="button" className="fpp__cta" onClick={cta.go}>{cta.label}</button>
+        <button type="button" className="fpp__cta" onClick={() => { track(`cta_${cta.label.toLowerCase().replace(/\s+/g, '_')}`); cta.go(); }}>{cta.label}</button>
       </div>
       <div className="fpp__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={claimed ? 100 : pct} aria-label="Progress to your free product">
         <i style={{ width: `${claimed ? 100 : pct}%` }} />
@@ -142,11 +153,11 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
         {steps.map((s) => (
           <li key={s.key} className={s.done ? 'is-done' : ''} style={{ position: 'relative' }}>
             {s.key === 'answers' && signedIn && !s.done
-              ? <button type="button" className="fpp__badge-btn" onClick={() => setAsking(true)} aria-label="Answer the questions"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+              ? <button type="button" className="fpp__badge-btn" onClick={() => { track('badge_answers'); setAsking(true); }} aria-label="Answer the questions"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
               : s.key === 'friends' && signedIn && !s.done
-                ? <button type="button" className="fpp__badge-btn" onClick={invite} aria-label="Invite friends"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+                ? <button type="button" className="fpp__badge-btn" onClick={() => { track('badge_friends'); invite(); }} aria-label="Invite friends"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
                 : s.key === 'post' && signedIn && !s.done && onPost
-                  ? <button type="button" className="fpp__badge-btn" onClick={onPost} aria-label="Post in the ayna Community"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
+                  ? <button type="button" className="fpp__badge-btn" onClick={() => { track('badge_post'); onPost?.(); }} aria-label="Post in the ayna Community"><span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span></button>
                   : <span aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[s.key]}</svg></span>}
             {s.count && !s.done && <b className="fpp__n" aria-hidden="true">{s.count}</b>}
             <small>{s.label}{s.sr && <span className="fpp__sr"> ({s.sr}{s.done ? ', done' : ''})</span>}</small>
@@ -155,7 +166,7 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
       </ol>
       {asking && <QuestionsSheet status={status} onClose={() => setAsking(false)} onSaved={refresh} />}
       {inviting && <InviteSheet url={inviteUrl} userId={userId} onClose={() => setInviting(false)} onDone={(how) => { if (how === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2000); } }} />}
-      {signedIn && !claimed && <button type="button" className="fpp__more" onClick={() => setSheet('progress')}>See rules, friends and your answers</button>}
+      {signedIn && !claimed && <button type="button" className="fpp__more" onClick={() => { track('see_rules'); setSheet('progress'); }}>See rules, friends and your answers</button>}
       {sheet && <FreeProductSheet stage={sheet} onClose={() => { setSheet(null); refresh(); }} onSignIn={onSignIn} onStartQuiz={onStartQuiz} />}
     </section>
   );

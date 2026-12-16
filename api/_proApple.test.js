@@ -157,11 +157,13 @@ describe('Apple notifications on her PostHog person (Dec 11)', async () => {
       expect(c.properties.$process_person_profile).toBe(false);
     }
   });
-  it('handleAppleNotification looks up account_analytics for the subscriber', async () => {
+  it('handleAppleNotification keeps server events anonymous (Dec 16: no consent signal on the server)', async () => {
     const admin = fakeAdmin({ [USER]: { analytics_id: AID } });
     const out = await handleAppleNotification(admin, j({ notificationType: 'DID_CHANGE_RENEWAL_STATUS', subtype: 'AUTO_RENEW_DISABLED', data: { signedTransactionInfo: j(tx()), signedRenewalInfo: j({ autoRenewStatus: 0 }) } }), verify);
     expect(out.analytics.event).toBe('pro_apple_canceled');
-    expect(out.analytics.properties.distinct_id).toBe(AID);
+    expect(out.analytics.properties.distinct_id).toMatch(/^pro_apple_/);
+    expect(out.analytics.properties.linked_to_account).toBe(false);
     expect(JSON.stringify(out.analytics)).not.toContain(USER);
+    expect(JSON.stringify(out.analytics)).not.toContain(AID);
   });
 });

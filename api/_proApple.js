@@ -81,8 +81,11 @@ export async function handleAppleNotification(admin, signedPayload, verify = ver
   if (renewal && typeof renewal.autoRenewStatus === 'number') row.auto_renew = renewal.autoRenewStatus === 1;
   if (['REFUND', 'REVOKE'].includes(note.notificationType) && !row.revoked_at) row.revoked_at = new Date().toISOString();
   const result = await saveAppleRow(admin, row);
-  const analyticsId = await accountAnalyticsId(admin, userId);
-  return { handled: true, type: note.notificationType, result, analytics: appleAnalyticsEvent(note, tx, renewal, analyticsId) };
+  // Dec 16 analytics audit: the server can't see whether she allowed analytics (that choice lives on her phone),
+  // and account_analytics ids exist for every signed-in account. So Apple's server events stay anonymous
+  // operational totals (hashed Apple id, no person). The app's own consented events (pro_trial_started etc.)
+  // are what show on her PostHog person. accountAnalyticsId stays exported for a future consent-aware link.
+  return { handled: true, type: note.notificationType, result, analytics: appleAnalyticsEvent(note, tx, renewal, null) };
 }
 
 const ANALYTICS_ID = /^ayna_[A-Za-z0-9_-]{8,80}$/;

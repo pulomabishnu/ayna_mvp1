@@ -95,7 +95,9 @@ function persist(decision) {
  */
 export function applyStoredConsent(ph) {
   const stored = getStoredConsent();
-  if (stored === 'granted') return ph.opt_in_capturing();
+  // Dec 16 audit: re-applying a stored grant on every launch sent a fresh `$opt_in` event each time, inflating
+  // opt-in counts. Only a new decision (grantConsent) records `$opt_in`; a restore is silent.
+  if (stored === 'granted') return ph.opt_in_capturing({ captureEventName: false });
   if (stored === 'denied') return ph.opt_out_capturing();
 
   if (explicitSdkDecision(ph) !== undefined) return;
