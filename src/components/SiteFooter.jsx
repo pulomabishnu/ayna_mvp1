@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import AppStoreBadge, { ANDROID_URL } from './landing/AppStoreBadge.jsx';
+import { trackLandingCta } from '../utils/funnelEvents.js';
 import posthog from 'posthog-js';
 import { getStoredConsent, denyConsent, grantConsent, openPrivacyChoices } from '../utils/analyticsConsent';
 import '../styles/audit-info.css';
@@ -127,6 +129,11 @@ export default function SiteFooter({
           <p className="ay-foot__blurb">
             Understand your health data, your routine and what to do next.
           </p>
+          {/* Dec 14 (founder): the App Store badge in the footer too. */}
+          <div className="ay-foot__apps">
+            <AppStoreBadge onClick={() => trackLandingCta('get_app', 'web', 'App Store footer')} />
+            {ANDROID_URL && <AppStoreBadge store="google" />}
+          </div>
         </div>
 
         <FooterColumn title="Browse">

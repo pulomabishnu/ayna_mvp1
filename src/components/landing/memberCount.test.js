@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { membersLine } from './memberCount.js';
-import { countMembers, roundDown10 } from '../../../api/member-count.js';
+import { membersLine, proShown } from './memberCount.js';
+import { countMembers, roundDown10, countPro, roundDownPro } from '../../../api/member-count.js';
 
 describe('live member count (Website Update #1)', () => {
   it('shows the line only from 100 up', () => {
@@ -21,5 +21,13 @@ describe('live member count (Website Update #1)', () => {
     expect(countMembers(users, env)).toBe(2);
     expect(roundDown10(147)).toBe(140);
     expect(roundDown10(9)).toBe(0);
+  });
+  it('counts Pro members (paid or trial, not gifted, not team), rounds down, shows from 10', () => {
+    const m = new Map([['a', { status: 'paying' }], ['b', { status: 'free_trial' }], ['c', { status: 'free_pass' }], ['t', { status: 'paying' }], ['d', { status: 'canceling' }]]);
+    expect(countPro(m, new Set(['t']))).toBe(3);
+    expect(roundDownPro(23)).toBe(20);
+    expect(roundDownPro(147)).toBe(140);
+    expect(proShown(20)).toBe(20);
+    expect(proShown(5)).toBeNull();
   });
 });
