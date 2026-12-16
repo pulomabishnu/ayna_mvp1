@@ -1921,6 +1921,10 @@
   ],
   "rewrites": [
     {
+      "source": "/join",
+      "destination": "/api/join-page"
+    },
+    {
       "source": "/brand-studio",
       "destination": "/partner-studio.html"
     },
