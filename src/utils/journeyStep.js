@@ -30,6 +30,8 @@ export const LANDING_CTA_STEPS = [
   'cta_finish_quiz', 'cta_start_over', 'cta_go_home',
   // Everything else on the page.
   'cta_search', 'cta_brands', 'cta_how_we_match', 'cta_see_all_products', 'cta_product_card', 'cta_sources', 'cta_library', 'cta_read_article', 'cta_community', 'cta_meet_us', 'cta_get_pro', 'cta_pro_yearly', 'cta_pro_monthly', 'cta_see_pro', 'cta_faq_ask_us',
+  // Dec 16: the home page's App Store and Google Play buttons, by where they sit (HomeV6 appTap).
+  'cta_app_hero', 'cta_app_nav', 'cta_app_band', 'cta_app_end', 'cta_app_hero_android', 'cta_app_band_android', 'cta_app_end_android',
 ];
 export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS]);
 

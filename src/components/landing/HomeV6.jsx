@@ -108,7 +108,9 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
   const web = home
     ? { label: 'Go to your Home', go: step('cta_go_home', onGoHome) }
     : { label: 'Or use ayna on the web', go: () => { countJourneyStep('cta_signup_hero'); trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.(); } };
-  const appTap = (place) => () => { countJourneyStep(`cta_app_${place}`); trackLandingCta('get_app', 'web', `App Store ${place}`); };
+  // Dec 16: spelled out so every step name is greppable and matches the /api/step + SQL allowlists.
+  const APP_STEPS = { hero: 'cta_app_hero', nav: 'cta_app_nav', band: 'cta_app_band', end: 'cta_app_end', hero_android: 'cta_app_hero_android', band_android: 'cta_app_band_android', end_android: 'cta_app_end_android' };
+  const appTap = (place) => () => { countJourneyStep(APP_STEPS[place]); trackLandingCta('get_app', 'web'); };
   const open = (id) => {
     const p = byId.get(id);
     if (p && onOpenProduct) { countJourneyStep('cta_product_card'); onOpenProduct(p); }
