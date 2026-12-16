@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, getStoredConsent } from '../../utils/analyticsConsent';
 import { canPickContact, shareInvite, INVITE_TEXT } from '../utils/invite.js';
-import { codeFromInviteLink, inviteLinkFor } from '../../utils/badges.js';
+import { codeFromInviteLink, inviteLinkFor, pendingReferralCode } from '../../utils/badges.js';
 import FreeProductProgress from './FreeProductProgress.jsx';
 import FindFriendsSheet from './FindFriendsSheet.jsx';
 import InviteCodeEntry from './InviteCodeEntry.jsx';
-import ApplePaywallSheet from '../../components/pro/ApplePaywallSheet.jsx';
 import TrialStart from '../../pro/TrialStart.jsx';
-import { usesAppleIap } from '../../pro/appleIap.js';
+import { usesAppleIap, useAppleProducts, buyWithApple, restoreApplePurchases, freeTrialDays, perPeriod, yearlySaving } from '../../pro/appleIap.js';
+import { scheduleAppleTrialReminder } from '../../pro/trialNotices.js';
+import { announceProChanged } from '../../pro/paywall.js';
 import { trackApp } from '../utils/appAnalytics.js';
 import './post-signup.css';
 
@@ -42,17 +43,106 @@ function ProStep({ onNext }) {
       <OnboardSteps step={4} />
       <p className="pss__step">Step 4 of 4</p>
       {apple ? (
-        <div className="pro-sheet pss__prosheet"><ApplePaywallSheet titleId="pss-pro-h" onClose={skip} feature="signup" track={(e, props) => { try { window.posthog?.capture?.(e, props); } catch { /* ignore */ } }} /></div>
+        <ApplePro onDone={onNext} onSkip={skip} />
       ) : (
         <>
           <h1 id="pss-pro-h" className="pss__h">Try ayna Pro free for 14 days</h1>
           <ul className="pss__list">{PRO_POINTS.map((t) => <li key={t}>{t}</li>)}</ul>
           <div className="pss__spacer" />
           <TrialStart source="signup" label="Start my 14-day free trial" onStarted={() => window.setTimeout(onNext, 1600)} />
-          <button type="button" className="pss__skip" onClick={skip}>Not now</button>
+          <button type="button" className="pss__alt" onClick={skip}>Not now, open ayna</button>
         </>
       )}
+      {/* Dec 15 (founder): the friend's invite code comes at the end of sign-up (it also stays on Profile for 7 days). */}
+      <div className="pss__invite">{pendingReferralCode() ? <p className="pss__fine">Your friend&apos;s invite code <b>{pendingReferralCode()}</b> is added. They get credit once you verify your email.</p> : <InviteCodeEntry />}</div>
     </section>
+  );
+}
+
+/* Page 4 on iPhone (Dec 15, Puloma: "free trial 14 days like other apps" + slash-out pricing). Apple's own prices.
+   Everything 3.1.2(c) asks for is on the page: plan name, length, price per period, auto-renewal, how to cancel,
+   Terms, Apple's EULA, Privacy, Restore purchases. The plan price stays the biggest number on the screen. */
+const TERMS_URL = 'https://www.aynahealth.co/terms-of-use';
+const PRIVACY_URL = 'https://www.aynahealth.co/privacy-policy';
+const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+function ApplePro({ onDone, onSkip }) {
+  const { status, products } = useAppleProducts(true);
+  const [plan, setPlan] = useState('year');
+  const [busy, setBusy] = useState('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const chosen = products[plan] || products.year || products.month || null;
+  const plans = ['year', 'month'].map((id) => products[id]).filter(Boolean);
+  const saving = yearlySaving(products.year, products.month);
+  const m = Number(products.month?.price);
+  const twelve = m > 0 && /\d/.test(products.month?.displayPrice || '') ? products.month.displayPrice.replace(/[\d.,]+/, (m * 12).toFixed(2)) : '';
+  const days = freeTrialDays(chosen);
+  const price = perPeriod(chosen);
+  const track = (e, props) => trackApp(e, { ...props, source_page: 'signup' });
+  const buy = async () => {
+    if (busy || !chosen) return;
+    setBusy('buy'); setError(''); setNote('');
+    track('pro_checkout_started', { plan: chosen.plan, store: 'apple' });
+    try {
+      const out = await buyWithApple(chosen.plan);
+      if (out === 'success') {
+        track(days ? 'pro_trial_started' : 'pro_purchase_completed', { plan: chosen.plan, store: 'apple' });
+        if (days) scheduleAppleTrialReminder(days, price);
+        setNote(days ? 'Your free trial has started. Cancel anytime in Settings › Subscriptions.' : 'You’re Pro. Thank you.');
+        window.setTimeout(onDone, 1800);
+      } else if (out === 'pending') setNote('Waiting for approval. Pro unlocks as soon as it goes through.');
+    } catch (e) {
+      track('pro_checkout_failed', { plan: chosen.plan, store: 'apple', error_code: e?.code || 'unknown' });
+      setError(['verify_failed', 'other_account'].includes(e?.code) ? e.message : 'The purchase didn’t go through. Nothing was charged.');
+    } finally { setBusy(''); }
+  };
+  const restore = async () => {
+    if (busy) return;
+    setBusy('restore'); setError(''); setNote('');
+    try {
+      const out = await restoreApplePurchases();
+      if (out.restored) { announceProChanged(); setNote('Restored. ayna Pro is on.'); window.setTimeout(onDone, 1200); }
+      else setNote(out.otherAccount ? 'This Apple ID’s ayna Pro belongs to a different ayna account.' : 'No ayna Pro subscription was found for this Apple ID.');
+    } catch (e) { setError(e?.message || 'Couldn’t restore right now.'); }
+    finally { setBusy(''); }
+  };
+  // Dec 15 research (RevenueCat "how top apps approach paywalls": lead with the annual plan, one choice; Blinkist's
+  // honest trial timeline with real dates and a reminder): one plan, one big button, the dates she'll be reminded
+  // and charged. Monthly is one tap away (progressive disclosure). Not now is a quiet link.
+  const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return fmt(d); };
+  return (
+    <>
+      <h1 id="pss-pro-h" className="pss__h">{days ? `Try ayna Pro free for ${days} days` : 'Get ayna Pro'}</h1>
+      {chosen && (
+        <p className="pss__priceline">
+          {days ? `${days} days free, then ` : ''}
+          {chosen.plan === 'year' && saving > 0 && twelve && <s aria-label={`${twelve} if paid monthly`}>{twelve}</s>}
+          <b>{price}</b>
+        </p>
+      )}
+      <ul className="pss__list">{PRO_POINTS.map((t) => <li key={t}>{t}</li>)}</ul>
+      {status === 'loading' && <p className="pss__fine pss__fine--left" role="status">Loading prices…</p>}
+      {(status === 'error' || status === 'empty') && <p className="pss__fine pss__fine--left" role="alert">ayna Pro isn’t available right now. You can get it later from Profile.</p>}
+      {days > 0 && (
+        <ol className="pss__tl" aria-label="How the free trial works">
+          <li><i aria-hidden="true" /><b>Today</b><span>Full ayna Pro, free</span></li>
+          <li><i aria-hidden="true" /><b>{day(days - 2)}</b><span>We remind you the trial is ending</span></li>
+          <li><i aria-hidden="true" /><b>{day(days)}</b><span>{price} starts. Cancel before and pay nothing.</span></li>
+        </ol>
+      )}
+      {plans.length > 1 && (
+        <button type="button" className="pss__planswitch" onClick={() => setPlan(plan === 'year' ? 'month' : 'year')} disabled={Boolean(busy)}>
+          {plan === 'year' ? `Prefer monthly? ${perPeriod(products.month)}` : `Switch to yearly${saving ? ` and save ${saving}%` : ''}`}
+        </button>
+      )}
+      <div className="pss__spacer" />
+      {error && <p className="pss__note" role="alert">{error}</p>}
+      {note && <p className="pss__note" role="status">{note}</p>}
+      <button type="button" className="pss__main pss__main--big" onClick={buy} disabled={!chosen || Boolean(busy)}>{busy === 'buy' ? 'Opening the App Store…' : days ? `Start my ${days}-day free trial` : `Subscribe · ${price}`}</button>
+      {chosen && <p className="pss__terms">{days ? `${days} days free, then ${price}` : price}, charged to your Apple ID. Renews automatically unless canceled at least 24 hours before the {days ? 'trial' : 'period'} ends. Cancel anytime in Settings › Subscriptions. <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms</a> · <a href={EULA_URL} target="_blank" rel="noopener noreferrer">EULA</a> · <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy</a> · <button type="button" className="pss__restore" onClick={restore} disabled={Boolean(busy)}>{busy === 'restore' ? 'Restoring…' : 'Restore'}</button></p>}
+      <button type="button" className="pss__skip" onClick={onSkip} disabled={busy === 'buy'}>Not now</button>
+    </>
   );
 }
 

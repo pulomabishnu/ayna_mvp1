@@ -194,15 +194,7 @@ export default function SigninScreen({
   const stepName = afterSignup ? null : mode === 'profile' ? 'profile' : mode === 'signup' ? signupStep : null;
   useEffect(() => { if (stepName) trackApp('signup_step_viewed', { step: stepName }); }, [stepName]);
   // Dec 15 (founder: "is there a place to put referral codes when you're signing up"): optional, prefilled from an invite link.
-  const [inviteCode, setInviteCode] = useState(() => pendingReferralCode() || '');
-  // Paste is tapped by her, so iOS shows its own paste prompt; only an invite-code-shaped value is used.
-  const pasteInvite = async () => {
-    try {
-      const t = String(await navigator.clipboard.readText() || '').trim();
-      const m = /(?:ref=)?([a-z0-9]{6,12})\b/i.exec(t);
-      if (m) { setInviteCode(m[1].toLowerCase()); try { window.posthog?.capture?.('invite_code_pasted', { surface: 'signup' }); } catch { /* ignore */ } }
-    } catch { /* paste blocked */ }
-  };
+  const [inviteCode] = useState(() => pendingReferralCode() || '');
   const keepInviteCode = () => { if (inviteCode.trim()) savePendingReferralCode(inviteCode); };
   // Her first name from the quiz (asked there only).
   const firstName = cleanFirstName(intakeName);
@@ -576,15 +568,6 @@ export default function SigninScreen({
           </Field>
           <InlineError id={errId('password')}>{fieldErrors.password}</InlineError>
 
-          {/* Dec 15 (founder: "show the invite code"): always shown on sign-up. A friend's link fills it in; if she
-              installed from the App Store first, the join page already copied the code, so Paste fills it. */}
-          {mode === 'signup' && <>
-            <Field label="Friend's invite code (optional)" icon={LockIcon}>
-              <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="text" maxLength={20} placeholder="e.g. 0b1c2d3e4f" value={inviteCode} onChange={(e) => setInviteCode(e.target.value.trim())} style={inputStyle} aria-describedby="ay-invite-hint" />
-              {!inviteCode && <button type="button" className="ay-auth-paste" onClick={pasteInvite}>Paste</button>}
-            </Field>
-            <p id="ay-invite-hint" className="ay-auth-invite-hint">{inviteCode && pendingReferralCode() === inviteCode.toLowerCase() ? 'Added from your friend’s link. ' : ''}Your friend gets credit once you verify your email.</p>
-          </>}
 
           {mode === 'signin' && (
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', margin: '2px 2px 10px' }}>

@@ -62,3 +62,35 @@ html body .ayna-mobile .ay-auth .ay-psetup-card .ay-psetup__k { font-size: 13px 
 html body .ayna-mobile .ay-auth .ay-auth-paste { margin-left: auto; flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #3e2723; color: #ffedac; font: 700 14px/1 var(--ayna-font-ui, 'Figtree', sans-serif); }
 html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .ay-auth-paste { background: #ffedac; color: #3e2723; }
 html body .ayna-mobile .ay-auth .ay-auth-head h1 { font-size: 32px !important; line-height: 1.1 !important; }
+html body .ayna-mobile .ay-auth .pss .pss__alt { min-height: 54px; margin-top: 10px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: 700 16px/1 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss__invite { margin-top: 18px; text-align: center; }
+html body .ayna-mobile .ay-auth .pss--pro .pro-app__row .pro-app__link { color: inherit; }
+/* Page 4: plan cards, crossed-out 12x monthly on Yearly, trial timeline, Apple terms. */
+html body .ayna-mobile .ay-auth .pss .pss__plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 14px; }
+html body .ayna-mobile .ay-auth .pss .pss__plan { position: relative; display: grid; gap: 2px; justify-items: start; text-align: left; padding: 16px 14px 14px; border-radius: 18px; border: 2px solid rgba(62, 39, 35, .18); background: transparent; color: inherit; }
+html body .ayna-mobile .ay-auth .pss .pss__plan.is-on { border-color: #3e2723; background: #3e2723; color: #ffedac; box-shadow: 4px 4px 0 #f7badd; }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__plan.is-on { border-color: #ffedac; background: #ffedac; color: #3e2723; }
+html body .ayna-mobile .ay-auth .pss .pss__save { position: absolute; top: -11px; right: 10px; padding: 3px 9px; border-radius: 999px; background: #f7badd; color: #3e2723; font: 800 12px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss .pss__planname { font: 700 15px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss .pss__was { min-height: 18px; font: 600 14px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); opacity: .7; text-decoration-thickness: 2px; }
+html body .ayna-mobile .ay-auth .pss .pss__price { font: 700 30px/1 var(--o-display, 'Figtree', sans-serif); letter-spacing: -.01em; }
+html body .ayna-mobile .ay-auth .pss .pss__price small { font: 600 13px/1 var(--ayna-font-ui, 'Figtree', sans-serif); margin-left: 2px; }
+html body .ayna-mobile .ay-auth .pss .pss__timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+html body .ayna-mobile .ay-auth .pss .pss__timeline li { display: grid; gap: 2px; padding: 10px; border-radius: 14px; background: rgba(62, 39, 35, .07); font: 500 12.5px/1.3 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__timeline li { background: rgba(255, 237, 172, .09); }
+html body .ayna-mobile .ay-auth .pss .pss__timeline b { font-weight: 800; font-size: 13.5px; }
+html body .ayna-mobile .ay-auth .pss .pss__terms { margin: 10px 0 0; font: 500 12px/1.45 var(--ayna-font-ui, 'Figtree', sans-serif); opacity: .8; text-align: center; }
+html body .ayna-mobile .ay-auth .pss .pss__terms a, html body .ayna-mobile .ay-auth .pss .pss__restore { color: inherit; text-decoration: underline; font: inherit; padding: 0; border: 0; background: none; }
+/* Page 4 v2 (Dec 15 research): one plan, Blinkist-style dated timeline, one big button. */
+html body .ayna-mobile .ay-auth .pss .pss__priceline { margin: -4px 0 14px; font: 600 17px/1.3 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss .pss__priceline s { margin-right: 6px; opacity: .6; text-decoration-thickness: 2px; font-weight: 600; }
+html body .ayna-mobile .ay-auth .pss .pss__priceline b { font-weight: 800; }
+html body .ayna-mobile .ay-auth .pss .pss__tl { position: relative; margin: 20px 0 6px; padding: 0; list-style: none; display: grid; gap: 14px; }
+html body .ayna-mobile .ay-auth .pss .pss__tl::before { content: ''; position: absolute; left: 10px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(#f7badd, rgba(62, 39, 35, .25)); }
+html body .ayna-mobile .ay-auth .pss .pss__tl li { position: relative; display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; font: 500 14.5px/1.35 var(--ayna-font-ui, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss .pss__tl i { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; background: #f7badd; box-shadow: 0 0 0 4px var(--ay-cream, #ffedac); position: relative; z-index: 1; }
+html body .ayna-mobile .ay-auth .pss .pss__tl li:not(:first-child) i { background: var(--ay-cream, #ffedac); border: 2px solid currentColor; }
+html body .ayna-mobile .ay-auth .pss .pss__tl b { font-weight: 800; }
+html body .ayna-mobile .ay-auth .pss .pss__tl span { opacity: .8; }
+html body .ayna-mobile .ay-auth .pss .pss__planswitch { align-self: flex-start; margin: 10px 0 0; padding: 6px 0; border: 0; background: none; color: inherit; font: 600 14px/1.2 var(--ayna-font-ui, 'Figtree', sans-serif); text-decoration: underline; text-underline-offset: 3px; }
+html body .ayna-mobile .ay-auth .pss .pss__main--big { min-height: 60px; font-size: 18px; }

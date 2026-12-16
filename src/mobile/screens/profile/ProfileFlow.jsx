@@ -41,6 +41,7 @@ import { ALL_PRODUCTS, getSelectedNeeds } from '../../../data/products.js';
 import './about-scrapbook.css';
 import { buildShopperProfile } from '../../utils/shopperProfile.js';
 import BadgesPanel from '../../../components/BadgesPanel.jsx';
+import InviteCodeEntry from '../../components/InviteCodeEntry.jsx';
 import FreeProductProgress from '../../components/FreeProductProgress.jsx';
 import { APP_STORE_REVIEW_URL } from '../../utils/appReview.js';
 const isNativeApp = () => { try { return Capacitor.isNativePlatform(); } catch { return false; } };
@@ -485,7 +486,7 @@ function PlaylistCover({ playlist }) {
 const pickWord = (n) => `${fmtCount(n)} ${n === 1 ? 'product' : 'products'}`;
 
 
-function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [], intake = null, authUserId, name, initial, memberSince, ecosystemCount, savedCount, profileFilledPct, shopperAlertsCount, myProducts, savedProducts, readProgress, onOpen, onOpenSettings, onEditProfile, onOpenEcosystem, onOpenSaved, onOpenMonthlyCheckin, onOpenProduct, onOpenArticle, onOpenCommunity, quizDraft = null, onResumeQuiz, onStartOverQuiz, onRequestEcosystemReset = null }) {
+function ProfileHub({ view = 'hub', isNewAccount = false, onBack, healthConnected = [], recentAsks = [], intake = null, authUserId, name, initial, memberSince, ecosystemCount, savedCount, profileFilledPct, shopperAlertsCount, myProducts, savedProducts, readProgress, onOpen, onOpenSettings, onEditProfile, onOpenEcosystem, onOpenSaved, onOpenMonthlyCheckin, onOpenProduct, onOpenArticle, onOpenCommunity, quizDraft = null, onResumeQuiz, onStartOverQuiz, onRequestEcosystemReset = null }) {
   const { profile, stats, playlists, setProfile } = useMyCommunity(authUserId);
   const proCta = useProCta();
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -697,6 +698,9 @@ function ProfileHub({ view = 'hub', onBack, healthConnected = [], recentAsks = [
         {/* Dec 14: the free product card below carries Sign in, so the old "Find your products" card is gone. */}
         {/* Dec 14 (founder): badges toward a free product, as one progress bar. */}
         <SignInContext.Consumer>{(signIn) => <FreeProductProgress signedIn={signedIn} userId={authUserId || null} hasQuiz={Boolean(intake)} onSignIn={signIn || undefined} onStartQuiz={!intake ? onEditProfile : undefined} onPost={onOpenCommunity ? () => onOpenCommunity({ kind: 'post' }) : undefined} />}</SignInContext.Consumer>
+        {/* Dec 15 (founder): a friend's invite code is asked at the end of sign-up, and stays here on Profile for
+            the first 7 days (the server only counts codes on new accounts). */}
+        {signedIn && isNewAccount && <div className="ay-you-invitecode"><InviteCodeEntry /></div>}
         {/* The one "Upgrade to ayna Pro" row lives in YouBento (shared with the website), so it shows once. */}
 
         {quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}
@@ -1219,6 +1223,9 @@ const RESEND_COOLDOWN_SECONDS = 30;
 // Two-step phone verification, reusing the same real endpoints as the
 // desktop flow (src/components/PhoneVerification.jsx), not a separate
 // implementation, just this app's own visual language.
+// Dec 15: accounts made in the last 7 days can still add a friend's invite code (server rule).
+function isNewAccountAt(createdAt) { const t = Date.parse(createdAt || ''); return Number.isFinite(t) && Date.now() - t < 7 * 864e5; }
+
 // Dec 15 (founder: "let's skip the phone for now"): no text-message provider is set up, so phone rows are hidden.
 const PHONE_ENABLED = false;
 
@@ -3871,6 +3878,7 @@ export default function ProfileFlow({
         name={name}
         initial={initial}
         memberSince={authUser?.created_at ? formatMemberSince(authUser.created_at) : ''}
+        isNewAccount={isNewAccountAt(authUser?.created_at)}
         ecosystemCount={ecosystemCount}
         savedCount={savedCount}
         profileFilledPct={profileFilledPct}

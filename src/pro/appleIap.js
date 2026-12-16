@@ -15,7 +15,16 @@ export const APPLE_TRIAL_PRODUCT = 'co.aynahealth.app.pro.trial14';
 const PLAN_BY_PRODUCT = { ...Object.fromEntries(Object.entries(APPLE_PRODUCTS).map(([plan, id]) => [id, plan])), [APPLE_TRIAL_PRODUCT]: 'trial' };
 
 /** True in the iPhone app, where Pro is sold with Apple in-app purchase. */
+// Dev-only screenshot mode (?appledemo=1): Apple's real price list shape, so the iPhone Pro screen can be checked in a browser.
+const DEMO = (() => { try { return Boolean(import.meta.env?.DEV) && new URLSearchParams(window.location.search).get('appledemo') === '1'; } catch { return false; } })();
+const DEMO_INTRO = { paymentMode: 'freeTrial', periodUnit: 'week', periodValue: 2, periodCount: 1, displayPrice: '$0.00' };
+const DEMO_PRODUCTS = {
+  year: { id: 'y', plan: 'year', price: 89.99, displayPrice: '$89.99', periodUnit: 'year', periodValue: 1, intro: DEMO_INTRO, introEligible: true },
+  month: { id: 'm', plan: 'month', price: 8.99, displayPrice: '$8.99', periodUnit: 'month', periodValue: 1, intro: DEMO_INTRO, introEligible: true },
+};
+
 export function usesAppleIap() {
+  if (DEMO) return true;
   try { return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios'; } catch { return false; }
 }
 
@@ -56,9 +65,9 @@ export async function loadAppleProducts() {
 }
 
 export function useAppleProducts(enabled) {
-  const [state, setState] = useState({ status: enabled ? 'loading' : 'off', products: {} });
+  const [state, setState] = useState(DEMO && enabled ? { status: 'ready', products: DEMO_PRODUCTS } : { status: enabled ? 'loading' : 'off', products: {} });
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || DEMO) return undefined;
     let live = true;
     loadAppleProducts()
       .then((products) => { if (live) setState({ status: Object.keys(products).length ? 'ready' : 'empty', products }); })
