@@ -68,6 +68,7 @@ import { INTAKE_DRAFT_KEY, getIntakeSteps, isStepAnswered, reconstructIntakeFrom
 import { clearIntakeDraft, readDraftProgress } from './data/quizDraftProgress.js';
 import FinishQuizCard from '../components/FinishQuizCard.jsx';
 import FeedbackPrompts from '../components/FeedbackPrompts.jsx';
+import FreeProductSheet from './components/FreeProductSheet.jsx';
 import { Capacitor } from '@capacitor/core';
 import { savePendingReferralCode } from '../utils/badges.js';
 import MobileTabBar from './components/MobileTabBar.jsx';
@@ -827,6 +828,8 @@ export default function MobileApp() {
     }
   });
   const { textSizeIndex, setTextSizeIndex, textScale } = useTextSize();
+  // Dec 15: the App Store event's deep link (co.aynahealth.app://free-product) opens the free product sheet.
+  const [freeLinkOpen, setFreeLinkOpen] = useState(false);
   const [askAynaOpen, setAskAynaOpen] = useState(() => !!(import.meta.env.DEV && new URLSearchParams(window.location.search).get('ask')));
   useEffect(() => {
     try {
@@ -1937,6 +1940,7 @@ export default function MobileApp() {
           // Dec 15: an invite link (www.aynahealth.co/join?ref=CODE) opened the app: keep the friend's code for her sign-up.
           const inv = /^https:\/\/(?:www\.)?aynahealth\.co\/join\/?\?(.*)$/i.exec(String(url || ''));
           if (inv) { try { const ref = new URLSearchParams(inv[1]).get('ref'); if (ref) savePendingReferralCode(ref); } catch { /* bad link */ } return; }
+          if (/^co\.aynahealth\.app:\/\/free-product\/?(\?.*)?$/i.test(String(url || ''))) { setOverlay(null); setAskAynaOpen(false); setSheetProduct(null); setFreeLinkOpen(true); return; }
           const m = /^co\.aynahealth\.app:\/\/ask\/?(?:\?(.*))?$/i.exec(String(url || ''));
           if (!m) return;
           let q = '';
@@ -2405,6 +2409,7 @@ export default function MobileApp() {
       {/* "Where did you hear about us?" once after sign-up, optional (onboarding audit #1). */}
       {authUser && !heardDismissed && screen !== 'signin' && shouldAskHeardAbout(authUser) && <HeardAboutPrompt variant="app" onDone={() => setHeardDismissed(true)} />}
       {/* Nov 16 (founder): right after sign-up (once the "where did you hear" step is done), offer the free Pro week. */}
+      {freeLinkOpen && <FreeProductSheet onClose={() => setFreeLinkOpen(false)} onSignIn={() => { setFreeLinkOpen(false); openAuth('signup'); }} onStartQuiz={() => { setFreeLinkOpen(false); startQuizOver(); }} />}
       {authUser && screen !== 'signin' && !(!heardDismissed && shouldAskHeardAbout(authUser)) && Date.now() - Date.parse(authUser.created_at || 0) < 2 * 864e5 && <TrialOffer />}
       {/* Dec 15 (founder): new accounts get one "invite 3 friends" prompt once nothing else is open. */}
       {/* Dec 15: invite friends is its own screen after sign-up (PostSignupSteps), not a popup. */}

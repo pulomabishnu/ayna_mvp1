@@ -1,5 +1,7 @@
 import React from 'react';
-import PostSignupSteps from './components/PostSignupSteps.jsx';
+import PostSignupSteps, { OnboardSteps } from './components/PostSignupSteps.jsx';
+import ProfileSetupStep from '../components/ProfileSetupStep.jsx';
+import './auth.css';
 import JoinHandoff from '../components/JoinHandoff.jsx';
 import HealthConnectionsScreen from './screens/profile/HealthConnectionsScreenCore.jsx';
 import DevCommunity from './devCommunity.jsx';
@@ -14,8 +16,8 @@ export default function DevHarness({ name }) {
   const step = new URLSearchParams(window.location.search).get('step');
   return (
     <div className="ayna-mobile" style={{ minHeight: '100dvh' }}>
-      <div style={shell}>
-        <PostSignupSteps key={step} userId="0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0" startAt={step || undefined} preview onDone={() => { document.body.dataset.done = '1'; }} />
+      <div className="ay-auth" style={shell}>
+        {step === 'profile' ? <><OnboardSteps step={3} /><div className="ay-psetup-card"><ProfileSetupStep supabase={null} user={{ id: 'u1', email: 'maya@x.co' }} firstName="Maya" kicker="Step 3 of 4" onDone={() => {}} /></div></> : <PostSignupSteps key={step} userId="0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0" startAt={step || undefined} preview onDone={() => { document.body.dataset.done = '1'; }} />}
       </div>
     </div>
   );

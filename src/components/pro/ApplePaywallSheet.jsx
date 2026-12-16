@@ -74,6 +74,12 @@ export default function ApplePaywallSheet({ titleId, unlocking, signedOut, onSig
   // stays the most prominent price (the button and the big number), the trial is the smaller line.
   const trialDays = freeTrialDays(chosen);
   const saving = yearlySaving(products.year, products.month);
+  const twelveMonths = (() => {
+    const m = Number(products.month?.price);
+    const label = products.month?.displayPrice || '';
+    if (!(m > 0) || !/\d/.test(label)) return '';
+    return label.replace(/[\d.,]+/, (m * 12).toFixed(2));
+  })();
 
   return (
     <>
@@ -100,6 +106,8 @@ export default function ApplePaywallSheet({ titleId, unlocking, signedOut, onSig
             {plans.map((p) => (
               <button key={p.id} type="button" role="radio" aria-checked={chosen?.id === p.id} className={`pro-plan${chosen?.id === p.id ? ' is-on' : ''}`} disabled={Boolean(busy)} onClick={() => setPlan(p.plan)}>
                 <span className="pro-plan__top"><span className="pro-plan__dot" aria-hidden="true" /><span className="pro-plan__label">{p.plan === 'year' ? 'Yearly' : 'Monthly'}</span></span>
+                {/* Dec 15 (Puloma: slash-out pricing): Yearly shows what 12 months of Monthly would cost, crossed out. Real Apple prices only. */}
+                {p.plan === 'year' && saving > 0 && twelveMonths && <s className="pro-plan__was" aria-label={`${twelveMonths} if paid monthly`}>{twelveMonths}</s>}
                 <span className="pro-plan__amount"><strong className="pro-plan__price">{p.displayPrice}</strong><span className="pro-plan__per">/{p.periodUnit === 'year' ? 'year' : 'month'}</span></span>
                 {p.plan === 'year' && saving > 0 && <span className="pro-plan__best">Save {saving}%</span>}
                 {!freeTrialDays(p) && introLine(p) && <span className="pro-plan__sub">{introLine(p)}</span>}

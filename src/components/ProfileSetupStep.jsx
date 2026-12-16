@@ -34,7 +34,7 @@ export function suggestUsername(user, firstName = '') {
   return base.length >= 3 ? base : '';
 }
 
-export default function ProfileSetupStep({ supabase, user, firstName = '', onDone, allowLater = false }) {
+export default function ProfileSetupStep({ supabase, user, firstName = '', onDone, allowLater = false, kicker = 'Last step' }) {
   const [checking, setChecking] = useState(true);
   const [handle, setHandle] = useState(() => takePendingUsername() || suggestUsername(user, firstName));
   const [taken, setTaken] = useState(false);
@@ -127,7 +127,7 @@ export default function ProfileSetupStep({ supabase, user, firstName = '', onDon
   const initial = (firstName || clean || '?').slice(0, 1).toUpperCase();
   return (
     <form className="ay-psetup" onSubmit={finish} noValidate>
-      <p className="ay-psetup__k">Last step</p>
+      <p className="ay-psetup__k">{kicker}</p>
       <h2 className="ay-psetup__t">Set up your profile</h2>
       <p className="ay-psetup__sub">Add a photo and pick a username. This is how you show up in Community.</p>
 
