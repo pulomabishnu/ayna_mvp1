@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, getStoredConsent } from '../../utils/analyticsConsent';
+import { runSystemPopups } from '../utils/systemPopups.js';
 import TrialStart from '../../pro/TrialStart.jsx';
 import { usesAppleIap } from '../../pro/appleIap.js';
 import AppleProOffer from '../../pro/AppleProOffer.jsx';
@@ -59,34 +59,7 @@ function SystemPopups({ onDone }) {
     if (ran.current) return;
     ran.current = true;
     onDone(); // open the app now; the popups appear over it
-    (async () => {
-      try {
-        if (!Capacitor.isNativePlatform()) return;
-        const { Dialog } = await import('@capacitor/dialog');
-        if (!getStoredConsent()) {
-          const ph = await waitForPosthog();
-          if (ph && !hasRecordedChoice(ph)) {
-            const { value } = await Dialog.confirm({
-              title: 'Help us make ayna better',
-              message: 'Share how you use the app, like which screens you open, so we can fix what doesn’t work. Never your quiz or health answers. Never sold or used for ads. Change it anytime in Settings.',
-              okButtonTitle: 'Allow',
-              cancelButtonTitle: 'Don’t Allow',
-            });
-            try { (value ? acknowledgeAnalytics : denyConsent)(ph); } catch { /* analytics never blocks */ }
-          }
-        }
-        if (Capacitor.getPlatform() === 'ios') {
-          const { PushNotifications } = await import('@capacitor/push-notifications');
-          const p = await PushNotifications.checkPermissions();
-          if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') {
-            try { localStorage.setItem('ayna_push_asked_v1', '1'); } catch { /* storage blocked */ }
-            try { window.posthog?.capture?.('push_permission_prompted', { where: 'after_signup' }); } catch { /* ignore */ }
-            const perm = await PushNotifications.requestPermissions();
-            if (perm.receive === 'granted') await PushNotifications.register();
-          }
-        }
-      } catch { /* not native, or dismissed */ }
-    })();
+    runSystemPopups('after_signup');
   }, [onDone]);
   return null;
 }
@@ -104,14 +77,6 @@ function SystemPopups({ onDone }) {
  * 3. Friends: her free product progress, Find friends in my contacts (iOS asks for Contacts), Invite friends
  *    (share sheet with her link and code), a friend's invite code, and Skip for now.
  */
-const waitForPosthog = (ms = 5000) => new Promise((resolve) => {
-  if (typeof window === 'undefined') return resolve(null);
-  if (window.posthog) return resolve(window.posthog);
-  const t0 = Date.now();
-  const id = setInterval(() => {
-    if (window.posthog || Date.now() - t0 > ms) { clearInterval(id); resolve(window.posthog || null); }
-  }, 150);
-});
 
 export default function PostSignupSteps({ onDone, startAt = 'pro' }) {
   const [stage, setStage] = useState(startAt);

@@ -99,6 +99,7 @@ import IntakeScreen from './screens/IntakeScreen.jsx';
 import BuildingScreen from './screens/BuildingScreen.jsx';
 import RevealScreen from './screens/RevealScreen.jsx';
 import SigninScreen from './screens/SigninScreen.jsx';
+import { runSystemPopups, LAUNCH_POPUPS_KEY } from './utils/systemPopups.js';
 import NewAccountStart from '../components/NewAccountStart.jsx';
 import { markOAuthSource, takeOAuthSource, shouldOfferEcosystemStart } from '../utils/oauthNewAccount.js';
 import EcosystemScreen from './screens/EcosystemScreen.jsx';
@@ -766,6 +767,17 @@ export default function MobileApp() {
   const [askPush, setAskPush] = useState(() => { try { return localStorage.getItem('ayna_push_asked_v1') === '1'; } catch { return false; } });
   const markPushMoment = () => { if (askPush) return; try { localStorage.setItem('ayna_push_asked_v1', '1'); } catch { /* storage blocked */ } setAskPush(true); };
   usePushNotifications(authUser?.id, askPush);
+  // Dec 16 (founder): people who already had an account on the App Store app never saw the analytics and
+  // notification popups that new accounts get. Once, a moment after a signed-in open, ask whatever she hasn't
+  // answered yet (runSystemPopups skips anything already answered). New accounts already ran it at sign-up.
+  useEffect(() => {
+    if (!authUser?.id || screen === 'signin') return undefined;
+    let seen = false;
+    try { seen = localStorage.getItem(LAUNCH_POPUPS_KEY) === '1'; } catch { seen = true; }
+    if (seen) return undefined;
+    const t = window.setTimeout(() => { runSystemPopups('existing_account'); }, 2500);
+    return () => window.clearTimeout(t);
+  }, [authUser?.id, screen]);
   // Nov 25: Apple renewals and purchases made elsewhere reach ayna while the app is open.
   useEffect(() => { if (authUser?.id) listenForAppleTransactions(); }, [authUser?.id]);
   // Today's "Get your Daily Rundown each morning?" (after her first Rundown) is also a push moment.
