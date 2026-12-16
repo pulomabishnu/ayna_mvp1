@@ -16,10 +16,10 @@ import './apple-pro-offer.css';
  * auto-renewal, how to cancel, Terms, Apple's EULA, Privacy and Restore are all on the screen.
  */
 const PRO_FEATURES = [
-  { t: 'Your Apple Health trends in your matches', icon: 'watch' },
+  { t: 'Apple Health trends in your matches', icon: 'watch' },
   { t: 'Your full health dashboard', icon: 'dash' },
   { t: '50 Ask ayna chats a month', icon: 'chat' },
-  { t: 'Discount codes from partner brands', icon: 'tag' },
+  { t: 'Partner brand discount codes', icon: 'tag' },
 ];
 
 const TERMS_URL = 'https://www.aynahealth.co/terms-of-use';

@@ -26,7 +26,7 @@ describe('Apple paywall free trial (Nov 27)', async () => {
     expect(terms).toContain('Renews automatically');
     expect(terms).toContain('Cancel anytime in Settings › Subscriptions');
     expect(html).not.toContain('No card');
-    expect(html).toContain('Your Apple Health trends in your matches');
+    expect(html).toContain('Apple Health trends in your matches');
     expect(html).not.toContain('Patterns over time');
   });
 });

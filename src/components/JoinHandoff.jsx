@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { captureReferralFromUrl } from '../utils/badges.js';
 import './join-handoff.css';
+import FriendsArt from './art/FriendsArt.jsx';
 
 /**
  * Invite links open the app, not the website (Dec 15, founder: "when you invite a friend it needs to take you to
@@ -37,6 +38,7 @@ export default function JoinHandoff({ code: rawCode, ua = typeof navigator !== '
   return (
     <main className="jh" aria-labelledby="jh-h">
       <p className="jh__logo">ayna</p>
+      <FriendsArt className="jh__art" />
       <h1 id="jh-h" className="jh__h">Your friend invited you to ayna</h1>
       <p className="jh__p">Women&apos;s health products matched to your body, with the reasons why. Free.</p>
       {code && (
@@ -44,9 +46,14 @@ export default function JoinHandoff({ code: rawCode, ua = typeof navigator !== '
           <span className="jh__label">Your friend&apos;s invite code</span>
           <strong className="jh__value">{code}</strong>
           <button type="button" className="jh__copy" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-          <span className="jh__hint">Enter it when you make your account.</span>
+          <span className="jh__hint">We copy it for you. Paste it at the end of sign-up.</span>
         </div>
       )}
+      <ol className="jh__steps">
+        <li><b>1</b>Get the free app</li>
+        <li><b>2</b>Take the 1-minute quiz</li>
+        <li><b>3</b>Add your friend&apos;s code</li>
+      </ol>
       <a className="jh__get" href={store} onClick={() => { if (code) copy(); }}>{platform === 'android' ? 'Get ayna on Google Play' : 'Get ayna on the App Store'}</a>
       {platform === 'desktop' && <a className="jh__web" href={`/?ref=${code}`}>Or use ayna on the web</a>}
     </main>

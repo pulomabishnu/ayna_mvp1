@@ -114,7 +114,16 @@ function SourceList({ connections, records, onOpen, onOpenInsights, hasInsights,
   const connected = HEALTH_SOURCES.filter((src) => src.id !== 'request' && !src.paused && statusLine(byId[apiSourceFor(src.id)], now)?.tone === 'on');
   return (
     <>
-      {!compact && <p className="ay-hc-intro is-short">Optional. Connect an app so ayna can personalize your picks and insights. Brands never see it.</p>}
+      {/* Dec 15 (founder: "make it cuter"): a little heart sticker up top with the one promise line. */}
+      {!compact && (
+        <div className="ay-hc-hero">
+          <span className="ay-hc-hero__art" aria-hidden="true">
+            <svg viewBox="0 0 100 92" className="ay-hc-hero__heart"><path d="M50 90S4 62 4 30C4 14 16 3 30 3c9 0 16 5 20 12C54 8 61 3 70 3c14 0 26 11 26 27 0 32-46 60-46 60z" /><path className="ay-hc-hero__pulse" d="M18 44h16l6-12 10 26 7-14h25" /></svg>
+            <svg viewBox="0 0 24 24" className="ay-hc-hero__spark"><path d="M12 1c.8 5.6 2.4 7.2 8 8-5.6.8-7.2 2.4-8 8-.8-5.6-2.4-7.2-8-8 5.6-.8 7.2-2.4 8-8z" /></svg>
+          </span>
+          <p className="ay-hc-intro is-short">Optional. Connect an app so ayna can personalize your picks and insights. Brands never see it.</p>
+        </div>
+      )}
       {!signedIn && (
         <div className="ay-hc-note">Sign in to connect apps and upload data. <button type="button" className="ay-hc-link" onClick={onSignIn}>Sign in</button></div>
       )}

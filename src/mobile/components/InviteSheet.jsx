@@ -5,6 +5,7 @@ import FindFriendsSheet from './FindFriendsSheet.jsx';
 import InviteCodeEntry from './InviteCodeEntry.jsx';
 import { codeFromInviteLink } from '../../utils/badges.js';
 import './free-product-progress.css';
+import FriendsArt from '../../components/art/FriendsArt.jsx';
 
 /* "Invite a friend" (Dec 14 app sync: connect contacts):
    - Find friends in my contacts (iPhone, signed in): who's already on ayna (Add friend) and everyone else (Invite).
@@ -40,6 +41,8 @@ export default function InviteSheet({ url, userId = null, onClose, onDone, text:
           <span>{welcome ? 'Welcome to ayna' : 'Invite a friend'}</span>
           <button type="button" className="fpq__x" onClick={onClose} aria-label="Close">×</button>
         </div>
+        <FriendsArt className="fpi__art" />
+        {welcome && <div className="fpi__dots" aria-label={`0 of ${friendsNeeded} friends so far`}>{Array.from({ length: friendsNeeded }, (_, i) => <span key={i} />)}</div>}
         <h2 id="fpi-h">{welcome ? `Invite ${friendsNeeded} friends toward a free product` : 'Who should try ayna?'}</h2>
         <p className="fpi__sub">{welcome
           ? `Each friend who makes a free account with your link fills your Friends badge. ${friendsNeeded} friends is one step to a free product.`

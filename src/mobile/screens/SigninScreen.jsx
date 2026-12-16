@@ -463,7 +463,7 @@ export default function SigninScreen({
       )}
       {afterSignup && authUser ? (
         // Dec 15: privacy, then invite friends, as their own screens right after the account is made.
-        <PostSignupSteps userId={authUser.id} startAt="pro" onDone={() => { if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
+        <PostSignupSteps startAt="pro" onDone={() => { if (profileStep && onProfileDone) onProfileDone(); else onAuthenticated(firstName || undefined); }} />
       ) : mode === 'profile' && authUser ? (
         <div className="ay-psetup-card">
           <OnboardSteps step={3} />
