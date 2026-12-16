@@ -43,7 +43,7 @@ describe('essential analytics tier', () => {
   });
 
   it('sends only pageviews, pageleaves, errors and new-account counts and anonymous journey steps before opt-in', () => {
-    expect([...ESSENTIAL_EVENTS].sort()).toEqual(['$exception', '$pageleave', '$pageview', 'app_error', 'app_error_uncaught', 'journey_step', 'signed_up']);
+    expect([...ESSENTIAL_EVENTS].sort()).toEqual(['$exception', '$pageleave', '$pageview', 'analytics_choice', 'app_error', 'app_error_uncaught', 'journey_step', 'signed_up']);
     for (const name of ['pdp_viewed', 'recommendation_viewed', 'app_opened', '$identify', 'perf_timing']) {
       expect(beforeSend({ event: name, properties: {} }, UNDECIDED)).toBeNull();
     }

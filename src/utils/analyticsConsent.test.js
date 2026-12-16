@@ -108,10 +108,12 @@ describe('analyticsConsent', () => {
     expect(Date.parse(stored.timestamp)).not.toBeNaN();
   });
 
-  it('denyConsent opts out, persists, and never fires a pageview', () => {
+  it('denyConsent opts out, persists, and never fires a pageview (only the anonymous choice count)', () => {
     denyConsent(ph);
     expect(ph.opt_out_capturing).toHaveBeenCalled();
-    expect(ph.capture).not.toHaveBeenCalled();
+    expect(ph.capture).toHaveBeenCalledTimes(1);
+    expect(ph.capture.mock.calls[0][0]).toBe('analytics_choice');
+    expect(ph.capture.mock.calls[0][1]).toEqual({ choice: 'denied' });
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)).decision).toBe('denied');
   });
 

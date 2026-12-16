@@ -27,7 +27,7 @@
 // React (app_error_uncaught) were dropped here for everyone who hadn't opted in, which is nearly every
 // app user, and nothing fed PostHog's Error tracking. Both now count, with only redacted fields.
 // Dec 14: journey_step (step name only, see journeyStep.js) so app funnels show for people who haven't chosen yet.
-export const ESSENTIAL_EVENTS = new Set(['$pageview', '$pageleave', 'app_error', 'app_error_uncaught', '$exception', 'signed_up', 'journey_step']);
+export const ESSENTIAL_EVENTS = new Set(['$pageview', '$pageleave', 'app_error', 'app_error_uncaught', '$exception', 'signed_up', 'journey_step', 'analytics_choice']);
 const ERROR_EVENTS = new Set(['app_error', 'app_error_uncaught', '$exception']);
 
 // PostHog's cookieless placeholder id. Every anonymous event carries this,
@@ -69,6 +69,8 @@ const KEEP_FOR_ERRORS = new Set(['errorName', 'errorMessage', 'component', 'view
 // signed_up keeps only how the account was made (email / google / apple / phone).
 const KEEP_FOR_SIGNUP = new Set(['method']);
 const KEEP_FOR_STEP = new Set(['step']);
+// Dec 16: the Allow / Don't Allow answer itself, as an aggregate count (no person), so the opt-in rate has a real denominator.
+const KEEP_FOR_CHOICE = new Set(['choice']);
 
 /** '/product/monistat-7?q=x#y' -> '/product'; unknown sections -> '/other'. */
 export function sectionPath(pathname) {
@@ -105,7 +107,7 @@ export function essentialProperties(event) {
   const props = event?.properties || {};
   const out = {};
   for (const [key, value] of Object.entries(props)) {
-    if (KEEP.has(key) || (ERROR_EVENTS.has(event.event) && KEEP_FOR_ERRORS.has(key)) || (event.event === 'signed_up' && KEEP_FOR_SIGNUP.has(key)) || (event.event === 'journey_step' && KEEP_FOR_STEP.has(key))) out[key] = value;
+    if (KEEP.has(key) || (ERROR_EVENTS.has(event.event) && KEEP_FOR_ERRORS.has(key)) || (event.event === 'signed_up' && KEEP_FOR_SIGNUP.has(key)) || (event.event === 'journey_step' && KEEP_FOR_STEP.has(key)) || (event.event === 'analytics_choice' && KEEP_FOR_CHOICE.has(key))) out[key] = value;
   }
   if ('$current_url' in props) out.$current_url = sectionUrl(props.$current_url);
   if ('$pathname' in props) out.$pathname = sectionPath(props.$pathname);
