@@ -8,9 +8,18 @@
  * excluded. Card views were tracked from Oct 28 and product pages from Oct 26.
  */
 export const ENG_FROM = '2026-08-29';
-export const ENG_TO = '2026-12-14';
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-export const ENG_RANGE = `${fmtDay(ENG_FROM)} to ${fmtDay(ENG_TO)}`;
+// The last day with activity. The export ended Nov 27; when the server sends live counts
+// (engRange.live), setEngRange moves it to today so every label and date filter follows.
+export let ENG_TO = '2026-11-27';
+export let ENG_RANGE = `${fmtDay(ENG_FROM)} to ${fmtDay(ENG_TO)}`;
+export let ENG_LIVE = false;
+export function setEngRange(range) {
+  if (!range || !/^\d{4}-\d{2}-\d{2}$/.test(String(range.to || ''))) return;
+  ENG_TO = range.to;
+  ENG_RANGE = `${fmtDay(ENG_FROM)} to ${fmtDay(ENG_TO)}`;
+  ENG_LIVE = Boolean(range.live);
+}
 
 export const ENG_STAGES = [
   { key: 'seen', label: 'Product appearances', short: 'Appearances' },

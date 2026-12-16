@@ -30,10 +30,11 @@ import { ADMIN_DOMAIN } from './_admin.js';
 import { accessFor, brandAccessOn, canOpen, privacyFor, scopeCatalog, scopeCategories, submissionsOn } from './_partnerStudio/access.js';
 import { DISCOVERY, DISC_FROM, DISC_TO } from './_partnerStudio/discovery.js';
 import { TRAFFIC } from './_partnerStudio/traffic.js';
+import { ENG_FROM as ENG_FROM_SRV, ENG_TO as ENG_TO_SRV } from './_partnerStudio/engagement.js';
 import { searchesFor } from './_partnerStudio/searches.js';
 import { MONTHLY } from './_partnerStudio/monthly.js';
 import { answerAi } from './_partnerStudio/ai.js';
-import { livePerformance, liveConfigured } from './_partnerStudio/live.js';
+import { livePerformance, liveConfigured, liveCatalog } from './_partnerStudio/live.js';
 import { messagesOn, alertsOn } from './partner-messages.js';
 import { allergyAsks, collectOn } from './allergy-terms.js';
 import { reviewFor, applyReview, reviewsOn } from './claim-reviews.js';
@@ -65,19 +66,39 @@ export function brandList(snap = snapshot) {
 }
 
 /** A catalog-only brand: no benchmark rollup, just the shape the screens expect. */
+/** Every catalog product with its shopper activity: live from PostHog (app and website, Aug 29 to
+ *  today) when `live` is given, otherwise the Nov 27 export. */
+function catalogWithActivity(live) {
+  return (snapshot.catalog || []).map((p) => {
+    if (live) {
+      const { eng: _old, ...rest } = p;
+      return { ...rest, ...(live.products[p.id] ? { eng: live.products[p.id] } : {}), ...(live.sources[p.id] ? { src: live.sources[p.id] } : {}), ...(live.months[p.id] ? { months: live.months[p.id] } : {}) };
+    }
+    return { ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) };
+  });
+}
+
+/** Live activity, or null if PostHog isn't set up, slow (8s) or down; callers then use the export. */
+async function liveActivity() {
+  if (!liveConfigured()) return null;
+  const r = await Promise.race([liveCatalog().catch(() => null), new Promise((res) => setTimeout(() => res(null), 8000))]);
+  return r?.available ? r : null;
+}
+
 /**
  * What one brand sees, built the same way as the brand view of the dashboard (for the weekly email,
  * which runs on a schedule with nobody signed in). db: a service client, or null.
  */
 export async function brandViewData(name, db = null) {
   const claimReview = db ? await reviewFor(db, name).catch(() => null) : null;
-  const full = (snapshot.catalog || []).map((p) => ({ ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) }));
+  const live = await liveActivity();
+  const full = catalogWithActivity(live);
   return {
     run: snapshot.run,
     categories: scopeCategories(snapshot.categories, [name]),
     history: snapshot.history || [],
     catalog: scopeCatalog(applyReview(full, name, claimReview), [name]),
-    traffic: TRAFFIC,
+    traffic: live?.traffic || TRAFFIC,
     searches: searchesFor((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id)),
     brand: { name, ...(Object.hasOwn(snapshot.brands, name) ? snapshot.brands[name] : catalogBrand(name)) },
   };
@@ -189,6 +210,9 @@ export default async function handler(req, res) {
   const asks = body ? [] : await allergyAsks(db);
   // The ayna team's sign-off on this brand's claim research, when stored (otherwise the file's draft stands).
   const claimReview = await reviewFor(db, name);
+  // Live shopper activity for every catalog product (15-minute cache). If PostHog is slow or down,
+  // the page keeps the last export, labeled as such, rather than waiting or showing zeros.
+  const live = await liveActivity();
   const payload = {
     allergyAsks: asks,
     claimReview: claimReview ? { ...claimReview, by: access.team ? claimReview.by : null } : null,
@@ -200,13 +224,16 @@ export default async function handler(req, res) {
     // Website discovery source per product (search, browse, other) and per-month activity (period filter) ride along.
     // Brand accounts see every product by name with aggregate counts; discovery sources stay with their own products.
     catalog: (() => {
-      const full = (snapshot.catalog || []).map((p) => ({ ...p, ...(DISCOVERY.has(p.id) ? { src: DISCOVERY.get(p.id) } : {}), ...(MONTHLY.has(p.id) ? { months: MONTHLY.get(p.id) } : {}) }));
+      // Live counts (app and website, Aug 29 to today) replace the Nov 27 export when PostHog answers.
+      const full = catalogWithActivity(live);
       const reviewed = applyReview(full, name, claimReview);
       return brandView ? scopeCatalog(reviewed, scopeTo) : reviewed;
     })(),
-    discoveryRange: { from: DISC_FROM, to: DISC_TO },
+    discoveryRange: live ? { from: live.range.from, to: live.range.to } : { from: DISC_FROM, to: DISC_TO },
+    // Which window the activity counts cover, and whether they are live (the page labels follow this).
+    engRange: live ? { ...live.range, live: true, refreshedAt: live.refreshedAt } : { from: ENG_FROM_SRV, to: ENG_TO_SRV, live: false },
     // Platform-wide ayna traffic (no brand split, no people), shown on the Overview.
-    traffic: TRAFFIC,
+    traffic: live?.traffic || TRAFFIC,
     // Search topics (fixed buckets, never typed text) and searches that matched this brand's own products.
     searches: searchesFor((snapshot.catalog || []).filter((p) => p.brand === name).map((p) => p.id)),
     access: access.team ? 'team' : 'brand',

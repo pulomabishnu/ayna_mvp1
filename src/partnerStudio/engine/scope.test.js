@@ -30,7 +30,7 @@ describe('dashboard filters', () => {
 
 describe('chart insights', () => {
   it('monthly trend sums products in month order', () => {
-    expect(monthlyTrend(catalog.slice(0, 2))).toEqual([{ key: '10', label: 'Oct', seen: 6, opened: 1, store: 0 }, { key: '11', label: 'Nov', seen: 6, opened: 2, store: 1 }]);
+    expect(monthlyTrend(catalog.slice(0, 2))).toEqual([{ key: '10', label: 'Oct', seen: 6, opened: 1, store: 0 }, { key: '11', label: 'Nov 1 to 27', seen: 6, opened: 2, store: 1 }]);
   });
   it('trend insight says direction and peak in plain words', () => {
     const t = trendInsight([{ label: 'Oct', seen: 6 }, { label: 'Nov', seen: 10 }]);
@@ -50,7 +50,7 @@ describe('chart insights', () => {
 describe('date filter on the export', () => {
   const data = { catalog: [{ id: 'a', brand: 'A', name: 'A a', category: 'pad', eng: { seen: 9, opened: 7, detail: 1, buy: 2 }, src: { search: 1 }, months: { 9: { seen: 0, opened: 3, detail: 0, buy: 1 }, 10: { seen: 4, opened: 5, detail: 1, buy: 1 }, 11: { seen: 6, opened: 1, detail: 0, buy: 0 } } }] };
   it('keeps everything for all time', () => {
-    expect(applyDates(data, { from: '2026-08-29', to: '2026-12-14' }).coverage.kind).toBe('all');
+    expect(applyDates(data, { from: '2026-08-29', to: '2026-12-03' }).coverage.kind).toBe('all');
   });
   it('uses one exact month and drops the sources it cannot split', () => {
     const r = applyDates(data, { from: '2026-10-01', to: '2026-10-31' });
@@ -65,7 +65,7 @@ describe('date filter on the export', () => {
     expect(applyDates(data, { from: '2025-01-01', to: '2025-12-31' }).coverage.note).toMatch(/No activity in this period/);
   });
   it('leaves out a month only partly inside the dates, and says so', () => {
-    const r = applyDates(data, { from: '2026-10-15', to: '2026-11-30' });
+    const r = applyDates(data, { from: '2026-10-15', to: '2026-11-27' });
     expect(r.coverage.months).toEqual(['11']);
     expect(r.coverage.note).toMatch(/partly/);
   });

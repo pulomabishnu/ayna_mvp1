@@ -9,7 +9,7 @@ import { milestones } from '../engine/milestones.js';
 import { REVIEW_LABEL } from '../useSubmissions.js';
 import { alertsFor } from '../engine/history.js';
 import { shortName, niceDate } from '../engine/intel.js';
-import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
+import { ENG_FROM, ENG_TO, ENG_LIVE } from '../engine/engagement.js';
 import { rangeLabel, rangeFor } from '../engine/period.js';
 import { usePerf } from './performance.jsx';
 import { needPhotos, PHOTO_GOAL } from '../engine/photos.js';
@@ -90,13 +90,13 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence', { section: 'documents' })} cta="Compare with your pages" def="Facts where your product page and ayna's listing say different things (for example, fragrance or latex). ayna's listing is what matching uses, so a disagreement can hide a product from shoppers." />
       </div>
 
-      <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>}>
+      <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : (ENG_LIVE ? <Fresh>{coverage && coverage.kind !== 'all' ? 'Your dates · live' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>)}>
         {coverage?.kind === 'none' ? <div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div> : <>
           <Journey steps={steps} label="How shoppers moved from seeing your products to your store" />
           <Insight>{journeyInsight(steps)}</Insight>
         </>}
         <div className="bs-standing-row">
-          {traffic ? <div className="bs-mini" title={DEF.traffic}><span>Everyone on ayna</span><b>{Number(traffic.people).toLocaleString('en-US')}</b><small className="bs-muted">visitors, {rangeLabel({ from: traffic.from, to: traffic.to })}</small></div> : null}
+          {traffic ? <div className="bs-mini" title={DEF.traffic}><span>Everyone on ayna</span><b>{Number(traffic.people).toLocaleString('en-US')}</b><small className="bs-muted">{traffic.live ? `app and website visitors, ${rangeLabel({ from: traffic.from, to: traffic.to })} · live` : `visitors, ${rangeLabel({ from: traffic.from, to: traffic.to })}`}</small></div> : null}
           {standing?.early ? <div className="bs-mini"><span>{standing.label}: rank and share</span><b>{standing.mine} of 30</b><small className="bs-muted">product views; they show at 30</small></div> : null}
           {standing && !standing.early ? <div className="bs-mini"><span>{standing.label}: your rank</span><b>{standing.rank ? `#${standing.rank} of ${standing.activeBrands}` : '–'}</b><small className="bs-muted">brands with product views</small></div> : null}
           {standing && !standing.early ? <div className="bs-mini"><span>Your share of views</span><b>{standing.share != null ? `${Math.round(standing.share)}%` : '–'}</b><small className="bs-muted">of {standing.label.toLowerCase()}</small></div> : null}

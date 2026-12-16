@@ -7,7 +7,7 @@ import { useSort } from './useSort.jsx';
 import { SearchReport } from './searchReport.jsx';
 import { chartNotes } from '../engine/benchmarks.js';
 import { DEF } from '../engine/definitions.js';
-import { monthlyTrend, trendInsight, leaderInsight, sourceInsight } from '../engine/scope.js';
+import { monthlyTrend, trendInsight, leaderInsight, sourceInsight, lastMonthKey } from '../engine/scope.js';
 import { rangeFor, previousRange, rangeLabel, safeRate, safeChange, MIN_FOR_RATE } from '../engine/period.js';
 import { shortName } from '../engine/intel.js';
 import { ENG_FROM, ENG_TO } from '../engine/engagement.js';
@@ -42,14 +42,17 @@ const monthPair = (own, key) => {
   return `Oct ${b} vs Sep ${a || 'none'}${a && b !== a ? ` (${b > a ? '+' : ''}${Math.round(((b - a) / a) * 100)}%)` : ''}. Small counts move a lot.`;
 };
 
-/* A tiny line of one product's monthly product views (Faire product performance). Sep to Dec; Dec runs to Dec 14. */
+/* A tiny line of one product's monthly product views (Faire product performance): the last three months with data. */
 function Spark({ months, label }) {
-  const keys = ['9', '10', '11', '12'];
+  const order = ['8', '9', '10', '11', '12', '1', '2', '3', '4', '5', '6', '7'];
+  const last = order.indexOf(lastMonthKey());
+  const keys = order.slice(Math.max(0, last - 2), last + 1);
+  const NAMES = { 1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'May', 6: 'Jun', 7: 'Jul', 8: 'Aug', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec' };
   const v = keys.map((k) => months?.[k]?.opened || 0);
   if (!v.some(Boolean)) return <span className="bs-muted">None</span>;
   const max = Math.max(1, ...v); const W = 64; const H = 20;
   const pts = v.map((n, i) => `${4 + (i * (W - 8)) / (v.length - 1)},${H - 3 - (n / max) * (H - 6)}`).join(' ');
-  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: product views Sep ${v[0]}, Oct ${v[1]}, Nov ${v[2]}, Dec to the 14th ${v[3]}`}><polyline points={pts} fill="none" stroke="#3e2723" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />{v.map((n, i) => <circle key={keys[i]} cx={4 + (i * (W - 8)) / (v.length - 1)} cy={H - 3 - (n / max) * (H - 6)} r="2.2" fill="#769ebe" />)}</svg>;
+  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: product views ${keys.map((k, i) => `${NAMES[k]} ${v[i]}`).join(', ')}`}><polyline points={pts} fill="none" stroke="#3e2723" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />{v.map((n, i) => <circle key={keys[i]} cx={4 + (i * (W - 8)) / (v.length - 1)} cy={H - 3 - (n / max) * (H - 6)} r="2.2" fill="#769ebe" />)}</svg>;
 }
 
 const rateText = (num, den, what) => { const r = safeRate(num, den); return r.ok ? `${r.value}% ${what}` : r.reason === 'too_few' ? `Too few shoppers for ${what === 'opened' ? 'an open' : 'a click'} rate yet` : 'Not available'; };
@@ -115,7 +118,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
       {trend.length && trend.some((p) => p.seen || p.opened || p.store) ? (
         <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
           <TrendBars notes={chartNotes(trend, { edits: edits || [], evidenceChecked: intel.evidence?.checked })} label="Shopper activity over time" points={trend} series={[{ key: 'seen', label: 'Product appearances', tone: 'sky' }, { key: 'opened', label: 'Product views', tone: 'ink' }, { key: 'store', label: 'Clicks to store', tone: 'pink' }]} />
-          <Insight>{trendInsight(trend, live ? { unit: live.trend.unit, partialLast: Boolean(trend.length) && Date.parse(`${trend[trend.length - 1].start}T00:00:00Z`) + (live.trend.unit === 'week' ? 6 : 27) * 86400000 > Date.parse(`${live.range?.to || ''}T00:00:00Z`), say: (n) => `${n} ${n === 1 ? 'shopper' : 'shoppers'} saw your products` } : { noun: 'product appearances', partialLast: trend[trend.length - 1]?.key === '11' })}</Insight>
+          <Insight>{trendInsight(trend, live ? { unit: live.trend.unit, partialLast: Boolean(trend.length) && Date.parse(`${trend[trend.length - 1].start}T00:00:00Z`) + (live.trend.unit === 'week' ? 6 : 27) * 86400000 > Date.parse(`${live.range?.to || ''}T00:00:00Z`), say: (n) => `${n} ${n === 1 ? 'shopper' : 'shoppers'} saw your products` } : { noun: 'product appearances', partialLast: trend[trend.length - 1]?.key === lastMonthKey() })}</Insight>
         </Card>
       ) : null}
 
