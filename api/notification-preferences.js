@@ -14,7 +14,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyUser } from './_usageLimit.js';
 import { verifyUserWithRls } from './_userScopedSupabase.js';
 // Her notification categories (src/utils/notifyCategories.js): { health: false, ... }. Missing means on.
-import { CATEGORY_IDS } from '../src/utils/notifyCategories.js';
+import { categorySettings, CATEGORY_IDS } from '../src/utils/notifyCategories.js';
 
 const DELIVERY_CHANNELS = new Set(['push', 'sms', 'email']);
 const BOOLEAN_FIELDS = [
@@ -90,7 +90,7 @@ function toClientShape(row, phoneVerified) {
     quietHoursEnd: row.quiet_hours_end,
     textSizeIndex: row.text_size_index,
     // Nov 25: missing columns (migration not run yet) read as the defaults: every category on, sounds on, discreet on.
-    categories: Object.fromEntries(CATEGORY_IDS.map((id) => [id, row.categories?.[id] !== false])),
+    categories: categorySettings(row.categories), // Dec 16: 'offers' is opt-in (App Review 4.5.4)
     soundsEnabled: row.sounds_enabled !== false,
     discreetEnabled: row.discreet_enabled !== false,
     phoneVerified,

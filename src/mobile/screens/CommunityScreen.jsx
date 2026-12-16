@@ -49,6 +49,7 @@ import { useComposerDraft } from '../../components/community/useComposerDraft.js
 import { draftKey, photosFromDraft, submitDraft } from '../../utils/community/composerDraft.js';
 import './community-mobile.css';
 import '../community-play.css';
+import '../tap-targets-dec16.css';
 import './community-notes.css';
 import './community-p9.css';
 import { PUSH_ASK_EVENT } from '../../components/today/rundownPush.js';

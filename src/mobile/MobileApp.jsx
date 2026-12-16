@@ -13,6 +13,7 @@ import { productIdentity } from '../utils/productEventProps.js';
 import { navTabFor, aynaRoute, initialAppRoute, homeScreenFor, showsEmptyHome } from './utils/navTab.js';
 import { useRecommendationViews } from '../utils/recommendationAnalytics.js';
 import { installTapToTop } from './utils/tapToTop.js';
+import './tap-targets-dec16.css';
 import './dark-audit-dec15.css';
 import './mobile.css';
 import './editorial.css';

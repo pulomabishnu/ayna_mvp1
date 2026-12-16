@@ -5,6 +5,7 @@ import { scheduleAppleTrialReminder } from './trialNotices.js';
 import { announceProChanged } from './paywall.js';
 import { trackApp } from '../mobile/utils/appAnalytics.js';
 import './apple-pro-offer.css';
+import '../mobile/tap-targets-dec16.css';
 
 /**
  * ayna Pro with Apple's 14-day free trial (Dec 15). One component for both places it shows:

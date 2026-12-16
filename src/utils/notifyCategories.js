@@ -17,7 +17,7 @@ export const NOTIFY_CATEGORIES = [
   { id: 'community', label: 'Community', sub: 'Replies, recommendations, follows and friend requests.' },
   { id: 'reads', label: 'Reads', sub: 'Reads picked for your goals.' },
   { id: 'pro', label: 'Ask ayna & Pro', sub: 'Your trial, Pro and Ask ayna updates.' },
-  { id: 'offers', label: 'Offers & announcements', sub: 'New features and offers.' },
+  { id: 'offers', label: 'Offers & rewards', sub: 'Off until you turn it on. Free-product progress, new features and offers.' },
 ];
 export const CATEGORY_IDS = NOTIFY_CATEGORIES.map((c) => c.id);
 const ALWAYS = new Set(['safety', 'account']);
@@ -72,10 +72,14 @@ export const NOTIFY_TYPES = {
 
 export const typeInfo = (type) => NOTIFY_TYPES[type] || { category: 'health', sound: null, level: 'passive' };
 
-/** Her category switches, with every category on unless she turned it off. */
+/** Categories that stay off until she turns them on. App Review 4.5.4: push may be used for promotions or
+ *  direct marketing only if people "have explicitly opted in" in the app's UI, with a way to opt out. */
+export const OPT_IN_CATEGORIES = new Set(['offers']);
+
+/** Her category switches: every category on unless she turned it off, except opt-in ones (off unless turned on). */
 export function categorySettings(saved) {
   const src = saved && typeof saved === 'object' ? saved : {};
-  return Object.fromEntries(CATEGORY_IDS.map((id) => [id, src[id] !== false]));
+  return Object.fromEntries(CATEGORY_IDS.map((id) => [id, OPT_IN_CATEGORIES.has(id) ? src[id] === true : src[id] !== false]));
 }
 
 /** May a notification of this type be sent to her? */

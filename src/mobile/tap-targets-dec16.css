@@ -1,0 +1,9 @@
+/* Dec 16 audit (Apple HIG Buttons: "a button needs a hit region of at least 44x44 pt"; Accessibility: iOS minimum
+   28x28). These controls were 14 to 26 pt tall. Padding grows the tap area; a matching negative margin keeps the
+   look the same. Inline links inside sentences are left alone (WCAG 2.5.8 exempts them). */
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .ay-match-pill.is-sm.ay-pcard__pill { min-height: 30px !important; }
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .apo .apo__terms a,
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .apo .apo__restore { display: inline-block !important; padding: 12px 4px !important; margin: -12px -4px !important; }
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .am-author-line > button,
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .ay-postcard__title > button { padding-top: 10px !important; padding-bottom: 10px !important; margin-top: -10px !important; margin-bottom: -10px !important; }
+:is(#tt1,html):is(#tt2,html):is(#tt3,html):is(#tt4,html):is(#tt5,html) body .ay-ob-next__link { padding: 12px 8px !important; margin: -6px -8px !important; }
