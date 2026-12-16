@@ -150,6 +150,19 @@ export function qualityPrior(pp) {
   return Math.max(0, Math.min(1, 0.4 * (pp.metadata_confidence || 0) + 0.35 * Math.max(ch.clinical, ch.expert) + 0.25 * ch.community));
 }
 
+// Dec 16 (founder): a waitlist / deposit-only product (Rèsa) stays listed with its Waitlist badge but comes after
+// available products that fit about as well, so it never takes a core slot over something she can buy today.
+export const WAITLIST_DEMOTION = 12;
+export function isWaitlistProfile(pp) {
+  return /waitlist|deposit|pre-?order|coming soon/i.test(String(pp?.price?.raw || '')) || /\br[eè]sa\b|\bnaya\b/i.test(`${pp?.brand?.name || ''} ${pp?.name || ''}`);
+}
+// Dec 16 (founder): when two products fit about equally, the cheaper one goes first. No budget answer is not a
+// wish to spend more. Up to 1.5 points, order only: a pricier product still leads when it fits clearly better.
+function valueBonus(pp) {
+  const amt = pp?.price?.is_free ? 0 : (pp?.pricing?.per_month ?? pp?.price?.amount);
+  if (!Number.isFinite(amt)) return 0;
+  return 1.5 * Math.max(0, Math.min(1, (150 - amt) / 150));
+}
 function tieBreakBonus(result, pp, up) {
   if (!pp) return 0;
   const hasAccount = ['fsa', 'hsa', 'both'].includes(up.shopping.fsaHsa);
@@ -163,7 +176,8 @@ function tieBreakBonus(result, pp, up) {
   // Nov 16 (founder): a product that helps more than one of the needs she picked ranks above close matches
   // (up to 2 points, order only).
   const multi = Math.min(2, Number(result.v2?.alsoHelps) || 0);
-  return fsa + other + multi;
+  // Dec 16: cheaper first when about equal, waitlist after available (used by sortResults and diversify alike).
+  return fsa + other + multi + valueBonus(pp) - (isWaitlistProfile(pp) ? WAITLIST_DEMOTION : 0);
 }
 
 export function sortResults(results, up, profilesById) {

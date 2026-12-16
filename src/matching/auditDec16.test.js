@@ -30,10 +30,10 @@ describe('Dec 16 matching audit', () => {
     expect(ids(preg).filter((id) => /elaris-pod|tenscare/.test(id))).toEqual([]);
     expect(ids(reg).some((id) => /elaris-pod|tenscare/.test(id))).toBe(true);
   });
-  it('#056 / #062 an urgent answer: care services only, no shopping', () => {
-    const preg = quiz({ age: 35, lifeStageSelections: ['I am pregnant'], supportSelections: ['Headaches or migraines', 'Pregnancy-related discomfort'], trimester: 'Third trimester', safetyConcern: 'Yes' });
-    const pp = quiz({ age: 30, lifeStageSelections: ['I am postpartum'], supportSelections: ['Postpartum recovery', 'Pelvic pain'], safetyConcern: 'Yes' });
-    for (const q of [preg, pp]) for (const id of ids(q)) expect(id.startsWith('d-'), id).toBe(true);
+  it('#056 an urgent answer keeps the care-first banner and still shows products (founder, Dec 16)', () => {
+    const q = quiz({ age: 30, lifeStageSelections: ['I am postpartum'], supportSelections: ['Postpartum recovery'], safetyConcern: 'Yes' });
+    expect(seed(q).careFirst || getMatchCareFlags(q, null, { engine: 'v2' }).careFirst).toBeTruthy();
+    expect(ids(q).some((id) => id.startsWith('p-'))).toBe(true);
   });
   it('#020 a vibrator described as "clitoral-focused" is not a concentration product', () => {
     const q = quiz({ age: 26, lifeStageSelections: ['My periods are irregular'], supportSelections: ['Difficulty concentrating'] });
@@ -48,5 +48,23 @@ describe('Dec 16 matching audit', () => {
     expect(isConceptionProduct({ name: 'Proov Clinical: F.A.S.T. Method, Path to Pregnancy' })).toBe(true);
     expect(isConceptionProduct({ name: 'Winx Health Early Pregnancy Tests' })).toBe(false);
     expect(isConceptionProduct({ name: 'Perelel Prenatal Pack' })).toBe(false);
+  });
+  it('pregnant + period products: pads, no tampons, cups or discs (founder decision)', () => {
+    const q = quiz({ age: 27, lifeStageSelections: ['I am pregnant'], supportSelections: ['Period product support'], trimester: 'First trimester' });
+    const got = ids(q);
+    expect(got.filter((id) => /tampons\b|-cup\b|cup$|disc/.test(id))).toEqual([]);
+    expect(got.some((id) => /pads|thinx|underwear/.test(id))).toBe(true);
+  });
+  it('urgent + pregnant + headache is a red flag: care on that shelf; urgent alone keeps products', () => {
+    const red = quiz({ age: 35, lifeStageSelections: ['I am pregnant'], supportSelections: ['Headaches or migraines', 'Pregnancy-related discomfort'], trimester: 'Third trimester', safetyConcern: 'Yes' });
+    const s = seed(red);
+    const head = s.shelves.find((sh) => /headache|migraine/i.test(sh.label || ''));
+    expect((head?.picks || []).filter((p) => p.productId.startsWith('p-'))).toEqual([]);
+    expect(ids(red).some((id) => id.startsWith('p-'))).toBe(true); // the pregnancy-discomfort shelf still has products
+  });
+  it('a waitlist product never leads ahead of available ones', () => {
+    const q = quiz({ age: 33, lifeStageSelections: ['My periods are irregular'], supportSelections: ['Irregular periods'] });
+    const p = shelf(q, /irregular/i);
+    if (p.includes('p-resa-rhythm-bracelet') && p.length > 1) expect(p[0]).not.toBe('p-resa-rhythm-bracelet');
   });
 });

@@ -1,4 +1,3 @@
-import { askAnalyticsChoice } from './utils/systemPopups.js';
 import { takeHealthReturn } from '../health/healthReturn.js';
 import { todayHelp, productsForTopic, LOG_CHANGED_EVENT } from '../health/todayHelp.js';
 import { readLog } from '../health/dailyLog.js';
@@ -595,8 +594,6 @@ export default function MobileApp() {
   // Time to first value (all-pages brief v3): quiz start -> first match on screen. No health details.
   useEffect(() => {
     if (screen === 'quiz' && intakeMode === 'new') trackQuizStarted({ surface: eventSurface(), signed_in: Boolean(authUser) });
-    // Dec 16 analytics audit: the analytics choice comes when a new person starts the quiz, before any answers.
-    if (screen === 'quiz' && intakeMode === 'new' && !authUser) askAnalyticsChoice();
     else if (screen === 'reveal') trackFirstMatchShown({ surface: eventSurface() });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);

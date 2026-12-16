@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { authErrorText } from '../../utils/authErrorText.js';
 import ProfileSetupStep from '../../components/ProfileSetupStep.jsx';
 import PostSignupSteps, { OnboardSteps } from '../components/PostSignupSteps.jsx';
+import { askAnalyticsChoice } from '../utils/systemPopups.js';
 import { trackApp } from '../utils/appAnalytics.js';
 import { savePendingReferralCode, pendingReferralCode } from '../../utils/badges.js';
 import LegalFooter from '../components/LegalFooter.jsx';
@@ -241,6 +242,11 @@ export default function SigninScreen({
   // Email verified: photo + username first, then she's in (founder, Oct 29).
   // Dec 14: back from Google/Apple with no username yet (MobileApp sets profileStep): same step here.
   useEffect(() => { if (profileStep && authUser && mode !== 'profile') setMode('profile'); }, [profileStep, authUser]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 16 (founder, Dec 15: "the privacy should be the first thing after making an account and it should be through
+  // the App Store"; matches the outside review's order): the analytics Allow / Don't Allow alert shows as soon as the
+  // account exists, on the username + photo page, before the Pro offer. One shared alert (askAnalyticsChoice);
+  // skipped if she already chose.
+  useEffect(() => { if (mode === 'profile' && authUser?.id) askAnalyticsChoice(); }, [mode, authUser?.id]);
   useEffect(() => {
     if (mode === 'check-email' && authUser) setMode('profile');
     // eslint-disable-next-line react-hooks/exhaustive-deps

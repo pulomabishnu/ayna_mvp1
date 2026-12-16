@@ -1235,12 +1235,10 @@ export function scoreProductForNeed(productOrProfile, up, needIdIn, opts = {}) {
   // Bleeding after menopause: evaluation first, no products for it (founder, Oct 24).
   const bleedingBlocked = rel.base > 0 && postmenopausalBleedingBlock(pp, up, needId);
   const pregnancyCareBlocked = rel.base > 0 && Boolean(careFirstForNeed(up, needId));
-  // Dec 16 audit (#019, #056, #062): she answered Yes to "is anything urgent?" and still got headache masks, an
-  // internal pelvic wand and a waitlist bracelet under the urgent banner. Care first means care only: while the
-  // urgent answer stands, only care services (telehealth, clinics, care apps) are offered; no shopping.
-  const urgentHold = rel.base > 0 && up?.safety?.urgent === 'yes' && !(pp?.is_digital || pp?.access?.is_care_service);
-  const cycleBlocked = bleedingBlocked || pregnancyCareBlocked || urgentHold || notMenstruatingBlock(rel, up, needId);
-  if (cycleBlocked) notes.filtered = bleedingBlocked ? 'postmenopausal_bleeding' : pregnancyCareBlocked ? 'pregnancy_bleeding_care' : urgentHold ? 'urgent_care_first' : 'not_menstruating';
+  // Dec 16 (founder): an urgent answer keeps the care-first banner but does not empty the shelves ("some people
+  // just exaggerate"). The banner stays at the top: "Reach a clinician, urgent care, or emergency services first."
+  const cycleBlocked = bleedingBlocked || pregnancyCareBlocked || notMenstruatingBlock(rel, up, needId);
+  if (cycleBlocked) notes.filtered = bleedingBlocked ? 'postmenopausal_bleeding' : pregnancyCareBlocked ? 'pregnancy_bleeding_care' : 'not_menstruating';
   const base = cycleBlocked ? 0 : rel.base;
   const health = healthComponent(pp, up, need, base, notes);
   const relationship = cycleBlocked ? 'unrelated' : rel.relationship;

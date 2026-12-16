@@ -482,8 +482,10 @@ describe('B. shelves: diversity, roles, explainability and "do we have a good re
     const up = user({ supportSelections: ['Cramps or period pain'], preferredFormats: ['Patches'], takesCurrent: 'No' });
     const s = shelf(up, 'pain.menstrual_cramp');
     expect(s.roles.best_overall).toBe(s.picks[0].productId);
-    expect(s.roles.preferred_format).toBe('p-thermacare');
+    // Dec 16: two patch products fit about equally; the cheaper one now leads (founder: cheaper first when equal).
     const profiles = new Map(ALL_PRODUCTS.map((p) => [p.id, buildProductProfile(p)]));
+    expect(['p-thermacare', 'p-popmask-big-hug-self-heating-patches']).toContain(s.roles.preferred_format);
+    expect(profiles.get(s.roles.preferred_format).formats).toContain('patch');
     expect(assignRoles([], profiles, up)).toEqual({});
   });
 

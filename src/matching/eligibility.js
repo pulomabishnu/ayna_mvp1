@@ -114,6 +114,7 @@ const noCycle = (up) => ['none', 'paused'].includes(up?.physiology?.menstruation
 export const LIFE_STAGE_TEXT = {
   no_cycle_tracking: 'Built around tracking a menstrual cycle, and you told us you do not get periods now',
   conception: 'Made to help you get pregnant, which doesn’t fit the life stage you shared',
+  pregnancy_internal: 'Pads are the usual choice in pregnancy; if you notice any bleeding, call your maternity care team',
   tens: 'The NHS says not to use TENS in pregnancy unless your doctor or midwife says to',
   teratogen: 'Held back until your prescriber has talked with you about isotretinoin and pregnancy',
 };
@@ -150,6 +151,10 @@ export function lifeStageBlock(pp, up) {
   // Dec 16 audit (#054): a TENS unit led a third-trimester back-pain shelf. NHS (TENS, reviewed Feb 2025): "Do not
   // use TENS if: you're pregnant, unless your doctor or midwife tells you to." Held back in pregnancy.
   if (up?.safety?.pregnant && (pp?.mechanism?.modality === 'tens' || /\btens\b|electrical (nerve |muscle )?stimulat/i.test(String(pp?.name || '')))) return { code: 'pregnancy_tens', text: LIFE_STAGE_TEXT.tens };
+  // Dec 16 (founder decision): pregnant profiles don't get tampons, cups or discs in their matches. Choosing period
+  // products is not read as bleeding; pads stay. March of Dimes on bleeding in pregnancy: "Don't use a tampon,
+  // douche or have sex when you're bleeding" (and track it by counting pads). A conservative product policy.
+  if (up?.safety?.pregnant && ['tampon', 'cup', 'disc'].includes(String(pp?.category || '').toLowerCase())) return { code: 'pregnancy_internal_period', text: LIFE_STAGE_TEXT.pregnancy_internal };
   // Dec 16 audit (#046): isotretinoin with trying to conceive: hold conception products until her prescriber weighs in.
   if (isConceptionProduct(pp) && (up?.safety?.medications || []).some((m) => (m.all_classes || m.classes || []).includes('oral_retinoid'))) return { code: 'teratogen_ttc', text: LIFE_STAGE_TEXT.teratogen };
   return null;

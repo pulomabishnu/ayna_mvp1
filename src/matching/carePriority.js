@@ -48,7 +48,26 @@ const PREGNANCY_ABDOMINAL = {
   source: { label: 'NHS: Stomach pain in pregnancy', url: 'https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/stomach-pain/' },
 };
 
+// Dec 16 (founder + review): a broad "something is urgent" answer alone keeps products under the care banner.
+// A specific maternal red flag does not: urgent + pregnant or postpartum + headache is a CDC urgent maternal warning
+// sign ("Headache that won't go away or gets worse over time", during pregnancy and in the year after delivery), so
+// that shelf shows care, not headache products.
+const HEADACHE_NEEDS = new Set(['pain.headache', 'pain.cycle_headache']);
+export function maternalHeadacheCare(up) {
+  const stages = up?.physiology?.lifeStages || [];
+  const maternal = up?.safety?.pregnant || stages.includes('postpartum');
+  if (!maternal || up?.safety?.urgent !== 'yes') return null;
+  if (!(up?.healthIntent?.needs || []).some((n) => HEADACHE_NEEDS.has(n.id))) return null;
+  return {
+    code: 'maternal_headache',
+    source: 'https://www.cdc.gov/hearher/maternal-warning-signs/index.html',
+    title: 'A bad headache in pregnancy or after birth needs care now',
+    text: 'You said something feels urgent. A headache that won’t go away, gets worse, starts suddenly and severely, or comes with blurred vision or dizziness is an urgent warning sign during pregnancy and in the year after birth (CDC). Call your ob-gyn or maternity team now, or 911 if it’s severe. ayna cannot determine the cause.',
+  };
+}
 export function careFirstForNeed(up, needId) {
+  const headache = maternalHeadacheCare(up);
+  if (headache && HEADACHE_NEEDS.has(needId)) return headache;
   const care = pregnancyBleedingCare(up);
   if (!care) return null;
   return RELATED_SHELVES.has(needId) || needId === 'pain.pelvic' ? care : null;

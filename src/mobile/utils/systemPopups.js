@@ -12,9 +12,8 @@ const waitForPosthog = (ms = 5000) => new Promise((resolve) => {
 
 /**
  * The two system popups (analytics Allow / Don't Allow, then iPhone notifications). Each one only appears if
- * she hasn't answered it yet, so running it again never repeats a question. Used right after sign-up and, once,
- * for people who already had an account on the App Store app (Dec 16, founder: "put the popups for everyone who
- * already has an account as soon as they get on, only for the people who didn't get to fill it out").
+ * she hasn't answered it yet, so running it again never repeats a question. Used at the end of sign-up.
+ * Existing accounts get the analytics choice from ConsentBanner on a normal screen (no launch popups, Dec 16).
  */
 export const LAUNCH_POPUPS_KEY = 'ayna_launch_popups_v1';
 export async function runSystemPopups(where = 'after_signup') {
@@ -37,9 +36,9 @@ export async function runSystemPopups(where = 'after_signup') {
 
 
 /**
- * The analytics Allow / Don't Allow alert, only if she hasn't chosen yet. Dec 16 analytics audit: asked when a new
- * person starts the quiz (before any answers), so sign-up friction can be measured for people who allow it; the
- * after-sign-up run then skips it. A failure to show the alert is not a choice: nothing is recorded.
+ * The analytics Allow / Don't Allow alert, only if she hasn't chosen yet. One shared alert for the whole app.
+ * Dec 16: asked when the account exists (SigninScreen, page 3), before the Pro offer; the after-sign-up run then
+ * only asks for notifications. A failure to show the alert is not a choice: nothing is recorded.
  */
 let asking = null;
 export function askAnalyticsChoice() {

@@ -31,8 +31,12 @@ describe('buildEcosystem', () => {
   });
 
   it('a product appears only on shelves where it actually scores', () => {
-    const elaris = eco.shelves.filter((s) => ids(s).includes('p-sootheher-elaris-pod')).map((s) => s.needId);
-    expect(elaris).toEqual(['pain.menstrual_cramp']);
+    // Dec 16: two TENS devices fit about equally; the cheaper one now takes the TENS slot (founder: cheaper first).
+    for (const id of ['p-sootheher-elaris-pod', 'p-tenscare-ova-plus-period-pain-relief']) {
+      const on = eco.shelves.filter((s) => ids(s).includes(id)).map((s) => s.needId);
+      expect(on.every((n) => n === 'pain.menstrual_cramp')).toBe(true);
+    }
+    expect(ids(shelf(eco, 'pain.menstrual_cramp')).some((id) => /elaris-pod|tenscare/.test(id))).toBe(true);
   });
 
   it('picks per need controls quantity, never quality: returns fewer rather than lower-scoring products', () => {
