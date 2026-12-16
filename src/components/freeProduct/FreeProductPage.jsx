@@ -67,7 +67,7 @@ function useToast() {
 const STEPS = [
   { n: 1, title: 'Answer 3 short questions', body: 'A couple of real sentences about ayna each. We read every one.' },
   { n: 2, title: 'Bring 3 friends', body: 'Send your link. A friend counts once they make an ayna account and verify it.' },
-  { n: 3, title: 'Spin and pick a free product', body: 'Spin as often as you like, then claim the one you want.' },
+  { n: 3, title: 'Spin and pick a free product', body: 'Spin up to 3 times, then claim the one you want.' },
 ];
 
 /**
@@ -76,13 +76,14 @@ const STEPS = [
  * checks in utils/freeProductCampaign.js, the verified-referral rule, the
  * limited pool, respins, a final claim, one per person.
  */
-function Rules({ minChars = FEEDBACK_MIN_CHARS }) {
+// Dec 16 review: the rules said "respin until you claim" while the spin page gives a fixed number of spins.
+function Rules({ minChars = FEEDBACK_MIN_CHARS, maxSpins = 3 }) {
   return (
     <section className="fp-rules" aria-labelledby="fp-rules-h">
       <h2 id="fp-rules-h">The rules</h2>
       {/* Glance first: the rules by name; the full wording is one tap away. */}
       <ul className="fp-rules__glance">
-        {['Substantial feedback', '3 verified friends', 'One Community post', 'A limited pool', 'Respin until you claim', 'Claiming is final', 'One per person', 'US addresses'].map((t) => <li key={t}>{t}</li>)}
+        {['Substantial feedback', '3 verified friends', 'One Community post', 'A limited pool', `Up to ${maxSpins} spins`, 'Claiming is final', 'One per person', 'US addresses'].map((t) => <li key={t}>{t}</li>)}
       </ul>
       <ReadMore label="Read the full rules" as="div">
         <ol>
@@ -90,9 +91,11 @@ function Rules({ minChars = FEEDBACK_MIN_CHARS }) {
           <li><b>3 verified friends.</b> A friend counts once they make a new ayna account with your link and verify it. Clicks and invites alone don’t count.</li>
           <li><b>One Community post.</b> Share one post in the ayna Community, about anything. It doesn’t have to be about a product, and it never has to be positive.</li>
           <li><b>A limited pool.</b> Products are limited and go to whoever claims them first.</li>
-          <li><b>Respin until you claim.</b> Not for you? Spin again. You can claim anything you landed on.</li>
+          <li><b>Up to {maxSpins} spins.</b> Not for you? Spin again, up to {maxSpins} times in all. You can claim anything you landed on.</li>
           <li><b>Claiming is final.</b> Once you claim a product, it’s yours and can’t be swapped.</li>
           <li><b>One per person.</b> One free product per person.</li>
+          {/* App Review 5.3.2: a promotion with a chance element needs official rules and this line. */}
+          <li><b>Not run by Apple.</b> Apple is not a sponsor of, and is not involved in, this promotion in any way. No purchase is needed.</li>
           <li><b>US addresses.</b> We ship to addresses in the United States, at no cost to you.</li>
           <li><b>Ends when the campaign ends.</b> If the campaign has an end date, it shows at the top. Claims after it closes aren’t accepted.</li>
         </ol>
@@ -396,7 +399,7 @@ function ProgressView({ status, user, onUnlock, onRefresh, toast }) {
         <Friends status={status} user={user} toast={toast} />
       </section>
 
-      <Rules minChars={c.feedbackMinChars || FEEDBACK_MIN_CHARS} />
+      <Rules minChars={c.feedbackMinChars || FEEDBACK_MIN_CHARS} maxSpins={c.maxSpins || 3} />
     </>
   );
 }

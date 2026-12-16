@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PRO_ICONS } from '../components/pro/ProStory.jsx';
 import { buyWithApple, freeTrialDays, perPeriod, restoreApplePurchases, useAppleProducts, yearlySaving } from './appleIap.js';
-import { scheduleAppleTrialReminder } from './trialNotices.js';
+import { scheduleAppleTrialReminder, trialReminderState } from './trialNotices.js';
 import { announceProChanged } from './paywall.js';
 import { trackApp } from '../mobile/utils/appAnalytics.js';
 import './apple-pro-offer.css';
@@ -52,6 +52,10 @@ const shortDate = (n) => { const d = new Date(); d.setDate(d.getDate() + n); ret
 export default function AppleProOffer({ titleId = 'apo-h', unlocking = '', signedOut = false, onSignIn, onDone, onSkip, source = 'paywall', track }) {
   const { status, products } = useAppleProducts(true);
   const [plan, setPlan] = useState('year');
+  // Dec 16 review: only promise a reminder we can send. The reminder is a phone notification (asked for right
+  // after she starts the trial); if notifications are off for ayna, say how to get it instead.
+  const [remind, setRemind] = useState('prompt');
+  useEffect(() => { let live = true; trialReminderState().then((st) => { if (live) setRemind(st); }); return () => { live = false; }; }, []);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -122,7 +126,7 @@ export default function AppleProOffer({ titleId = 'apo-h', unlocking = '', signe
         <p className="apo__tlh" aria-hidden="true">How your free trial works</p>
         <ol className="apo__tl" aria-label="How the free trial works">
           <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.open}</svg></i><b>Today</b><span>All of Pro, free</span></li>
-          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{shortDate(days - 2)}</b><span>We send you a reminder</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{shortDate(days - 2)}</b><span>{remind === 'denied' ? 'Turn on notifications in Settings to get a reminder' : 'We send you a reminder'}</span></li>
           <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.card}</svg></i><b>{shortDate(days)}</b><span>{price} starts. Cancel before to pay nothing.</span></li>
         </ol>
         </>

@@ -167,7 +167,9 @@ export async function refreshLiveSource(provider, { force = false } = {}) {
   if (!active(connection)) { if (state.live?.[provider]) set({ live: { ...state.live, [provider]: undefined } }); return { skipped: 'not_connected' }; }
   if (!force && liveFetchedAt[provider] && Date.now() - liveFetchedAt[provider] < LIVE_TTL_MS) return { skipped: 'recent' };
   liveFetchedAt[provider] = Date.now();
+  const owner = state.userId;
   const out = await fetchLiveRows(provider);
+  if (state.userId !== owner) return { skipped: 'account_changed' }; // Dec 16: never show one account's rows to another
   set({ live: { ...state.live, [provider]: (out.rows || []).map((r) => ({ ...r, source: provider })) } });
   return { live: (out.rows || []).length, empty: !(out.rows || []).length };
 }
@@ -185,9 +187,14 @@ export async function syncPhoneSource({ force = false } = {}) {
   if (!availability.available) return { skipped: availability.reason || 'unavailable' };
   lastAutoSync[key] = Date.now();
   try {
+    const owner = state.userId;
     const rows = await readDailyHealth(connection.categories, { days: phoneDays(connection.last_synced_at) });
+    // Dec 16 review: reading Apple Health can take a while. If she signed out (or someone else signed in) in the
+    // meantime, drop what was read instead of saving it to whoever is signed in now.
+    if (!owner || state.userId !== owner) return { skipped: 'account_changed' };
     const result = rows.length ? await syncDeviceRows(source, rows) : { saved: 0 };
-    await loadHealthData(state.userId, { force: true });
+    if (state.userId !== owner) return { skipped: 'account_changed' };
+    await loadHealthData(owner, { force: true });
     return { saved: result.saved || 0, empty: rows.length === 0 };
   } catch (e) {
     delete lastAutoSync[key]; // a failed sync can be retried right away
@@ -203,8 +210,10 @@ export async function syncCloudSource(provider, { force = false } = {}) {
   if (!force && lastAutoSync[key] && Date.now() - lastAutoSync[key] < AUTO_SYNC_MS) return { skipped: 'recent' };
   lastAutoSync[key] = Date.now();
   try {
+    const owner = state.userId;
     const result = await syncOAuthSource(provider);
-    await loadHealthData(state.userId, { force: true });
+    if (state.userId !== owner) return { skipped: 'account_changed' };
+    await loadHealthData(owner, { force: true });
     return result;
   } catch (e) {
     delete lastAutoSync[key];

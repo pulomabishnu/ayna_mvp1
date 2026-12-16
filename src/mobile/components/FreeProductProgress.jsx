@@ -84,8 +84,12 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   useEffect(() => {
     if (!signedIn) return undefined;
     let live = true;
-    getCampaignStatus().then((s) => { if (live) setStatus(s || null); }).catch(() => { if (live) setStatus({ error: true }); });
-    return () => { live = false; };
+    const load = () => getCampaignStatus().then((s) => { if (live) setStatus(s || null); }).catch(() => { if (live) setStatus((prev) => (prev && !prev.error ? prev : { error: true })); });
+    load();
+    // Dec 16 review: a friend can verify while she's away; refresh when she comes back to the app.
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { live = false; document.removeEventListener('visibilitychange', onVisible); };
   }, [signedIn]);
 
   // Dec 16 analytics audit: the card itself had no impression or tap events. One view per mount once it shows,

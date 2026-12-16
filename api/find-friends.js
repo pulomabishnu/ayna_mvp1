@@ -60,11 +60,13 @@ export default async function handler(req, res) {
   const hits = matchHashes(rows, hashes, user.id);
   if (!hits.length) return res.status(200).json({ friends: [] });
   const ids = hits.map((h) => h.userId);
-  const [{ data: profiles }, { data: blocks }] = await Promise.all([
+  const [{ data: profiles }, { data: blocks, error: blockErr }] = await Promise.all([
     db.from('community_profiles').select('user_id, username, display_name, avatar_url').in('user_id', ids),
     db.from('community_blocks').select('blocker_id, blocked_id').or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`),
   ]);
-  const blocked = new Set((blocks || []).flatMap((b) => [b.blocker_id, b.blocked_id]));
+  // Dec 16 review: if the block list can't be read, show nobody rather than risk showing someone she blocked.
+  if (blockErr || !Array.isArray(blocks)) return res.status(503).json({ error: 'try_again' });
+  const blocked = new Set(blocks.flatMap((b) => [b.blocker_id, b.blocked_id]));
   const byId = new Map((profiles || []).map((p) => [p.user_id, p]));
   const friends = hits.filter((h) => !blocked.has(h.userId) && byId.get(h.userId)?.username).map((h) => {
     const p = byId.get(h.userId);

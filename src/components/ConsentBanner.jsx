@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { askAnalyticsChoice } from '../mobile/utils/systemPopups.js'
 import { hasRecordedChoice, acknowledgeAnalytics, denyConsent, isMandatoryGpcVisitor, isGpcActive, PRIVACY_CHOICES_EVENT } from '../utils/analyticsConsent'
 import '../styles/consent-app.css'
 import { Capacitor } from '@capacitor/core'
@@ -157,7 +158,7 @@ export default function ConsentBanner({ app = false, ready = true }) {
     // Dec 14 (founder: "use the Apple popup"): in the iPhone and Android app the question is a real system
     // alert (Capacitor Dialog). Not Apple's tracking prompt (ATT): Apple reserves that for linking data with
     // other companies for ads, which ayna doesn't do. Same two equal choices; dismissing keeps it off.
-    if (Capacitor.isNativePlatform() && !forced) return <NativeConsentAsk onAccept={accept} onDecline={keepAnalyticsOff} />
+    if (Capacitor.isNativePlatform() && !forced) return <NativeConsentAsk onDone={close} />
     return (
       <div className="consent-app" role="presentation">
         <div ref={bannerRef} role="dialog" aria-modal="true" aria-labelledby="consent-app-title" className="consent-app__card">
@@ -220,17 +221,15 @@ export default function ConsentBanner({ app = false, ready = true }) {
   )
 }
 
-function NativeConsentAsk({ onAccept, onDecline }) {
+function NativeConsentAsk({ onDone }) {
   const asked = useRef(false)
   useEffect(() => {
     if (asked.current) return
     asked.current = true
-    import('@capacitor/dialog').then(({ Dialog }) => Dialog.confirm({
-      title: 'Help us make ayna better',
-      message: 'Share how you use the app, like which screens you open, so we can fix what doesn\u2019t work. Never your quiz or health answers. Never sold or used for ads. You can change this anytime in Settings.',
-      okButtonTitle: 'Allow',
-      cancelButtonTitle: 'Don\u2019t Allow',
-    })).then(({ value }) => (value ? onAccept() : onDecline())).catch(() => onDecline())
-  }, [onAccept, onDecline])
+    // Dec 16 review: one shared alert for the whole app (askAnalyticsChoice), so this card and the sign-up steps
+    // can never show two. It records Allow or Don't Allow itself; if the alert fails to show, nothing is recorded
+    // (a failure is not a "no") and the question stays open for a later screen.
+    askAnalyticsChoice().then(() => onDone())
+  }, [onDone])
   return null
 }

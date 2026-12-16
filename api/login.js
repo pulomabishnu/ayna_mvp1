@@ -80,7 +80,11 @@ export default async function handler(req, res) {
   if (!identifier || !password || password.length > 200) return res.status(400).json(FAIL);
 
   const ipRl = await rateLimit(`login:ip:${getClientIp(req)}`, { max: 20, windowSec: 600, failClosed: false });
-  const idRl = await rateLimit(`login:id:${identifier.toLowerCase()}`, { max: 8, windowSec: 600, failClosed: false });
+  // Dec 16 review: one bucket per account, however it's typed ("+1 (555) 010-0000" and "5550100000", "@Maya" and
+  // "maya"); and if the limiter is down, refuse password guesses rather than allow unlimited tries.
+  const kind = identifierKind(identifier);
+  const idKey = kind === 'phone' ? (normalizeE164(identifier) || identifier) : identifier.replace(/^@/, '').toLowerCase();
+  const idRl = await rateLimit(`login:id:${idKey}`, { max: 8, windowSec: 600, failClosed: true });
   if (!ipRl.ok || !idRl.ok) {
     res.setHeader('Retry-After', String(Math.max(ipRl.retryAfterSec || 0, idRl.retryAfterSec || 0, 60)));
     return res.status(429).json({ error: 'too_many_attempts' });
