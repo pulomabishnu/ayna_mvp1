@@ -54,9 +54,14 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
     .slice(0, 300);
   const add = async (f) => {
     setAdded((a) => ({ ...a, [f.userId]: 'sending' }));
-    try { posthog.capture('friend_followed_from_contacts'); } catch { /* ignore */ }
-    try { await addFriend(f.userId); setAdded((a) => ({ ...a, [f.userId]: 'sent' })); }
-    catch { setAdded((a) => ({ ...a, [f.userId]: 'sent' })); /* already following */ }
+    // Dec 16 review: "Following" only after it worked (setFollowing already treats "already following" as success).
+    try {
+      await addFriend(f.userId);
+      setAdded((a) => ({ ...a, [f.userId]: 'sent' }));
+      try { posthog.capture('friend_followed_from_contacts'); } catch { /* ignore */ }
+    } catch {
+      setAdded((a) => ({ ...a, [f.userId]: 'failed' }));
+    }
   };
   const code = codeFromInviteLink(inviteUrl);
   const text = (c) => { try { posthog.capture('invite_sent', { method: 'contact_sms', surface: 'find_friends' }); } catch { /* ignore */ } return openSms(c.phone, `${code ? `${INVITE_TEXT.replace(/:\s*$/, '')} (in the app, use my invite code ${code}):` : INVITE_TEXT} ${inviteUrl}`); };
@@ -75,7 +80,7 @@ export default function FindFriendsSheet({ userId, inviteUrl, onClose, loadConta
               {state.friends.map((f) => (
                 <li key={f.userId}>
                   <span className="fpf__who"><b>{nameByHash.get(f.hash) || f.displayName || f.username}</b><small>@{f.username}</small></span>
-                  <button type="button" className="fpf__btn is-add" disabled={Boolean(added[f.userId])} onClick={() => add(f)}>{added[f.userId] === 'sent' ? 'Following' : 'Follow'}</button>
+                  <button type="button" className="fpf__btn is-add" disabled={added[f.userId] === 'sending' || added[f.userId] === 'sent'} onClick={() => add(f)}>{added[f.userId] === 'sent' ? 'Following' : added[f.userId] === 'failed' ? 'Try again' : 'Follow'}</button>
                 </li>
               ))}
             </ul>

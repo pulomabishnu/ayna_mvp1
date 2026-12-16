@@ -1,3 +1,4 @@
+import { withAuthRetry } from '../../utils/authToken.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getSupabaseClient } from '../../utils/supabaseClient.js';
@@ -371,9 +372,9 @@ export default function AskAynaModal({
     trackAsk('ask_message_sent', { surface: 'app', is_retry: false, history_len: messages.length });
 
     try {
-      const token = session?.access_token;
-      if (!token) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
-      const res = await fetchWithTimeout(apiUrl('/api/ask-ayna'), {
+      // Dec 16 review: a fresh token for each question (the one from when the chat opened can expire in a long
+      // session); on a 401 refresh once and send again. The server checks the token before counting the question.
+      const res = await withAuthRetry((token) => fetchWithTimeout(apiUrl('/api/ask-ayna'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -384,7 +385,8 @@ export default function AskAynaModal({
           ...(context ? { screenContext: context } : askHealth.on && healthSummary ? { screenContext: healthSummary } : {}),
           ...followUpRequestFields({ products, reads, hasHealthData }),
         }),
-      });
+      }));
+      if (!res) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) throw Object.assign(new Error('not_signed_in'), { code: 'not_signed_in' });
       if (res.status === 429) throw Object.assign(new Error('weekly_limit_reached'), { code: 'weekly_limit_reached' });

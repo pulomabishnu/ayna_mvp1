@@ -1965,6 +1965,13 @@ export default function MobileApp() {
           if (q) setAskDraft({ id: Date.now(), text: q });
         });
         if (live) remove = handle; else handle.remove();
+        // Dec 16 review: an invite link that cold-starts the app may arrive before this listener exists; read the
+        // launch URL too (saving the same code twice is harmless).
+        try {
+          const launch = await App.getLaunchUrl();
+          const inv = /^https:\/\/(?:www\.)?aynahealth\.co\/join\/?\?(.*)$/i.exec(String(launch?.url || ''));
+          if (inv) { const ref = new URLSearchParams(inv[1]).get('ref'); if (ref) savePendingReferralCode(ref); }
+        } catch { /* no launch URL */ }
       } catch { /* not native */ }
     })();
     return () => { live = false; remove?.remove?.(); };
