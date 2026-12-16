@@ -585,6 +585,17 @@ export default function SigninScreen({
             <button type="button" className="ay-auth-invite-link ay-auth-forgot" onClick={handleForgot} disabled={resetting}>{resetting ? 'Sending…' : 'Forgot password?'}</button>
           )}
           {mode === 'signin' && resetNote && <p className="ay-auth-invite-hint" role="status">{resetNote}</p>}
+            {/* Dec 15 (founder: "the referral code should be at the bottom of the sign up", then "above create account"): a friend's invite code,
+                filled in when she came from a friend's link. Saved before the account is made; counts once she verifies. */}
+            {mode === 'signup' && (inviteOpen ? (
+              <label className="ay-auth-invite">
+                <span>Friend&apos;s invite code (optional)</span>
+                <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} placeholder="e.g. 0b1c2d3e4f" value={inviteCode} onChange={(e) => setInviteCode(e.target.value.trim())} aria-describedby="ay-invite-hint" />
+                <small id="ay-invite-hint">{pendingReferralCode() && pendingReferralCode() === inviteCode.toLowerCase() ? 'Added from your friend’s link. ' : ''}Your friend gets credit once you verify your email.</small>
+              </label>
+            ) : (
+              <button type="button" className="ay-auth-invite-link" onClick={() => setInviteOpen(true)}>Have a friend&apos;s invite code?</button>
+            ))}
 
           {error && <div className="ay-auth-error" role="alert">{error}</div>}
           <InlineError className="ay-inline-err--summary">{summary}</InlineError>
@@ -606,17 +617,6 @@ export default function SigninScreen({
             )}
             {/* Nov 17 (founder: "put it under the sign up"): the one required box, under the buttons. Apple, Google
                 and Create account still check it first, and point to it if it isn't ticked. */}
-            {/* Dec 15 (founder: "the referral code should be at the bottom of the sign up"): a friend's invite code,
-                filled in when she came from a friend's link. Saved before the account is made; counts once she verifies. */}
-            {mode === 'signup' && (inviteOpen ? (
-              <label className="ay-auth-invite">
-                <span>Friend&apos;s invite code (optional)</span>
-                <input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} placeholder="e.g. 0b1c2d3e4f" value={inviteCode} onChange={(e) => setInviteCode(e.target.value.trim())} aria-describedby="ay-invite-hint" />
-                <small id="ay-invite-hint">{pendingReferralCode() && pendingReferralCode() === inviteCode.toLowerCase() ? 'Added from your friend’s link. ' : ''}Your friend gets credit once you verify your email.</small>
-              </label>
-            ) : (
-              <button type="button" className="ay-auth-invite-link" onClick={() => setInviteOpen(true)}>Have a friend&apos;s invite code?</button>
-            ))}
           </div>
 
 

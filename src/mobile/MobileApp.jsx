@@ -12,6 +12,7 @@ import { trackApp, appScreenName } from './utils/appAnalytics.js';
 import { productIdentity } from '../utils/productEventProps.js';
 import { navTabFor, aynaRoute, initialAppRoute, homeScreenFor, showsEmptyHome } from './utils/navTab.js';
 import { useRecommendationViews } from '../utils/recommendationAnalytics.js';
+import './dark-audit-dec15.css';
 import './mobile.css';
 import './editorial.css';
 import './fresh.css';

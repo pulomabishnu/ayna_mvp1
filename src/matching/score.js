@@ -314,7 +314,7 @@ export function evaluateSafety(productOrProfile, up) {
 
   // 0. Recalled / removed listings: suppressed regardless of personalization.
   // Passport states recalled / discontinued / unavailable count here too.
-  const STATUS_TEXT = { recalled: 'This product has an active recall', discontinued: 'This product has been discontinued', unavailable: 'We could not find this product for sale right now' };
+  const STATUS_TEXT = { recalled: 'This product has an active recall', discontinued: 'This product has been discontinued', unavailable: 'Sold out or not for sale right now' };
   if (pp.status && pp.status.state !== 'active') reasons.push({ code: `status_${pp.status.state}`, text: STATUS_TEXT[pp.status.state] || 'This listing is no longer available' });
   // 0b. Life-stage eligibility (src/matching/eligibility.js), before any
   //     preference: no cycle trackers or ovulation tests for someone who has
