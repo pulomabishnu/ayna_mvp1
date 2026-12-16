@@ -52,6 +52,7 @@ import { displayName } from '../utils/displayName.js';
 import { cardKind } from '../../utils/productCardFacts.js';
 import '../eco-needs.css';
 import '../app-pdp.css';
+import './pdp-dec16.css';
 import { fetchWithTimeout } from '../../utils/network.js';
 import { variantGroups } from '../../utils/variantGroups.js';
 import { productAskStarters, productMatchContext, PRODUCT_ASK_TITLE, PRODUCT_ASK_PLACEHOLDER } from '../../utils/productAsk.js';

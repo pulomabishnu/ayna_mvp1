@@ -118,9 +118,9 @@ export default function AppleProOffer({ titleId = 'apo-h', unlocking = '', signe
 
       {days > 0 && (
         <ol className="apo__tl" aria-label="How the free trial works">
-          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.open}</svg></i><b>Today</b><span>Pro unlocks, free</span></li>
-          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{shortDate(days - 2)}</b><span>We remind you</span></li>
-          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.card}</svg></i><b>{shortDate(days)}</b><span>{price} starts, unless you cancel</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.open}</svg></i><b>Today</b><span>All of Pro, free</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{shortDate(days - 2)}</b><span>We send you a reminder</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.card}</svg></i><b>{shortDate(days)}</b><span>{price} starts. Cancel before to pay nothing.</span></li>
         </ol>
       )}
 

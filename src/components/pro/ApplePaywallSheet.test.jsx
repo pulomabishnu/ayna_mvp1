@@ -22,7 +22,7 @@ describe('Apple paywall free trial (Nov 27)', async () => {
     const terms = html;
     expect(terms).toContain('14 days free, then $89.99/year');
     expect(html).toContain('How the free trial works');
-    expect(html).toContain('We remind you');
+    expect(html).toContain('We send you a reminder');
     expect(terms).toContain('Renews automatically');
     expect(terms).toContain('Cancel anytime in Settings › Subscriptions');
     expect(html).not.toContain('No card');
