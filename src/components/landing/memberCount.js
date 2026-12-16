@@ -7,17 +7,31 @@ import { useEffect, useState } from 'react';
 export function membersLine(n) {
   return Number.isFinite(n) && n >= 100 ? `Join ${n}+ members on ayna` : null;
 }
+/** Pro line, shown only from 10 up (a tiny number reads worse than none). */
+export const proShown = (n) => (Number.isFinite(n) && n >= 10 ? n : null);
+
 let cached;
-export function useMemberCount() {
-  const [n, setN] = useState(cached ?? null);
+let request;
+function load() {
+  if (!request) {
+    request = fetch('/api/member-count').then((r) => (r.ok ? r.json() : null)).then((j) => {
+      cached = { members: Number.isFinite(j?.members) ? j.members : null, pro: Number.isFinite(j?.pro) ? j.pro : null };
+      return cached;
+    }).catch(() => { cached = { members: null, pro: null }; return cached; });
+  }
+  return request;
+}
+/** { members, pro } from api/member-count.js (null until loaded or when unknown). */
+export function useCommunityCounts() {
+  const [c, setC] = useState(cached ?? { members: null, pro: null });
   useEffect(() => {
-    if (cached !== undefined) return undefined;
+    if (cached) return undefined;
     let live = true;
-    fetch('/api/member-count').then((r) => (r.ok ? r.json() : null)).then((j) => {
-      cached = Number.isFinite(j?.members) ? j.members : null;
-      if (live) setN(cached);
-    }).catch(() => { cached = null; });
+    load().then((v) => { if (live) setC(v); });
     return () => { live = false; };
   }, []);
-  return n;
+  return c;
+}
+export function useMemberCount() {
+  return useCommunityCounts().members;
 }
