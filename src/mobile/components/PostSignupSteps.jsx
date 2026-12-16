@@ -11,6 +11,7 @@ import { usesAppleIap, useAppleProducts, buyWithApple, restoreApplePurchases, fr
 import { scheduleAppleTrialReminder } from '../../pro/trialNotices.js';
 import { announceProChanged } from '../../pro/paywall.js';
 import { trackApp } from '../utils/appAnalytics.js';
+import { PRO_ICONS } from '../../components/pro/ProStory.jsx';
 import './post-signup.css';
 
 /** Dec 15: the 4-segment progress bar on every sign-up page. */
@@ -22,7 +23,31 @@ export function OnboardSteps({ step, total = 4 }) {
   );
 }
 
-const PRO_CHIPS = ['Health trends in your matches', 'Full health dashboard', '50 Ask ayna chats a month', 'Partner discount codes'];
+const PRO_CHIPS = [
+  { t: 'Health trends in your matches', icon: 'watch' },
+  { t: 'Full health dashboard', icon: 'dash' },
+  { t: '50 Ask ayna chats a month', icon: 'chat' },
+  { t: 'Partner discount codes', icon: 'tag' },
+];
+
+/* Dec 15 (founder: "make it cuter"): a tilted "14 days free" sticker with sparkles, like the summary's stickers. */
+function TrialSticker({ days }) {
+  return (
+    <div className="pss__sticker" aria-hidden="true">
+      <svg className="pss__burst" viewBox="0 0 120 120"><path d="M60 4l9 15 17-6 2 18 18 3-7 16 14 12-15 9 4 18-18 1-5 17-16-8-13 13-10-15-17 6-1-18-18-4 8-16-13-12 15-9-5-17 18-2 3-18 17 7z" /></svg>
+      <span className="pss__stickertxt"><b>{days}</b><small>days<br />free</small></span>
+      <svg className="pss__spark pss__spark--a" viewBox="0 0 24 24"><path d="M12 1c.8 5.6 2.4 7.2 8 8-5.6.8-7.2 2.4-8 8-.8-5.6-2.4-7.2-8-8 5.6-.8 7.2-2.4 8-8z" /></svg>
+      <svg className="pss__spark pss__spark--b" viewBox="0 0 24 24"><path d="M12 1c.8 5.6 2.4 7.2 8 8-5.6.8-7.2 2.4-8 8-.8-5.6-2.4-7.2-8-8 5.6-.8 7.2-2.4 8-8z" /></svg>
+      <svg className="pss__spark pss__spark--c" viewBox="0 0 24 24"><path d="M12 1c.8 5.6 2.4 7.2 8 8-5.6.8-7.2 2.4-8 8-.8-5.6-2.4-7.2-8-8 5.6-.8 7.2-2.4 8-8z" /></svg>
+    </div>
+  );
+}
+
+const TL_ICONS = {
+  open: <><path d="M7 11V8a5 5 0 0 1 9.6-2" /><rect x="5" y="11" width="14" height="9" rx="2.5" /></>,
+  bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
+  card: <><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><path d="M3.5 10h17M7 14.5h4" /></>,
+};
 
 const PRO_POINTS = [
   'Your Apple Health trends in your matches',
@@ -115,7 +140,10 @@ function ApplePro({ onDone, onSkip }) {
   const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return fmt(d); };
   return (
     <>
-      <h1 id="pss-pro-h" className="pss__h">{days ? `Try ayna Pro free for ${days} days` : 'Get ayna Pro'}</h1>
+      <div className="pss__prohead">
+        <h1 id="pss-pro-h" className="pss__h">{days ? <>Try ayna <em>Pro</em> free</> : <>Get ayna <em>Pro</em></>}</h1>
+        {days > 0 && <TrialSticker days={days} />}
+      </div>
       {chosen && (
         <p className="pss__priceline">
           {days ? `${days} days free, then ` : ''}
@@ -124,14 +152,14 @@ function ApplePro({ onDone, onSkip }) {
         </p>
       )}
       {/* Dec 15 (founder: "very hard to read"): what Pro adds as four short chips, the timeline as the one block. */}
-      <ul className="pss__chips" aria-label="What ayna Pro adds">{PRO_CHIPS.map((t) => <li key={t}>{t}</li>)}</ul>
+      <ul className="pss__chips" aria-label="What ayna Pro adds">{PRO_CHIPS.map((c) => <li key={c.t}><svg viewBox="0 0 24 24" aria-hidden="true">{PRO_ICONS[c.icon]}</svg>{c.t}</li>)}</ul>
       {status === 'loading' && <p className="pss__fine pss__fine--left" role="status">Loading prices…</p>}
       {(status === 'error' || status === 'empty') && <p className="pss__fine pss__fine--left" role="alert">ayna Pro isn’t available right now. You can get it later from Profile.</p>}
       {days > 0 && (
         <ol className="pss__tl" aria-label="How the free trial works">
-          <li><i aria-hidden="true" /><b>Today</b><span>Pro unlocks, free</span></li>
-          <li><i aria-hidden="true" /><b>{day(days - 2)}</b><span>We remind you</span></li>
-          <li><i aria-hidden="true" /><b>{day(days)}</b><span>{price} starts, unless you cancel</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.open}</svg></i><b>Today</b><span>Pro unlocks, free</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.bell}</svg></i><b>{day(days - 2)}</b><span>We remind you</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24">{TL_ICONS.card}</svg></i><b>{day(days)}</b><span>{price} starts, unless you cancel</span></li>
         </ol>
       )}
       {plans.length > 1 && (

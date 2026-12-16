@@ -110,3 +110,39 @@ html body .ayna-mobile .ay-auth .pss .pss__planswitch { margin-top: 14px; }
 html body .ayna-mobile .ay-auth .pss .pss__skip { margin-top: 10px; }
 html body .ayna-mobile .ay-auth .pss .pss__terms { margin-top: 14px; font-size: 11.5px; opacity: .7; }
 html body .ayna-mobile .ay-auth .pss h1.pss__h { text-wrap: balance; }
+/* ===== Page 4 v4 (founder: "make it cuter"): sticker, icon chips, icon timeline. Brand colors only. ===== */
+html body .ayna-mobile .ay-auth .pss .pss__prohead { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 112px; }
+html body .ayna-mobile .ay-auth .pss .pss__prohead h1.pss__h { flex: 1; font-size: 34px !important; margin: 0 !important; }
+html body .ayna-mobile .ay-auth .pss .pss__prohead h1 em { font-style: normal; display: inline-block; padding: 0 10px; border-radius: 12px; background: #3e2723; color: #ffedac; transform: rotate(-3deg); box-shadow: 3px 3px 0 #f7badd; }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__prohead h1 em { background: #ffedac; color: #3e2723; }
+html body .ayna-mobile .ay-auth .pss .pss__sticker { position: relative; flex: none; width: 108px; height: 108px; animation: pss-float 3.6s ease-in-out infinite; }
+html body .ayna-mobile .ay-auth .pss .pss__burst { position: absolute; inset: 0; width: 100%; height: 100%; fill: #f7badd; stroke: #3e2723; stroke-width: 2.5; stroke-linejoin: round; animation: pss-spin 18s linear infinite; }
+html body .ayna-mobile .ay-auth .pss .pss__stickertxt { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; transform: rotate(8deg); color: #3e2723; text-align: center; }
+html body .ayna-mobile .ay-auth .pss .pss__stickertxt b { font: 800 38px/0.9 var(--o-display, 'Figtree', sans-serif); }
+html body .ayna-mobile .ay-auth .pss .pss__stickertxt small { font: 800 12px/1.05 var(--ayna-font-ui, 'Figtree', sans-serif); text-transform: lowercase; letter-spacing: .02em; }
+html body .ayna-mobile .ay-auth .pss .pss__spark { position: absolute; width: 18px; height: 18px; fill: #3e2723; animation: pss-twinkle 2.4s ease-in-out infinite; }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__spark { fill: #ffedac; }
+html body .ayna-mobile .ay-auth .pss .pss__spark--a { top: -6px; left: -4px; }
+html body .ayna-mobile .ay-auth .pss .pss__spark--b { bottom: 2px; left: -12px; width: 12px; height: 12px; animation-delay: .8s; }
+html body .ayna-mobile .ay-auth .pss .pss__spark--c { top: 6px; right: -8px; width: 14px; height: 14px; animation-delay: 1.5s; }
+html body .ayna-mobile .ay-auth .pss .pss__priceline { margin-top: 10px; }
+html body .ayna-mobile .ay-auth .pss .pss__chips li { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px 8px 10px; background: #fff3c7; box-shadow: inset 0 0 0 1.5px rgba(62, 39, 35, .14); }
+html body .ayna-mobile .ay-auth .pss .pss__chips li:nth-child(odd) { transform: rotate(-1.2deg); }
+html body .ayna-mobile .ay-auth .pss .pss__chips li:nth-child(even) { transform: rotate(1.2deg); background: rgba(247, 186, 221, .5); }
+html body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__chips li { background: rgba(255, 237, 172, .1); }
+html body .ayna-mobile .ay-auth .pss .pss__chips svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html body .ayna-mobile .ay-auth .pss .pss__tl { border: 2px dashed rgba(62, 39, 35, .22); background: transparent; }
+html body .ayna-mobile .ay-auth .pss .pss__tl li { grid-template-columns: 34px 1fr; }
+html body .ayna-mobile .ay-auth .pss .pss__tl::before { left: 32px; }
+html body .ayna-mobile .ay-auth .pss .pss__tl i { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #3e2723 !important; background: #ffedac !important; box-shadow: 0 0 0 4px var(--ay-cream, #ffedac); }
+html body .ayna-mobile .ay-auth .pss .pss__tl li:first-child i { background: #f7badd !important; }
+html body .ayna-mobile .ay-auth .pss .pss__tl i svg { width: 17px; height: 17px; fill: none; stroke: #3e2723; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body .ayna-mobile .ay-auth .pss .pss__main--big { position: relative; }
+html body .ayna-mobile .ay-auth .pss .pss__main--big:not(:disabled) { animation: pss-nudge 2.8s ease-in-out 1.2s infinite; }
+@keyframes pss-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes pss-spin { to { transform: rotate(360deg); } }
+@keyframes pss-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+@keyframes pss-nudge { 0%, 88%, 100% { transform: none; } 92% { transform: scale(1.03); } 96% { transform: scale(.99); } }
+@media (prefers-reduced-motion: reduce) { html body .ayna-mobile .ay-auth .pss :is(.pss__sticker, .pss__burst, .pss__spark, .pss__main--big) { animation: none !important; } }
+:is(#pr1,html):is(#pr2,html):is(#pr3,html):is(#pr4,html):is(#pr5,html):is(#pr6,html):is(#pr7,html):is(#pr8,html):is(#pr9,html):is(#pr10,html):is(#pr11,html):is(#pr12,html):is(#pr13,html):is(#pr14,html):is(#pr15,html):is(#pr16,html):is(#pr17,html):is(#pr18,html):is(#pr19,html):is(#pr20,html):is(#pr21,html):is(#pr22,html):is(#pr23,html):is(#pr24,html):is(#pr25,html):is(#pr26,html):is(#pr27,html):is(#pr28,html):is(#pr29,html):is(#pr30,html):is(#pr31,html):is(#pr32,html):is(#pr33,html):is(#pr34,html):is(#pr35,html) body .ayna-mobile .ay-auth .pss .pss__prohead h1 em { font-style: normal !important; display: inline-block !important; padding: 0 10px !important; margin-left: 2px; border-radius: 12px !important; background: #3e2723 !important; color: #ffedac !important; transform: rotate(-3deg); box-shadow: 3px 3px 0 #f7badd !important; }
+:is(#pr1,html):is(#pr2,html):is(#pr3,html):is(#pr4,html):is(#pr5,html):is(#pr6,html):is(#pr7,html):is(#pr8,html):is(#pr9,html):is(#pr10,html):is(#pr11,html):is(#pr12,html):is(#pr13,html):is(#pr14,html):is(#pr15,html):is(#pr16,html):is(#pr17,html):is(#pr18,html):is(#pr19,html):is(#pr20,html):is(#pr21,html):is(#pr22,html):is(#pr23,html):is(#pr24,html):is(#pr25,html):is(#pr26,html):is(#pr27,html):is(#pr28,html):is(#pr29,html):is(#pr30,html):is(#pr31,html):is(#pr32,html):is(#pr33,html):is(#pr34,html):is(#pr35,html) body .ayna-mobile:is([data-theme*="dark"]) .ay-auth .pss .pss__prohead h1 em { background: #ffedac !important; color: #3e2723 !important; }
