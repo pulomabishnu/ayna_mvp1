@@ -158,8 +158,9 @@ export default function SiteFooter({
         {/* Dec 3 (founder): brands get their own section. */}
         <FooterColumn title="For Brands">
           <a className="ay-foot__link" href="/partners" onClick={(e) => footerGo(e, onViewWaitlist)}>Partner Brands</a>
-          <a className="ay-foot__link" href="/brand-studio">Brand Studio</a>
-          <a className="ay-foot__link" href="/brand-studio/apply">Apply as a Brand</a>
+          {/* Dec 16: the For brands page explains Brand Studio first; sign-in stays one tap away. */}
+          <a className="ay-foot__link" href="/for-brands">Brand Studio</a>
+          <a className="ay-foot__link" href="/brand-studio">Brand Studio sign in</a>
         </FooterColumn>
 
         <FooterColumn title="Get in Touch">

@@ -8,7 +8,8 @@ import { productHref } from '../src/utils/productRoute.js';
 import { SITE, SEO_PAGES, isNoindexPath } from '../src/utils/seoPages.js';
 import { LEGACY_REDIRECTS } from '../src/components/nav/mainTabs.js';
 
-const STATIC = ['/', ...Object.keys(SEO_PAGES)];
+// /for-brands is its own page (for-brands.html), so it is listed here rather than in SEO_PAGES.
+const STATIC = ['/', '/for-brands', ...Object.keys(SEO_PAGES)];
 const articlesSrc = fs.readFileSync(new URL('../src/components/ArticlesCore.jsx', import.meta.url), 'utf8');
 const start = articlesSrc.indexOf('const ARTICLES = [');
 // Only the ARTICLES array itself (the section list after it also has ids, which are not reads).
