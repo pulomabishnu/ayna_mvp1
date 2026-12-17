@@ -43,7 +43,7 @@
 .fb-ctas.is-light .fb-btn.is-main { background: var(--b); color: var(--e) !important; }
 .fb-ctas.is-light .fb-btn.is-alt { box-shadow: inset 0 0 0 2px var(--b); color: var(--b); }
 .fb-price { margin-top: 16px; font-size: 15px; }
-.fb-already { margin-top: 8px; font-size: 15px; color: var(--e2); }
+.fb-already { margin-top: 8px; font-size: 15px; color: var(--e); }
 .fb-already a { font-weight: 800; color: var(--e); }
 
 /* dashboard illustration */
@@ -180,6 +180,11 @@ html { scroll-padding-top: 76px; }
 .fb-stats b { font: 700 32px/1 var(--d); letter-spacing: -.02em; }
 .fb-stats span { font-weight: 700; font-size: 14px; }
 
+.fb-on { max-width: 1120px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 40px) 0; text-align: center; }
+.fb-on h2 { font: 800 13px/1 var(--f); letter-spacing: .08em; text-transform: uppercase; color: var(--e2); }
+.fb-on ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin-top: 18px; }
+.fb-on li { font: 700 clamp(17px, 1.6vw, 21px)/1.2 var(--d); letter-spacing: -.02em; opacity: .82; }
+
 @media (max-width: 960px) {
   .fb-tour__panel { grid-template-columns: 1fr; }
   .fb-book { grid-template-columns: 1fr; }
@@ -188,6 +193,9 @@ html { scroll-padding-top: 76px; }
   .fb-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
+  /* Phones: zoom into the page itself (the Brand Studio sidebar is cropped off) so the words stay readable. */
+  .fb-shot { max-height: 320px; }
+  .fb-shot img { width: 200%; max-width: none; margin-left: -38%; }
   .fb-bar { display: block; }
   .fb-foot { padding-bottom: 96px; }
   .fb-sticker { width: 76px; height: 76px; font-size: 15px; top: -12px; }

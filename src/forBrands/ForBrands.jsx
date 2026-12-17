@@ -24,7 +24,12 @@ export const DEMO_EMBED_URL = `${DEMO_URL}?gv=true`;
 // Email us opens the site's contact form with Partnerships picked (Contact.jsx reads ?reason=).
 export const CONTACT_URL = '/contact?reason=Partnerships';
 
+// Brands already on ayna (the public partner list, /partners, BrandPartners.jsx), shown as type only:
+// no logos, so no logo permissions are needed. Keep in sync when the partner list changes.
+export const ON_AYNA = ['Lava', 'Momotaro Apotheca', 'gina', 'LOLA', 'Joylux', 'Tampon Tribe', 'Neycher', 'GoodCycle', 'Proov', 'BUNI', 'Alubri', 'SootheHer', 'LiM Method', 'Livi', 'Elitone', 'Naya', 'My Pelvic Bra', 'Anteros Bio'];
+
 const FAQ = [
+  { q: 'What happens on the call?', a: 'We share our screen and open Brand Studio on your products, or on example data if you’re not on ayna yet. Then we answer your questions. No slides, no obligation.' },
   { q: 'Can brands pay for a better match?', a: 'No. Matches come from each shopper’s answers and the product’s facts. Partners may be featured higher in general browsing, but never in someone’s personal matches.' },
   { q: 'Will I see shoppers’ health information?', a: 'No. Brand Studio shows totals only. No individual shopper is ever shown.' },
   { q: 'What does it cost?', a: 'The demo is free. We’ll go over plans on the call, based on your brand and how many products you have.' },
@@ -262,6 +267,11 @@ export default function ForBrands() {
             <p className="fb-already">Already a partner? <a href={SIGN_IN_URL} onClick={() => countJourneyStep('cta_brands_signin')}>Sign in to Brand Studio</a></p>
           </div>
           <StudioPreview />
+        </section>
+
+        <section className="fb-on" aria-labelledby="fb-on-h">
+          <h2 id="fb-on-h">Brands already on ayna</h2>
+          <ul>{ON_AYNA.map((b) => <li key={b}>{b}</li>)}</ul>
         </section>
 
         <Tour />
