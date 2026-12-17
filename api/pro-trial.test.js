@@ -36,6 +36,7 @@ describe('website Pro matches the app (Nov 28)', () => {
     const args = create.mock.calls[0][0];
     expect(args.line_items).toEqual([{ price_data: { currency: 'usd', product: 'prod_1', unit_amount: 8999, recurring: { interval: 'year' } }, quantity: 1 }]);
     expect(args.payment_method_collection).toBe('always');
+    expect(args.allow_promotion_codes).toBe(true);
     expect(args.subscription_data.trial_period_days).toBe(14);
     expect(args.discounts).toBeUndefined();
     expect(args.custom_text.submit.message).toMatch(/^14 days free, then \$89\.99\/year\. You won't be charged today\./);
