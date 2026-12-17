@@ -220,9 +220,12 @@ function Book() {
   return (
     <section id="book" className="fb-book" aria-labelledby="fb-book-h" data-rise>
       <div className="fb-book__copy">
+        <div className="fb-book__main">
         <span className="fb-sticker" aria-hidden="true">free<br />15 min</span>
         <h2 id="fb-book-h">Book your free demo.</h2>
         <p className="fb-book__when">15 minutes on Google Meet · Weekdays, 1 to 4 PM ET</p>
+        </div>
+        <div className="fb-book__more">
         <p className="fb-book__lead">On the call we’ll show you:</p>
         <ul className="fb-book__list">
           <li>How often your products make a shopper’s top 3</li>
@@ -230,6 +233,7 @@ function Book() {
           <li>How your claims and prices compare with similar products</li>
         </ul>
         <p className="fb-book__note">Rather write? <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Email us</a></p>
+        </div>
       </div>
       <div className={`fb-cal${loaded ? ' is-loaded' : ''}`}>
         {!loaded && <p className="fb-cal__wait" aria-hidden="true">Loading times…</p>}
