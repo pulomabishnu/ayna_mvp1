@@ -36,7 +36,7 @@
 .h6-float__i.is-r3 { width: 140px; right: 22%; top: 720px; --r: 10deg; animation-delay: -5s; }
 @keyframes h6-bob { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-14px) rotate(calc(var(--r) + 3deg)); } }
 .h6-copy { position: relative; z-index: 3; text-align: center; margin-top: 56px; padding: 0 24px; }
-.h6-copy h1 { font: 700 clamp(48px, 7.2vw, 104px)/.9 var(--d); letter-spacing: -.045em; text-transform: uppercase; }
+.h6-copy h1 { font: 700 clamp(44px, 6vw, 84px)/.92 var(--d); letter-spacing: -.045em; text-transform: uppercase; }
 .h6-copy > p { font: 700 20px/1.35 var(--f); margin: 22px auto 28px; max-width: 520px; }
 .h6-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .h6-ctas.is-left { justify-content: flex-start; }
@@ -50,7 +50,7 @@
 
 /* statement */
 .h6-state { text-align: center; padding: 230px 24px 24px; }
-.h6-state h2 { font: 700 clamp(28px, 3.6vw, 50px)/1.1 var(--d); letter-spacing: -.03em; max-width: 960px; margin: 0 auto; }
+.h6-state h2 { font: 700 clamp(24px, 2.9vw, 40px)/1.12 var(--d); letter-spacing: -.03em; max-width: 960px; margin: 0 auto; }
 
 /* trio */
 .h6-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1200px; margin: 0 auto; padding: 48px 32px 96px; }
@@ -71,7 +71,7 @@
 .h6-press__n b { font: 700 32px var(--d); margin-right: 8px; }
 
 /* section titles */
-.h6-h2 { font: 700 clamp(36px, 4vw, 56px)/1 var(--d); letter-spacing: -.035em; text-align: center; }
+.h6-h2 { font: 700 clamp(30px, 3.2vw, 44px)/1.02 var(--d); letter-spacing: -.035em; text-align: center; }
 .h6-sub { text-align: center; font: 700 17px var(--f); margin-top: 10px !important; opacity: .8; }
 
 /* why */
@@ -96,7 +96,7 @@
 /* app band */
 .h6-app { background: var(--e); color: var(--b); display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 64px; height: 620px; overflow: hidden; }
 .h6-app__copy { max-width: 480px; justify-self: center; }
-.h6-app h2 { font: 700 clamp(40px, 4.4vw, 64px)/1 var(--d); letter-spacing: -.035em; }
+.h6-app h2 { font: 700 clamp(32px, 3.5vw, 50px)/1.02 var(--d); letter-spacing: -.035em; }
 .h6-app p { font: 600 18px/1.5 var(--f); margin: 16px 0 28px !important; }
 .h6-app__phones { position: relative; height: 620px; }
 .h6-ph { position: absolute; width: 260px; border: 9px solid var(--b); border-radius: 44px; overflow: hidden; background: var(--b); }
@@ -109,7 +109,7 @@
 .h6-us { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 110px 48px; }
 .h6-us__pol { background: var(--b); padding: 14px 14px 50px; border: 2px solid var(--e); box-shadow: 10px 14px 0 var(--p); transform: rotate(-4deg); }
 .h6-us__pol img { width: 100%; display: block; }
-.h6-us h2 { font: 700 clamp(34px, 3.8vw, 54px)/1 var(--d); letter-spacing: -.035em; text-transform: uppercase; }
+.h6-us h2 { font: 700 clamp(28px, 3vw, 42px)/1.02 var(--d); letter-spacing: -.035em; text-transform: uppercase; }
 .h6-us p { font: 600 18px/1.5 var(--f); margin: 16px 0 24px !important; max-width: 440px; }
 .h6-b2 { border: 2px solid var(--e) !important; border-radius: 999px; padding: 12px 22px !important; font: 800 14px var(--f) !important; text-transform: uppercase; letter-spacing: .06em; }
 
@@ -124,7 +124,7 @@
 
 /* closing */
 .h6-end { background: var(--p); text-align: center; padding: 80px 24px; }
-.h6-end h2 { font: 700 clamp(36px, 4vw, 56px)/1 var(--d); letter-spacing: -.035em; margin-bottom: 28px; }
+.h6-end h2 { font: 700 clamp(30px, 3.2vw, 44px)/1.02 var(--d); letter-spacing: -.035em; margin-bottom: 28px; }
 .h6-note { padding: 18px 24px 8px; text-align: center; font-size: 12px; opacity: .75; }
 
 /* tablet */
@@ -171,7 +171,7 @@
 }
 
 /* The site's global heading rules use !important; these win on the home page only. */
-#ay-landing.h6 #h6-title { font-size: clamp(44px, 7.2vw, 104px) !important; line-height: .9 !important; letter-spacing: -.045em !important; font-family: var(--d) !important; }
+#ay-landing.h6 #h6-title { font-size: clamp(42px, 6vw, 84px) !important; line-height: .92 !important; letter-spacing: -.045em !important; font-family: var(--d) !important; }
 #ay-landing.h6 :is(h1, h2) { font-family: var(--d) !important; }
 #ay-landing.h6 .h6-app h2 { color: var(--b) !important; }
 #ay-landing.h6 .h6-state h2, #ay-landing.h6 .h6-h2, #ay-landing.h6 .h6-us h2, #ay-landing.h6 .h6-end h2 { color: var(--e) !important; }
