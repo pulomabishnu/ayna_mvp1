@@ -87,7 +87,7 @@ export function EvidencePage({ intel, go, review: stored, team, reviewsOn, fetch
         {/* A page can list many studies without tying them to a claim. Say so up front, from the research
             record, so "No source" next to a claim isn't read as "your page cites nothing". */}
         {product.refs?.label ? <p className="bs-small bs-refs"><b>Studies the page lists:</b> {product.refs.label}.{product.refs.url ? <> <a className="bs-link" href={product.refs.url} target="_blank" rel="noreferrer">See the list</a></> : null} Below, a claim shows a source only when the page puts that study next to it.</p> : null}
-        <div className="bs-scroll"><table className="bs-table bs-claims">
+        <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways"><table className="bs-table bs-claims">
           <thead><tr><th scope="col">Claim, as written</th><th scope="col">What the page cites</th><th scope="col">Note</th></tr></thead>
           <tbody>
             {product.claims.map((c, i) => (

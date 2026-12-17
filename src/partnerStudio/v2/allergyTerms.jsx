@@ -42,7 +42,7 @@ export function AllergyTermsPage({ fetcher }) {
       <Segmented label="Show" value={show} onChange={setShow} options={[...Object.entries(STATUS).map(([id, [label]]) => ({ id, label, count: terms.filter((t) => t.status === id).length })), { id: 'all', label: 'All', count: terms.length }]} />
       <Card className="bs-tablecard">
         {data == null ? <Skeleton rows={3} /> : rows.length ? (
-          <div className="bs-scroll"><table className="bs-table">
+          <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways"><table className="bs-table">
             <thead><tr><th scope="col">What shoppers typed</th><th scope="col" className="num">Last 90 days</th><th scope="col" className="num">All time</th><th scope="col">Status</th><th scope="col">Decide</th></tr></thead>
             <tbody>{rows.map((t) => (
               <tr key={t.term}>

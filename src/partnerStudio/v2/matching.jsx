@@ -44,7 +44,7 @@ export function MatchingPage({ intel, go }) {
       {view === 'issues' ? (
         <Card className="bs-tablecard">
           {e.groups.length ? (
-            <div className="bs-scroll"><table className="bs-table bs-issues">
+            <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways"><table className="bs-table bs-issues">
               <thead><tr><th scope="col">Issue</th><th scope="col">Affects</th><th scope="col">What it means for shoppers</th><th scope="col">How to fix</th></tr></thead>
               <tbody>
                 {e.groups.map((g) => (
@@ -85,7 +85,7 @@ export function MatchingPage({ intel, go }) {
 
       {view === 'grid' ? (
         <Card className="bs-tablecard" title="What shoppers with each allergy or preference see" sub="An unconfirmed allergen holds a product back. An unconfirmed leave-out only ranks it lower.">
-          <div className="bs-scroll">
+          <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
             <table className="bs-table bs-grid">
               <thead><tr><th scope="col">Product</th>{attrs.map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead>
               <tbody>

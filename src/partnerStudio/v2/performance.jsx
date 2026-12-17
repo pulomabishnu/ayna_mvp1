@@ -100,7 +100,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
           {live ? <Fresh>{`Live · updated ${ago(live.refreshedAt)}`}</Fresh> : <Fresh tone="static">{liveOn ? (now.loading ? 'Loading live data…' : 'Live data unavailable right now') : `Last export · ${rangeLabel({ from: ENG_FROM, to: ENG_TO })}`}</Fresh>}
         </div>
       </div>
-      {!liveOn && !dated ? <p className="bs-banner is-draft">Showing the last export ({rangeLabel({ from: ENG_FROM, to: ENG_TO })}). Counts are per product.</p> : null}
+      {/* Dec 17 audit: the "Last export" chip above already says this; the banner repeated it. */}
       {liveOn && reason && reason !== 'not_configured' && !now.loading ? <p className="bs-banner is-draft" role="status">Live activity could not be loaded just now. Nothing below is a zero; it is simply unavailable. Try again in a few minutes.</p> : null}
 
       {now.loading ? <Skeleton rows={4} /> : (
@@ -113,7 +113,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
       )}
 
       {!trend.length || !trend.some((p) => p.seen || p.opened || p.store) ? (
-        <Card id="sec-trend" title="Over time"><div className="bs-nodata" role="status"><b>No data for these dates</b><span>Pick another period, or All time.</span></div></Card>
+        <Card id="sec-trend" title="Over time"><div className="bs-nodata" role="status">{dated ? <><b>No data for these dates</b><span>Pick another period, or All time.</span></> : <><b>No monthly trend yet</b><span>It appears once your products have activity in more than one month.</span></>}</div></Card>
       ) : null}
       {trend.length && trend.some((p) => p.seen || p.opened || p.store) ? (
         <Card id="sec-trend" title="Over time" sub={live ? `Different shoppers per ${live.trend.unit}, across the products in view.` : 'Per month from the last export, each product counted on its own. August and November are partial months.'}>
@@ -128,7 +128,7 @@ export function PerformancePage({ data, intel, fetcher, liveOn, edits, range: da
         const lines = [['Product', 'Appearances', 'Product views', 'Clicks to store', 'View rate'].map(q).join(','), ...sorted.rows.map((r) => [r.name, r.saw ?? '', r.opened ?? '', r.store ?? '', r.rate != null ? `${r.rate}%` : ''].map(q).join(','))];
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `ayna-performance-${brand.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }}>Download CSV</button>}>
-        <div className="bs-scroll"><table className="bs-table">
+        <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways"><table className="bs-table">
           <thead><tr>{sorted.th('short', 'Product')}{sorted.th('saw', 'Appearances', { className: 'num' })}{sorted.th('opened', 'Product views', { className: 'num' })}{sorted.th('store', 'Clicks to store', { className: 'num' })}{sorted.th('rate', 'View rate')}{live ? null : <th scope="col">Views by month</th>}</tr></thead>
           <tbody>{sorted.rows.map((r) => <tr key={r.id}><th scope="row"><ProductLink id={r.id}>{r.short}</ProductLink></th><td className="num">{r.saw ?? '–'}</td><td className="num">{r.opened ?? '–'}</td><td className="num">{r.store ?? '–'}</td><td className="bs-muted">{r.rate != null ? `${r.rate}%` : 'Too few shoppers'}</td>{live ? null : <td><Spark months={own.find((p) => p.id === r.id)?.months} label={r.short} /></td>}</tr>)}</tbody>
         </table></div>
