@@ -166,7 +166,7 @@ function useStickyBar() {
 /* "See what it does": real Brand Studio pages, captured from a fully anonymised copy (every brand and
    product name replaced, "Luna Care" is made up). Labelled as example data. */
 const TOUR = [
-  { id: 'overview', tab: 'Your fixes', t: 'The few fixes that reach the most shoppers', d: 'Every week, Brand Studio ranks what to change first, product by product.', img: '/for-brands/overview.webp', w: 1600, h: 816 },
+  { id: 'overview', tab: 'Your fixes', t: 'The few fixes that reach the most shoppers', d: 'Every week, Brand Studio ranks what to change first, product by product.', img: '/for-brands/overview.webp', w: 1600, h: 811 },
   { id: 'matching', tab: 'Matching', t: 'Who each product can be recommended to', d: 'See exactly which facts hold a product back, and how to fix each one.', img: '/for-brands/matching.webp', w: 1600, h: 716 },
 ];
 

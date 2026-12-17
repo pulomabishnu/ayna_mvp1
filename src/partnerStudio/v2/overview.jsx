@@ -28,12 +28,22 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
   const first = top.find((o) => !sent(o)) || top[0];
   const reach = top.some((o) => o.severity === 'fix' || o.severity === 'high');
   const done = n === top.length; // every step sent: say so, and don't offer "Start with fix 1" again
+  const lead = done
+    ? `${top.length === 1 ? 'Your fix is' : `All ${top.length} fixes are`} with the ayna team for review.`
+    : reach ? `These help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers.` : 'These strengthen your listings.';
+  /* Dec 17 (founder: "taking up space and it's ugly"): a compact light card, Shopify "Setup guide" /
+     Stripe "Next steps" pattern. Small title, progress as a count chip (no empty bar at 0), one
+     flat list without a box inside a box, one small button. */
   return (
     <section className="bs-week" aria-labelledby="bs-week-t">
-      <p className="bs-week-k">This week</p>
-      <h2 id="bs-week-t">{done ? `${top.length === 1 ? 'Your fix is' : `All ${top.length} fixes are`} with the ayna team for review` : <>{top.length === 1 ? 'One fix' : `${top.length} fixes`} {reach ? `would help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'to strengthen your listings'}</>}</h2>
-      <div className="bs-week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={top.length} aria-valuenow={n} aria-label="Fixes sent for review"><i style={{ width: `${Math.round((n / top.length) * 100)}%` }} /></div>
-      <p className="bs-week-n">{n} of {top.length} sent for review</p>
+      <div className="bs-week-head">
+        <div>
+          <h2 id="bs-week-t">{top.length === 1 ? 'Your top fix this week' : `Your top ${top.length} fixes this week`}</h2>
+          <p className="bs-week-lead">{lead}</p>
+        </div>
+        <span className={`bs-week-chip${n ? ' is-on' : ''}`} role="status" aria-label={`${n} of ${top.length} sent for review`}>{n}/{top.length} sent</span>
+      </div>
+      {n > 0 && !done ? <div className="bs-week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={top.length} aria-valuenow={n} aria-label="Fixes sent for review"><i style={{ width: `${Math.round((n / top.length) * 100)}%` }} /></div> : null}
       <ol className="bs-week-steps">
         {top.map((o, i) => (
           <li key={o.id}>
@@ -46,7 +56,7 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
         ))}
       </ol>
       <div className="bs-week-actions">
-        {done ? null : <button type="button" className="bs-btn" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start with fix 1'}</button>}
+        {done ? null : <button type="button" className="bs-btn is-ink is-sm" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start fix 1'}</button>}
         <button type="button" className="bs-week-link" onClick={onAll}>See all opportunities</button>
       </div>
     </section>
