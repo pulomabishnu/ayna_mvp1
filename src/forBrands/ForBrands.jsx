@@ -26,7 +26,7 @@ export const CONTACT_URL = '/contact?reason=Partnerships';
 
 // Brands already on ayna (the public partner list, /partners, BrandPartners.jsx), shown as type only:
 // no logos, so no logo permissions are needed. Keep in sync when the partner list changes.
-export const ON_AYNA = ['Lava', 'Momotaro Apotheca', 'gina', 'LOLA', 'Joylux', 'Tampon Tribe', 'Neycher', 'GoodCycle', 'Proov', 'BUNI', 'Alubri', 'SootheHer', 'LiM Method', 'Livi', 'Elitone', 'Naya', 'My Pelvic Bra', 'Anteros Bio'];
+const ON_AYNA = ['Lava', 'Momotaro Apotheca', 'gina', 'LOLA', 'Joylux', 'Tampon Tribe', 'Neycher', 'GoodCycle', 'Proov', 'BUNI', 'Alubri', 'SootheHer', 'LiM Method', 'Livi', 'Elitone', 'Naya', 'My Pelvic Bra', 'Anteros Bio'];
 
 const FAQ = [
   { q: 'What happens on the call?', a: 'We share our screen and open Brand Studio on your products, or on example data if you’re not on ayna yet. Then we answer your questions. No slides, no obligation.' },
