@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { countJourneyStep } from '../utils/journeyStep.js';
+import { useCommunityCounts } from '../components/landing/memberCount.js';
 
 /* aynahealth.co/for-brands (Dec 16, Ameera: "when you click For brands it should have a brand page,
    with the Brand Studio stuff and the application, or book a demo, and if they already have an
@@ -23,35 +24,12 @@ export const DEMO_EMBED_URL = `${DEMO_URL}?gv=true`;
 // Email us opens the site's contact form with Partnerships picked (Contact.jsx reads ?reason=).
 export const CONTACT_URL = '/contact?reason=Partnerships';
 
-const FEATURES = [
-  { t: 'How often you make her top 3', d: 'Per product, by need and budget, in ayna’s match simulation. See where you win and where you disappear.', icon: 'target' },
-  { t: 'Exactly what’s holding you back', d: 'A missing allergen fact, a need the listing never names, a price over her budget. Named for each product.', icon: 'why' },
-  { t: 'How your claims stand up', d: 'Every claim graded None, Limited, Fair or Robust against its sources. Send a study to move it up.', icon: 'list' },
-  { t: 'How shoppers find you', d: 'Views, clicks to your store and your share of each category, next to other brands.', icon: 'compare' },
-];
-
-const STEPS = [
-  { t: 'Pick a time', d: '15 minutes on Google Meet, weekdays 1 to 4 PM ET.' },
-  { t: 'See your products', d: 'We walk through how ayna matches them, live.' },
-  { t: 'Get your login', d: 'If it’s a fit, we set up Brand Studio for your team.' },
-];
-
 const FAQ = [
   { q: 'Can brands pay for a better match?', a: 'No. Matches come from each shopper’s answers and the product’s facts. Partners may be featured higher in general browsing, but never in someone’s personal matches.' },
   { q: 'Will I see shoppers’ health information?', a: 'No. Brand Studio shows totals only. No individual shopper is ever shown.' },
   { q: 'What does it cost?', a: 'The demo is free. We’ll go over plans on the call, based on your brand and how many products you have.' },
   { q: 'My products aren’t on ayna yet. Can I still book?', a: 'Yes. The ayna team checks every product’s facts and research before it can be matched, and we’ll talk through that on the call.' },
 ];
-
-function Icon({ name }) {
-  const p = {
-    target: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>,
-    why: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7" /><circle cx="12" cy="17" r=".6" fill="currentColor" /></>,
-    list: <><path d="M9 7h11M9 12h11M9 17h11" /><path d="M4 7l1 1 2-2M4 12l1 1 2-2M4 17l1 1 2-2" /></>,
-    compare: <><rect x="3" y="10" width="5" height="10" rx="1" /><rect x="10" y="5" width="5" height="15" rx="1" /><rect x="17" y="13" width="4" height="7" rx="1" /></>,
-  }[name];
-  return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>;
-}
 
 /* Illustration of the Brand Studio overview with made-up numbers (labelled on screen). */
 function StudioPreview() {
@@ -122,7 +100,23 @@ const goBook = (e) => {
   try { window.history.replaceState(null, '', '#book'); } catch { /* fine */ }
 };
 
+const goTour = (e) => {
+  const el = typeof document !== 'undefined' ? document.getElementById('tour') : null;
+  if (!el) return;
+  e.preventDefault();
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+};
+
 function Ctas({ where = 'hero', tone = 'dark' }) {
+  if (where === 'hero') {
+    return (
+      <div className="fb-ctas is-dark">
+        <a className="fb-btn is-main" href="#book" onClick={goBook} data-where={where}>Book your free demo<span aria-hidden="true">→</span></a>
+        <a className="fb-btn is-alt" href="#tour" onClick={goTour} data-where={where}>See what it does</a>
+      </div>
+    );
+  }
   return (
     <div className={`fb-ctas is-${tone}`}>
       <a className="fb-btn is-main" href="#book" onClick={goBook} data-where={where}>Book your free demo<span aria-hidden="true">→</span></a>
@@ -162,6 +156,58 @@ function useStickyBar() {
     return () => io.disconnect();
   }, []);
   return show;
+}
+
+/* "See what it does": real Brand Studio pages, captured from a fully anonymised copy (every brand and
+   product name replaced, "Luna Care" is made up). Labelled as example data. */
+const TOUR = [
+  { id: 'overview', tab: 'Your fixes', t: 'The few fixes that reach the most shoppers', d: 'Every week, Brand Studio ranks what to change first, product by product.', img: '/for-brands/overview.webp', w: 1600, h: 816 },
+  { id: 'matching', tab: 'Matching', t: 'Who each product can be recommended to', d: 'See exactly which facts hold a product back, and how to fix each one.', img: '/for-brands/matching.webp', w: 1600, h: 716 },
+];
+
+function Tour() {
+  const [on, setOn] = useState(0);
+  const cur = TOUR[on];
+  return (
+    <section id="tour" className="fb-sec fb-tour" aria-labelledby="fb-tour-h" data-rise>
+      <h2 id="fb-tour-h">See what it does</h2>
+      <div className="fb-tabs" role="tablist" aria-label="Brand Studio pages">
+        {TOUR.map((x, i) => (
+          <button key={x.id} type="button" role="tab" id={`fb-tab-${x.id}`} aria-selected={on === i} aria-controls="fb-tour-panel" className={on === i ? 'is-on' : ''} onClick={() => setOn(i)}>{x.tab}</button>
+        ))}
+      </div>
+      <div id="fb-tour-panel" role="tabpanel" aria-labelledby={`fb-tab-${cur.id}`} className="fb-tour__panel">
+        <div className="fb-tour__copy">
+          <h3>{cur.t}</h3>
+          <p>{cur.d}</p>
+          <span className="fb-tag">Example data</span>
+        </div>
+        <figure className="fb-shot">
+          <div className="fb-studio__bar" aria-hidden="true"><i /><i /><i /><span>Brand Studio</span></div>
+          <img key={cur.id} src={cur.img} width={cur.w} height={cur.h} alt={`Brand Studio ${cur.tab} page with example data`} loading="lazy" />
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+/* Who the shoppers are: high-intent, and the counts are real (api/member-count, rounded down, shown from 100). */
+function Shoppers() {
+  const { members } = useCommunityCounts();
+  const showMembers = Number.isFinite(members) && members >= 100;
+  return (
+    <section className="fb-shop" aria-labelledby="fb-shop-h" data-rise>
+      <div className="fb-shop__in">
+        <h2 id="fb-shop-h">Shoppers who already told us what they need.</h2>
+        <p>Before seeing a single product, women on ayna share their symptoms, goals, budget and medicines. Brand Studio shows you how your products land with them.</p>
+        <ul className="fb-stats">
+          {showMembers && <li><b>{members}+</b><span>members</span></li>}
+          <li><b>0</b><span>paid rankings</span></li>
+          <li><b>Every</b><span>product checked by a person</span></li>
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 function Book() {
@@ -209,35 +255,20 @@ export default function ForBrands() {
       <main id="main">
         <section className="fb-hero" aria-labelledby="fb-title">
           <div className="fb-hero__copy">
-            <p className="fb-kicker"><i aria-hidden="true">✳</i> Brand Studio</p>
-            <h1 id="fb-title">Find out why women pass on your products.</h1>
-            <p className="fb-lede">ayna checks every product against each shopper’s body, budget and medicines. Brand Studio shows where yours fall short, and exactly what to fix.</p>
+                        <h1 id="fb-title">Find out why women pass on your products.</h1>
+            <p className="fb-lede">Brand Studio shows what holds each product back, and what to fix.</p>
             <Ctas />
-            <p className="fb-price">15 minutes · Free · Weekdays 1 to 4 PM ET</p>
+            <p className="fb-price">Free · 15 minutes · No obligation</p>
             <p className="fb-already">Already a partner? <a href={SIGN_IN_URL} onClick={() => countJourneyStep('cta_brands_signin')}>Sign in to Brand Studio</a></p>
           </div>
           <StudioPreview />
         </section>
 
+        <Tour />
+
+        <Shoppers />
+
         <Book />
-
-        <section className="fb-sec" aria-labelledby="fb-feat-h" data-rise>
-          <h2 id="fb-feat-h">What you get</h2>
-          <ul className="fb-feats">
-            {FEATURES.map((f) => (
-              <li key={f.t}><span className="fb-ico"><Icon name={f.icon} /></span><h3>{f.t}</h3><p>{f.d}</p></li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="fb-sec" aria-labelledby="fb-steps-h" data-rise>
-          <h2 id="fb-steps-h">How it works</h2>
-          <ol className="fb-steps">
-            {STEPS.map((s, i) => (
-              <li key={s.t}><i aria-hidden="true">{i + 1}</i><h3>{s.t}</h3><p>{s.d}</p></li>
-            ))}
-          </ol>
-        </section>
 
         <section className="fb-sec" aria-labelledby="fb-faq-h" data-rise>
           <h2 id="fb-faq-h">Questions</h2>

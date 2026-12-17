@@ -11,6 +11,8 @@ describe('For brands page', () => {
 
   it('leads with Book your free demo, plus Email us and Sign in', () => {
     expect(html).toContain('Book your free demo');
+    expect(html).toContain('See what it does');
+    expect(html).toContain('/for-brands/overview.webp');
     expect(html).toContain('href="/contact?reason=Partnerships"');
     expect(html).not.toContain('early access');
     expect(html).toContain(`href="${SIGN_IN_URL}"`);
