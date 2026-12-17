@@ -4,14 +4,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 
 vi.mock('../utils/journeyStep.js', () => ({ countJourneyStep: vi.fn() }));
-const { default: ForBrands, APPLY_URL, SIGN_IN_URL, DEMO_URL, DEMO_EMBED_URL } = await import('./ForBrands.jsx');
+const { default: ForBrands, SIGN_IN_URL, DEMO_URL, DEMO_EMBED_URL } = await import('./ForBrands.jsx');
 
 describe('For brands page', () => {
   const html = renderToStaticMarkup(<ForBrands />);
 
-  it('leads with Book a free demo and keeps Apply and Sign in one tap away', () => {
-    expect(html).toContain('Book a free demo');
-    expect(html).toContain(`href="${APPLY_URL}"`);
+  it('leads with Book your free demo, plus Email us and Sign in', () => {
+    expect(html).toContain('Book your free demo');
+    expect(html).toContain('href="/contact?reason=Partnerships"');
+    expect(html).not.toContain('early access');
     expect(html).toContain(`href="${SIGN_IN_URL}"`);
     expect(html).toContain('Already a partner?');
   });
@@ -23,10 +24,10 @@ describe('For brands page', () => {
     expect(DEMO_URL).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\//);
   });
 
-  it('states the price and labels the dashboard as example data', () => {
-    expect(html).toContain('Free during early access.');
-    expect(html).toContain('$39 a month');
+  it('shows no price or early access (plans are set on the call) and labels the dashboard as example data', () => {
+    expect(html).not.toContain('$39');
     expect(html).toContain('Example data');
+    expect(html).toContain('beta');
   });
 
   it('lets the calendar load: the site CSP allows Google Calendar frames', () => {

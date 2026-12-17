@@ -183,7 +183,7 @@ function Gate({ status, denied, onSignedIn }) {
   return (
     <main className="ps-gate">
       <div className="ps-card ps-card--plain" role={status ? 'alert' : 'status'} style={{ width: 'min(440px, 100%)' }}>
-        <span className="ps-num" style={{ fontSize: 30 }}>ayna</span>
+        <span className="ps-num" style={{ fontSize: 30 }}>ayna <em className="ps-beta">beta</em></span>
         <h1 style={{ fontFamily: "'ayna Display','Bricolage Grotesque',sans-serif" }}>{copy[0]}</h1>
         <p>{copy[1]}</p>
         {status === 403 && denied?.reason ? (
@@ -411,7 +411,7 @@ export default function PartnerStudio({ fetcher = fetch }) {
         <button type="button" aria-expanded={menu} aria-controls="bs-side" onClick={() => setMenu((m) => !m)}>{menu ? 'Close' : 'Menu'}</button>
       </div>
       <aside className="ps-side" id="bs-side" aria-label="Brand Studio">
-        <div className="ps-logo"><b>ayna</b><span>Brand Studio</span></div>
+        <div className="ps-logo"><b>ayna</b><span>Brand Studio</span><em className="ps-beta">beta</em></div>
         <div className="ps-brandpick">
           {data.brands.length === 1 ? (
             <><span className="ps-brandpick-k">Brand</span><b className="ps-brandpick-one">{name}</b></>

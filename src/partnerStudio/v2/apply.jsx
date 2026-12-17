@@ -37,7 +37,7 @@ export function ApplyPage({ fetcher = fetch }) {
   return (
     <div className="bs bs-applywrap">
       <main className="bs-apply" id="main">
-        <a className="bs-apply-logo" href="/for-brands"><b>ayna</b> <span>Brand Studio</span></a>
+        <a className="bs-apply-logo" href="/for-brands"><b>ayna</b> <span>Brand Studio</span> <em className="ps-beta">beta</em></a>
         {done ? (
           <section className="bs-card bs-apply-done" role="status">
             <h1>Thanks, we got it.</h1>

@@ -6,42 +6,41 @@ import { countJourneyStep } from '../utils/journeyStep.js';
    account an option to go"). Its own small page so it loads fast and Google can index it.
 
    Research behind the layout (claude/website-update2 notes):
-   - Founder call (Dec 16, "a free demo"): Book a free demo is the main button, Apply sits next to it.
-     Research suggests self-serve first for low prices (SaaSHero, Veza); Apply stays one tap away.
-   - Show the price; hiding it reads as dubious (NN/g, "B2B trust from B2C", "Show price").
+   - Founder call (Dec 16): one action, Book your free demo, plus Email us (contact form, new tab).
+     No early access or price on the page, so plans can be set per brand on the call.
    - Show the product, say what happens after you apply, answer "what if" questions without a
      login wall, and give more than one way to reach a person (NN/g).
    - Existing customers get Sign in in the top bar, always visible.
    Every claim here matches Brand Studio itself (apply.jsx, privacy view, nav). The dashboard below
    is an illustration with made-up numbers and is labelled as one. */
 
-export const APPLY_URL = '/brand-studio/apply';
 export const SIGN_IN_URL = '/brand-studio';
 // Ameera's Google Calendar booking page "Free ayna Brand Studio demo" (Dec 16): 15 minutes on Google Meet,
 // weekdays 1 to 4 PM Eastern only, Eliz and Puloma are co-hosts on every booking. Four required questions:
 // brand name, website, role, what they make. Shown inline on the page (Google's own embed, ?gv=true).
 export const DEMO_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3kxTlpiPUdn9jDGwDWOuCwEzq7I_yjo8wkndXvWOKbEjBQ8JbCyh4S0j2PTISDCVl_dSdc1t37';
 export const DEMO_EMBED_URL = `${DEMO_URL}?gv=true`;
-export const CONTACT_EMAIL = 'ameera@aynahealth.co';
+// Email us opens the site's contact form with Partnerships picked (Contact.jsx reads ?reason=).
+export const CONTACT_URL = '/contact?reason=Partnerships';
 
 const FEATURES = [
-  { t: 'Who you’re matched to', d: 'Which shoppers each product is recommended to, and why.', icon: 'target' },
-  { t: 'Why a product misses', d: 'Over budget, missing ingredients, less research. In plain words.', icon: 'why' },
-  { t: 'What to fix first', d: 'A short list that gets you matched to more shoppers.', icon: 'list' },
-  { t: 'How you compare', d: 'Your products next to similar ones.', icon: 'compare' },
+  { t: 'How often you make her top 3', d: 'Per product, by need and budget, in ayna’s match simulation. See where you win and where you disappear.', icon: 'target' },
+  { t: 'Exactly what’s holding you back', d: 'A missing allergen fact, a need the listing never names, a price over her budget. Named for each product.', icon: 'why' },
+  { t: 'How your claims stand up', d: 'Every claim graded None, Limited, Fair or Robust against its sources. Send a study to move it up.', icon: 'list' },
+  { t: 'How shoppers find you', d: 'Views, clicks to your store and your share of each category, next to other brands.', icon: 'compare' },
 ];
 
 const STEPS = [
-  { t: 'Book a free demo', d: '15 minutes on Google Meet, weekdays 1 to 4 PM ET.' },
-  { t: 'Apply', d: 'Two minutes. We reply within a few business days.' },
-  { t: 'Get your invite', d: 'Sign in with your work email.' },
+  { t: 'Pick a time', d: '15 minutes on Google Meet, weekdays 1 to 4 PM ET.' },
+  { t: 'See your products', d: 'We walk through how ayna matches them, live.' },
+  { t: 'Get your login', d: 'If it’s a fit, we set up Brand Studio for your team.' },
 ];
 
 const FAQ = [
   { q: 'Can brands pay for a better match?', a: 'No. Matches come from each shopper’s answers and the product’s facts. Partners may be featured higher in general browsing, but never in someone’s personal matches.' },
   { q: 'Will I see shoppers’ health information?', a: 'No. Brand Studio shows totals only. No individual shopper is ever shown.' },
-  { q: 'What does it cost?', a: 'Free during early access. Later $39 a month, and we’ll tell you before anything changes. No card needed.' },
-  { q: 'My products aren’t on ayna yet. Can I apply?', a: 'Yes. The ayna team checks every product’s facts and research before it can be matched.' },
+  { q: 'What does it cost?', a: 'The demo is free. We’ll go over plans on the call, based on your brand and how many products you have.' },
+  { q: 'My products aren’t on ayna yet. Can I still book?', a: 'Yes. The ayna team checks every product’s facts and research before it can be matched, and we’ll talk through that on the call.' },
 ];
 
 function Icon({ name }) {
@@ -71,12 +70,12 @@ function StudioPreview() {
           <span className="fb-tag">Example data</span>
         </div>
         <div className="fb-kpis">
-          <div><small>Shown in matches</small><b>38%</b><em>+6 pts this month</em></div>
-          <div><small>Product views</small><b>1,240</b><em>+18%</em></div>
-          <div><small>Clicks to your site</small><b>214</b><em>+9%</em></div>
+          <div><small>Makes her top 3</small><b>38%</b><em>+6 pts this month</em></div>
+          <div><small>Evidence</small><b>Fair</b><em>2 claims to fix</em></div>
+          <div><small>Clicks to your store</small><b>214</b><em>+9%</em></div>
         </div>
         <div className="fb-why">
-          <small>Why products missed a match</small>
+          <small>Why products missed her top 3</small>
           <ul>
             {misses.map((m) => (
               <li key={m.t}><span>{m.t}</span><i style={{ '--w': `${m.v}%` }} /><b>{m.v}%</b></li>
@@ -126,8 +125,8 @@ const goBook = (e) => {
 function Ctas({ where = 'hero', tone = 'dark' }) {
   return (
     <div className={`fb-ctas is-${tone}`}>
-      <a className="fb-btn is-main" href="#book" onClick={goBook} data-where={where}>Book a free demo<span aria-hidden="true">→</span></a>
-      <a className="fb-btn is-alt" href={APPLY_URL} onClick={() => countJourneyStep('cta_brands_apply')} data-where={where}>Apply for early access</a>
+      <a className="fb-btn is-main" href="#book" onClick={goBook} data-where={where}>Book your free demo<span aria-hidden="true">→</span></a>
+      <a className="fb-btn is-alt" href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={() => countJourneyStep('cta_brands_email')} data-where={where}>Email us</a>
     </div>
   );
 }
@@ -171,14 +170,15 @@ function Book() {
     <section id="book" className="fb-book" aria-labelledby="fb-book-h" data-rise>
       <div className="fb-book__copy">
         <span className="fb-sticker" aria-hidden="true">free<br />15 min</span>
-        <h2 id="fb-book-h">Book a free demo.</h2>
+        <h2 id="fb-book-h">Book your free demo.</h2>
         <p className="fb-book__when">15 minutes on Google Meet · Weekdays, 1 to 4 PM ET</p>
+        <p className="fb-book__lead">On the call we’ll show you:</p>
         <ul className="fb-book__list">
-          <li>Who ayna matches your products to</li>
-          <li>Why some miss, and what to fix first</li>
-          <li>How you compare with similar products</li>
+          <li>How often your products make a shopper’s top 3</li>
+          <li>The exact facts holding each one back</li>
+          <li>How your claims and prices compare with similar products</li>
         </ul>
-        <p className="fb-book__note">No card, no pressure. Brand Studio is free during early access.</p>
+        <p className="fb-book__note">Rather write? <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Email us</a></p>
       </div>
       <div className={`fb-cal${loaded ? ' is-loaded' : ''}`}>
         {!loaded && <p className="fb-cal__wait" aria-hidden="true">Loading times…</p>}
@@ -198,7 +198,7 @@ export default function ForBrands() {
     <div className="fb" ref={pageRef}>
       <a className="fb-skip" href="#main">Skip to content</a>
       <header className="fb-top">
-        <a className="fb-logo" href="/" aria-label="ayna home">ayna <span>for brands</span></a>
+        <a className="fb-logo" href="/" aria-label="ayna home">ayna <span>for brands</span><em className="fb-beta">beta</em></a>
         <nav className="fb-top__r" aria-label="Brand Studio">
           <a className="fb-top__link" href="/partners">Partner brands</a>
           <a className="fb-top__link is-strong" href={SIGN_IN_URL} onClick={() => countJourneyStep('cta_brands_signin')}>Sign in</a>
@@ -210,10 +210,10 @@ export default function ForBrands() {
         <section className="fb-hero" aria-labelledby="fb-title">
           <div className="fb-hero__copy">
             <p className="fb-kicker"><i aria-hidden="true">✳</i> Brand Studio</p>
-            <h1 id="fb-title">See how women find your products.</h1>
-            <p className="fb-lede">Who ayna matches your products to, why some miss, and what to fix first.</p>
+            <h1 id="fb-title">Find out why women pass on your products.</h1>
+            <p className="fb-lede">ayna checks every product against each shopper’s body, budget and medicines. Brand Studio shows where yours fall short, and exactly what to fix.</p>
             <Ctas />
-            <p className="fb-price"><b>Free during early access.</b> Then $39 a month. No card needed.</p>
+            <p className="fb-price">15 minutes · Free · Weekdays 1 to 4 PM ET</p>
             <p className="fb-already">Already a partner? <a href={SIGN_IN_URL} onClick={() => countJourneyStep('cta_brands_signin')}>Sign in to Brand Studio</a></p>
           </div>
           <StudioPreview />
@@ -246,8 +246,9 @@ export default function ForBrands() {
 
         <section className="fb-end" aria-labelledby="fb-end-h">
           <h2 id="fb-end-h">See your products the way ayna does.</h2>
+          <p>15 minutes. Free. Weekdays 1 to 4 PM ET.</p>
           <Ctas where="end" tone="light" />
-          <p>Or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+
         </section>
       </main>
 
@@ -260,7 +261,7 @@ export default function ForBrands() {
       </footer>
 
       <div className={`fb-bar${sticky ? ' is-on' : ''}`} aria-hidden={!sticky}>
-        <a className="fb-btn is-main is-wide" href="#book" onClick={goBook} tabIndex={sticky ? 0 : -1}>Book a free demo<span aria-hidden="true">→</span></a>
+        <a className="fb-btn is-main is-wide" href="#book" onClick={goBook} tabIndex={sticky ? 0 : -1}>Book your free demo<span aria-hidden="true">→</span></a>
       </div>
     </div>
   );
