@@ -12009,6 +12009,7 @@ export const BRAND_PRODUCTS = [
     },
     {
         id: 'p-coconu-refresh-intimate-wash',
+        hidden: true, // Dec 18 (Eliz): Coconu wants to start with its two lubricants; this card waits
         name: 'Coconu Refresh Intimate Wash',
         brand: 'Coconu',
         category: 'intimate-care',
@@ -12107,6 +12108,7 @@ export const BRAND_PRODUCTS = [
     },
     {
         id: 'p-coconu-pure-toy-cleaner',
+        hidden: true, // Dec 18 (Eliz): Coconu wants to start with its two lubricants; this card waits
         name: 'Coconu Pure Toy Cleaner',
         brand: 'Coconu',
         category: 'intimate-care',
@@ -12194,6 +12196,7 @@ export const BRAND_PRODUCTS = [
         // Added 2026-12-10 at Eliz's request. Photos: coconu.com, not the boxed
         // packshot (Eliz asked not to use it). Wired review read 2026-12-10.
         id: 'p-coconu-wave-body-massager',
+        hidden: true, // Dec 18 (Eliz): Coconu wants to start with its two lubricants; this card waits
         name: 'Coconu Wave Body Massager',
         brand: 'Coconu',
         category: 'sex-tech',

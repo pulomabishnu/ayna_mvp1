@@ -536,23 +536,8 @@
       "permanent": true
     },
     {
-      "source": "/product/p-coconu-pure-toy-cleaner",
-      "destination": "/product/coconu-pure-toy-cleaner",
-      "permanent": true
-    },
-    {
-      "source": "/product/p-coconu-refresh-intimate-wash",
-      "destination": "/product/coconu-refresh-intimate-wash",
-      "permanent": true
-    },
-    {
       "source": "/product/p-coconu-water-based-lubricant",
       "destination": "/product/coconu-water-based-lubricant",
-      "permanent": true
-    },
-    {
-      "source": "/product/p-coconu-wave-body-massager",
-      "destination": "/product/coconu-wave-body-massager",
       "permanent": true
     },
     {

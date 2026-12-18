@@ -28,8 +28,9 @@ const NOT_TAGGED_ON_PURPOSE = {
   'p-queen-of-the-thrones-ritual-starter-liver-castor': 'claims: castor oil packs; no evidence for the marketed uses',
   'p-joylux-photonic-wipes': 'accessory: cleaning wipes for Joylux devices, not for the body',
   'p-joylux-ilyeo-recovery': 'accessory: skin-care patch for the ILYEO body device; wellness claims only, no study',
-  'p-coconu-pure-toy-cleaner': 'everyday: cleaner for sex toys, not a health product',
-  'p-coconu-refresh-intimate-wash': 'everyday: external intimate wash; warm water is enough for the vulva (womenshealth.gov), no symptom claim',
+  // Coconu's toy cleaner and Refresh wash are hidden (Dec 18). When they go live, add back:
+  // 'p-coconu-pure-toy-cleaner': 'everyday: cleaner for sex toys, not a health product',
+  // 'p-coconu-refresh-intimate-wash': 'everyday: external intimate wash; warm water is enough for the vulva (womenshealth.gov), no symptom claim',
   // Founder decision (Ameera, Nov 15): 5,000 IU is above the NIH adult upper limit; never matched automatically.
   'p-natures-bounty-d3-125mcg': 'high_dose',
 };
