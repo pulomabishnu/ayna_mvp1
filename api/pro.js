@@ -253,6 +253,8 @@ export default async function handler(req, res) {
         quantity: 1,
       }],
       payment_method_collection: 'always',
+      // Event/promo codes (e.g. HAPPYHOLIDAYS) are Stripe promotion codes; this shows the "Add promotion code" field.
+      allow_promotion_codes: true,
       client_reference_id: user.id,
       metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, trial: trial ? '1' : '0' },
       subscription_data: {
