@@ -18,4 +18,6 @@ export const AFFILIATE_LANDS_ON = {
   'p-joylux-photonic-gel': 'Joylux',
   'p-joylux-photonic-wipes': 'Joylux',
   'p-joylux-ilyeo-recovery': 'Joylux',
+  // Soonr kit via Shopify Collabs (Eliz, Dec 18): collabs.shop lands on shop.soonr.health.
+  'p-surearly-smart-ovulation-test': 'Soonr',
 };

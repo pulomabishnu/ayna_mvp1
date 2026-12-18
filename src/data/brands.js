@@ -7070,6 +7070,7 @@ export const BRAND_PRODUCTS = [
         whereToBuy: ['Soonr shop', 'Amazon'],
         // Buy Now opens Soonr's shop (Soonr's ayna Shopify link is still to come); Amazon keeps ayna's Associates tag.
         url: 'https://shop.soonr.health/products/surearly-smart-starter-kit',
+        affiliateUrl: 'https://collabs.shop/6upbyx', // ayna affiliate link via Shopify Collabs (Eliz, 2026-12-18); lands on this kit's page on shop.soonr.health with the AYNA discount applied, tested
         whereToBuyLinks: { 'Soonr shop': 'https://shop.soonr.health/products/surearly-smart-starter-kit', Amazon: 'https://www.amazon.com/dp/B0H1BCL6NB?tag=aynahealth-20' },
         image: '/products/soonr/surearly-smart-kit.webp',
         gallery: ['/products/soonr/surearly-smart-sticks.webp', '/products/soonr/surearly-smart-in-hand.webp', '/products/soonr/surearly-smart-with-app.webp', '/products/soonr/soonr-app-hormone-chart.webp'], // Soonr's photos (Dec 2026)
