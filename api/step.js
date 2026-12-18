@@ -8,7 +8,7 @@
 // cookie, account or analytics id. The IP is used only in memory/Redis for
 // rate limiting and is never written to Supabase. Unknown steps or platforms
 // are ignored here and by the database function.
-// Table + function: supabase/journey_step_daily_ctas_2026-11-11.sql (a founder runs it;
+// Table + function: supabase/journey_step_daily_v6_buttons_2026-12-18.sql is the latest step list (a founder runs it;
 // it replaces journey_step_daily_2026-11-11.sql and adds the landing buttons).
 // Same design as the Buy counter (api/go.js).
 import { createClient } from '@supabase/supabase-js';
@@ -26,6 +26,11 @@ export const LANDING_CTA_STEPS = [
   'cta_search', 'cta_brands', 'cta_how_we_match', 'cta_see_all_products', 'cta_product_card', 'cta_sources', 'cta_library', 'cta_read_article', 'cta_community', 'cta_meet_us', 'cta_get_pro', 'cta_pro_yearly', 'cta_pro_monthly', 'cta_see_pro', 'cta_faq_ask_us',
   // Dec 16: the home page's App Store and Google Play buttons, by where they sit (HomeV6 appTap).
   'cta_app_hero', 'cta_app_nav', 'cta_app_band', 'cta_app_end', 'cta_app_hero_android', 'cta_app_band_android', 'cta_app_end_android',
+  // Dec 18: the Dec 14 home page (HomeV6), one step per button so the dashboard can tell them apart.
+  'cta_brands_nav', 'cta_login_nav', 'cta_web_nav', 'cta_web_hero', 'cta_web_end', 'cta_home_nav', 'cta_home_hero', 'cta_home_end',
+  'cta_trio_cramps', 'cta_trio_periods', 'cta_trio_sleep',
+  'cta_faq_free', 'cta_faq_brands_pay', 'cta_faq_health_info', 'cta_faq_match', 'cta_faq_money', 'cta_how_we_make_money',
+  'cta_app_footer', 'cta_app_footer_android',
 ];
 export const JOURNEY_STEPS = ['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS];
 export const JOURNEY_PLATFORMS = ['web', 'ios_app', 'android_app'];
