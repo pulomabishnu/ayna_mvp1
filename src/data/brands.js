@@ -7108,7 +7108,7 @@ export const BRAND_PRODUCTS = [
         ],
         communityReview: 'Soonr shared two customer quotes. Amy: “Better than OPKs because it shows a graph of my two key ovulation hormones and tells me what they mean. It showed me where I am in my cycle, and the Soonr app keeps my history automatically.” Christina: “Getting results in just 5 minutes made it easy to fit into my daily routine.” These come from the brand, not verified by ayna. More customer reviews are on the Amazon listing linked below.',
         effectiveness: 'Urine LH testing probably improves pregnancy and live-birth rates when used to time sex (Cochrane 2023, moderate-quality evidence). For this reader, Soonr shared a lab study run by Sugentech in July 2023: on 150 urine samples tested under the CLSI EP12-A2 guideline, it agreed with an FDA-registered LH strip test (One Step LH Urine Ovulation Test) 99.3% of the time overall, caught 98% of the LH surges that test caught, and matched 100% of its negatives. The study isn’t published or peer-reviewed, and no independent study of the reader was found.',
-        integrations: ['Soonr'],
+        integrations: ['Soonr app'],
         badges: [],
         verificationLinks: {
             // Sources for the clinical opinion (Dec 10, Eliz: "add the source for this").

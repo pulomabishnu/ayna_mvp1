@@ -1416,7 +1416,7 @@ export default [
   "need": "fertility.ovulation_tracking",
   "strength": "primary",
   "grade": "A",
-  "rationale": "Measures urine LH, which surges about 1 to 1.5 days before ovulation; FDA says these tests detect it reliably about 9 times out of 10 and help find the most fertile part of the cycle. Also measures PdG/P3G.",
+  "rationale": "Measures urine LH, which surges about 1 to 1.5 days before ovulation; FDA says these tests detect it reliably about 9 times out of 10 and help find the most fertile part of the cycle. Also measures PdG.",
   "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
   "reviewer": "research",
   "reviewed": "2026-12-10"
