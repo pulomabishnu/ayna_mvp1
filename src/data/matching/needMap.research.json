@@ -1332,24 +1332,23 @@
   "product": "d-soonr",
   "need": "fertility.ovulation_tracking",
   "strength": "secondary",
-  "grade": null,
-  "rationale": "The app itself only logs habits; ovulation data comes from the paired Surearly LH/PdG reader, and calendar-style apps are poor at predicting ovulation (ASRM: at most 21%).",
-  "source_url": null,
+  "grade": "B",
+  "rationale": "FDA (Ovulation urine test): home LH tests detect the LH surge, about 1 to 1.5 days before ovulation, reliably about 9 times out of 10 and help find the most fertile part of the cycle. Soonr logs these results and syncs the Surearly SMART reader; its own fertile-window predictions from period logs are estimates. No study of this app.",
+  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
   "reviewer": "research",
-  "reviewed": "2026-10-24",
-  "prior_grade_unverified": "B",
-  "prior_source_unverified": "https://integration.asrm.org/globalassets/_asrm/practice-guidance/practice-guidelines/pdf/optimizing_natural_fertility.pdf",
-  "grade_status": "draft_unverified"
+  "reviewed": "2026-12-18",
+  "grade_status": "verified"
  },
  {
   "product": "d-soonr",
   "need": "fertility.ttc",
   "strength": "secondary",
-  "grade": "C",
-  "rationale": "MedlinePlus advises steps before pregnancy (stop smoking, alcohol and drugs, limit caffeine, take folic acid, reach a healthy weight), the habits Soonr has couples log; no study shows an app like this improves the chance of pregnancy.",
-  "source_url": "https://medlineplus.gov/ency/patientinstructions/000513.htm",
+  "grade": "B",
+  "rationale": "FDA (Ovulation urine test): home LH tests help you find the most fertile part of your cycle and can be used to help you plan to become pregnant; they cannot tell you that you will become pregnant. Soonr works this way when LH tests are logged or synced (e.g. the Surearly SMART reader); its own fertile-window predictions from period logs are estimates. No study of this app.",
+  "source_url": "https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test",
   "reviewer": "research",
-  "reviewed": "2026-12-10"
+  "reviewed": "2026-12-18",
+  "grade_status": "verified"
  },
  {
   "product": "d-soonr",
