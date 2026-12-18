@@ -34,7 +34,6 @@ export const LANDING_CTA_STEPS = [
   'cta_app_hero', 'cta_app_nav', 'cta_app_band', 'cta_app_end', 'cta_app_hero_android', 'cta_app_band_android', 'cta_app_end_android',
   // Dec 18: the Dec 14 home page (HomeV6), one step per button so the dashboard can tell them apart.
   'cta_brands_nav', 'cta_login_nav', 'cta_web_nav', 'cta_web_hero', 'cta_web_end', 'cta_home_nav', 'cta_home_hero', 'cta_home_end',
-  'cta_trio_cramps', 'cta_trio_periods', 'cta_trio_sleep',
   'cta_faq_free', 'cta_faq_brands_pay', 'cta_faq_health_info', 'cta_faq_match', 'cta_faq_money', 'cta_how_we_make_money',
   'cta_app_footer', 'cta_app_footer_android',
 ];

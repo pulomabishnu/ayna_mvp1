@@ -50,7 +50,7 @@ describe('HomeV6 buttons, one step each', () => {
     expect(onGoHome).toHaveBeenCalledTimes(3);
   });
 
-  it('each product card and each FAQ question has its own step; closing a question is not counted', () => {
+  it('product cards share one step; each FAQ question has its own step; closing a question is not counted', () => {
     const onOpenProduct = vi.fn(); const onViewHowWeMakeMoney = vi.fn();
     mount(<HomeV6 onOpenProduct={onOpenProduct} onViewHowWeMakeMoney={onViewHowWeMakeMoney} />);
     [...host.querySelectorAll('button.h6-trio__c')].forEach(click);
@@ -60,7 +60,7 @@ describe('HomeV6 buttons, one step each', () => {
     click(qs[4]); // open it again
     click(all('a', 'How it works')[0]);
     expect(steps()).toEqual([
-      'cta_trio_cramps', 'cta_trio_periods', 'cta_trio_sleep',
+      'cta_product_card', 'cta_product_card', 'cta_product_card', // one shared step: no per-product counts before consent
       'cta_faq_free', 'cta_faq_brands_pay', 'cta_faq_health_info', 'cta_faq_match', 'cta_faq_money',
       'cta_faq_money', 'cta_how_we_make_money',
     ]);

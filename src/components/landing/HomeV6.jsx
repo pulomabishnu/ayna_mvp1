@@ -20,9 +20,9 @@ const img = (id) => `/landing/v6/${id}.webp`;
 /* Dec 14 (founder: "some colors are off"): only products whose packs sit in the brand palette
    (pinks, creams, warm browns, lilac). Teal, mint, grey and black packs are left out. */
 const TRIO = [
-  { id: 'p-sootheher-elaris-pod', k: 'For cramps', n: 'SootheHer Elaris Pod', step: 'cta_trio_cramps' },
-  { id: 'p-modibodi', k: 'For periods', n: 'Modibodi Period Underwear', step: 'cta_trio_periods' },
-  { id: 'p-magnesium-glycinate', k: 'For sleep', n: 'Nature Made Magnesium', step: 'cta_trio_sleep' },
+  { id: 'p-sootheher-elaris-pod', k: 'For cramps', n: 'SootheHer Elaris Pod' },
+  { id: 'p-modibodi', k: 'For periods', n: 'Modibodi Period Underwear' },
+  { id: 'p-magnesium-glycinate', k: 'For sleep', n: 'Nature Made Magnesium' },
 ];
 const WHY = [
   { id: 'p-uqora-control', t: 'Matched to your body' },
@@ -126,9 +126,11 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
   // Dec 16: spelled out so every step name is greppable and matches the /api/step + SQL allowlists.
   const APP_STEPS = { hero: 'cta_app_hero', nav: 'cta_app_nav', band: 'cta_app_band', end: 'cta_app_end', hero_android: 'cta_app_hero_android', band_android: 'cta_app_band_android', end_android: 'cta_app_end_android' };
   const appTap = (place) => () => { countJourneyStep(APP_STEPS[place]); trackLandingCta('get_app', 'web'); };
+  // Product cards share one step on purpose: before analytics consent the Privacy Policy and Consumer Health
+  // Data Notice promise we never record which product someone opened, and "For cramps" etc. hint at a health need.
   const open = (t) => {
     const p = byId.get(t.id);
-    if (p && onOpenProduct) { countJourneyStep(t.step); onOpenProduct(p); }
+    if (p && onOpenProduct) { countJourneyStep('cta_product_card'); onOpenProduct(p); }
   };
 
   return (
