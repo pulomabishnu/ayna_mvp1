@@ -29,6 +29,19 @@ if (!Array.prototype.findLastIndex) {
 if (typeof globalThis.structuredClone !== 'function') {
   globalThis.structuredClone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 }
+/* Dec 14: Android WebViews before Chrome 103 have no AbortSignal.timeout, which product images,
+   the live catalog, research and FDA recall checks use. */
+if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout !== 'function') {
+  Object.defineProperty(AbortSignal, 'timeout', {
+    value(ms) {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new DOMException('signal timed out', 'TimeoutError')), ms);
+      return controller.signal;
+    },
+    writable: true,
+    configurable: true,
+  });
+}
 
 /* Nov 9 (founder: "why is the background not moving anymore"): Pause motion used to be saved for
    good, so one tap froze the falling pictures on every later visit. It now lasts for this visit
