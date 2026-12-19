@@ -8,7 +8,7 @@ import { mockReq, mockRes } from './_test-helpers.js';
 const fakeDb = (result = { error: null }) => ({ rpc: vi.fn(async () => result) });
 const sql = readFileSync(new URL('../supabase/journey_step_daily_ctas_2026-11-11.sql', import.meta.url), 'utf8');
 // Dec 16: the latest allowlist (adds the App Store buttons) lives in its own file.
-const sqlNow = readFileSync(new URL('../supabase/journey_step_daily_app_ctas_2026-12-16.sql', import.meta.url), 'utf8');
+const sqlNow = readFileSync(new URL('../supabase/journey_step_daily_brand_page_2026-12-16.sql', import.meta.url), 'utf8');
 afterEach(() => setStepAdminForTests(null));
 
 describe('readStep', () => {

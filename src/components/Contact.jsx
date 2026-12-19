@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import usePersistentState from '../hooks/usePersistentState.js';
 import CharRing from './ui/CharRing.jsx';
 import { apiUrl } from '../utils/apiUrl.js';
@@ -27,6 +27,13 @@ export default function Contact({ onBack, backLabel, user = null }) {
     message: '',
     companyWebsite: '',
   }));
+  // Dec 16: /contact?reason=Partnerships (the For brands page's Email us) picks the topic for her.
+  useEffect(() => {
+    try {
+      const want = new URLSearchParams(window.location.search).get('reason');
+      if (want && REASONS.includes(want)) setForm((c) => (c.reason ? c : { ...c, reason: want }));
+    } catch { /* no URL, nothing to pick */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});

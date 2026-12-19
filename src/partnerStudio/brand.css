@@ -586,3 +586,7 @@
 .ps .ps-ib-src small { color: #7a625c; font-size: 12px; margin-left: 4px; }
 .ps .ps-ib-warn { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fde6f2; color: #8a3b62; font-size: 13.5px; font-weight: 600; }
 @media (max-width: 900px) { .ps .ps-ib-split { grid-template-columns: 1fr; } .ps .ps-ib-list { position: static; max-height: 320px; } .ps .ps-ib-drow { grid-template-columns: 1fr; } .ps .ps-ib-drow.is-head { display: none; } }
+
+/* Dec 16 (founder): Brand Studio is in beta; a small pink tag next to the name. */
+.ps-beta { display: inline-block; vertical-align: middle; margin-left: 6px; font: 800 10px/1 'Figtree', sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase;
+  color: #3e2723; background: #f7badd; padding: 4px 7px; border-radius: 999px; align-self: center; }

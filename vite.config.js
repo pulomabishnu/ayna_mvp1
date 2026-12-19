@@ -121,7 +121,7 @@ export default defineConfig(async ({ command, mode }) => {
       sourcemap: false,
       rollupOptions: {
         // A second page: ayna Partner Studio (admin-only data via /api/partner-studio).
-        input: { index: 'index.html', 'partner-studio': 'partner-studio.html' },
+        input: { index: 'index.html', 'partner-studio': 'partner-studio.html', 'for-brands': 'for-brands.html' },
         output: {
           // Stable vendor chunks: react/posthog/supabase change only when a
           // dependency is upgraded, so splitting them out of the app chunk

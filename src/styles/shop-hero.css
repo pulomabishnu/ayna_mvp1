@@ -103,3 +103,5 @@
 :is(#sh1, html):is(#sh2, html):is(#sh3, html):is(#sh4, html):is(#sh5, html):is(#sh6, html):is(#sh7, html) body .app-container :is(.ayshop-hero, .lb-shophead) .ay-scrollrow.is-over.at-end .ay-scrollrow__track { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 48px); mask-image: linear-gradient(to right, transparent 0, #000 48px); }
 :is(#sh1, html):is(#sh2, html):is(#sh3, html):is(#sh4, html):is(#sh5, html):is(#sh6, html):is(#sh7, html) body .app-container :is(.ayshop-hero, .lb-shophead) .ay-scrollrow .ayk-chiprow,
 :is(#sh1, html):is(#sh2, html):is(#sh3, html):is(#sh4, html):is(#sh5, html):is(#sh6, html):is(#sh7, html) body .app-container .lb-shophead .ay-scrollrow .lb-topics { padding-left: 2px !important; }
+/* Dec 17 (founder: "everything is too big"): five products a row on wide screens, tighter gaps. */
+@media (min-width: 1360px) { :is(#sh1, html):is(#sh2, html):is(#sh3, html):is(#sh4, html):is(#sh5, html) body .app-container .ayshop .ayshop__grid:not(.is-services) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 20px; } }

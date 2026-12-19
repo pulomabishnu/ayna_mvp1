@@ -94,7 +94,7 @@ describe('every step is wired on the website and in the app', () => {
     expect(src('../mobile/hooks/useSupabaseAuth.js')).toMatch(/recordNewAccount\(posthog, data\.user/);
   });
   it('every landing button step is used somewhere on the landing page or its top bar', () => {
-    const code = ['../App.jsx', '../components/landing/WebLanding.jsx', '../components/landing/LandingBody.jsx', '../components/landing/LandingStory.jsx', '../components/landing/HomeV6.jsx'].map(src).join('\n');
+    const code = ['../App.jsx', '../components/landing/WebLanding.jsx', '../components/landing/LandingBody.jsx', '../components/landing/LandingStory.jsx', '../components/landing/HomeV6.jsx', '../forBrands/ForBrands.jsx'].map(src).join('\n');
     for (const step of LANDING_CTA_STEPS) {
       const place = step.match(/^cta_signup_(hero|problem|demo|testimonials|end)$/);
       if (place) expect(code, step).toContain(`ctaAt('${place[1]}')`);
