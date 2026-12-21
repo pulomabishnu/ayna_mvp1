@@ -11,11 +11,6 @@ import { apiUrl } from './apiUrl.js';
  */
 
 export const CONSENT_STORAGE_KEY = 'ayna_analytics_consent';
-/**
- * The date the consent notice began saying that Turn on also counts quiz answers in group totals. Saved with
- * each new yes. A yes made before this wording isn't a yes to quiz totals. Change it if that wording changes.
- */
-export const HEALTH_TOTALS_NOTICE = '2026-12-21';
 export const CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
 /**
@@ -88,7 +83,7 @@ function persist(decision) {
   try {
     localStorage.setItem(
       CONSENT_STORAGE_KEY,
-      JSON.stringify({ decision, timestamp: new Date().toISOString(), notice: HEALTH_TOTALS_NOTICE })
+      JSON.stringify({ decision, timestamp: new Date().toISOString() })
     );
   } catch { /* private mode, the SDK-level state still applies */ }
 }
@@ -125,16 +120,14 @@ function announceChoice() {
 }
 
 /**
- * This device's choice about quiz answers in group totals: { choice, notice, at, source }, or null if there is
- * none to record. A yes from before the notice mentioned quiz totals, or an expired yes, returns null.
+ * This device's analytics choice, for the account's copy: { choice, at, source }, or null if she never chose.
+ * Quiz answers are counted in group totals unless the choice is a no (api/_healthTotals.js).
  */
 export function getHealthTotalsChoice() {
   if (isGpcActive()) return { choice: 'denied', at: new Date().toISOString(), source: 'gpc' };
   const record = readRaw();
   if (!record) return null;
-  if (record.decision === 'denied') return { choice: 'denied', notice: record.notice, at: record.timestamp, source: 'choice' };
-  if (isExpired(record) || record.notice !== HEALTH_TOTALS_NOTICE) return null;
-  return { choice: 'granted', notice: record.notice, at: record.timestamp, source: 'choice' };
+  return { choice: record.decision, at: record.timestamp, source: 'choice' };
 }
 
 /** Explicit opt-in used by settings controls when re-enabling analytics. */

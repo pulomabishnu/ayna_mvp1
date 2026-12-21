@@ -2,10 +2,10 @@
  * healthTotalsConsent.js
  *
  * Quiz answers are only ever counted in group totals (api/_healthTotals.js), and
- * only for people who chose to turn analytics on after the notice started saying
- * so (HEALTH_TOTALS_NOTICE in analyticsConsent.js). The analytics choice itself
- * lives in this browser, so the server can't see it: this copies the choice to
- * the account, as { choice, notice, at }. No health information is written here.
+ * Keep analytics off leaves them out. That choice lives in this browser, so the
+ * server can't see it: this copies it to the account, as { choice, at }. Runs at
+ * each sign-in or signed-in visit, so choices made before this shipped are copied
+ * the next time she opens ayna. No health information is written here.
  *
  * The newest choice wins across devices, so a yes made on an old phone never
  * overrides a later no. Global Privacy Control always counts as a no.
@@ -32,7 +32,7 @@ export async function syncHealthTotalsChoice(supabase, user) {
   if (!shouldSaveChoice(local, user.user_metadata?.[HEALTH_TOTALS_META_KEY])) return false;
   try {
     const { error } = await supabase.auth.updateUser({
-      data: { [HEALTH_TOTALS_META_KEY]: { choice: local.choice, notice: local.notice || null, at: local.at } },
+      data: { [HEALTH_TOTALS_META_KEY]: { choice: local.choice, at: local.at } },
     });
     return !error;
   } catch { return false; } // saved on this device; tried again next visit

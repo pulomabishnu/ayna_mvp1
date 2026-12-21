@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { CONSENT_STORAGE_KEY, HEALTH_TOTALS_NOTICE, grantConsent, denyConsent, getHealthTotalsChoice } from './analyticsConsent.js';
+import { CONSENT_STORAGE_KEY, grantConsent, denyConsent, getHealthTotalsChoice } from './analyticsConsent.js';
 import { shouldSaveChoice, syncHealthTotalsChoice, watchHealthTotalsChoice } from './healthTotalsConsent.js';
 
 const ph = () => ({ opt_in_capturing: vi.fn(), opt_out_capturing: vi.fn(), capture: vi.fn() });
@@ -11,12 +11,10 @@ describe('quiz totals choice', () => {
   beforeEach(() => { localStorage.clear(); gpc(undefined); });
   afterEach(() => gpc(undefined));
 
-  it('a new yes counts; a yes from before the wording changed does not', () => {
+  it('a no made before this shipped is picked up from the device', () => {
     expect(getHealthTotalsChoice()).toBeNull();
-    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ decision: 'granted', timestamp: new Date().toISOString() }));
-    expect(getHealthTotalsChoice()).toBeNull();
-    grantConsent(ph());
-    expect(getHealthTotalsChoice()).toMatchObject({ choice: 'granted', notice: HEALTH_TOTALS_NOTICE });
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ decision: 'denied', timestamp: '2026-11-01T00:00:00Z' }));
+    expect(getHealthTotalsChoice()).toMatchObject({ choice: 'denied', at: '2026-11-01T00:00:00Z' });
   });
   it('a no and Global Privacy Control are both a no', () => {
     denyConsent(ph());
@@ -39,7 +37,7 @@ describe('quiz totals choice', () => {
     expect(supabase.auth.updateUser).toHaveBeenCalledTimes(1);
     const { data } = supabase.auth.updateUser.mock.calls[0][0];
     expect(Object.keys(data)).toEqual(['health_totals_choice']);
-    expect(data.health_totals_choice).toMatchObject({ choice: 'granted', notice: HEALTH_TOTALS_NOTICE });
+    expect(data.health_totals_choice).toMatchObject({ choice: 'granted' });
     denyConsent(ph());
     expect(supabase.auth.updateUser.mock.calls[1][0].data.health_totals_choice.choice).toBe('denied');
   });

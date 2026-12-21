@@ -1,11 +1,10 @@
 /* global process */
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach } from 'vitest';
-import { HEALTH_TOTALS_NOTICE } from '../src/utils/analyticsConsent.js';
 import { TOTAL_OPTIONS, ageGroup, countsInHealthTotals, healthTotals, readHealthTotals, isHealthTotalsDay } from './_healthTotals.js';
 import { healthTotalEvents, runDailyTotals } from './analytics-daily.js';
 
-const yes = { choice: 'granted', notice: HEALTH_TOTALS_NOTICE, at: '2026-12-22T00:00:00Z' };
+const yes = { choice: 'granted', at: '2026-12-22T00:00:00Z' };
 const user = (i, choice = yes) => ({ id: `u${i}`, email: `person${i}@example.com`, user_metadata: { health_totals_choice: choice } });
 const many = (n, p) => Array.from({ length: n }, () => p);
 function fakeAdmin(users, profileFor) {
@@ -36,21 +35,21 @@ describe('weekly quiz totals', () => {
     expect([18, '24', 25, 44, 54, 55].map(ageGroup)).toEqual(['18-24', '18-24', '25-34', '35-44', '45-54', '55+']);
     expect(['', null, 17, 'x', 400].map(ageGroup)).toEqual([null, null, null, null, null]);
   });
-  it('counts only a yes made under the current notice', () => {
+  it('counts existing members who never chose, but nobody who said no', () => {
     expect(countsInHealthTotals(user(1))).toBe(true);
     expect(countsInHealthTotals(user(1, { ...yes, choice: 'denied' }))).toBe(false);
-    expect(countsInHealthTotals(user(1, { ...yes, notice: '2026-12-03' }))).toBe(false);
-    expect(countsInHealthTotals({ id: 'x', user_metadata: {} })).toBe(false);
+    expect(countsInHealthTotals({ id: 'x', user_metadata: {} })).toBe(true);
+    expect(countsInHealthTotals({ id: 'x' })).toBe(true);
     expect(countsInHealthTotals({ ...user(1), is_anonymous: true })).toBe(false);
   });
-  it("never reads answers from people who didn't opt in, or the team", async () => {
-    const users = [...Array.from({ length: 12 }, (_, i) => user(i)), user(50, { ...yes, choice: 'denied' }), { id: 'none' }, { ...user(60), email: 'team@aynahealth.co' }];
+  it("never reads answers from people who said no, or the team", async () => {
+    const users = [...Array.from({ length: 12 }, (_, i) => user(i)), user(50, { ...yes, choice: 'denied' }), { id: 'none', is_anonymous: true }, { ...user(60), email: 'team@aynahealth.co' }];
     const admin = fakeAdmin(users, () => ({ diagnosisSelections: ['PMS'] }));
     expect(await readHealthTotals(admin, (e) => e.endsWith('@aynahealth.co'))).toEqual([{ question: 'condition', answer: 'PMS', count: 10 }]);
     expect(admin.asked).toHaveLength(12);
     expect(admin.asked).not.toContain('u50');
   });
-  it('reads no answers at all when fewer than 10 people opted in', async () => {
+  it('reads no answers at all when fewer than 10 people count', async () => {
     const admin = fakeAdmin([user(1)], () => ({}));
     expect(await readHealthTotals(admin)).toEqual([]);
     expect(admin.asked).toEqual([]);

@@ -165,11 +165,12 @@ export default function ConsentBanner({ app = false, ready = true }) {
           <h2 id="consent-app-title" className="consent-app__title">Help us make ayna better</h2>
           <p className="consent-app__text">
             Opt in to share how you use the app, like which screens and products you open, so we can see
-            what works and fix what doesn&apos;t. It also lets us count quiz answers in
-            group totals of 10 or more people, never tied to you. Never sold or used for ads.
+            what works and fix what doesn&apos;t. Never your own quiz or health answers.
+            Never sold or used for ads.
           </p>
           <p className="consent-app__fine">
-            Until you choose, we only count anonymous totals. No thanks stops that too. You can change this
+            Until you choose, we only count anonymous totals, including quiz answers in groups of 10 or more people.
+            No thanks stops that too. You can change this
             anytime in Settings, Privacy &amp; data.{' '}
             <a href={PRIVACY_URL} target="_blank" rel="noreferrer">What we share</a>
           </p>
@@ -198,8 +199,8 @@ export default function ConsentBanner({ app = false, ready = true }) {
         <strong className="consent-banner__title">Help us improve ayna for women like you</strong>
         Turn on analytics so we can see which products are popular. We don't know who you are unless
         you make an account, and it's never sold or used for ads. Until you choose, we only count
-        visits and which steps of the site are used, anonymously; Keep off stops that too.
-        {' '}Turn on also lets us count quiz answers in group totals of 10 or more people, never tied to you.{' '}
+        visits, which steps of the site are used, and quiz answers in group totals of 10 or more
+        people, anonymously; Keep off stops that too.{' '}
         <a href={app ? PRIVACY_URL : '/privacy-policy#analytics'} target="_blank" rel="noreferrer">What we collect</a>
       </p>
       {/* Both buttons share one class and style: equal size, colour and weight. */}

@@ -22,7 +22,7 @@
  *  4. Free trials started per day (pro_trials, one per account ever), by where: daily_trials_started
  *     { day, source, count }.
  *
- *  5. Quiz totals, Mondays only and only when HEALTH_TOTALS_ENABLED=1: how many opted-in people picked each quiz
+ *  5. Quiz totals, Mondays only and only when HEALTH_TOTALS_ENABLED=1: how many members picked each quiz
  *     option, groups of 10 or more, rounded down (api/_healthTotals.js). weekly_health_total { day, question, answer, count }.
  *
  * Only finished UTC days are sent; the daily run sends yesterday only, so each day is sent once. Each

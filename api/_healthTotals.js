@@ -3,8 +3,8 @@
  * Weekly quiz totals for PostHog: how many people picked each quiz option. Never one person's answers.
  *
  * Rules (each has a test):
- *  - Opted in only: accounts whose saved choice (src/utils/healthTotalsConsent.js) is a yes made under the
- *    current notice. No choice, a no, Global Privacy Control, or a yes under older wording = not counted.
+ *  - Every member's answers count, except anyone who chose Keep analytics off or sends Global Privacy Control
+ *    (saved on the account by src/utils/healthTotalsConsent.js), and the team.
  *  - Fixed quiz options only (the lists below). Typed text, medicines, allergies, ZIP codes and names are
  *    never read into a total, so an unexpected value can't slip through.
  *  - One question at a time. No combinations, which could single someone out.
@@ -14,8 +14,6 @@
  *
  * Off until HEALTH_TOTALS_ENABLED=1 is set in Vercel. Sent on Mondays by the daily totals run.
  */
-import { HEALTH_TOTALS_NOTICE } from '../src/utils/analyticsConsent.js';
-
 export const MIN_GROUP = 10;
 export const ROUND_TO = 5;
 const META_KEY = 'health_totals_choice'; // same key as src/utils/healthTotalsConsent.js
@@ -74,16 +72,15 @@ export function ageGroup(age) {
   return '55+';
 }
 
-/** True only for a yes made under the current notice. */
+/** False for guests and for anyone whose saved choice is a no. */
 export function countsInHealthTotals(user) {
   if (!user?.id || user.is_anonymous) return false;
-  const c = user.user_metadata?.[META_KEY];
-  return Boolean(c && c.choice === 'granted' && c.notice === HEALTH_TOTALS_NOTICE);
+  return user.user_metadata?.[META_KEY]?.choice !== 'denied';
 }
 
 const safeCount = (n) => (n < MIN_GROUP ? 0 : Math.floor(n / ROUND_TO) * ROUND_TO);
 
-/** profiles: quiz answers of opted-in people, one per person. Returns [{ question, answer, count }]. */
+/** profiles: quiz answers of the people who count, one per person. Returns [{ question, answer, count }]. */
 export function healthTotals(profiles = []) {
   const counts = new Map();
   const add = (question, answer) => {
@@ -105,7 +102,7 @@ export function healthTotals(profiles = []) {
   }).filter((r) => r.count > 0);
 }
 
-/** Reads opted-in people's answers and returns only the totals. isTeam(email) leaves out the team. */
+/** Reads the answers of people who count and returns only the totals. isTeam(email) leaves out the team. */
 export async function readHealthTotals(admin, isTeam = () => false) {
   const ids = [];
   for (let page = 1; page <= 50; page += 1) {
