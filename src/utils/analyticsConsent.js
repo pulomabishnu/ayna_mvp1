@@ -11,6 +11,11 @@ import { apiUrl } from './apiUrl.js';
  */
 
 export const CONSENT_STORAGE_KEY = 'ayna_analytics_consent';
+/**
+ * The date the consent notice began saying that Turn on also counts quiz answers in group totals. Saved with
+ * each new yes. A yes made before this wording isn't a yes to quiz totals. Change it if that wording changes.
+ */
+export const HEALTH_TOTALS_NOTICE = '2026-12-21';
 export const CONSENT_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
 /**
@@ -83,7 +88,7 @@ function persist(decision) {
   try {
     localStorage.setItem(
       CONSENT_STORAGE_KEY,
-      JSON.stringify({ decision, timestamp: new Date().toISOString() })
+      JSON.stringify({ decision, timestamp: new Date().toISOString(), notice: HEALTH_TOTALS_NOTICE })
     );
   } catch { /* private mode, the SDK-level state still applies */ }
 }
@@ -113,6 +118,25 @@ export function acknowledgeAnalytics(ph) {
 /** Fired after an opt-in so a signed-in account is identified right away (PostHog ignores identify while not opted in). */
 export const ANALYTICS_GRANTED_EVENT = 'ayna:analytics-granted';
 
+/** Fired after any choice, yes or no, so a signed-in account's copy stays current (healthTotalsConsent.js). */
+export const ANALYTICS_CHOICE_EVENT = 'ayna:analytics-choice';
+function announceChoice() {
+  try { window.dispatchEvent(new Event(ANALYTICS_CHOICE_EVENT)); } catch { /* no window */ }
+}
+
+/**
+ * This device's choice about quiz answers in group totals: { choice, notice, at, source }, or null if there is
+ * none to record. A yes from before the notice mentioned quiz totals, or an expired yes, returns null.
+ */
+export function getHealthTotalsChoice() {
+  if (isGpcActive()) return { choice: 'denied', at: new Date().toISOString(), source: 'gpc' };
+  const record = readRaw();
+  if (!record) return null;
+  if (record.decision === 'denied') return { choice: 'denied', notice: record.notice, at: record.timestamp, source: 'choice' };
+  if (isExpired(record) || record.notice !== HEALTH_TOTALS_NOTICE) return null;
+  return { choice: 'granted', notice: record.notice, at: record.timestamp, source: 'choice' };
+}
+
 /** Explicit opt-in used by settings controls when re-enabling analytics. */
 export function grantConsent(ph) {
   persist('granted');
@@ -120,6 +144,7 @@ export function grantConsent(ph) {
   try { ph.capture('analytics_choice', { choice: 'granted' }); } catch { /* never blocks */ }
   ph.capture('$pageview');
   try { window.dispatchEvent(new Event(ANALYTICS_GRANTED_EVENT)); } catch { /* no window */ }
+  announceChoice();
 }
 
 /**
@@ -139,6 +164,7 @@ export function denyConsent(ph) {
   try { ph.capture('analytics_choice', { choice: 'denied' }, { send_instantly: true, transport: 'fetch' }); } catch { /* never blocks */ }
   persist('denied');
   ph.opt_out_capturing();
+  announceChoice();
 }
 
 /**

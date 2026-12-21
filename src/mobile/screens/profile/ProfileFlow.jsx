@@ -2108,7 +2108,7 @@ function PrivacyDataScreen({ onBack, onOpenDeleteAccount, onOpenHealthData }) {
           <ToggleRow
             first
             title="Share data for analytics"
-            sub="Anonymised product usage, so we can see which screens confuse people. Never your health answers."
+            sub="How you use the app, so we can see which screens confuse people. Quiz answers are only counted in group totals of 10 or more people, never tied to you."
             on={!analyticsOptedOut}
             onClick={toggleAnalytics}
           />

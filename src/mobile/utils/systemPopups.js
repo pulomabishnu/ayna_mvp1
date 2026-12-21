@@ -55,7 +55,7 @@ async function askOnce() {
       if (ph && !hasRecordedChoice(ph)) {
         const { value } = await Dialog.confirm({
           title: 'Help us make ayna better',
-          message: 'Share how you use the app, like which screens you open, so we can fix what doesn’t work. Never your quiz or health answers. Never sold or used for ads. Change it anytime in Settings.',
+          message: 'Share how you use the app, like which screens you open, so we can fix what doesn’t work. This also counts quiz answers in group totals of 10 or more people, never tied to you. Never sold or used for ads. Change it anytime in Settings.',
           okButtonTitle: 'Allow',
           cancelButtonTitle: 'Don’t Allow',
         });

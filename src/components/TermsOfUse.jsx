@@ -9,7 +9,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <EdPage title="Terms of use" crumb="Terms" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Terms of use" crumb="Terms" updated="Last updated December 21, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           These Terms govern your use of www.aynahealth.co and related ayna services (the “Services”). The Services are currently operated by Ayna Health, Inc., doing business as ayna (“ayna,” “we,” “us,” or “our”). By using the Services, you agree to these Terms and our Privacy Policy.
         </p>
@@ -59,7 +59,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
         <section>
           <h2>6. Privacy and consumer health data</h2>
           <p>
-            Our <a href="/privacy-policy">Privacy Policy</a> explains how we handle personal information. Our <a href="/consumer-health-data">Consumer Health Data Privacy Notice</a> provides additional disclosures and rights relating to consumer health data. Those notices are incorporated into these Terms to the extent applicable.
+            Our <a href="/privacy-policy">Privacy Policy</a> explains how we handle personal information. Our <a href="/consumer-health-data">Consumer Health Data Privacy Notice</a> provides additional disclosures and rights relating to consumer health data. Those notices are incorporated into these Terms to the extent applicable. If you turn analytics on, ayna may count some of your quiz answers in group totals that don't identify you, as the Privacy Policy describes. Using ayna does not require this, and you can turn it off at any time.
           </p>
         </section>
 

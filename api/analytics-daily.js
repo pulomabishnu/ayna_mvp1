@@ -22,6 +22,9 @@
  *  4. Free trials started per day (pro_trials, one per account ever), by where: daily_trials_started
  *     { day, source, count }.
  *
+ *  5. Quiz totals, Mondays only and only when HEALTH_TOTALS_ENABLED=1: how many opted-in people picked each quiz
+ *     option, groups of 10 or more, rounded down (api/_healthTotals.js). weekly_health_total { day, question, answer, count }.
+ *
  * Only finished UTC days are sent; the daily run sends yesterday only, so each day is sent once. Each
  * (day, step, platform) or (day, method) also has a fixed event uuid, so a day sent twice by hand is merged
  * back to one copy by PostHog. Don't backfill days that are already there. No person, account, email or analytics id is sent: one shared
@@ -31,6 +34,7 @@
  */
 import { createHash } from 'node:crypto';
 import { getServiceClient } from './_usageLimit.js';
+import { readHealthTotals, healthTotalsEnabled, isHealthTotalsDay } from './_healthTotals.js';
 import { isFounderEmail } from '../src/utils/founderAnalytics.js';
 
 const DISTINCT_ID = 'ayna_daily_totals';
@@ -197,6 +201,13 @@ export function trialEvents(trials = [], appleTrials = [], teamIds = new Set()) 
   });
 }
 
+/** weekly_health_total events from totals that are already grouped and rounded. */
+export function healthTotalEvents(day, totals = []) {
+  return totals.map(({ question, answer, count }) => ({
+    ...base(day), event: 'weekly_health_total', uuid: stableUuid(`health:${day}:${question}:${answer}`), properties: { ...common, day, question, answer, count },
+  }));
+}
+
 async function read(admin, table, columns) {
   const { data, error } = await admin.from(table).select(columns);
   if (error) throw new Error(`${table}: ${error.message}`);
@@ -243,7 +254,7 @@ async function sendToPosthog(batch, fetchImpl) {
 }
 
 /** Sends the totals for the finished days in range. Used by the daily /api/status cron and by this route. */
-export async function runDailyTotals({ days, admin = getServiceClient(), fetchImpl = fetch } = {}) {
+export async function runDailyTotals({ days, admin = getServiceClient(), fetchImpl = fetch, now = new Date() } = {}) {
   if (!admin) throw new Error('supabase unavailable');
   const { from, to } = dayRange(days);
   const { data: rows, error } = await admin.from('journey_step_daily').select('day, step, platform, count').gte('day', from).lte('day', to);
@@ -253,8 +264,14 @@ export async function runDailyTotals({ days, admin = getServiceClient(), fetchIm
   let proError = null;
   try { pro = await proTotals(admin, from, to); } catch (e) { proError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] pro:', proError); }
   events.push(...pro);
+  let health = [];
+  let healthError = null;
+  if (healthTotalsEnabled() && isHealthTotalsDay(now)) {
+    try { health = healthTotalEvents(isoDay(now), await readHealthTotals(admin, isTeamEmail)); } catch (e) { healthError = 'failed'; console.error('[analytics-daily] health totals:', String(e?.message || e).slice(0, 120)); }
+    events.push(...health);
+  }
   if (events.length) await sendToPosthog(events, fetchImpl);
-  return { from, to, steps: (rows || []).length, pro: pro.length, ...(proError ? { proError } : {}), sent: events.length };
+  return { from, to, steps: (rows || []).length, pro: pro.length, ...(proError ? { proError } : {}), health: health.length, ...(healthError ? { healthError } : {}), sent: events.length };
 }
 
 /** Manual run or backfill: GET /api/analytics-daily?days=N with the cron secret. */

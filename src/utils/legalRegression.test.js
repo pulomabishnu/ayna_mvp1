@@ -35,6 +35,14 @@ describe('commercial + health data regulatory regressions',()=>{
     expect(healthNotice).toContain('only after you explicitly opt in');
     expect(policy).toContain('off until you explicitly opt in');
   });
+  it('says the same thing about quiz answers in group totals everywhere, and asks before counting',()=>{
+    expect(consent).toContain('Turn on also lets us count quiz answers in group totals of 10 or more people, never tied to you.');
+    const same = "Only the totals are sent to PostHog: a group smaller than 10 people is left out, counts are rounded down, and no name, email, account ID or analytics identifier is included.";
+    const notCounted = 'If you keep analytics off, never choose, or use Global Privacy Control, your answers are not counted.';
+    for (const doc of [policy, healthNotice]) { expect(doc).toContain(same); expect(doc).toContain(notCounted); }
+    expect(terms).toContain('group totals that don\'t identify you');
+    expect(source('../mobile/utils/systemPopups.js')).toContain('counts quiz answers in group totals of 10 or more people');
+  });
   it('does not make obsolete claims that the paid Pro subscription does not exist',()=>{
     expect(terms).not.toContain('No current paid ayna subscription');
     expect(policy).not.toContain('does not offer an automatically renewing paid ayna subscription');

@@ -1,3 +1,4 @@
+import { denyConsent, grantConsent } from '../utils/analyticsConsent';
 import React, { useEffect, useState } from 'react';
 import posthog from 'posthog-js';
 import { getSupabaseClient } from '../utils/supabaseClient';
@@ -45,8 +46,9 @@ export default function AccountDataControls({ onOpenDeleteAccount }) {
     if (gpcEnabled) return;
     const nextOptedOut = !analyticsOptedOut;
     try {
-      if (nextOptedOut) posthog.opt_out_capturing?.();
-      else posthog.opt_in_capturing?.();
+      // The shared helpers also save the choice, so it holds on the next visit and on the account.
+      if (nextOptedOut) denyConsent(posthog);
+      else grantConsent(posthog);
       setAnalyticsOptedOut(nextOptedOut);
       setMessage(nextOptedOut ? 'Usage analytics are now off on this browser.' : 'Usage analytics are now on on this browser.');
     } catch {

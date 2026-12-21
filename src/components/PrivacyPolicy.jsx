@@ -6,7 +6,7 @@ const PROCESSORS = [
   ['Vercel', 'Website hosting and server-side API infrastructure.'],
   ['Apple', 'In-app purchases of ayna Pro in the iPhone app. Apple processes your payment; ayna receives Apple\'s signed record of the purchase (product, dates, renewal status and transaction ID) linked to your ayna account, not your payment details.'],
   ['Stripe', 'Payment checkout, payment-card processing and subscription billing when you choose ayna Pro. ayna receives transaction status and subscription reference information, not your full card number.'],
-  ['PostHog', 'Optional product analytics are off until you explicitly opt in. Before you choose, ayna counts page visits and app errors anonymously, without cookies, browser storage or an identifier, so we can tell whether the site is reached and working; choosing Keep analytics off or sending Global Privacy Control stops this too. If you turn analytics on, ayna uses a dedicated analytics identifier instead of your account ID, and analytics include the pages you visit and the products you view and click (product name or ID), across your visits; they exclude search text, quiz answers, conditions, symptoms and other health-profile details, and page titles. Session recording and automatic click/text capture are disabled. Analytics are never sold or used for advertising. You can opt out again in Privacy Preferences.'],
+  ['PostHog', 'Optional product analytics are off until you explicitly opt in. Before you choose, ayna counts page visits and app errors anonymously, without cookies, browser storage or an identifier, so we can tell whether the site is reached and working; choosing Keep analytics off or sending Global Privacy Control stops this too. If you turn analytics on, ayna uses a dedicated analytics identifier instead of your account ID, and analytics include the pages you visit and the products you view and click (product name or ID), across your visits; they exclude search text, quiz answers, conditions, symptoms and other health-profile details, and page titles. Session recording and automatic click/text capture are disabled. If you turn analytics on, PostHog also receives group totals of quiz answers that cover at least 10 people, never your own answers. Analytics are never sold or used for advertising. You can opt out again in Privacy Preferences.'],
   ['OpenAI, Anthropic, and Google Gemini', 'Depending on feature availability and server configuration, one provider may process a prompt, product information and limited relevant health context when you intentionally use an AI-powered feature such as Ask ayna or AI product insights. Not every request is sent to every provider. A health screenshot you choose to read in Upload health data is sent to Anthropic only after you tap "Read it", and ayna does not store the image.'],
   ['Twilio', 'Phone verification and opted-in SMS features such as safety or recall messaging.'],
   ['Resend', 'Transactional and support email.'],
@@ -16,7 +16,7 @@ const PROCESSORS = [
 
 export default function PrivacyPolicy({ onBack, backLabel }) {
   return (
-    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 3, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 21, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           This policy explains how ayna handles personal information when you use www.aynahealth.co and related ayna services. ayna is a wellness, educational and product-discovery service, not a healthcare provider or emergency service. ayna accounts and account-only health features are for adults age 18 and older.
         </p>
@@ -51,7 +51,7 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
         <section>
           <h2>3. How we use information</h2>
           <p>
-            We use information to operate accounts, personalize product discovery, calculate relevance or match explanations, generate user-requested AI features, save your ecosystem and preferences, provide support, send messages you have requested, maintain product-safety features, prevent abuse, troubleshoot errors and improve ayna.
+            We use information to operate accounts, personalize product discovery, calculate relevance or match explanations, generate user-requested AI features, save your ecosystem and preferences, provide support, send messages you have requested, maintain product-safety features, prevent abuse, troubleshoot errors, understand what our community needs using group totals (see section 4), and improve ayna.
           </p>
           <p>
             Partnership or affiliate status may affect visibility in general Browse, but it does not change personalized match scores or personalized recommendation order.
@@ -65,6 +65,9 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
           </p>
           <p>
             Raw health-search text, account email, direct account identifiers, product identifiers, and known health-profile fields are stripped before optional events are sent. Signed-in usage analytics use a dedicated random analytics identifier, not your health-record account ID. Aggregated usage counts may still be retained after you withdraw consent.
+          </p>
+          <p>
+            <strong>Quiz answers in group totals.</strong> If you click Turn on, ayna also counts your answers to some quiz questions (age group, life stage, support needs and conditions) together with other people's, so we can see what our community needs, for example how many people want support for cramps. ayna's own servers do the counting. Only the totals are sent to PostHog: a group smaller than 10 people is left out, counts are rounded down, and no name, email, account ID or analytics identifier is included. Medicines, allergies, ZIP codes and anything you type are not counted. If you keep analytics off, never choose, or use Global Privacy Control, your answers are not counted. If you turn analytics off later or delete your account, your answers are left out of future totals; totals already made can't be traced to you and may be kept.
           </p>
           <p>
             We design analytics to minimize health information, but no online system can guarantee that every technical edge case is risk-free. Please avoid putting information you do not want processed into free-text fields.
