@@ -27,6 +27,7 @@
 // Person properties: account_holder, account_created_week, email_verified.
 
 import { countJourneyStep } from './journeyStep.js';
+import { watchHealthTotalsChoice } from './healthTotalsConsent.js';
 
 const LOCAL_PREFIX = 'ayna_analytics_id_v1:';
 const SIGNED_UP_PREFIX = 'ayna_signed_up_sent_v1:';
@@ -171,7 +172,9 @@ export function recordEmailVerified(posthog, user, { now = Date.now() } = {}) {
  * visitor's earlier anonymous activity merges into the account.
  */
 export function identifyAccount(posthog, supabase, user, { now = Date.now(), sessionStore } = {}) {
-  if (!posthog || !user?.id) return Promise.resolve(null);
+  if (!user?.id) return Promise.resolve(null);
+  watchHealthTotalsChoice(supabase, user);
+  if (!posthog) return Promise.resolve(null);
   if (inFlight.has(user.id)) return inFlight.get(user.id);
   const run = (async () => {
     const analyticsId = await resolveAccountAnalyticsId(supabase, user.id);

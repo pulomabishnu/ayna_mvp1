@@ -18,7 +18,7 @@ import './privacy-plain.css';
  * - AI only when she uses an AI feature, named providers (sign-up consent, Privacy Policy section 5).
  * - Brands: no identity or health details; at most totals such as Buy clicks per product per day, counted
  *   without who clicked (Consumer Health Data Notice section 5).
- * - Optional analytics off until she opts in and never include quiz answers or health details (Privacy Policy).
+ * - Optional analytics off until she opts in and never include her own quiz answers or health details; quiz answers are only counted in group totals of 10 or more (Privacy Policy).
  * - Disconnect, delete health data, download, delete account: Profile > Settings & privacy (all built).
  */
 
@@ -36,7 +36,7 @@ const PRIVACY_BLOCKS = [
   { id: 'collect', icon: 'list', title: 'What we collect, and why', body: 'Your email, so your matches and routine are saved and follow you to any device. The quiz answers, symptoms and medicines you choose to add, so ayna can match products to you and check them for safety. Nothing else is required.' },
   { id: 'protect', icon: 'lock', title: 'How it’s protected', body: 'Everything is encrypted in transit and on our servers. Your health details are linked to your account, not anonymous, so they’re locked to you: other people using ayna can never see them. We never sell them.' },
   { id: 'connect', icon: 'link', title: 'Apple Health, Oura and AI', body: 'Apple Health and Oura connect only if you turn them on, and ayna only reads what you allow, for your trends and matches. When you use Ask ayna or another AI feature, a short piece of relevant info goes to an outside AI provider (OpenAI, Anthropic or Google Gemini) to write your answer. Only then.' },
-  { id: 'brands', icon: 'eye', title: 'What brands see', body: 'Never your name, email or health details. At most, ayna shares totals with brands, like how many times a product was clicked, never who clicked it. Optional app analytics stay off until you say yes, and never include your answers.' },
+  { id: 'brands', icon: 'eye', title: 'What brands see', body: 'Never your name, email or health details. At most, ayna shares totals with brands, like how many times a product was clicked, never who clicked it. Optional app analytics stay off until you say yes, and never include your own answers. Quiz answers are only counted in anonymous group totals of 10 or more people.' },
   { id: 'control', icon: 'toggle', title: 'You’re in control', body: 'In Profile › Settings & privacy you can disconnect Apple Health or Oura, delete the health data ayna has, download a copy of your data, or delete your account.' },
 ];
 

@@ -113,6 +113,23 @@ export function acknowledgeAnalytics(ph) {
 /** Fired after an opt-in so a signed-in account is identified right away (PostHog ignores identify while not opted in). */
 export const ANALYTICS_GRANTED_EVENT = 'ayna:analytics-granted';
 
+/** Fired after any choice, yes or no, so a signed-in account's copy stays current (healthTotalsConsent.js). */
+export const ANALYTICS_CHOICE_EVENT = 'ayna:analytics-choice';
+function announceChoice() {
+  try { window.dispatchEvent(new Event(ANALYTICS_CHOICE_EVENT)); } catch { /* no window */ }
+}
+
+/**
+ * This device's analytics choice, for the account's copy: { choice, at, source }, or null if she never chose.
+ * Quiz answers are counted in group totals unless the choice is a no (api/_healthTotals.js).
+ */
+export function getHealthTotalsChoice() {
+  if (isGpcActive()) return { choice: 'denied', at: new Date().toISOString(), source: 'gpc' };
+  const record = readRaw();
+  if (!record) return null;
+  return { choice: record.decision, at: record.timestamp, source: 'choice' };
+}
+
 /** Explicit opt-in used by settings controls when re-enabling analytics. */
 export function grantConsent(ph) {
   persist('granted');
@@ -120,6 +137,7 @@ export function grantConsent(ph) {
   try { ph.capture('analytics_choice', { choice: 'granted' }); } catch { /* never blocks */ }
   ph.capture('$pageview');
   try { window.dispatchEvent(new Event(ANALYTICS_GRANTED_EVENT)); } catch { /* no window */ }
+  announceChoice();
 }
 
 /**
@@ -139,6 +157,7 @@ export function denyConsent(ph) {
   try { ph.capture('analytics_choice', { choice: 'denied' }, { send_instantly: true, transport: 'fetch' }); } catch { /* never blocks */ }
   persist('denied');
   ph.opt_out_capturing();
+  announceChoice();
 }
 
 /**

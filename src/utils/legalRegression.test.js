@@ -23,9 +23,10 @@ describe('commercial + health data regulatory regressions',()=>{
     expect(consent).toContain('Help us improve ayna for women like you');
     expect(consent).toContain("Turn on analytics so we can see which products are popular. We don't know who you are unless");
     expect(consent).toContain("you make an account, and it's never sold or used for ads. Until you choose, we only count");
-    expect(consent).toContain('visits and which steps of the site are used, anonymously; Keep off stops that too.');
+    expect(consent).toContain('visits, which steps of the site are used, and quiz answers in group totals of 10 or more');
+    expect(consent).toContain('people, anonymously; Keep off stops that too.');
     // Same sentence in the policy and the health notice.
-    const steps = 'Until you choose, we only count visits and which steps of the site are used, anonymously; Keep off stops that too.';
+    const steps = 'Until you choose, we only count visits, which steps of the site are used, and quiz answers in group totals of 10 or more people, anonymously; Keep off stops that too.';
     expect(policy).toContain(steps);
     expect(healthNotice).toContain(steps);
     expect(consent).toContain('Opt-out request honored.');
@@ -34,6 +35,13 @@ describe('commercial + health data regulatory regressions',()=>{
     expect(healthNotice).toContain('the products you view and click (product name or ID)');
     expect(healthNotice).toContain('only after you explicitly opt in');
     expect(policy).toContain('off until you explicitly opt in');
+  });
+  it('says the same thing about quiz answers in group totals everywhere, and how to leave them out',()=>{
+    const same = "Only the totals are sent to PostHog: a group smaller than 10 people is left out, counts are rounded down, and no name, email, account ID or analytics identifier is included.";
+    const leaveOut = 'To leave your answers out, choose Keep analytics off or use Global Privacy Control while signed in.';
+    for (const doc of [policy, healthNotice]) { expect(doc).toContain(same); expect(doc).toContain(leaveOut); }
+    expect(terms).toContain('group totals that don\'t identify you');
+    expect(source('../mobile/utils/systemPopups.js')).toContain('only count in anonymous group totals of 10 or more people');
   });
   it('does not make obsolete claims that the paid Pro subscription does not exist',()=>{
     expect(terms).not.toContain('No current paid ayna subscription');
