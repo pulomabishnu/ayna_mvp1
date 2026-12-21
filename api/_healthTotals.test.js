@@ -35,19 +35,21 @@ describe('weekly quiz totals', () => {
     expect([18, '24', 25, 44, 54, 55].map(ageGroup)).toEqual(['18-24', '18-24', '25-34', '35-44', '45-54', '55+']);
     expect(['', null, 17, 'x', 400].map(ageGroup)).toEqual([null, null, null, null, null]);
   });
-  it('counts existing members who never chose, but nobody who said no', () => {
+  it('counts a yes or a checked undecided member, never a no or someone who has not been back', () => {
     expect(countsInHealthTotals(user(1))).toBe(true);
     expect(countsInHealthTotals(user(1, { ...yes, choice: 'denied' }))).toBe(false);
-    expect(countsInHealthTotals({ id: 'x', user_metadata: {} })).toBe(true);
-    expect(countsInHealthTotals({ id: 'x' })).toBe(true);
+    expect(countsInHealthTotals(user(1, { ...yes, choice: 'undecided' }))).toBe(true);
+    expect(countsInHealthTotals({ id: 'x', user_metadata: {} })).toBe(false);
+    expect(countsInHealthTotals({ id: 'x' })).toBe(false);
     expect(countsInHealthTotals({ ...user(1), is_anonymous: true })).toBe(false);
   });
   it("never reads answers from people who said no, or the team", async () => {
-    const users = [...Array.from({ length: 12 }, (_, i) => user(i)), user(50, { ...yes, choice: 'denied' }), { id: 'none', is_anonymous: true }, { ...user(60), email: 'team@aynahealth.co' }];
+    const users = [...Array.from({ length: 12 }, (_, i) => user(i)), user(50, { ...yes, choice: 'denied' }), { id: 'not-back-yet', user_metadata: {} }, { ...user(60), email: 'team@aynahealth.co' }];
     const admin = fakeAdmin(users, () => ({ diagnosisSelections: ['PMS'] }));
     expect(await readHealthTotals(admin, (e) => e.endsWith('@aynahealth.co'))).toEqual([{ question: 'condition', answer: 'PMS', count: 10 }]);
     expect(admin.asked).toHaveLength(12);
     expect(admin.asked).not.toContain('u50');
+    expect(admin.asked).not.toContain('not-back-yet');
   });
   it('reads no answers at all when fewer than 10 people count', async () => {
     const admin = fakeAdmin([user(1)], () => ({}));

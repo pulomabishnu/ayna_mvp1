@@ -31,14 +31,23 @@ describe('quiz totals choice', () => {
   });
   it('saves only the choice to the account, and again when it changes', async () => {
     const supabase = sb(); const user = { id: 'u1', user_metadata: {} };
-    expect(await syncHealthTotalsChoice(supabase, user)).toBe(false);
     await watchHealthTotalsChoice(supabase, user);
+    expect(supabase.auth.updateUser.mock.calls[0][0].data.health_totals_choice.choice).toBe('undecided');
     grantConsent(ph());
-    expect(supabase.auth.updateUser).toHaveBeenCalledTimes(1);
-    const { data } = supabase.auth.updateUser.mock.calls[0][0];
+    expect(supabase.auth.updateUser).toHaveBeenCalledTimes(2);
+    const { data } = supabase.auth.updateUser.mock.calls[1][0];
     expect(Object.keys(data)).toEqual(['health_totals_choice']);
     expect(data.health_totals_choice).toMatchObject({ choice: 'granted' });
     denyConsent(ph());
-    expect(supabase.auth.updateUser.mock.calls[1][0].data.health_totals_choice.choice).toBe('denied');
+    expect(supabase.auth.updateUser.mock.calls[2][0].data.health_totals_choice.choice).toBe('denied');
+  });
+  it('undecided is saved once, never replaces a choice, and an older no still replaces it', async () => {
+    const undecided = { choice: 'undecided', at: '2026-12-22T10:00:00Z' };
+    const oldNo = { choice: 'denied', at: '2026-11-01T10:00:00Z' };
+    expect(shouldSaveChoice(undecided, oldNo)).toBe(false);
+    expect(shouldSaveChoice(oldNo, undecided)).toBe(true);
+    const supabase = sb();
+    expect(await syncHealthTotalsChoice(supabase, { id: 'u1', user_metadata: { health_totals_choice: undecided } })).toBe(false);
+    expect(supabase.auth.updateUser).not.toHaveBeenCalled();
   });
 });

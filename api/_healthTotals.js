@@ -3,7 +3,8 @@
  * Weekly quiz totals for PostHog: how many people picked each quiz option. Never one person's answers.
  *
  * Rules (each has a test):
- *  - Every member's answers count, except anyone who chose Keep analytics off or sends Global Privacy Control
+ *  - A member counts only once she has opened the updated app or website signed in, so an earlier no saved on
+ *    her device has reached the account. Members with nothing saved are left out. So is anyone who chose Keep analytics off or sends Global Privacy Control
  *    (saved on the account by src/utils/healthTotalsConsent.js), and the team.
  *  - Fixed quiz options only (the lists below). Typed text, medicines, allergies, ZIP codes and names are
  *    never read into a total, so an unexpected value can't slip through.
@@ -72,10 +73,10 @@ export function ageGroup(age) {
   return '55+';
 }
 
-/** False for guests and for anyone whose saved choice is a no. */
+/** True only when the account's choice is known and isn't a no: a yes, or checked and undecided. */
 export function countsInHealthTotals(user) {
   if (!user?.id || user.is_anonymous) return false;
-  return user.user_metadata?.[META_KEY]?.choice !== 'denied';
+  return ['granted', 'undecided'].includes(user.user_metadata?.[META_KEY]?.choice);
 }
 
 const safeCount = (n) => (n < MIN_GROUP ? 0 : Math.floor(n / ROUND_TO) * ROUND_TO);
