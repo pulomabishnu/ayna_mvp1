@@ -29,6 +29,15 @@ async function trialEligible(admin, userId) {
   if (checks.some((c) => c.error)) return false;
   return !checks[0].data && !(checks[1].data || []).length && !(checks[2].data || []).length;
 }
+// Has this account never had a website subscription or purchase? Promotion codes are for that first one only.
+async function firstWebsiteSubscription(admin, userId) {
+  const checks = await Promise.all([
+    admin.from('pro_subscriptions').select('subscription_id').eq('user_id', userId).limit(1),
+    admin.from('pro_purchases').select('session_id').eq('user_id', userId).limit(1),
+  ]);
+  if (checks.some((c) => c.error)) return false;
+  return !(checks[0].data || []).length && !(checks[1].data || []).length;
+}
 const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 export default async function handler(req, res) {
@@ -243,6 +252,9 @@ export default async function handler(req, res) {
     const stripe = proStripe();
     const price = PRO_PRICES[body.plan];
     const trial = await trialEligible(admin, user.id);
+    // Dec 21 (founder: LOVEAYNA and other codes are "1 time use per user"): a code only works on an account's
+    // first website subscription. Anyone who subscribed or bought before (with or without a code) can't add one.
+    const codesAllowed = await firstWebsiteSubscription(admin, user.id);
     const per = body.plan === 'year' ? 'year' : 'month';
     const trialEnds = new Date(Date.now() + TRIAL_DAYS * 864e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 
@@ -253,8 +265,9 @@ export default async function handler(req, res) {
         quantity: 1,
       }],
       payment_method_collection: 'always',
-      // Event/promo codes (e.g. HAPPYHOLIDAYS) are Stripe promotion codes; this shows the "Add promotion code" field.
-      allow_promotion_codes: true,
+      // Event/promo codes (e.g. LOVEAYNA) are Stripe promotion codes; this shows the "Add promotion code" field,
+      // only on an account's first website subscription, so each person can use a code once.
+      allow_promotion_codes: codesAllowed,
       client_reference_id: user.id,
       metadata: { flow: PRO_FLOW_V2, user_id: user.id, plan: body.plan, trial: trial ? '1' : '0' },
       subscription_data: {

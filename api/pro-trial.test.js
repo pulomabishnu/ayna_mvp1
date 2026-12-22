@@ -55,6 +55,12 @@ describe('website Pro matches the app (Nov 28)', () => {
     expect(args.custom_text.submit.message).toMatch(/^Charged \$89\.99 today/);
   });
 
+  it('promotion codes (LOVEAYNA etc.) only on her first website subscription: once per person (Dec 21)', async () => {
+    db.purchases = [{ session_id: 'cs_1' }];
+    await post({ plan: 'month', requestId: rid });
+    expect(create.mock.calls[0][0].allow_promotion_codes).toBe(false);
+  });
+
   it('the old no-card trial no longer starts', async () => {
     const r = await post({ action: 'start_trial' });
     expect(r.body).toEqual({ started: false, reason: 'checkout' });
