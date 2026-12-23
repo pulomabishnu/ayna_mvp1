@@ -69,8 +69,9 @@ function Shot({ src, w, h, alt, eager = false }) {
 /* Three outcomes, each with a small illustration in Brand Studio's own style (made-up numbers). */
 function Outcomes() {
   return (
-    <section className="fb-sec" aria-labelledby="fb-out-h" data-rise>
-      <h2 id="fb-out-h" className="fb-h2">What shoppers won’t tell you in a review.</h2>
+    <section id="features" className="fb-sec" aria-labelledby="fb-out-h" data-rise>
+      <p className="fb-eyebrow">What you get</p>
+      <h2 id="fb-out-h" className="fb-h2">What shoppers won’t tell you.</h2>
       <ul className="fb-cards">
         <li className="fb-card">
           <div className="fb-mini fb-mini--ring" aria-hidden="true">
@@ -111,7 +112,8 @@ function How() {
   ];
   return (
     <section id="how" className="fb-sec fb-how" aria-labelledby="fb-how-h" data-rise>
-      <h2 id="fb-how-h" className="fb-h2">How it works</h2>
+      <p className="fb-eyebrow">How it works</p>
+      <h2 id="fb-how-h" className="fb-h2">Three simple steps.</h2>
       <ol className="fb-steps">
         {steps.map((s, i) => <li key={s.t}><b className="fb-steps__n">{i + 1}</b><h3>{s.t}</h3><p>{s.d}</p></li>)}
       </ol>
@@ -122,7 +124,8 @@ function How() {
 function Pricing() {
   return (
     <section id="pricing" className="fb-sec fb-price" aria-labelledby="fb-price-h" data-rise>
-      <h2 id="fb-price-h" className="fb-h2">Pricing</h2>
+      <p className="fb-eyebrow">Pricing</p>
+      <h2 id="fb-price-h" className="fb-h2">Start free. Stay if it works.</h2>
       <div className="fb-plan">
         <div className="fb-plan__top">
           <div>
@@ -144,7 +147,7 @@ function Pricing() {
 
 function Trust() {
   return (
-    <section className="fb-sec fb-trust" aria-label="Built on trust" data-rise>
+    <section className="fb-trust" aria-label="Built on trust">
       <ul className="fb-trust__list">
         <li><b>0</b><span>paid rankings</span></li>
         <li><b>0</b><span>shopper health details shared</span></li>
@@ -159,6 +162,7 @@ function Book() {
   return (
     <section id="book" className="fb-book" aria-labelledby="fb-book-h" data-rise>
       <div className="fb-book__copy">
+        <p className="fb-eyebrow">Book a demo</p>
         <h2 id="fb-book-h" className="fb-h2">Book your free demo.</h2>
         <p className="fb-book__when">Google Meet · Weekdays, 1 to 4 PM ET</p>
         <ul className="fb-ticks">
@@ -180,8 +184,9 @@ function Book() {
 function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section className="fb-sec fb-faqsec" aria-labelledby="fb-faq-h" data-rise>
+    <section id="faq" className="fb-sec fb-faqsec" aria-labelledby="fb-faq-h" data-rise>
       <div>
+        <p className="fb-eyebrow">FAQ</p>
         <h2 id="fb-faq-h" className="fb-h2">Questions</h2>
         <p className="fb-sub"><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={email}>Email us</a> anytime.</p>
       </div>
@@ -237,24 +242,35 @@ export default function ForBrands() {
   const pageRef = useRef(null);
   useRise(pageRef);
   const sticky = useStickyBar();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   useEffect(() => { countJourneyStep('brands_page_viewed'); }, []);
   return (
     <div className="fb" ref={pageRef}>
       <a className="fb-skip" href="#main">Skip to content</a>
-      <header className="fb-top">
+      <header className={`fb-top${scrolled ? ' is-scrolled' : ''}`}>
         <a className="fb-logo" href="/" aria-label="ayna home">ayna <span>for brands</span><em className="fb-beta">beta</em></a>
-        <nav className="fb-top__r" aria-label="Brand Studio">
-          <a className="fb-top__link is-hide-sm" href="#how" onClick={goHow}>How it works</a>
-          <a className="fb-top__link is-hide-sm" href="#pricing" onClick={goPrice}>Pricing</a>
+        <nav className="fb-top__mid" aria-label="Page sections">
+          <a href="#features" onClick={scrollToId('features')}>What you get</a>
+          <a href="#how" onClick={goHow}>How it works</a>
+          <a href="#pricing" onClick={goPrice}>Pricing</a>
+          <a href="#faq" onClick={scrollToId('faq')}>FAQ</a>
+        </nav>
+        <div className="fb-top__r">
           <a className="fb-top__link" href={SIGN_IN_URL} onClick={signIn}>Sign in</a>
           <a className="fb-pill" href="#book" onClick={goBook}>Book a demo</a>
-        </nav>
+        </div>
       </header>
 
       <main id="main">
         <section className="fb-hero" aria-labelledby="fb-title">
-          <h1 id="fb-title">See why women choose your products, or pass on them.</h1>
-          <p className="fb-lede">Turn what real shoppers tell ayna into a few clear fixes.</p>
+          <h1 id="fb-title">Know why women pick your products.</h1>
+          <p className="fb-lede">Brand Studio shows women’s health brands what holds each product back, and what to fix first.</p>
           <div className="fb-ctas">
             <BookBtn />
             <a className="fb-btn is-alt" href="#how" onClick={goHow}>How it works</a>
@@ -270,11 +286,13 @@ export default function ForBrands() {
           <ul className="fb-on__list">{ON_AYNA.slice(0, 10).map((b) => <li key={b}>{b}</li>)}<li className="is-more">+ {ON_AYNA.length - 10} more</li></ul>
         </section>
 
+        <Trust />
         <Outcomes />
         <How />
-        <Trust />
-        <Pricing />
-        <Book />
+        <div className="fb-band">
+          <Pricing />
+          <Book />
+        </div>
         <Faq />
 
         <section className="fb-end" aria-labelledby="fb-end-h">

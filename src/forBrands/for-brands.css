@@ -275,3 +275,19 @@
 @media (max-width: 640px) { .fb-hero { text-align: left; } .fb-hero__shot { max-height: 300px; } .fb-on { text-align: left; } .fb-on__list { justify-content: flex-start; } }
 
 .fb-hero h1 { max-width: 18ch; }
+
+/* v6 (Dec 23): header with section links, proof grouped under the hero, pricing + booking in one band. */
+.fb-top { display: grid; grid-template-columns: 1fr auto 1fr; transition: border-color .2s ease, background .2s ease; }
+.fb-top.is-scrolled { border-bottom-color: var(--line); background: rgba(255, 237, 172, .95); }
+.fb-top__mid { display: flex; gap: 4px; justify-self: center; }
+.fb-top__mid a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; color: var(--e2); }
+.fb-top__mid a:hover { color: var(--e); background: rgba(62, 39, 35, .06); }
+.fb-top__r { justify-self: end; }
+.fb-hero h1 { max-width: 13ch; }
+.fb-lede { max-width: 44ch; }
+.fb-trust { max-width: var(--w); margin: 28px auto 0; padding: 0 clamp(16px, 4vw, 48px); }
+.fb-band { margin-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(64px, 8vw, 104px); background: var(--b3); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fb-band .fb-sec, .fb-band .fb-book { padding-top: clamp(56px, 7vw, 88px); }
+.fb-band .fb-plan, .fb-band .fb-plan__top { background: #fffdf3; }
+.fb-band .fb-host span + span { background: var(--b); }
+@media (max-width: 960px) { .fb-top { grid-template-columns: 1fr auto; } .fb-top__mid { display: none; } }
