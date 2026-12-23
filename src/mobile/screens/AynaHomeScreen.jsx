@@ -30,6 +30,7 @@ import TodayPlan from '../../components/today/TodayPlan.jsx';
 import RoutineTimeline from '../../components/routine/RoutineTimeline.jsx';
 import '../ayna-home.css';
 import HealthRefreshPrompt from '../../components/health/HealthRefreshPrompt.jsx';
+import { trackFeature } from '../../utils/featureUsage.js';
 
 /**
  * The app's centre tab, Home (team sync, Oct 25; founder, Oct 24 22:05):
@@ -131,6 +132,8 @@ export default function AynaHomeScreen(props) {
   const meta = authUser?.user_metadata || {};
   const firstName = String(meta.first_name || meta.given_name || meta.full_name || meta.name || '').trim().split(/\s+/)[0] || '';
   const ask = (q, extra) => onAskAyna?.(typeof q === 'string' ? { question: q, ...(extra || {}) } : q);
+  // feature_used { feature: 'home', element }: which part of Home she tapped (never what it showed).
+  const tap = (element, fn) => (typeof fn === 'function' ? (...args) => { trackFeature('home', 'clicked', { element }); return fn(...args); } : fn);
 
   // One toggle, one view at a time (founder Oct 26 evening): nothing stacked, nothing removed.
   // TodayFeed keeps safety and care above it and hands in her 1 to 3 things for the Today view.
@@ -139,7 +142,7 @@ export default function AynaHomeScreen(props) {
   // and care above all of this and hands in her 1 to 3 things for the Today view.
   const renderViews = ({ count, hasCheckIn, flags = {} }) => (
     <>
-      <HomeHighlights items={highlights} today={today} onOpen={openMetric} />
+      <HomeHighlights items={highlights} today={today} onOpen={tap('highlight', openMetric)} />
       {/* Nov 15 (founder): what she adds in Edit sits up here with her charts, like Apple Health's Pinned, not at the bottom. */}
       <HomeWidgets
         title="Pinned"
@@ -155,15 +158,15 @@ export default function AynaHomeScreen(props) {
           askHistory: recentAsks, readProgress, articles, newPosts: rundownCommunity,
         }}
         on={{
-          ask, openLog: () => setMonthOpen(true), // Nov 16: logs right here in a sheet; closing it leaves her where she was. openHealth: authUser && onOpenHealthData ? onOpenHealthData : () => openDashboard(),
-          connect: authUser ? onOpenHealthData || onConnectHealth : onConnectHealth, openProduct: onOpenProduct, openSaved: onOpenSaved,
-          openEcosystem: () => onHomeView?.('products'), openRoutine: () => openDashboard(), openPost: onOpenCommunityPost,
-          openPlaylist: onOpenCommunitySeed ? (playlistId) => onOpenCommunitySeed({ playlistId }) : null,
-          openCommunity: onOpenCommunitySeed ? () => onOpenCommunitySeed({}) : null, openArticle: onOpenArticle,
+          ask: tap('pinned_ask', ask), openLog: tap('log', () => setMonthOpen(true)), // Nov 16: logs right here in a sheet; closing it leaves her where she was. openHealth: tap('health_data', authUser && onOpenHealthData ? onOpenHealthData : () => openDashboard()),
+          connect: tap('connect_health', authUser ? onOpenHealthData || onConnectHealth : onConnectHealth), openProduct: tap('product', onOpenProduct), openSaved: tap('saved', onOpenSaved),
+          openEcosystem: tap('your_products', () => onHomeView?.('products')), openRoutine: tap('routine', () => openDashboard()), openPost: tap('community_post', onOpenCommunityPost),
+          openPlaylist: onOpenCommunitySeed ? tap('playlist', (playlistId) => onOpenCommunitySeed({ playlistId })) : null,
+          openCommunity: onOpenCommunitySeed ? tap('community', () => onOpenCommunitySeed({})) : null, openArticle: tap('article', onOpenArticle),
         }}
       />
       <div data-tour="home-links">
-        <HomeShortcuts cycle={cycle} sleep={chartOf('sleep_minutes')} products={myProducts} onData={() => openDashboard()} onProducts={() => onHomeView?.('products')} />
+        <HomeShortcuts cycle={cycle} sleep={chartOf('sleep_minutes')} products={myProducts} onData={tap('your_data', () => openDashboard())} onProducts={tap('your_products', () => onHomeView?.('products'))} />
       </div>
       {/* Founder, Nov 10: the set-up steps live on You, not Home (too crowded here). */}
       <TodayViews
@@ -177,10 +180,10 @@ export default function AynaHomeScreen(props) {
               add to her routine) as a bento; the check-in itself lives in the period and symptom log. */}
           <TodayPlan entry={dayLog?.[today] || null} pregnant={Boolean(flags.pregnant)} postCycle={Boolean(flags.postCycle)}
             insight={todayInsight} picks={todayPicks} myProductIds={myProducts.map((p) => p.id)}
-            onOpenLog={() => setMonthOpen(true)} onOpenRead={(id) => { const a = articles.find((x) => x.id === id); if (a) onOpenArticle?.(a); }}
-            onExplore={onBrowse ? (q) => onBrowse(q) : undefined} onOpenProduct={onOpenProduct} onAddToRoutine={props.onAddToEcosystem || null}
-            onAddGoal={onAddGoal ? (g, opts) => { onAddGoal(g, opts); setGoalsAdded((x) => [...x, g]); } : null} goalsAdded={goalsAdded}
-            onOpenInsight={todayInsight?.metric ? () => openMetric(todayInsight.metric) : null}
+            onOpenLog={tap('log', () => setMonthOpen(true))} onOpenRead={tap('article', (id) => { const a = articles.find((x) => x.id === id); if (a) onOpenArticle?.(a); })}
+            onExplore={onBrowse ? tap('explore', (q) => onBrowse(q)) : undefined} onOpenProduct={tap('product', onOpenProduct)} onAddToRoutine={tap('add_to_routine', props.onAddToEcosystem || null)}
+            onAddGoal={onAddGoal ? tap('add_goal', (g, opts) => { onAddGoal(g, opts); setGoalsAdded((x) => [...x, g]); }) : null} goalsAdded={goalsAdded}
+            onOpenInsight={todayInsight?.metric ? tap('insight', () => openMetric(todayInsight.metric)) : null}
             log={dayLog} today={today} name={firstName} onLogSaved={setDayLog} />
           {/* Focus group, Nov 11: a visible way to tell us. Nov 14: it is the pink Send app feedback pill in
               the footer of every page now, so Home no longer shows a second one here. */}
@@ -222,7 +225,7 @@ export default function AynaHomeScreen(props) {
         {!hasProfile && quizDraft && onResumeQuiz && <FinishQuizCard progress={quizDraft} onContinue={onResumeQuiz} onStartOver={onStartOverQuiz} />}
         {/* The data is the hero (founder Oct 26 21:46): greeting, three dials, the Rundown bubble and her streak. */}
         <HomeHero name={firstName} today={today} cycle={cycle} hormonalBC={hbc} sleep={chartOf('sleep_minutes')} sleepLog={sleepLog} activity={chartOf('steps')}
-          onOpenMetric={openMetric} onConnect={authUser ? onOpenHealthData || onConnectHealth : onConnectHealth} streak={streak} onLog={logHere} onMonth={() => setMonthOpen(true)}
+          onOpenMetric={tap('dial', openMetric)} onConnect={tap('connect_health', authUser ? onOpenHealthData || onConnectHealth : onConnectHealth)} streak={streak} onLog={tap('streak_log', logHere)} onMonth={tap('calendar', () => setMonthOpen(true))}
           // Nov 16 (founder): the takeaway leaves the hero; the rundown opens with her week's findings.
           takeaway={null} />
         {/* "Is this still right?" for an old safety answer (src/health/healthRefresh.js). */}
@@ -239,20 +242,20 @@ export default function AynaHomeScreen(props) {
           cycle={cycle}
           hormonalBC={usesHormonalBC(quizAnswers)}
           products={[...myProducts, ...suggestedEcosystemProducts]}
-          onOpenProduct={onOpenProduct}
-          onAsk={ask}
+          onOpenProduct={tap('product', onOpenProduct)}
+          onAsk={tap('ask_why', ask)}
           onEditAnswers={onEditIntakeStep || onRetake}
           onSaveToProfile={onUpdateIntake || null}
           matchOpts={matchOpts}
           saved={Object.values(savedProducts || {})}
-          onToggleSaved={onToggleSaved}
-          onWhyMatch={onOpenWhyMatch}
-          onOpenRead={(id) => { const a = articles.find((x) => x.id === id); if (a) onOpenArticle?.(a); }}
-          onExplore={onBrowse ? () => onBrowse() : undefined}
-          onAddGoal={onAddGoal}
-          onSetUp={!hasProfile && !quizDraft ? onStartQuiz : undefined}
+          onToggleSaved={tap('save', onToggleSaved)}
+          onWhyMatch={tap('why_match', onOpenWhyMatch)}
+          onOpenRead={tap('article', (id) => { const a = articles.find((x) => x.id === id); if (a) onOpenArticle?.(a); })}
+          onExplore={onBrowse ? tap('explore', () => onBrowse()) : undefined}
+          onAddGoal={tap('add_goal', onAddGoal)}
+          onSetUp={!hasProfile && !quizDraft ? tap('take_quiz', onStartQuiz) : undefined}
           community={rundownCommunity}
-          onOpenPost={onOpenCommunityPost}
+          onOpenPost={tap('community_post', onOpenCommunityPost)}
           onRundownFinish={onRundownFinish}
           // Rundown details and the log open right here on Home (founder, Nov 10: no dead end behind Pro).
           homeLog

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PillTabs, pillPanelProps } from '../../components/ui/ay/index.js';
 import './today-views.css';
+import { trackFeature } from '../../utils/featureUsage.js';
 
 /**
  * Home's one toggle (founder Oct 26: "toggles instead of stacking"): Your
@@ -29,7 +30,7 @@ export default function TodayViews({ today, week, routine, initial = 'today' }) 
   // Dec 16 (founder: "the routine page is so glitchy"): the panels have very different heights, so switching
   // made the page jump under her thumb. Keep the toggle exactly where it was on screen across the switch.
   const anchor = useRef(null);
-  const pick = (v) => { anchor.current = root.current?.getBoundingClientRect().top ?? null; setView(v); saveView(v); };
+  const pick = (v) => { if (v !== view) trackFeature('home', 'clicked', { element: v === 'routine' ? 'routine_tab' : v === 'week' ? 'week_tab' : 'today_tab' }); anchor.current = root.current?.getBoundingClientRect().top ?? null; setView(v); saveView(v); };
   useLayoutEffect(() => {
     const before = anchor.current;
     anchor.current = null;

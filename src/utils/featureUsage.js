@@ -46,6 +46,7 @@ export const FEATURES = Object.freeze([
   'campus_resources',
   'friends',
   'share',
+  'home',                // app Home screen: which part she tapped (see HOME_ELEMENTS)
 ]);
 
 export const ACTIONS = Object.freeze([
@@ -54,6 +55,17 @@ export const ACTIONS = Object.freeze([
   'skipped', 'connected', 'clicked', 'shared',
 ]);
 
+/** Parts of the app's Home screen. Sent as `element` with feature 'home'. */
+export const HOME_ELEMENTS = Object.freeze([
+  'ask_bar', 'ask_suggestion', 'ask_why', 'pinned_ask',
+  'dial', 'highlight', 'insight', 'calendar', 'log', 'streak_log',
+  'connect_health', 'health_data', 'your_data', 'your_products',
+  'today_tab', 'week_tab', 'routine_tab', 'routine', 'product', 'why_match', 'save',
+  'add_to_routine', 'add_goal', 'article', 'explore', 'saved',
+  'community', 'community_post', 'playlist', 'take_quiz', 'find_products', 'resume_quiz',
+]);
+const ELEMENT_SET = new Set(HOME_ELEMENTS);
+
 const FEATURE_SET = new Set(FEATURES);
 const ACTION_SET = new Set(ACTIONS);
 
@@ -61,6 +73,7 @@ export function featureUsageProps(feature, action, extra = {}) {
   if (!FEATURE_SET.has(feature) || !ACTION_SET.has(action)) return null;
   const out = { feature, action, surface: extra.surface || eventSurface() };
   // Only small counts are allowed as extras (e.g. how many items), never values.
+  if (feature === 'home' && ELEMENT_SET.has(extra.element)) out.element = extra.element;
   if (Number.isFinite(extra.count)) out.count = Math.max(0, Math.min(10000, Math.round(extra.count)));
   return out;
 }

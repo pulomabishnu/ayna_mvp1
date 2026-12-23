@@ -32,3 +32,12 @@ describe('featureUsage', () => {
     for (const [, p] of posthog.capture.mock.calls) expect(Object.keys(p).sort()).toEqual(['action', 'feature', 'surface']);
   });
 });
+
+describe('home elements', () => {
+  it('keeps only known Home elements', async () => {
+    const { featureUsageProps: f } = await import('./featureUsage.js');
+    expect(f('home', 'clicked', { surface: 'app', element: 'connect_health' })).toEqual({ feature: 'home', action: 'clicked', surface: 'app', element: 'connect_health' });
+    expect(f('home', 'clicked', { surface: 'app', element: 'my secret text' })).toEqual({ feature: 'home', action: 'clicked', surface: 'app' });
+    expect(f('goals', 'added', { surface: 'app', element: 'dial' })).toEqual({ feature: 'goals', action: 'added', surface: 'app' });
+  });
+});
