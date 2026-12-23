@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { countJourneyStep } from '../utils/journeyStep.js';
-import { useCommunityCounts } from '../components/landing/memberCount.js';
 
 /* aynahealth.co/for-brands. v4 (Dec 23, Ameera: "it's not good, redo it").
 
@@ -34,8 +33,6 @@ const FAQ = [
   { q: 'What does it cost?', a: `The demo is free, and so is a ${PILOT_WEEKS}-week pilot. After that, Brand Studio is $${MONTHLY_PRICE} a month. Ask us about a yearly plan on the call.` },
   { q: 'Can brands pay for a better match?', a: 'No. Matches come from each shopper’s answers and the product’s facts. Partners may be featured higher in general browsing, but never in someone’s personal matches.' },
   { q: 'Will I see shoppers’ health information?', a: 'No. Brand Studio shows totals only. No individual shopper is ever shown.' },
-  { q: 'My products aren’t on ayna yet. Can I still book?', a: 'Yes. The ayna team checks every product’s facts and research before it can be matched, and we’ll talk through that on the call.' },
-  { q: 'Who will I meet?', a: 'Two of ayna’s co-founders, Eliz and Puloma. They built Brand Studio and can answer anything about matching and your data.' },
 ];
 
 const scrollToId = (id) => (e) => {
@@ -73,9 +70,7 @@ function Shot({ src, w, h, alt, eager = false }) {
 function Outcomes() {
   return (
     <section className="fb-sec" aria-labelledby="fb-out-h" data-rise>
-      <p className="fb-eyebrow">What you’ll see</p>
       <h2 id="fb-out-h" className="fb-h2">What shoppers won’t tell you in a review.</h2>
-      <p className="fb-sub">Women on ayna share their symptoms, goals, budget and medicines before they see a single product. Brand Studio turns that into answers you can act on.</p>
       <ul className="fb-cards">
         <li className="fb-card">
           <div className="fb-mini fb-mini--ring" aria-hidden="true">
@@ -83,7 +78,7 @@ function Outcomes() {
             <div><b>38%</b><small>make her top 3</small></div>
           </div>
           <h3>How often you make her top 3</h3>
-          <p>For each product, how often it lands in a shopper’s personal matches, and for whom.</p>
+          <p>Per product, and for whom.</p>
         </li>
         <li className="fb-card">
           <div className="fb-mini fb-mini--bars" aria-hidden="true">
@@ -92,7 +87,7 @@ function Outcomes() {
             ))}
           </div>
           <h3>Why she passed</h3>
-          <p>The exact reasons a product missed: price, missing facts, research, life stage or ingredients.</p>
+          <p>Price, missing facts, research or fit.</p>
         </li>
         <li className="fb-card">
           <div className="fb-mini fb-mini--fix" aria-hidden="true">
@@ -101,49 +96,22 @@ function Outcomes() {
             <p className="is-done"><i><Check /></i>Price matches your store</p>
           </div>
           <h3>What to fix first</h3>
-          <p>A short list each week, ranked by how many shoppers each fix would reach.</p>
+          <p>A short weekly list, ranked by impact.</p>
         </li>
       </ul>
-      <p className="fb-note">Illustrations use made-up numbers.</p>
-    </section>
-  );
-}
-
-const TOUR = [
-  { id: 'overview', tab: 'Your weekly fixes', t: 'The few changes that reach the most shoppers', d: 'Your top fixes for the week, plus where your pages and ayna’s research disagree.', img: '/for-brands/overview.webp', w: 1600, h: 811 },
-  { id: 'matching', tab: 'Matching', t: 'Who each product can be recommended to', d: 'See which shoppers each product fits, and the facts holding it back from the rest.', img: '/for-brands/matching.webp', w: 1600, h: 716 },
-];
-
-function Tour() {
-  const [on, setOn] = useState(0);
-  const cur = TOUR[on];
-  return (
-    <section id="tour" className="fb-sec fb-tour" aria-labelledby="fb-tour-h" data-rise>
-      <p className="fb-eyebrow">Inside Brand Studio</p>
-      <h2 id="fb-tour-h" className="fb-h2">See it on real pages.</h2>
-      <div className="fb-tabs" role="tablist" aria-label="Brand Studio pages">
-        {TOUR.map((x, i) => (
-          <button key={x.id} type="button" role="tab" id={`fb-tab-${x.id}`} aria-selected={on === i} aria-controls="fb-tour-panel" className={on === i ? 'is-on' : ''} onClick={() => setOn(i)}>{x.tab}</button>
-        ))}
-      </div>
-      <div id="fb-tour-panel" role="tabpanel" aria-labelledby={`fb-tab-${cur.id}`} className="fb-tour__panel">
-        <div className="fb-tour__copy"><h3>{cur.t}</h3><p>{cur.d}</p></div>
-        <Shot key={cur.id} src={cur.img} w={cur.w} h={cur.h} alt={`Brand Studio ${cur.tab} page with example data`} />
-      </div>
     </section>
   );
 }
 
 function How() {
   const steps = [
-    { t: 'Book 15 minutes', d: 'Pick a time below. You’ll meet two of ayna’s co-founders on Google Meet.' },
-    { t: `Start a free ${PILOT_WEEKS}-week pilot`, d: 'We load your products into Brand Studio and walk you through your first fixes.' },
-    { t: 'Get your weekly fixes', d: 'Each week, the few changes that win the most matches. Keep going only if it’s worth it.' },
+    { t: 'Book 15 minutes', d: 'Meet two co-founders on Google Meet.' },
+    { t: `Free ${PILOT_WEEKS}-week pilot`, d: 'We load your products and walk you through them.' },
+    { t: 'Weekly fixes', d: 'Keep going only if it’s worth it.' },
   ];
   return (
     <section id="how" className="fb-sec fb-how" aria-labelledby="fb-how-h" data-rise>
-      <p className="fb-eyebrow">How it works</p>
-      <h2 id="fb-how-h" className="fb-h2">Three steps. No slides.</h2>
+      <h2 id="fb-how-h" className="fb-h2">How it works</h2>
       <ol className="fb-steps">
         {steps.map((s, i) => <li key={s.t}><b className="fb-steps__n">{i + 1}</b><h3>{s.t}</h3><p>{s.d}</p></li>)}
       </ol>
@@ -154,23 +122,19 @@ function How() {
 function Pricing() {
   return (
     <section id="pricing" className="fb-sec fb-price" aria-labelledby="fb-price-h" data-rise>
-      <p className="fb-eyebrow">Pricing</p>
-      <h2 id="fb-price-h" className="fb-h2">Try it free for {PILOT_WEEKS} weeks.</h2>
+      <h2 id="fb-price-h" className="fb-h2">Pricing</h2>
       <div className="fb-plan">
         <div className="fb-plan__top">
           <div>
-            <p className="fb-plan__name">Brand Studio</p>
             <p className="fb-plan__price"><b>Free</b> for {PILOT_WEEKS} weeks</p>
             <p className="fb-plan__then">then ${MONTHLY_PRICE}/month · yearly plan on request</p>
           </div>
           <BookBtn>Start with a free demo</BookBtn>
         </div>
         <ul className="fb-plan__list">
-          <li><Check />Every product of yours, matched and explained</li>
-          <li><Check />Weekly fixes, ranked by shoppers reached</li>
-          <li><Check />Why products missed, and for whom</li>
+          <li><Check />All your products, matched and explained</li>
+          <li><Check />Weekly fixes, ranked by impact</li>
           <li><Check />Claims and prices next to similar products</li>
-          <li><Check />Ask ayna about your products</li>
           <li><Check />No obligation after the pilot</li>
         </ul>
       </div>
@@ -179,20 +143,13 @@ function Pricing() {
 }
 
 function Trust() {
-  const { members } = useCommunityCounts();
-  const showMembers = Number.isFinite(members) && members >= 100;
   return (
-    <section className="fb-trust" aria-labelledby="fb-trust-h" data-rise>
-      <div className="fb-trust__in">
-        <p className="fb-eyebrow is-light">Built on trust</p>
-        <h2 id="fb-trust-h" className="fb-h2">Shoppers trust ayna because rankings can’t be bought.</h2>
-        <ul className="fb-trust__list">
-          <li><b>0</b><h3>Paid rankings</h3><p>Matches come only from her answers and your product’s facts.</p></li>
-          <li><b>0</b><h3>Shopper health details shared</h3><p>Brand Studio shows totals. No individual is ever shown.</p></li>
-          <li><b>100%</b><h3>Products checked by a person</h3><p>The ayna team reviews facts and research before anything is matched.</p></li>
-          {showMembers && <li><b>{members}+</b><h3>Women on ayna</h3><p>Each one told us what she needs before seeing a product.</p></li>}
-        </ul>
-      </div>
+    <section className="fb-sec fb-trust" aria-label="Built on trust" data-rise>
+      <ul className="fb-trust__list">
+        <li><b>0</b><span>paid rankings</span></li>
+        <li><b>0</b><span>shopper health details shared</span></li>
+        <li><b>100%</b><span>products checked by a person</span></li>
+      </ul>
     </section>
   );
 }
@@ -202,13 +159,11 @@ function Book() {
   return (
     <section id="book" className="fb-book" aria-labelledby="fb-book-h" data-rise>
       <div className="fb-book__copy">
-        <p className="fb-eyebrow">Free · 15 minutes</p>
         <h2 id="fb-book-h" className="fb-h2">Book your free demo.</h2>
         <p className="fb-book__when">Google Meet · Weekdays, 1 to 4 PM ET</p>
         <ul className="fb-ticks">
-          <li><Check />How often your products make a shopper’s top 3</li>
-          <li><Check />The exact facts holding each one back</li>
-          <li><Check />How your claims and prices compare with similar products</li>
+          <li><Check />Your products, live in Brand Studio</li>
+          <li><Check />What’s holding each one back</li>
         </ul>
         <div className="fb-host"><span aria-hidden="true">E</span><span aria-hidden="true">P</span><p>With <b>Eliz &amp; Puloma</b>, ayna co-founders</p></div>
         <p className="fb-book__note">Rather write? <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={email}>Email us</a></p>
@@ -227,9 +182,8 @@ function Faq() {
   return (
     <section className="fb-sec fb-faqsec" aria-labelledby="fb-faq-h" data-rise>
       <div>
-        <p className="fb-eyebrow">Questions</p>
-        <h2 id="fb-faq-h" className="fb-h2">Good to know.</h2>
-        <p className="fb-sub">Still wondering? <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={email}>Email us</a> and a founder will reply.</p>
+        <h2 id="fb-faq-h" className="fb-h2">Questions</h2>
+        <p className="fb-sub"><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={email}>Email us</a> anytime.</p>
       </div>
       <ul className="fb-faq">
         {FAQ.map((f, i) => {
@@ -299,15 +253,13 @@ export default function ForBrands() {
 
       <main id="main">
         <section className="fb-hero" aria-labelledby="fb-title">
-          <p className="fb-chip"><span aria-hidden="true" />Brand Studio · for women’s health brands</p>
-          <h1 id="fb-title">See why women choose your products, <em>or pass on them.</em></h1>
-          <p className="fb-lede">Brand Studio turns what real shoppers tell ayna into the few fixes that win you more matches.</p>
+          <h1 id="fb-title">See why women choose your products, or pass on them.</h1>
+          <p className="fb-lede">Turn what real shoppers tell ayna into a few clear fixes.</p>
           <div className="fb-ctas">
             <BookBtn />
-            <a className="fb-btn is-alt" href="#how" onClick={goHow}>See how it works</a>
+            <a className="fb-btn is-alt" href="#how" onClick={goHow}>How it works</a>
           </div>
-          <p className="fb-meta"><span><Check />Free demo</span><span><Check />{PILOT_WEEKS}-week free pilot</span><span><Check />No obligation</span></p>
-          <p className="fb-already">Already a partner? <a href={SIGN_IN_URL} onClick={signIn}>Sign in to Brand Studio</a></p>
+          <p className="fb-meta">Free demo · 6-week free pilot</p>
           <div className="fb-hero__shot">
             <Shot src="/for-brands/overview.webp" w={1600} h={811} alt="Brand Studio overview with example data" eager />
           </div>
@@ -315,11 +267,10 @@ export default function ForBrands() {
 
         <section className="fb-on" aria-labelledby="fb-on-h">
           <h2 id="fb-on-h">Brands already on ayna</h2>
-          <div className="fb-marquee"><ul>{[...ON_AYNA, ...ON_AYNA].map((b, i) => <li key={`${b}-${i}`} aria-hidden={i >= ON_AYNA.length ? 'true' : undefined}>{b}</li>)}</ul></div>
+          <ul className="fb-on__list">{ON_AYNA.slice(0, 10).map((b) => <li key={b}>{b}</li>)}<li className="is-more">+ {ON_AYNA.length - 10} more</li></ul>
         </section>
 
         <Outcomes />
-        <Tour />
         <How />
         <Trust />
         <Pricing />
@@ -327,8 +278,7 @@ export default function ForBrands() {
         <Faq />
 
         <section className="fb-end" aria-labelledby="fb-end-h">
-          <h2 id="fb-end-h">See your products the way ayna’s shoppers do.</h2>
-          <p>Free demo · {PILOT_WEEKS}-week free pilot · Weekdays 1 to 4 PM ET</p>
+          <h2 id="fb-end-h">See your products the way shoppers do.</h2>
           <div className="fb-ctas is-center">
             <BookBtn light />
             <a className="fb-btn is-alt is-light" href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={email}>Email us</a>

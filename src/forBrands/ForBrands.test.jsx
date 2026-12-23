@@ -12,12 +12,11 @@ describe('For brands page', () => {
   it('leads with Book your free demo, plus Email us and Sign in', () => {
     expect(html).toContain('Book a free demo');
     expect(html).toContain('Book your free demo.');
-    expect(html).toContain('See how it works');
+    expect(html).toContain('How it works');
     expect(html).toContain('/for-brands/overview.webp');
     expect(html).toContain('href="/contact?reason=Partnerships"');
     expect(html).not.toContain('early access');
     expect(html).toContain(`href="${SIGN_IN_URL}"`);
-    expect(html).toContain('Already a partner?');
   });
 
   it('shows the booking calendar on the page, weekdays 1 to 4 PM ET', () => {
