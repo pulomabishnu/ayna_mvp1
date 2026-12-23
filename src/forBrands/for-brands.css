@@ -304,3 +304,9 @@
 .fb-trust__list p { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--e2); }
 @media (max-width: 960px) { .fb-trust__list { grid-template-columns: 1fr; gap: 18px; } .fb-trust__list li + li { border-top: 0; } }
 @media (max-width: 640px) { .fb-on__list { text-align: left; } }
+
+/* Dec 23 (Ameera: "why is this a different color"): pricing + booking stay on the page's butter. */
+.fb-band { background: transparent; border: 0; margin-top: 0; padding-bottom: 0; }
+.fb-band .fb-sec, .fb-band .fb-book { padding-top: clamp(72px, 9vw, 120px); }
+.fb-band .fb-plan, .fb-band .fb-plan__top { background: var(--b3); }
+.fb-book__copy .fb-eyebrow + .fb-h2 { margin-top: 12px; }
