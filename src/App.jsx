@@ -218,6 +218,7 @@ import { countJourneyStep } from './utils/journeyStep.js';
 import { stampFactUpdates } from './matching/factFreshness.js';
 import { addNeedToAnswers } from './matching/addNeed.js';
 import { reportAllergyTerms } from './utils/allergyTerms.js';
+import { trackFeature } from './utils/featureUsage.js';
 
 /** Which views light up each main tab (MAIN_TABS keys), in the top nav and the phone tab bar. */
 // Today · Shop · Services · Community · Library (founder, Oct 26). Shop keeps the 'explore' key.
@@ -2226,6 +2227,7 @@ function App() {
     toast(wasIn ? REMOVED_FROM_ROUTINE : addedToRoutineText(), wasIn ? { label: 'Undo', onClick: () => toggleMyProductRef.current?.(product) } : { label: 'See it', onClick: () => setCurrentView('ecosystem') });
     // Follow-ups at day 7 and cycle 3, and a review ask after 3 cycles (routineFollowUps.js).
     if (wasIn) noteRoutineRemove(product.id); else noteRoutineAdd(product);
+    trackFeature('ecosystem', wasIn ? 'removed' : 'added');
     if (wasIn) removedRef.current[product.id] = Date.now(); else delete removedRef.current[product.id];
     if (!wasIn) {
       const origin = lastOpenOrigin?.productId === product.id ? lastOpenOrigin : null;
@@ -2261,6 +2263,7 @@ function App() {
     setSavedProducts(next);
     persistSavedProducts(savedListToPersist(next, { restored: savedRestoredRef.current, removedId: wasSaved ? product.id : null }));
     if (!wasSaved) posthog.capture('product_saved_for_later', { category: product.category });
+    trackFeature('wishlist', wasSaved ? 'unsaved' : 'saved');
     // Saved: "Remind me later · Compare" next to it (inline on its product page).
     if (wasSaved) { savePrompt.hide(); toast('Removed from Saved', { label: 'Undo', onClick: () => toggleSavedRef.current?.(product, { fromSheet: true }) }); } else savePrompt.show(product);
     if (!wasSaved && !user) toast('Saved on this device. Sign in to keep it everywhere.');

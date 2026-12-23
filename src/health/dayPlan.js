@@ -12,6 +12,7 @@
  */
 import { readMeds, dosesFor, doseState, doseLabel, fmtTime, localDay } from './medications.js';
 import { readGoals } from './myGoals.js';
+import { trackFeature } from '../utils/featureUsage.js';
 
 export const ACT_KEY = 'ayna_activities_v1';
 export const FEELS = [
@@ -70,6 +71,7 @@ export function saveActivity(input, { id = null, storage = globalThis.localStora
     store.items = [...store.items, activity];
   }
   const w = write(store, storage);
+  if (w.ok) trackFeature('activities', id ? 'updated' : 'added');
   return w.ok ? { ok: true, activity, edited: Boolean(id) } : { ok: false, errors: { form: "Couldn't save on this device. Try again." } };
 }
 
@@ -78,6 +80,7 @@ export function stopActivity(id, storage = globalThis.localStorage) {
   const store = readActivities(storage);
   if (!store.items.some((a) => a.id === id)) return { ok: false };
   store.items = store.items.map((a) => (a.id === id ? { ...a, active: false, remind: false, updatedAt: nowIso() } : a));
+  trackFeature('activities', 'removed');
   return { ok: write(store, storage).ok };
 }
 
@@ -99,6 +102,7 @@ export function recordActivity({ activityId, day, status, feel = null, now = new
   const record = { id: rid(), activityId, day, status, feel: status === 'done' && FEELS.some((f) => f.id === feel) ? feel : null, at: now.toISOString() };
   store.records = [...store.records, record].slice(-3000);
   const w = write(store, storage);
+  if (w.ok) trackFeature('activities', status === 'done' ? 'completed' : 'skipped');
   return { ok: w.ok, record };
 }
 

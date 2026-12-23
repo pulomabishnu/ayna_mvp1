@@ -6,6 +6,7 @@ import { saveLogEntry, readLog } from '../../health/dailyLog.js';
 import ProductTileImage from '../ProductTileImage.jsx';
 import { haptic } from '../../utils/haptics.js';
 import './today-plan.css';
+import { trackLogPatch } from '../../utils/featureUsage.js';
 
 /**
  * Home > For today (founder, Nov 11): "the log should be in the period and symptom log, and For
@@ -136,7 +137,7 @@ export default function TodayPlan({
   const feel = (v) => {
     if (!today) return;
     const on = log?.[today]?.mood === v;
-    try { saveLogEntry(today, { mood: on ? null : v }); announceLogChange(today); onLogSaved?.(readLog()); } catch { /* storage blocked */ }
+    try { saveLogEntry(today, { mood: on ? null : v }); trackLogPatch({ mood: on ? null : v }); announceLogChange(today); onLogSaved?.(readLog()); } catch { /* storage blocked */ }
   };
   const [open, setOpen] = useState(null);
   const [added, setAdded] = useState([]);

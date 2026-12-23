@@ -32,6 +32,7 @@ import { fitFor } from './weekPicks.js';
 import { whyLine } from '../utils/whyLine.js';
 import { addDays, todayKey } from './dailyLog.js';
 import { bucketOf, DEVICE_OWNER, loadState, putBucket, saveState, switchOwner } from './ownedStore.js';
+import { trackFeature } from '../utils/featureUsage.js';
 
 export const START_MAX = 3;
 
@@ -302,6 +303,10 @@ export function changeRoutine(prefs, { op, need, key, with: withKey, days = 7, t
   const p = cleanPrefs(prefs);
   const n = p.needs[need] || { added: [], removed: [], postponed: {}, later: {} };
   const set = (patch) => writePrefs({ ...p, needs: { ...p.needs, [need]: { ...n, ...patch } } }, storage);
+  const result = routineChange(op);
+  if (result !== p && !result?.error) trackFeature('routine', ROUTINE_ACTION[op] || 'updated');
+  return result;
+  function routineChange() {
   switch (op) {
     case 'add': {
       if (n.added.includes(key)) return p;
@@ -326,7 +331,9 @@ export function changeRoutine(prefs, { op, need, key, with: withKey, days = 7, t
     default:
       return p;
   }
+  }
 }
+const ROUTINE_ACTION = { add: 'added', remove: 'removed', replace: 'updated', postpone: 'updated', later: 'saved', restore: 'added', owned: 'updated', notForMe: 'removed' };
 function omit(map, key) { const n = { ...(map || {}) }; delete n[key]; return n; }
 
 /** The option behind a routine key, for labels ("Heat", a product name). */

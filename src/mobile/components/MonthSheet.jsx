@@ -8,6 +8,7 @@ import { cyclePosition } from '../../components/rundown/buildRundown.js';
 import { topSymptom, topSymptomLine } from '../../health/topSymptom.js';
 import { announceLogChange } from '../../health/todayHelp.js';
 import { haptic } from '../../utils/haptics.js';
+import { trackLogPatch } from '../../utils/featureUsage.js';
 
 /**
  * "Your month" (founder: a cute calendar, "only if it looks good and doesn't
@@ -93,6 +94,7 @@ export default function MonthSheet({ today, rows = [], log: logProp = {}, cycle 
     const want = pickedFlow === v ? null : v;
     const was = nextDate();
     saveLogEntry(picked, { flow: want });
+    trackLogPatch({ flow: want });
     confirm('flow', want);
     const now = nextDate();
     if (now && now !== was) {
@@ -108,6 +110,7 @@ export default function MonthSheet({ today, rows = [], log: logProp = {}, cycle 
   const saveField = (id, v) => {
     if (!canLogPicked) return;
     saveLogEntry(picked, { [id]: v });
+    trackLogPatch({ [id]: v });
     confirm(id, v);
     haptic(v == null ? 'light' : 'selection');
     announceLogChange(picked);

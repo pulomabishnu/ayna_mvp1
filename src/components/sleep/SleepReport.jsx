@@ -8,6 +8,7 @@ import { haptic } from '../../utils/haptics.js';
 import { fmtTime } from '../../health/medications.js';
 import '../routine/day-plan.css';
 import './sleep-report.css';
+import { trackLogPatch } from '../../utils/featureUsage.js';
 
 /**
  * Last night's sleep, with or without a watch (Eliz / Flo; founder brief Nov 15). One focal number,
@@ -77,7 +78,7 @@ function EntrySheet({ today, onClose }) {
     e.preventDefault();
     const r = saveSleepEntry(today, { bed, wake });
     if (r.error) { setError(r.error); return; }
-    if (rate) { try { saveLogEntry(today, { sleep: rate }); } catch { /* the times still saved */ } }
+    if (rate) { try { saveLogEntry(today, { sleep: rate }); trackLogPatch({ sleep: rate }); } catch { /* the times still saved */ } }
     haptic('success');
     toast(`Saved: ${fmtMin(r.minutes)} last night`, { label: 'Undo', onClick: () => removeSleepEntry(today) });
     onClose();
