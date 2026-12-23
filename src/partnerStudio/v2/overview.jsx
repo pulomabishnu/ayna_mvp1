@@ -28,27 +28,28 @@ function ThisWeek({ top, edits, onStep, onAll, own }) {
   const first = top.find((o) => !sent(o)) || top[0];
   const reach = top.some((o) => o.severity === 'fix' || o.severity === 'high');
   const done = n === top.length; // every step sent: say so, and don't offer "Start with fix 1" again
+  /* Dec 17 (founder, twice: "still taking up too much space"): one header row and the fixes side by
+     side (one line each), so the whole card is about the height of one stat row. Details open on tap. */
   return (
     <section className="bs-week" aria-labelledby="bs-week-t">
-      <p className="bs-week-k">This week</p>
-      <h2 id="bs-week-t">{done ? `${top.length === 1 ? 'Your fix is' : `All ${top.length} fixes are`} with the ayna team for review` : <>{top.length === 1 ? 'One fix' : `${top.length} fixes`} {reach ? `would help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'to strengthen your listings'}</>}</h2>
-      <div className="bs-week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={top.length} aria-valuenow={n} aria-label="Fixes sent for review"><i style={{ width: `${Math.round((n / top.length) * 100)}%` }} /></div>
-      <p className="bs-week-n">{n} of {top.length} sent for review</p>
-      <ol className="bs-week-steps">
+      <div className="bs-week-head">
+        <h2 id="bs-week-t">{done ? `${top.length === 1 ? 'Your fix is' : `All ${top.length} fixes are`} with the ayna team` : `${top.length === 1 ? 'Top fix' : `Top ${top.length} fixes`} this week`}</h2>
+        <span className={`bs-week-chip${n ? ' is-on' : ''}`} role="status" aria-label={`${n} of ${top.length} sent for review`}>{n}/{top.length} sent</span>
+        <div className="bs-week-actions">
+          {done ? null : <button type="button" className="bs-btn is-ink is-sm" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start fix 1'}</button>}
+          {onAll ? <button type="button" className="bs-week-link" onClick={onAll}>See all</button> : null}
+        </div>
+      </div>
+      <ol className="bs-week-steps" aria-label={reach ? `These help your ${own === 1 ? 'product' : `${own} products`} reach more shoppers` : 'These strengthen your listings'}>
         {top.map((o, i) => (
           <li key={o.id}>
-            <button type="button" onClick={() => onStep(o)} className={sent(o) ? 'is-sent' : ''}>
+            <button type="button" onClick={() => onStep(o)} className={sent(o) ? 'is-sent' : ''} title={sent(o) ? 'Sent. The ayna team is reviewing it.' : String(o.todo || '')}>
               <span className="bs-week-num" aria-hidden="true">{sent(o) ? '✓' : i + 1}</span>
-              <span className="bs-week-t"><b>{o.title}</b><small>{sent(o) ? 'Sent. The ayna team is reviewing it.' : (String(o.todo || '').match(/^[^.]*\./) || [String(o.todo || '')])[0]}</small></span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="bs-week-t">{o.title}</span>
             </button>
           </li>
         ))}
       </ol>
-      <div className="bs-week-actions">
-        {done ? null : <button type="button" className="bs-btn" onClick={() => onStep(first)}>{n && first !== top[0] ? 'Next fix' : 'Start with fix 1'}</button>}
-        <button type="button" className="bs-week-link" onClick={onAll}>See all opportunities</button>
-      </div>
     </section>
   );
 }
@@ -76,7 +77,7 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
     <div className="bs-page">
       <PageHead title="Overview" sub={`Your top fixes and how your ${own.length === 1 ? 'product is' : `${own.length} products are`} doing.`} right={<Fresh tone="static">Listings and rules checked {data.run?.createdAt ? niceDate(data.run.createdAt) : 'recently'}</Fresh>} />
 
-      <ThisWeek top={opportunities.slice(0, 3)} edits={edits} own={own.length} onStep={act} onAll={() => document.getElementById('ops-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+      <ThisWeek top={opportunities.slice(0, 3)} edits={edits} own={own.length} onStep={act} onAll={opportunities.length > 3 ? () => document.getElementById('ops-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : null} />
 
       <InsightStrip items={insights.filter((it) => !(it.id === 'fix' && opportunities.length)).map((it) => ({ ...it, action: it.action ? { ...it.action, label: it.id === 'fix' ? 'Fix it' : it.id === 'lead' ? 'Open product' : it.id === 'quality' ? 'See listing quality' : 'See why' } : null }))} onOpen={openInsight} />
 
@@ -87,7 +88,9 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
         ) : (
           <Stat label="Claim research" value="Not yet" caption="Your product pages are queued for research. It appears on Evidence & claims." onClick={() => go('evidence', { section: 'documents' })} />
         )}
-        <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence', { section: 'documents' })} cta="Compare with your pages" def="Facts where your product page and ayna's listing say different things (for example, fragrance or latex). ayna's listing is what matching uses, so a disagreement can hide a product from shoppers." />
+        {/* Dec 17 audit: "0 · Checked once your pages are researched" said nothing; shown once research exists. */}
+        {headline.conflicts || evidence.researched ? <Stat label="Where your pages and ayna disagree" value={String(headline.conflicts)} caption={headline.conflicts ? intel.conflicts.slice(0, 2).map((c) => `${c.attr.replace(/_/g, ' ')} on ${shortName(c.name, brand)}`).join('; ') : evidence.researched ? 'ayna matches what your pages say.' : 'Checked once your pages are researched.'} onClick={() => go('evidence', { section: 'documents' })} cta="Compare with your pages" def="Facts where your product page and ayna's listing say different things (for example, fragrance or latex). ayna's listing is what matching uses, so a disagreement can hide a product from shoppers." /> : null}
+
       </div>
 
       <Card className="bs-activity" tone="soft" title="Shopper activity on ayna" right={perf?.available ? <Fresh>{`${rangeLabel(perf.range)} · live`}</Fresh> : (ENG_LIVE ? <Fresh>{coverage && coverage.kind !== 'all' ? 'Your dates · live' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · live`}</Fresh> : <Fresh tone="static">{coverage && coverage.kind !== 'all' ? 'Your dates · last export' : `${rangeLabel({ from: ENG_FROM, to: ENG_TO })} · last export`}</Fresh>)}>
@@ -106,8 +109,9 @@ export function OverviewPage({ data, intel, go, edits, onOpportunity, perf, last
       </Card>
       <div className="bs-split">
         <section className="bs-col" aria-labelledby="ops-h">
-          <div className="bs-col-h"><h2 id="ops-h">Your opportunities</h2><span>Most shoppers affected first</span></div>
-          {opportunities.length ? opportunities.map((o) => <Opportunity key={o.id} o={o} names={names} open={false} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
+          <div className="bs-col-h"><h2 id="ops-h">{opportunities.length > 3 ? 'More opportunities' : 'Your opportunities'}</h2><span>Most shoppers affected first</span></div>
+          {/* Dec 17 audit: the top 3 sit in This week above, so the list starts at 4 (no repeats). */}
+          {opportunities.length ? (opportunities.length > 3 ? opportunities.slice(3) : opportunities).map((o) => <Opportunity key={o.id} o={o} names={names} open={false} onAction={act} onToggle={(x, open) => open && onOpportunity?.(x, 'opened')} />) : <EmptyState title="Nothing to fix right now">Every product can be recommended and your pages match ayna. New opportunities appear here when your catalog or your category changes.</EmptyState>}
         </section>
         <aside className="bs-side" aria-label="Updates">
           {lastMsg !== undefined ? (

@@ -102,9 +102,22 @@ export function averageMatch(productIds, matchFor) {
 }
 
 /** Stable sort: equal scores keep the server's newest-first order. */
+/* Dec 18 (founder: "why is the community on the website not updating from the app"):
+ * new posts were landing below older product reviews, so the feed looked stuck.
+ * Posts from the last 24 hours now come first, newest on top; the ranked mix follows. */
+export const FRESH_HOURS = 24;
+
 export function rankForYou(posts, signals, now = Date.now()) {
-  return posts
-    .map((post, index) => ({ post, index, score: scorePostForViewer(post, signals, now) }))
-    .sort((a, b) => (b.score - a.score) || (a.index - b.index))
-    .map((x) => x.post);
+  const fresh = [];
+  const rest = [];
+  posts.forEach((post, index) => {
+    const t = Date.parse(post?.created_at || '');
+    const isFresh = Number.isFinite(t) && now - t >= 0 && now - t < FRESH_HOURS * 36e5;
+    (isFresh ? fresh : rest).push({ post, index, t });
+  });
+  fresh.sort((a, b) => (b.t - a.t) || (a.index - b.index));
+  const ranked = rest
+    .map((x) => ({ ...x, score: scorePostForViewer(x.post, signals, now) }))
+    .sort((a, b) => (b.score - a.score) || (a.index - b.index));
+  return [...fresh, ...ranked].map((x) => x.post);
 }

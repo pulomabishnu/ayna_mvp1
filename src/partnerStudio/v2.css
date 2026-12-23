@@ -38,7 +38,7 @@
 .bs .bs-h3 { font-size: 13px !important; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--bs-ink-2) !important; margin-top: 4px !important; }
 .bs .bs-row2, .bs .bs-row3, .bs .bs-row4 { display: grid; gap: 16px; }
 .bs .bs-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.bs .bs-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bs .bs-row3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .bs .bs-row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bs .bs-stat { background: var(--bs-cream); border: 1px solid var(--bs-line); border-radius: var(--bs-r-lg); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .bs .bs-stat.is-attn { box-shadow: inset 4px 0 0 var(--bs-pink); }
@@ -616,25 +616,23 @@
   .bs .bs-table tbody th { min-width: 140px; }
 }
 /* Overview: This week (Figma: Design pass, Dec 4) */
-.bs .bs-week { background: var(--bs-ink); color: var(--bs-butter); border-radius: var(--bs-r-xl, 24px); padding: 28px 28px 24px; display: grid; gap: 12px; }
-.bs .bs-week-k { margin: 0; font: 700 11px/1 var(--bs-ui); letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
-.bs .bs-week h2 { margin: 0; font: 700 clamp(20px, 2.4vw, 26px)/1.2 var(--bs-display); color: var(--bs-butter); }
-.bs .bs-week-bar { height: 8px; border-radius: 999px; background: rgba(255, 237, 172, .85); overflow: hidden; }
-.bs .bs-week-bar i { display: block; height: 100%; background: var(--bs-pink); border-radius: 999px; transition: width .4s ease; }
-.bs .bs-week-n { margin: 0; font-size: 12.5px; opacity: .9; }
-.bs .bs-week-steps { list-style: none; margin: 4px 0 0; padding: 8px; background: var(--bs-cream); border-radius: 18px; display: grid; gap: 2px; }
-.bs .bs-week-steps button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; background: transparent; border-radius: 12px; text-align: left; color: var(--bs-ink); cursor: pointer; font: inherit; }
-.bs .bs-week-steps button:hover, .bs .bs-week-steps button:focus-visible { background: var(--bs-butter); }
-.bs .bs-week-steps button.is-sent { opacity: .75; }
-.bs .bs-week-num { flex: 0 0 26px; height: 26px; border-radius: 999px; background: var(--bs-butter); display: grid; place-items: center; font: 700 12px/1 var(--bs-ui); }
-.bs .bs-week-steps .is-sent .bs-week-num { background: var(--bs-sky-1, #e3eef8); }
-.bs .bs-week-t { flex: 1; display: grid; gap: 2px; min-width: 0; }
-.bs .bs-week-t b { font: 600 14px/1.35 var(--bs-ui); }
-.bs .bs-week-t small { font-size: 12.5px; color: var(--bs-ink-2); }
-.bs .bs-week-steps svg { width: 18px; height: 18px; flex: 0 0 18px; opacity: .7; }
-.bs .bs-week-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 4px; }
-.bs .bs-week-link { background: none; border: 0; padding: 0; color: var(--bs-butter); font: 700 14px var(--bs-ui); text-decoration: underline; cursor: pointer; }
-@media (max-width: 600px) { .bs .bs-week { padding: 20px 16px 18px; } .bs .bs-week-steps { padding: 4px; } .bs .bs-week-steps button { padding: 10px 8px; } }
+/* This week: one header row + fixes side by side (Dec 17, v2). */
+.bs .bs-week { background: var(--bs-cream); color: var(--bs-ink); border-radius: 16px; padding: 12px 14px; display: grid; gap: 10px; box-shadow: inset 0 0 0 1px rgba(62, 39, 35, .14); }
+.bs .bs-week-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bs .bs-week h2 { margin: 0; font: 700 16px/1.2 var(--bs-display); color: var(--bs-ink); }
+.bs .bs-week-chip { font: 700 11.5px/1 var(--bs-ui); padding: 6px 9px; border-radius: 999px; background: var(--bs-butter); white-space: nowrap; }
+.bs .bs-week-chip.is-on { background: var(--bs-pink); }
+.bs .bs-week-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.bs .bs-week-actions .bs-btn.is-sm { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
+.bs .bs-week-link { background: none; border: 0; padding: 8px 0; color: var(--bs-ink); font: 700 13.5px var(--bs-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bs .bs-week-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.bs .bs-week-steps button { width: 100%; height: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 44px; border: 0; background: var(--bs-butter); border-radius: 12px; text-align: left; color: var(--bs-ink); cursor: pointer; font: 600 13.5px/1.3 var(--bs-ui); transition: background .15s; }
+.bs .bs-week-steps button:hover, .bs .bs-week-steps button:focus-visible { background: var(--bs-pink); }
+.bs .bs-week-steps button.is-sent { opacity: .65; }
+.bs .bs-week-num { flex: 0 0 22px; height: 22px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--bs-ink); display: grid; place-items: center; font: 700 11.5px/1 var(--bs-ui); }
+.bs .bs-week-steps .is-sent .bs-week-num { background: var(--bs-ink); color: var(--bs-butter); box-shadow: none; }
+.bs .bs-week-t { flex: 1; min-width: 0; }
+@media (max-width: 600px) { .bs .bs-week-actions { margin-left: 0; width: 100%; } .bs .bs-week-steps { grid-template-columns: 1fr; gap: 6px; } }
 
 /* Fresh-eyes pass (Dec 5): brand rules. No ALL-CAPS labels, 13px floor, nothing floating over content. */
 .bs .bs-h3, .bs .bs-report-h span, .bs .bs-insight b, .bs .bs-drawer h3, .bs-welcome-k, .bs .bs-week-k,

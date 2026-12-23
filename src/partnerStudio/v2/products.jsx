@@ -45,7 +45,7 @@ function Quality({ data, brand, onFix }) {
       </div>
       <Goal rows={q.rows} brand={brand} onFix={onFix} />
       <Card className="bs-tablecard" title="Score by product" sub="Lowest first, with the points each fix adds." right={<InfoTip label="the parts">{PARTS.map((p) => `${p.label}: ${p.weight} points.`).join(' ')}</InfoTip>}>
-        <div className="bs-scroll">
+        <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
           <table className="bs-table bs-lq">
             <thead><tr><th scope="col">Product</th><th scope="col" className="num">Score</th>{PARTS.map((p) => <th key={p.key} scope="col">{p.label}</th>)}<th scope="col">Top fix</th></tr></thead>
             <tbody>

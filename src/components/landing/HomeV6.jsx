@@ -122,7 +122,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
       <section className="h6-hero" aria-labelledby="h6-title">
         <nav className="h6-nav" aria-label="Main">
           <div className="h6-nav__l">
-            <a href="/partners" onClick={() => countJourneyStep('cta_brands')}>For brands</a>
+            <a href="/for-brands" onClick={() => countJourneyStep('cta_brands')}>For brands</a>
             <button type="button" onClick={web.go}>{home ? 'Your Home' : 'Use on web'}</button>
           </div>
           <a className="h6-logo" href="/" aria-label="ayna home">ayna</a>

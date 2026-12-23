@@ -179,6 +179,16 @@ export async function listFeedPosts(supabase, { kind = null, authorIds = null, p
   return check(await q.limit(limit)) || [];
 }
 
+/** How many feed posts are newer than `since` (for the "N new posts" bar). Not the viewer's own. */
+export async function countNewerPosts(supabase, { since, kind = null } = {}) {
+  if (!since) return 0;
+  let q = supabase.from('community_feed_posts').select('id', { count: 'exact', head: true }).gt('created_at', since).neq('is_mine', true);
+  if (kind) q = q.eq('kind', kind);
+  const { count, error } = await q;
+  if (error) throw error;
+  return count || 0;
+}
+
 export function nextCursor(rows, sort, prevCursor) {
   if (!rows.length) return null;
   if (sort === 'helpful') return { offset: (prevCursor?.offset || 0) + rows.length };
