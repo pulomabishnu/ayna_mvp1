@@ -291,3 +291,16 @@
 .fb-band .fb-plan, .fb-band .fb-plan__top { background: #fffdf3; }
 .fb-band .fb-host span + span { background: var(--b); }
 @media (max-width: 960px) { .fb-top { grid-template-columns: 1fr auto; } .fb-top__mid { display: none; } }
+
+/* v7 (Dec 23): brand list on one calm line, trust row rewritten for brands. */
+.fb-on__list { display: block; max-width: 980px; margin: 14px auto 0; text-align: center; font: 700 16px/1.6 var(--d); letter-spacing: -.01em; color: var(--e2); text-wrap: balance; }
+.fb-on__list span { font: 700 14px/1 var(--f); color: var(--e2); opacity: .8; }
+.fb-trust { margin-top: 40px; }
+.fb-trust__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border: 0; }
+.fb-trust__list li { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 0; }
+.fb-trust__list li + li { border-left: 0; }
+.fb-trust__list li .fb-check { width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: var(--p); color: var(--e); margin-top: 2px; }
+.fb-trust__list h3 { margin: 0; font: 800 16px/1.3 var(--f); }
+.fb-trust__list p { margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--e2); }
+@media (max-width: 960px) { .fb-trust__list { grid-template-columns: 1fr; gap: 18px; } .fb-trust__list li + li { border-top: 0; } }
+@media (max-width: 640px) { .fb-on__list { text-align: left; } }

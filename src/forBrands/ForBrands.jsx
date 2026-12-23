@@ -145,13 +145,18 @@ function Pricing() {
   );
 }
 
+/* Why ayna's shoppers are worth reaching, from a brand's side. No audience numbers until they are big
+   enough to help (Dec 23 PostHog check: too small to quote). */
 function Trust() {
+  const items = [
+    { t: 'Shoppers say what they need', d: 'Symptoms, goals, budget and medicines, before they see a product.' },
+    { t: 'Good products win', d: 'No paid rankings. Matches come from her answers and your product’s facts.' },
+    { t: 'Private by design', d: 'You see totals and reasons, never a shopper’s health details.' },
+  ];
   return (
-    <section className="fb-trust" aria-label="Built on trust">
+    <section className="fb-trust" aria-label="Why brands use ayna">
       <ul className="fb-trust__list">
-        <li><b>0</b><span>paid rankings</span></li>
-        <li><b>0</b><span>shopper health details shared</span></li>
-        <li><b>100%</b><span>products checked by a person</span></li>
+        {items.map((x) => <li key={x.t}><Check /><div><h3>{x.t}</h3><p>{x.d}</p></div></li>)}
       </ul>
     </section>
   );
@@ -269,8 +274,8 @@ export default function ForBrands() {
 
       <main id="main">
         <section className="fb-hero" aria-labelledby="fb-title">
-          <h1 id="fb-title">Know why women pick your products.</h1>
-          <p className="fb-lede">Brand Studio shows women’s health brands what holds each product back, and what to fix first.</p>
+          <h1 id="fb-title">Get recommended to more women.</h1>
+          <p className="fb-lede">Brand Studio shows women’s health brands why ayna’s shoppers pick or pass on each product, and what to fix first.</p>
           <div className="fb-ctas">
             <BookBtn />
             <a className="fb-btn is-alt" href="#how" onClick={goHow}>How it works</a>
@@ -283,7 +288,7 @@ export default function ForBrands() {
 
         <section className="fb-on" aria-labelledby="fb-on-h">
           <h2 id="fb-on-h">Brands already on ayna</h2>
-          <ul className="fb-on__list">{ON_AYNA.slice(0, 10).map((b) => <li key={b}>{b}</li>)}<li className="is-more">+ {ON_AYNA.length - 10} more</li></ul>
+          <p className="fb-on__list">{ON_AYNA.slice(0, 8).join(' · ')} <span>and {ON_AYNA.length - 8} more</span></p>
         </section>
 
         <Trust />
