@@ -310,3 +310,4 @@
 .fb-band .fb-sec, .fb-band .fb-book { padding-top: clamp(72px, 9vw, 120px); }
 .fb-band .fb-plan, .fb-band .fb-plan__top { background: var(--b3); }
 .fb-book__copy .fb-eyebrow + .fb-h2 { margin-top: 12px; }
+.fb-band .fb-host span + span { background: var(--b3); box-shadow: 0 0 0 3px var(--b), inset 0 0 0 1px var(--line); }
