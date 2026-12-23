@@ -15,6 +15,7 @@ import { eventSurface } from './analyticsEvents.js';
  */
 export const FEATURES = Object.freeze([
   'wishlist',            // save for later / wishlist
+  'wrapped',             // ayna Wrapped story after the quiz
   'ecosystem',           // my ecosystem: products added, removed, built
   'routine',             // product routine plan
   'goals',               // goal tracker

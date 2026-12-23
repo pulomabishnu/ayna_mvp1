@@ -20,6 +20,7 @@ import './story/story.css';
 import './story/wrapped-story.css';
 import './story/wrapped-v2.css';
 import { Rays, Sparkles, Burst as StarBurst, HeartSticker, Waves, TypeBands } from './story/storyArt.jsx';
+import { trackFeature } from '../utils/featureUsage.js';
 
 // "ayna Wrapped" from the app: a short story shown right after the quiz.
 // Every slide is built from the person's answers and the real picks; slides
@@ -196,6 +197,10 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
   const last = index === slides.length - 1;
   // Which way she moved: back slides in from the left, forward from the right (Nov 16).
   const [dir, setDir] = useState(1);
+  // feature_used: opened once per showing, completed once she reaches the last slide (not when reopened at the end).
+  const trackedRef = useRef({ opened: false, completed: startAtEnd });
+  useEffect(() => { if (!trackedRef.current.opened) { trackedRef.current.opened = true; if (!startAtEnd) trackFeature('wrapped', 'opened', { count: slides.length }); } }, [startAtEnd, slides.length]);
+  useEffect(() => { if (last && !trackedRef.current.completed) { trackedRef.current.completed = true; trackFeature('wrapped', 'completed'); } }, [last]);
   const next = () => { setDir(1); progressRef.current = 0; setProgress(0); setIndex((i) => Math.min(slides.length - 1, i + 1)); };
   const prev = () => { setDir(-1); progressRef.current = 0; setProgress(0); setIndex((i) => Math.max(0, i - 1)); };
 
@@ -225,6 +230,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
   useEffect(() => () => window.clearTimeout(shareTimer.current), []);
   const share = async () => {
     const result = await shareAynaLink();
+    if (result && result !== 'cancelled' && result !== 'failed') trackFeature('wrapped', 'shared');
     const message = result === 'copied' ? 'Link copied' : result === 'failed' ? 'Couldn’t share the link' : '';
     setShareState(message);
     window.clearTimeout(shareTimer.current);
@@ -411,7 +417,7 @@ export default function WebWrapped({ products = [], quizResults, healthProfile =
       </div>
       <div className="ays-nav">
         <button type="button" className="ays-icon" onClick={prev} disabled={index === 0} aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
-        {!last ? <button type="button" className="ays-link ay-wr-skip" onClick={() => { progressRef.current = 0; setProgress(0); setIndex(slides.length - 1); }}>Skip to the end</button> : <span aria-hidden="true">{index + 1} of {slides.length}</span>}
+        {!last ? <button type="button" className="ays-link ay-wr-skip" onClick={() => { trackFeature('wrapped', 'skipped'); progressRef.current = 0; setProgress(0); setIndex(slides.length - 1); }}>Skip to the end</button> : <span aria-hidden="true">{index + 1} of {slides.length}</span>}
         <button type="button" className="ays-icon" onClick={next} disabled={last} aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
       </div>
     </div>
