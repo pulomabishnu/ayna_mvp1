@@ -1921,6 +1921,10 @@
   ],
   "rewrites": [
     {
+      "source": "/go/:target",
+      "destination": "/index.html"
+    },
+    {
       "source": "/join",
       "destination": "/api/join-page"
     },

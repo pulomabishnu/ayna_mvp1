@@ -304,6 +304,25 @@ if (!POSTHOG_KEY) {
   });
 }
 
+// Dec 23 (founder: "make sure every CTA is being tracked in posthog"): tracked links for
+// emails. /go/<target>?utm_... loads the site, so the anonymous pageview (with its UTMs)
+// is recorded like any other visit, then forwards to the real destination. Only the
+// targets below are allowed, so this can't be used as an open redirect.
+const GO_TARGETS = {
+  appstore: 'https://apps.apple.com/us/app/ayna-health/id6811648781',
+  review: 'https://apps.apple.com/us/app/ayna-health/id6811648781?action=write-review',
+  focusgroup: 'https://luma.com/aynafocusgroup',
+  wefunder: 'https://wefunder.com/ayna',
+};
+const goMatch = typeof window !== 'undefined' && !Capacitor.isNativePlatform()
+  ? window.location.pathname.match(/^\/go\/([a-z-]+)\/?$/)
+  : null;
+if (goMatch) {
+  const dest = GO_TARGETS[goMatch[1]] || 'https://www.aynahealth.co/';
+  // Give the pageview a moment to leave, then forward (posthog-js also flushes on unload).
+  window.setTimeout(() => window.location.replace(dest), POSTHOG_KEY && ANALYTICS_HOST_ALLOWED ? 700 : 0);
+}
+
 // The app runs posthog-js inside its WebView, so the native SDK's lifecycle
 // events never existed. Send the same names ("Application Opened" etc.) and
 // $app_version / $app_build, which the TestFlight dashboard already uses.
