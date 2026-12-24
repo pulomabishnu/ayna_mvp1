@@ -9,7 +9,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <EdPage title="Terms of use" crumb="Terms" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Terms of use" crumb="Terms" updated="Last updated December 23, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           These Terms govern your use of www.aynahealth.co and related ayna services (the “Services”). The Services are currently operated by Ayna Health, Inc., doing business as ayna (“ayna,” “we,” “us,” or “our”). By using the Services, you agree to these Terms and our Privacy Policy.
         </p>
@@ -53,6 +53,12 @@ export default function TermsOfUse({ onBack, backLabel }) {
           <h2>5. Accounts and security</h2>
           <p>
             You are responsible for providing accurate account information, keeping your login credentials confidential, and notifying us if you believe your account has been compromised. You may not impersonate another person, access another user’s account or data, probe or bypass security controls, interfere with the Services, or use the Services unlawfully.
+          </p>
+          <p>
+            If we see activity on an account that looks unusual or unsafe, such as signs that it has been compromised, attempts to break into ayna or other accounts, behavior that puts other users at risk, or attempts to copy ayna’s code, design or content, we may suspend or deactivate that account promptly, including before we finish looking into it. We will email the address on the account when we do, and you can reply to that email if you think we got it wrong.
+          </p>
+          <p>
+            Account emails, such as sign-in links, verification codes, password resets, security notices, data export and deletion confirmations, and Pro billing and trial notices, are part of having an account and always send. Other emails from ayna, such as community activity, reminders, partner news and ayna announcements, follow your Email settings, and each one has an unsubscribe link.
           </p>
         </section>
 
@@ -113,6 +119,8 @@ export default function TermsOfUse({ onBack, backLabel }) {
             <li>Do not upload malware, probe internal infrastructure, evade rate limits, or bypass authentication or access controls.</li>
             <li>Do not use ayna to provide unlawful medical, discriminatory, deceptive, or abusive services.</li>
             <li>Do not submit content that you do not have the right to provide.</li>
+            <li>Use ayna for your own use of ayna’s services. Do not use the Services to research, benchmark or monitor ayna on behalf of a competing product or service, or to build, train or improve one.</li>
+            <li>Do not copy, scrape, decompile or reverse engineer the Services, their code or their content, or use bots or other automated tools to access them, except as the law expressly allows.</li>
           </ul>
         </section>
 
@@ -154,7 +162,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
         <section>
           <h2>17. Changes to these Terms</h2>
           <p>
-            We may update these Terms as the product or law changes. We will update the date above and provide additional notice when required by law. Changes apply prospectively from their effective date.
+            We may update these Terms as the product or law changes. For minor changes, such as clearer wording, fixes or new details that do not reduce your rights, we update the date above. For material changes that affect your rights or obligations, we will tell you in advance by email or in the app, and the change takes effect no sooner than 14 days after that notice unless the law requires it sooner. Changes apply prospectively from their effective date.
           </p>
         </section>
 
