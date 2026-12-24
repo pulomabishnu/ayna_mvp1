@@ -9,14 +9,14 @@ const PROCESSORS = [
   ['PostHog', 'Optional product analytics are off until you explicitly opt in. Before you choose, ayna counts page visits and app errors anonymously, without cookies, browser storage or an identifier, so we can tell whether the site is reached and working; choosing Keep analytics off or sending Global Privacy Control stops this too. If you turn analytics on, ayna uses a dedicated analytics identifier instead of your account ID, and analytics include the pages you visit and the products you view and click (product name or ID), across your visits; they exclude search text, quiz answers, conditions, symptoms and other health-profile details, and page titles. Session recording and automatic click/text capture are disabled. Analytics are never sold or used for advertising. You can opt out again in Privacy Preferences.'],
   ['OpenAI, Anthropic, and Google Gemini', 'Depending on feature availability and server configuration, one provider may process a prompt, product information and limited relevant health context when you intentionally use an AI-powered feature such as Ask ayna or AI product insights. Not every request is sent to every provider. A health screenshot you choose to read in Upload health data is sent to Anthropic only after you tap "Read it", and ayna does not store the image.'],
   ['Twilio', 'Phone verification and opted-in SMS features such as safety or recall messaging.'],
-  ['Resend', 'Transactional and support email.'],
+  ['Resend', 'Account, security, notification and announcement emails from ayna.'],
   ['Search providers', 'For sensitive symptom or condition searches, ayna checks its reviewed first-party health knowledge before using an external search service. External search is permitted only after the internal database has no adequate match; the fallback query is minimized and does not append your saved diagnosis list or health profile. Ordinary non-health product discovery may still use external search directly.'],
   ['Retailers and affiliate networks', 'When you choose a Buy link, the destination retailer may receive normal web-request information and an affiliate identifier. ayna does not send your saved ayna health profile to a retailer as part of an ordinary Buy-link click.'],
 ];
 
 export default function PrivacyPolicy({ onBack, backLabel }) {
   return (
-    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 3, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 23, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           This policy explains how ayna handles personal information when you use www.aynahealth.co and related ayna services. ayna is a wellness, educational and product-discovery service, not a healthcare provider or emergency service. ayna accounts and account-only health features are for adults age 18 and older.
         </p>
@@ -52,6 +52,9 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
           <h2>3. How we use information</h2>
           <p>
             We use information to operate accounts, personalize product discovery, calculate relevance or match explanations, generate user-requested AI features, save your ecosystem and preferences, provide support, send messages you have requested, maintain product-safety features, prevent abuse, troubleshoot errors and improve ayna.
+          </p>
+          <p>
+            We email you in two ways. Account emails, such as sign-in links, verification codes, password resets, security notices, data export and deletion confirmations, and Pro billing and trial notices, always send because the account needs them. Other emails, such as community activity, reminders, partner news and ayna announcements (events, new features, feedback requests and similar news from the ayna team), follow your Email settings. Each of those has an unsubscribe link, and turning them off never turns off account emails. These emails do not name your health conditions or health-profile details in subject lines or previews.
           </p>
           <p>
             Partnership or affiliate status may affect visibility in general Browse, but it does not change personalized match scores or personalized recommendation order.
@@ -156,7 +159,7 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
         <section>
           <h2>13. Changes and contact</h2>
           <p>
-            We may update this policy as the product or law changes. Material changes will be reflected by changing the date above and, when required, by providing additional notice or requesting additional consent before using existing information for a newly disclosed purpose.
+            We may update this policy as the product or law changes. Minor changes, such as clearer wording or adding a service provider that does the same job, are reflected by changing the date above. For material changes, such as collecting new kinds of information or using or sharing it in new ways, we will tell you in advance by email or in the app, and we will ask for your consent before using information we already have for a newly disclosed purpose.
           </p>
           <p>
             Privacy questions, consumer health data requests, rights requests or appeals: <a href="mailto:puloma@aynahealth.co">puloma@aynahealth.co</a>.
