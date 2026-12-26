@@ -39,7 +39,9 @@ export const LANDING_CTA_STEPS = [
   'cta_faq_free', 'cta_faq_brands_pay', 'cta_faq_health_info', 'cta_faq_match', 'cta_faq_money', 'cta_how_we_make_money',
   'cta_app_footer', 'cta_app_footer_android',
 ];
-export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS]);
+// Dec 25: tracked email links (/go/<target>, src/utils/goLinks.js). Not landing buttons.
+export const GO_STEPS = ['go_appstore', 'go_review', 'go_focusgroup', 'go_wefunder'];
+export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS, ...GO_STEPS]);
 
 function currentPlatform() {
   try {

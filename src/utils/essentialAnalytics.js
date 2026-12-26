@@ -42,7 +42,7 @@ export const COOKIELESS_ID = '$posthog_cookieless';
 export const KNOWN_SECTIONS = new Set([
   'a', 'about', 'admin', 'appointment-prep', 'ask', 'auth', 'brand-studio', 'for-brands', 'campus-resources', 'community',
   'compare', 'comparison', 'confirmed', 'consumer-health-data', 'contact', 'delete-account',
-  'discovery', 'ecosystem', 'explore', 'free-product', 'gift', 'health', 'health-data', 'home',
+  'discovery', 'ecosystem', 'explore', 'free-product', 'gift', 'go', 'health', 'health-data', 'home',
   'how-it-works', 'how-we-make-money', 'internal', 'join', 'library', 'mobile-preview',
   'my-ecosystem', 'omitted', 'partner-brands', 'partners', 'pricing', 'privacy', 'privacy-policy',
   'pro', 'product', 'profile', 'quiz', 'recalls', 'recommendations', 'screenings', 'services',
