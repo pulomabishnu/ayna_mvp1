@@ -34,6 +34,10 @@ export const LANDING_CTA_STEPS = [
   'cta_app_hero', 'cta_app_nav', 'cta_app_band', 'cta_app_end', 'cta_app_hero_android', 'cta_app_band_android', 'cta_app_end_android',
   // Dec 16: the For brands page (/for-brands): views and its Book a demo, Email us and Sign in buttons.
   'brands_page_viewed', 'cta_brands_email', 'cta_brands_demo', 'cta_brands_signin',
+  // Dec 18: the Dec 14 home page (HomeV6), one step per button so the dashboard can tell them apart.
+  'cta_brands_nav', 'cta_login_nav', 'cta_web_nav', 'cta_web_hero', 'cta_web_end', 'cta_home_nav', 'cta_home_hero', 'cta_home_end',
+  'cta_faq_free', 'cta_faq_brands_pay', 'cta_faq_health_info', 'cta_faq_match', 'cta_faq_money', 'cta_how_we_make_money',
+  'cta_app_footer', 'cta_app_footer_android',
 ];
 export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS]);
 
