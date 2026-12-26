@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
 import posthog from 'posthog-js';
-import { featureUsageProps, trackFeature, trackLogPatch } from './featureUsage.js';
+import { FEATURES, featureUsageProps, trackFeature, trackLogPatch } from './featureUsage.js';
 
 describe('featureUsage', () => {
   beforeEach(() => posthog.capture.mockClear());
@@ -39,5 +39,11 @@ describe('home elements', () => {
     expect(f('home', 'clicked', { surface: 'app', element: 'connect_health' })).toEqual({ feature: 'home', action: 'clicked', surface: 'app', element: 'connect_health' });
     expect(f('home', 'clicked', { surface: 'app', element: 'my secret text' })).toEqual({ feature: 'home', action: 'clicked', surface: 'app' });
     expect(f('goals', 'added', { surface: 'app', element: 'dial' })).toEqual({ feature: 'goals', action: 'added', surface: 'app' });
+  });
+  it('never names features that reveal something sensitive about her (Dec 25 review)', () => {
+    for (const f of ['campus_resources', 'care_near_you', 'screenings', 'doctor_prep']) {
+      expect(FEATURES.includes(f), f).toBe(false);
+      expect(featureUsageProps(f, 'opened'), f).toBeNull();
+    }
   });
 });

@@ -39,11 +39,9 @@ export const FEATURES = Object.freeze([
   'health_connect',
   'today_feed',
   'shop',
-  'doctor_prep',
-  'screenings',
   'recalls',
-  'care_near_you',
-  'campus_resources',
+  // Dec 25 review: no 'campus_resources' (sexual assault support), 'care_near_you', 'screenings' or 'doctor_prep':
+  // tied to her analytics id, even which of those she opened says something sensitive about her.
   'friends',
   'share',
   'home',                // app Home screen: which part she tapped (see HOME_ELEMENTS)
