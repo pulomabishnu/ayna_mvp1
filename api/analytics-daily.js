@@ -21,6 +21,9 @@
  *     $0 trial, or an App Store free-trial offer) counts until it ends or she cancels it, then drops out.
  *  4. Free trials started per day (pro_trials, one per account ever), by where: daily_trials_started
  *     { day, source, count }.
+ *  5. Deleted accounts per day (Dec 25, PR #209), from account_deletions (filled by a trigger on auth.users,
+ *     however the account was deleted). No email or id is kept there. Event: daily_accounts_deleted
+ *     { day, method, count }. The Dec 23 backfill row (deletions found before the log existed) has method 'backfill'.
  *
  * Only finished UTC days are sent; the daily run sends yesterday only, so each day is sent once. Each
  * (day, step, platform) or (day, method) also has a fixed event uuid, so a day sent twice by hand is merged
@@ -84,6 +87,29 @@ export function accountEvents(users = []) {
     const [day, method] = key.split('|');
     return { ...base(day), event: 'daily_accounts_total', uuid: stableUuid(`accounts:${day}:${method}`), properties: { ...common, day, method, count } };
   });
+}
+
+/** daily_accounts_deleted events from account_deletions rows ({ deleted_at, auth_provider, is_team }). */
+export function deletionEvents(rows = []) {
+  const counts = new Map();
+  for (const r of rows) {
+    if (!r?.deleted_at || r.is_team) continue;
+    const day = String(r.deleted_at).slice(0, 10);
+    const method = ['email', 'google', 'apple', 'phone', 'backfill'].includes(r.auth_provider) ? r.auth_provider : 'other';
+    const key = `${day}|${method}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].map(([key, count]) => {
+    const [day, method] = key.split('|');
+    return { ...base(day), event: 'daily_accounts_deleted', uuid: stableUuid(`deleted:${day}:${method}`), properties: { ...common, day, method, count } };
+  });
+}
+
+async function deletedAccounts(admin, from, to) {
+  const { data, error } = await admin.from('account_deletions').select('deleted_at, auth_provider, is_team')
+    .gte('deleted_at', `${from}T00:00:00Z`).lte('deleted_at', `${to}T23:59:59.999Z`);
+  if (error) throw new Error(`account_deletions: ${error.message}`);
+  return data || [];
 }
 
 async function newAccounts(admin, from, to) {
@@ -253,8 +279,13 @@ export async function runDailyTotals({ days, admin = getServiceClient(), fetchIm
   let proError = null;
   try { pro = await proTotals(admin, from, to); } catch (e) { proError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] pro:', proError); }
   events.push(...pro);
+  // Deleted accounts (PR #209). A missing table (migration not run yet) never stops the other totals.
+  let deleted = [];
+  let deletedError = null;
+  try { deleted = deletionEvents(await deletedAccounts(admin, from, to)); } catch (e) { deletedError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] deleted:', deletedError); }
+  events.push(...deleted);
   if (events.length) await sendToPosthog(events, fetchImpl);
-  return { from, to, steps: (rows || []).length, pro: pro.length, ...(proError ? { proError } : {}), sent: events.length };
+  return { from, to, steps: (rows || []).length, pro: pro.length, deleted: deleted.length, ...(proError ? { proError } : {}), ...(deletedError ? { deletedError } : {}), sent: events.length };
 }
 
 /** Manual run or backfill: GET /api/analytics-daily?days=N with the cron secret. */
