@@ -1,17 +1,20 @@
 -- Count every deleted account, however it was deleted (in-app "Delete my account",
 -- or the team deleting it from the Supabase dashboard after an email request).
 -- Keeps no email, name or health data: only when the account was made, when it was
--- deleted, and how the person signed in. Synced to PostHog for the "deleted accounts" count.
+-- deleted, and how the person signed in. Sent to PostHog as daily_accounts_deleted (api/analytics-daily.js) for the "deleted accounts" count.
 
 create table if not exists public.account_deletions (
   id bigint generated always as identity primary key,
   deleted_at timestamptz not null default now(),
   account_created_at timestamptz,
-  auth_provider text
+  auth_provider text,
+  is_team boolean not null default false -- ayna team test accounts, left out of the PostHog count
 );
+alter table public.account_deletions add column if not exists is_team boolean not null default false;
 
 alter table public.account_deletions enable row level security;
--- No policies: only the service role (and the PostHog sync user) can read it.
+-- No policies: only the service role can read it. api/analytics-daily.js sends the daily count to PostHog.
+revoke all on public.account_deletions from anon, authenticated;
 
 create or replace function public.log_account_deletion()
 returns trigger
@@ -21,8 +24,9 @@ set search_path = public
 as $$
 begin
   begin
-    insert into public.account_deletions (account_created_at, auth_provider)
-    values (old.created_at, coalesce(old.raw_app_meta_data->>'provider', 'email'));
+    insert into public.account_deletions (account_created_at, auth_provider, is_team)
+    values (old.created_at, coalesce(old.raw_app_meta_data->>'provider', 'email'),
+            coalesce(lower(old.email) like '%@aynahealth.co', false));
   exception when others then
     -- Never block a deletion because logging failed.
     raise warning 'log_account_deletion failed: %', sqlerrm;

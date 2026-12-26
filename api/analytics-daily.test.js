@@ -13,7 +13,7 @@ const admin = {
   } },
 };
 vi.mock('./_usageLimit.js', () => ({ getServiceClient: () => admin }));
-const { default: handler, dayRange, stepEvents, accountEvents, stableUuid, proMemberships, proMemberEvents, trialEvents, isTeamEmail } = await import('./analytics-daily.js');
+const { default: handler, dayRange, stepEvents, accountEvents, stableUuid, proMemberships, proMemberEvents, trialEvents, isTeamEmail, deletionEvents } = await import('./analytics-daily.js');
 const res = () => ({ statusCode: 200, body: null, setHeader() {}, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } });
 
 describe('daily totals into PostHog', () => {
@@ -51,6 +51,19 @@ describe('daily totals into PostHog', () => {
     process.env.ANALYTICS_TEAM_EMAILS = 'x@y.co, tester@gmail.com';
     expect(accountEvents([{ created_at: '2026-12-03T10:00:00Z', email: 'Tester@Gmail.com', app_metadata: { provider: 'google' } }])).toHaveLength(0);
     delete process.env.ANALYTICS_TEAM_EMAILS;
+  });
+
+  it('counts deleted accounts by day and sign-in method, leaving out team accounts, with a fixed id', () => {
+    const ev = deletionEvents([
+      { deleted_at: '2026-12-24T10:00:00Z', auth_provider: 'apple', is_team: false },
+      { deleted_at: '2026-12-24T11:00:00Z', auth_provider: 'apple', is_team: false },
+      { deleted_at: '2026-12-24T12:00:00Z', auth_provider: 'email', is_team: true },
+      { deleted_at: '2026-12-23T00:00:00Z', auth_provider: 'backfill', is_team: false },
+      { deleted_at: '2026-12-24T12:00:00Z', auth_provider: 'weird' },
+    ]);
+    expect(ev.map((e) => [e.properties.day, e.properties.method, e.properties.count])).toEqual([['2026-12-24', 'apple', 2], ['2026-12-23', 'backfill', 1], ['2026-12-24', 'other', 1]]);
+    expect(ev[0]).toMatchObject({ event: 'daily_accounts_deleted', distinct_id: 'ayna_daily_totals', properties: { $process_person_profile: false } });
+    expect(ev[0].uuid).toBe(stableUuid('deleted:2026-12-24:apple'));
   });
 
   it('needs the cron secret', async () => {
