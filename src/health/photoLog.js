@@ -3,6 +3,7 @@
  * Photos stay on this device only, in IndexedDB. Nothing here uploads, syncs or sends a photo
  * anywhere, and nothing goes to analytics. Each photo is { id, day, area, blob, at }.
  */
+import { trackFeature } from '../utils/featureUsage.js';
 const DB = 'ayna_photo_log';
 const STORE = 'photos';
 export const PHOTO_AREAS = ['Skin', 'Hair', 'Other'];
@@ -42,11 +43,13 @@ export async function addPhoto(day, file, area = 'Skin', now = new Date()) {
   if (have.length >= MAX_PHOTOS_PER_DAY) throw new Error(`Up to ${MAX_PHOTOS_PER_DAY} photos a day.`);
   const row = { id: `ph${now.getTime().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, day, area: PHOTO_AREAS.includes(area) ? area : 'Other', blob: file, at: now.toISOString() };
   await tx('readwrite', (s) => s.put(row));
+  trackFeature('photo_log', 'added');
   return row;
 }
 
 export async function removePhoto(id) {
   await tx('readwrite', (s) => s.delete(id));
+  trackFeature('photo_log', 'removed');
 }
 
 /** Every photo, for "Delete all my photos" in settings. */

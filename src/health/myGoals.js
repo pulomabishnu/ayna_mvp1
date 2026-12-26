@@ -16,6 +16,7 @@
 import { bucketOf, loadState, putBucket, saveState, switchOwner } from './ownedStore.js';
 import { goodDay } from './goalProgress.js';
 import { addDays } from './dailyLog.js';
+import { trackFeature } from '../utils/featureUsage.js';
 
 export const GOALS_KEY = 'ayna_my_goals_v1';
 export const GOALS_CHANGED_EVENT = 'ayna:goals-changed';
@@ -100,7 +101,9 @@ export function addGoal({ text, topic, perWeek = 7 } = {}, { storage = globalThi
   const id = `g${now.getTime().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
   const t = topic === undefined ? topicFor(clean) : topic;
   const week = [3, 5, 7].includes(Number(perWeek)) ? Number(perWeek) : 5;
-  return write((items) => ({ ...items, [id]: { id, topic: t || null, text: clean, perWeek: week, done: [], createdAt: now.toISOString() } }), storage);
+  const added = write((items) => ({ ...items, [id]: { id, topic: t || null, text: clean, perWeek: week, done: [], createdAt: now.toISOString() } }), storage);
+  trackFeature('goals', 'added');
+  return added;
 }
 
 /** Moves a goal up (-1) or down (+1) in her list (Zoleka, focus group 11/11: "let people rearrange"). */
@@ -111,6 +114,7 @@ export function moveGoal(id, dir, storage = globalThis.localStorage) {
   if (at < 0 || to < 0 || to >= list.length) return list;
   const next = [...list];
   [next[at], next[to]] = [next[to], next[at]];
+  trackFeature('goals', 'updated');
   return write((items) => Object.fromEntries(Object.entries(items).map(([k, g]) => {
     const i = next.findIndex((x) => x.id === k);
     return [k, i >= 0 ? { ...g, order: i } : g];
@@ -118,6 +122,7 @@ export function moveGoal(id, dir, storage = globalThis.localStorage) {
 }
 
 export function removeGoal(id, storage = globalThis.localStorage) {
+  trackFeature('goals', 'removed');
   return write((items) => { const next = { ...items }; delete next[id]; return next; }, storage);
 }
 
@@ -127,7 +132,7 @@ export function toggleDone(id, day, storage = globalThis.localStorage) {
     const g = items[id];
     if (!g) return items;
     const done = new Set(g.done || []);
-    if (done.has(day)) done.delete(day); else done.add(day);
+    if (done.has(day)) { done.delete(day); trackFeature('goals', 'undone'); } else { done.add(day); trackFeature('goals', 'logged'); }
     return { ...items, [id]: { ...g, done: [...done].sort().slice(-60) } };
   }, storage);
 }

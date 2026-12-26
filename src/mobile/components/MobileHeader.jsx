@@ -7,6 +7,7 @@ import UpdatesBell from '../../components/updates/UpdatesBell.jsx';
 import AskSuggestRow from '../../components/nav/AskSuggestRow.jsx';
 import '../../styles/flow.css';
 import './mobile-header.css';
+import { trackFeature } from '../../utils/featureUsage.js';
 
 // The header scrolls away with the screen (founder, Oct 21: nothing stays on
 // screen while the page scrolls), so there is no collapsing small-title bar.
@@ -30,7 +31,7 @@ export default function MobileHeader({ onOpenSettings, onBack, hideAsk = false }
         : <span className="ayna-shared-wordmark">ayna</span>}
     </div>
     <div className="ay-header-actions">
-    {openAsk && !hideAsk && <button type="button" onClick={openAsk} aria-label="Ask ayna" className="ay-header-ask ay-header-ask-pill">
+    {openAsk && !hideAsk && <button type="button" onClick={() => { trackFeature('ask_ayna', 'opened'); if (surface === 'ayna') trackFeature('home', 'clicked', { element: 'ask_bar' }); openAsk(); }} aria-label="Ask ayna" className="ay-header-ask ay-header-ask-pill">
       <span className="ay-header-ask-orb" aria-hidden="true" />
       <span className="ay-header-ask-label">Ask ayna</span>
     </button>}
@@ -48,6 +49,6 @@ export default function MobileHeader({ onOpenSettings, onBack, hideAsk = false }
     </div>
   </header>
   {/* Ask ayna suggestions under the header; the questions change with the page she is on. */}
-  {head?.suggest && openAsk && <AskSuggestRow className="ay-asksug--app" signedIn={head.suggest.signedIn} hasProfile={head.suggest.hasProfile} surface={surface} onAsk={(question) => openAsk({ question })} />}
+  {head?.suggest && openAsk && <AskSuggestRow className="ay-asksug--app" signedIn={head.suggest.signedIn} hasProfile={head.suggest.hasProfile} surface={surface} onAsk={(question) => { trackFeature('ask_ayna', 'opened'); if (surface === 'ayna') trackFeature('home', 'clicked', { element: 'ask_suggestion' }); openAsk({ question }); }} />}
   </>;
 }

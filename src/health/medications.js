@@ -18,6 +18,7 @@
  *   Dose = { id, medId, day: 'YYYY-MM-DD', time: 'HH:MM'|null, status: 'taken'|'skipped'|'snoozed',
  *            at: ISO, snoozeUntil: ISO|null }
  */
+import { trackFeature } from '../utils/featureUsage.js';
 export const MEDS_KEY = 'ayna_meds_v1';
 export const UNITS = ['mg', 'mcg', 'g', 'mL', 'tablet', 'capsule', 'drop', 'puff', 'patch', 'unit', 'IU', 'other'];
 export const FREQS = [
@@ -98,6 +99,7 @@ export function saveMed(input, { id = null, storage = globalThis.localStorage } 
     store.meds = [...store.meds, med];
   }
   const w = writeMeds(store, storage);
+  if (w.ok) trackFeature('medications', id ? 'updated' : 'added');
   return w.ok ? { ok: true, med, store: w.store, edited: Boolean(id) } : { ok: false, errors: { form: "Couldn't save on this device. Try again." } };
 }
 
@@ -109,6 +111,7 @@ export function setMedActive(id, active, storage = globalThis.localStorage) {
   const next = { ...med, active, remind: active ? med.remind : false, stoppedAt: active ? null : nowIso(), updatedAt: nowIso() };
   store.meds = store.meds.map((m) => (m.id === id ? next : m));
   const w = writeMeds(store, storage);
+  if (w.ok) trackFeature('medications', 'updated');
   return { ok: w.ok, med: next };
 }
 
@@ -122,6 +125,7 @@ export function deleteMed(id, storage = globalThis.localStorage) {
   store.meds = store.meds.filter((m) => m.id !== id);
   store.doses = store.doses.filter((d) => d.medId !== id);
   const w = writeMeds(store, storage);
+  if (w.ok) trackFeature('medications', 'deleted');
   return { ok: w.ok, removed: { med, doses } };
 }
 
@@ -184,6 +188,7 @@ export function recordDose({ medId, day, time = null, status, snoozeMinutes = 15
   const dose = { id: rid(), medId, day, time, status, at: now.toISOString(), snoozeUntil: status === 'snoozed' ? new Date(now.getTime() + snoozeMinutes * 60000).toISOString() : null };
   store.doses = [...store.doses, dose].slice(-5000);
   const w = writeMeds(store, storage);
+  if (w.ok) trackFeature('medications', 'logged');
   return { ok: w.ok, dose };
 }
 
@@ -195,6 +200,7 @@ export function undoDose(doseId, storage = globalThis.localStorage) {
   if (store.doses.length === before) return { ok: false };
   // Remembered so another device's copy of this dose doesn't bring it back (planSync.js).
   store.removed = [...(store.removed || []), doseId].slice(-2000);
+  trackFeature('medications', 'undone');
   return { ok: writeMeds(store, storage).ok };
 }
 

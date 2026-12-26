@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LOG_SAVED_EVENT, readLog, saveLogEntry, setLogOwner } from './dailyLog.js';
 import { setTriesOwner } from './outcomes.js';
 import { syncUserData } from './userDataSync.js';
+import { trackLogPatch } from '../utils/featureUsage.js';
 
 const SYNC_DELAY_MS = 1200;
 
@@ -64,6 +65,7 @@ export function useDailyLog(userId = null) {
 
   const save = useCallback((day, patch) => {
     saveLogEntry(day, patch);
+    trackLogPatch(patch);
     setLog(readLog());
     touched.current = true;
     announceLogChange(day);

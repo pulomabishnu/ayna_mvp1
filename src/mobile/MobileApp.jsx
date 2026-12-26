@@ -194,6 +194,7 @@ import ChangeHistory from '../components/recap/ChangeHistory.jsx';
 import ConsentBanner from '../components/ConsentBanner.jsx';
 import { reportAllergyTerms } from '../utils/allergyTerms.js';
 import { listenForAppleTransactions } from '../pro/appleIap.js';
+import { trackFeature } from '../utils/featureUsage.js';
 
 // Same real fallback chain used everywhere on desktop (App.jsx's
 // accountMonogram, Hero.jsx's displayNameFromUser, EcosystemBubbles.jsx,
@@ -719,6 +720,7 @@ export default function MobileApp() {
   const [saveSheet, setSaveSheet] = useState(null);
   const finishSave = (product) => {
     toggleSaved(product);
+    trackFeature('wishlist', 'saved');
     maybeAskForReview('saved_product');
     savedHaptic(); markPushMoment();
     // "Remind me later · Compare" next to what she saved (inline on its page).
@@ -729,6 +731,7 @@ export default function MobileApp() {
     if (adding && !authUser) { setSaveSheet(product); return; }
     if (adding) { finishSave(product); return; }
     toggleSaved(product);
+    trackFeature('wishlist', 'unsaved');
     savePrompt.hide();
     toast('Removed from Saved', { label: 'Undo', onClick: () => finishSave(product) });
   };
@@ -1367,6 +1370,7 @@ export default function MobileApp() {
         delete ecosystemFlagsRef.current.trackedProducts[product.id];
       }
       noteRoutineRemove(product.id);
+      trackFeature('ecosystem', 'removed');
       toast(REMOVED_FROM_ROUTINE, { label: 'Undo', onClick: () => addToEcosystemRef.current?.(product) });
       return;
     }
@@ -1374,6 +1378,7 @@ export default function MobileApp() {
     noteRoutineAdd(product);
 
     trackApp('product_added', { productId: product.id, category: product.category, type: product.type });
+    trackFeature('ecosystem', 'added');
     const area = resolveEcosystemProductArea(product, REAL_ECOSYSTEM_AREAS);
     const ecosystemProduct = {
       ...product,
