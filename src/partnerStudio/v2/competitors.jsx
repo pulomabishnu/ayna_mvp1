@@ -84,7 +84,7 @@ export function CompetitorsPage({ data, intel, watch = [] }) {
         </Card>
       ) : null}
       <Card className="bs-tablecard">
-        <div className="bs-scroll">
+        <div className="bs-scroll" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
           <table className="bs-table">
             <thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Matched to</th><th scope="col">Label facts</th><th scope="col">Claim sources</th><th scope="col">Stores</th></tr></thead>
             <tbody>

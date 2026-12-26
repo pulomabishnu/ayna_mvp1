@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useNewPostsCount } from '../utils/community/useNewPostsCount.js';
 import { trackCommunity } from '../utils/community/communityAnalytics.js';
 import PhotoThumbs from './community/PhotoThumbs.jsx';
 import { playlistDoor } from '../pro/proDoor.js';
@@ -1131,6 +1132,8 @@ export default function WebCommunity({ user, products = [], quizResults = null, 
       </div>
     </Sheet>;
 
+  const feedTab = tab !== 'playlists' && tab !== 'announcements' && tab !== 'following';
+  const newPostsCount = useNewPostsCount(supabase, posts, { enabled: feedTab && !page && !search && !composeOnly, kind: tab === 'question' || tab === 'review' ? tab : null });
   if (composeOnly && !supabase) return <Sheet title="Community isn’t loading" onClose={() => onDone?.()}><p className="cm-muted">We couldn’t reach the community. Check your connection and reload the page.</p><button type="button" className="ay-btn ay-btn--primary" onClick={() => onDone?.()}>Close</button></Sheet>;
   if (composeOnly) {
     if (!user) return null;
@@ -1166,6 +1169,7 @@ export default function WebCommunity({ user, products = [], quizResults = null, 
   const replyEmpty = <p className="cm-muted">No replies yet.</p>;
 
   const visiblePosts = posts.filter((p) => !isBlocked(p.author_id));
+  const showNewPosts = () => { setRefresh((v) => v + 1); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* old browsers */ } };
   // The pull quote: only a post the ayna team picked by hand, labelled as theirs.
   const memberQuote = pickTeamQuote([...visiblePosts, ...(pickedPost ? [pickedPost] : [])], teamPicks, { isBlocked });
   // Inline (phones), the quote sits a few notes away from the post it quotes.
@@ -1397,6 +1401,7 @@ export default function WebCommunity({ user, products = [], quizResults = null, 
           <strong>{pinnedAnn.title}</strong>
           <span className="cm-pinned-ann__go">Read the announcement <span aria-hidden="true">→</span></span>
         </button>}
+        {newPostsCount > 0 && !firstLoad ? <button type="button" className="cm-new-posts" onClick={showNewPosts}>{newPostsCount === 1 ? '1 new post' : `${newPostsCount > 20 ? '20+' : newPostsCount} new posts`}</button> : null}
         {firstLoad ? <div className="cm-skel-list" aria-busy="true" aria-label="Loading posts"><SkeletonPost /><SkeletonPost i={1} /><SkeletonPost i={2} /></div> : visiblePosts.map((p, i) => <Fragment key={p.id}>
           {renderPost(p, false, i)}
           {i === quoteSlot && tab === 'for-you' && quoteBlock('is-inline')}

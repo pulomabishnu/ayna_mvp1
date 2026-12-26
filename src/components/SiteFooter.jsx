@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppStoreBadge, { ANDROID_URL } from './landing/AppStoreBadge.jsx';
+import { countJourneyStep } from '../utils/journeyStep.js';
 import { trackLandingCta } from '../utils/funnelEvents.js';
 import posthog from 'posthog-js';
 import { getStoredConsent, denyConsent, grantConsent, openPrivacyChoices } from '../utils/analyticsConsent';
@@ -131,8 +132,8 @@ export default function SiteFooter({
           </p>
           {/* Dec 14 (founder): the App Store badge in the footer too. */}
           <div className="ay-foot__apps">
-            <AppStoreBadge onClick={() => trackLandingCta('get_app', 'web', 'App Store footer')} />
-            {ANDROID_URL && <AppStoreBadge store="google" />}
+            <AppStoreBadge onClick={() => { countJourneyStep('cta_app_footer'); trackLandingCta('get_app', 'web', 'App Store footer'); }} />
+            {ANDROID_URL && <AppStoreBadge store="google" onClick={() => { countJourneyStep('cta_app_footer_android'); trackLandingCta('get_app', 'web', 'Google Play footer'); }} />}
           </div>
         </div>
 
@@ -152,14 +153,15 @@ export default function SiteFooter({
           <a className="ay-foot__link" href={WEFUNDER_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackInvestClick('footer')}>Invest in ayna <span aria-hidden="true">↗</span><span className="sr-only"> (opens Wefunder in a new tab)</span></a>
           <a className="ay-foot__link" href="/how-it-works" onClick={(e) => footerGo(e, onViewHowItWorks)}>How It Works</a>
           {/* Nov 16 (founder): Google's "preferred sources" deeplink (Notion AYNA-340), the same link as the landing page's closing button. */}
-          <a className="ay-foot__link" href="https://www.google.com/preferences/source?q=aynahealth.co" target="_blank" rel="noopener noreferrer">Make ayna a Preferred Source <span aria-hidden="true">↗</span><span className="sr-only"> (opens Google in a new tab)</span></a>
+          <a className="ay-foot__link" href="https://www.google.com/preferences/source?q=aynahealth.co" target="_blank" rel="noopener noreferrer">Prefer ayna on Google <span aria-hidden="true">↗</span><span className="sr-only"> (opens Google in a new tab)</span></a>
         </FooterColumn>
 
         {/* Dec 3 (founder): brands get their own section. */}
         <FooterColumn title="For Brands">
           <a className="ay-foot__link" href="/partners" onClick={(e) => footerGo(e, onViewWaitlist)}>Partner Brands</a>
-          <a className="ay-foot__link" href="/brand-studio">Brand Studio</a>
-          <a className="ay-foot__link" href="/brand-studio/apply">Apply as a Brand</a>
+          {/* Dec 16: the For brands page explains Brand Studio first; sign-in stays one tap away. */}
+          <a className="ay-foot__link" href="/for-brands">Brand Studio</a>
+          <a className="ay-foot__link" href="/brand-studio">Brand Studio sign in</a>
         </FooterColumn>
 
         <FooterColumn title="Get in Touch">

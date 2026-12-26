@@ -88,7 +88,7 @@ export function AccountPage({ brand, fetcher, team, onBilling, free = false }) {
       <div className="bs-split">
         <Card className="bs-plan" tone="hero">
           <div className="bs-card-h"><h2>Brand Studio</h2>{free && !active ? <Tag tone="sky">Early access</Tag> : <Tag tone={tone}>{label}</Tag>}</div>
-          {free && !active ? <p className="bs-price"><b>Free</b> during early access. Later $39 per month; we’ll tell you before anything changes.</p> : <p className="bs-price"><b>$39</b> per month, billed monthly. Cancel any time.</p>}
+          {free && !active ? <p className="bs-price"><b>Free</b> during early access. We’ll talk with you about plans before anything changes.</p> : <p className="bs-price"><b>$39</b> per month, billed monthly. Cancel any time.</p>}
           <ul className="bs-checks">{INCLUDED.map((x) => <li key={x}>{x}</li>)}</ul>
           {free && !active ? null : <div className="bs-actions">
             {active ? <button type="button" className="bs-btn is-butter" disabled={Boolean(busy)} onClick={() => go('portal')}>{busy === 'portal' ? 'Opening Stripe…' : 'Manage subscription'}</button>

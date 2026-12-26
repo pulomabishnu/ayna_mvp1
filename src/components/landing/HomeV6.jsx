@@ -68,9 +68,20 @@ function Ticker() {
   );
 }
 
+/* Dec 18 (founder: "very specific so we can keep track"): one step per question, counted when it opens.
+   Keyed by the question text, so a reworded question stops counting instead of counting as the wrong one. */
+const FAQ_STEPS = {
+  'Is ayna free?': 'cta_faq_free',
+  'Can brands pay for a better match?': 'cta_faq_brands_pay',
+  'What happens to my health info?': 'cta_faq_health_info',
+  'How does the match work?': 'cta_faq_match',
+  'How does ayna make money?': 'cta_faq_money',
+};
+
 function Faq({ onMoney }) {
   const [open, setOpen] = useState(-1);
   const list = [...LANDING_FAQ.slice(0, 4), { q: 'How does ayna make money?', a: 'Some product links earn a small commission, and ayna Pro is a paid plan. Neither changes your match.', more: true }];
+  const toggle = (i, q, on) => { if (!on && FAQ_STEPS[q]) countJourneyStep(FAQ_STEPS[q]); setOpen(on ? -1 : i); };
   return (
     <section data-rise className="h6-faq" aria-labelledby="h6-faq-h">
       <h2 id="h6-faq-h" className="h6-h2">Questions</h2>
@@ -79,11 +90,11 @@ function Faq({ onMoney }) {
           const on = open === i;
           return (
             <li key={f.q} className={on ? 'is-on' : ''}>
-              <button type="button" aria-expanded={on} aria-controls={`h6-faq-${i}`} onClick={() => setOpen(on ? -1 : i)}>
+              <button type="button" aria-expanded={on} aria-controls={`h6-faq-${i}`} onClick={() => toggle(i, f.q, on)}>
                 <span>{f.q}</span><i aria-hidden="true">{on ? '–' : '+'}</i>
               </button>
               <div id={`h6-faq-${i}`} hidden={!on}>
-                <p>{f.a}{f.more && <> <a href="/how-we-make-money" onClick={(e) => { countJourneyStep('cta_how_we_make_money'); if (onMoney) { e.preventDefault(); onMoney(); } }}>How it works</a></>}</p>
+                <p>{f.a}{f.more && <> <a href="/how-we-make-money" onClick={(e) => { if (onMoney) { e.preventDefault(); onMoney(); } else countJourneyStep('cta_how_we_make_money'); }}>How it works</a></>}</p>
               </div>
             </li>
           );
@@ -105,14 +116,20 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
   const productCount = useMemo(() => (ready ? ALL_PRODUCTS.length : null), [ready]);
   const byId = useMemo(() => new Map(ALL_PRODUCTS.map((p) => [String(p.id), p])), [ready]);
   const home = Boolean(signedIn && hasProfile && onGoHome);
-  const web = home
-    ? { label: 'Go to your Home', go: step('cta_go_home', onGoHome) }
-    : { label: 'Or use ayna on the web', go: () => { countJourneyStep('cta_signup_hero'); trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.(); } };
+  // Dec 18: "Use on web" / "Go to your Home" sit in three places (top bar, hero, bottom); each place has its own step.
+  const WEB_STEPS = { nav: 'cta_web_nav', hero: 'cta_web_hero', end: 'cta_web_end' };
+  const HOME_STEPS = { nav: 'cta_home_nav', hero: 'cta_home_hero', end: 'cta_home_end' };
+  const webGo = (place) => (home
+    ? step(HOME_STEPS[place], onGoHome)
+    : () => { countJourneyStep(WEB_STEPS[place]); trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.(); });
+  const webLabel = home ? 'Go to your Home' : 'Or use ayna on the web';
   // Dec 16: spelled out so every step name is greppable and matches the /api/step + SQL allowlists.
   const APP_STEPS = { hero: 'cta_app_hero', nav: 'cta_app_nav', band: 'cta_app_band', end: 'cta_app_end', hero_android: 'cta_app_hero_android', band_android: 'cta_app_band_android', end_android: 'cta_app_end_android' };
   const appTap = (place) => () => { countJourneyStep(APP_STEPS[place]); trackLandingCta('get_app', 'web'); };
-  const open = (id) => {
-    const p = byId.get(id);
+  // Product cards share one step on purpose: before analytics consent the Privacy Policy and Consumer Health
+  // Data Notice promise we never record which product someone opened, and "For cramps" etc. hint at a health need.
+  const open = (t) => {
+    const p = byId.get(t.id);
     if (p && onOpenProduct) { countJourneyStep('cta_product_card'); onOpenProduct(p); }
   };
 
@@ -122,12 +139,12 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
       <section className="h6-hero" aria-labelledby="h6-title">
         <nav className="h6-nav" aria-label="Main">
           <div className="h6-nav__l">
-            <a href="/partners" onClick={() => countJourneyStep('cta_brands')}>For brands</a>
-            <button type="button" onClick={web.go}>{home ? 'Your Home' : 'Use on web'}</button>
+            <a href="/for-brands" onClick={() => countJourneyStep('cta_brands_nav')}>For brands</a>
+            <button type="button" onClick={webGo('nav')}>{home ? 'Your Home' : 'Use on web'}</button>
           </div>
           <a className="h6-logo" href="/" aria-label="ayna home">ayna</a>
           <div className="h6-nav__r">
-            {!signedIn && onLogIn && <button type="button" onClick={step('cta_login_topbar', onLogIn)}>Log in</button>}
+            {!signedIn && onLogIn && <button type="button" onClick={step('cta_login_nav', onLogIn)}>Log in</button>}
             <a className="h6-pill" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={appTap('nav')}>Get the app</a>
           </div>
         </nav>
@@ -141,7 +158,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
             <AppStoreBadge onClick={appTap('hero')} />
             {ANDROID_URL && <AppStoreBadge store="google" onClick={appTap('hero_android')} />}
           </div>
-          <button type="button" className="h6-web" onClick={web.go}>{web.label}</button>
+          <button type="button" className="h6-web" onClick={webGo('hero')}>{webLabel}</button>
           {members && <p className="h6-members">{members}</p>}
         </div>
         <span className="h6-sticker" aria-hidden="true">free<br />1-min<br />quiz</span>
@@ -155,7 +172,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
 
       <section data-rise className="h6-trio" aria-label="Examples">
         {TRIO.map((t) => (
-          <button key={t.id} type="button" className="h6-trio__c" onClick={() => open(t.id)} disabled={!byId.get(t.id)}>
+          <button key={t.id} type="button" className="h6-trio__c" onClick={() => open(t)} disabled={!byId.get(t.id)}>
             <span className="h6-trio__art"><img src={img(t.id)} alt="" loading="lazy" /></span>
             <b>{t.k}</b><small>{t.n}</small>
           </button>
@@ -235,7 +252,7 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
           <AppStoreBadge onClick={appTap('end')} />
           {ANDROID_URL && <AppStoreBadge store="google" onClick={appTap('end_android')} />}
         </div>
-        <button type="button" className="h6-web" onClick={web.go}>{web.label}</button>
+        <button type="button" className="h6-web" onClick={webGo('end')}>{webLabel}</button>
       </section>
       <div className="h6-note"><MedicalNote /></div>
     </div>

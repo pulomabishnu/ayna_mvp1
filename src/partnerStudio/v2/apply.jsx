@@ -37,7 +37,7 @@ export function ApplyPage({ fetcher = fetch }) {
   return (
     <div className="bs bs-applywrap">
       <main className="bs-apply" id="main">
-        <a className="bs-apply-logo" href="/"><b>ayna</b> <span>Brand Studio</span></a>
+        <a className="bs-apply-logo" href="/for-brands"><b>ayna</b> <span>Brand Studio</span> <em className="ps-beta">beta</em></a>
         {done ? (
           <section className="bs-card bs-apply-done" role="status">
             <h1>Thanks, we got it.</h1>
@@ -55,7 +55,7 @@ export function ApplyPage({ fetcher = fetch }) {
                 <li>Real shopper activity, plus messages with the ayna team</li>
               </ul>
               {/* Same wording as the Account page, so the price never reads differently in two places. */}
-              <p className="bs-apply-price"><b>Free during early access.</b> Later $39 per month; we’ll tell you before anything changes. No card needed.</p>
+              <p className="bs-apply-price"><b>Free during early access.</b> We’ll talk with you about plans before anything changes. No card needed.</p>
             </header>
             <form className="bs-card bs-apply-form" onSubmit={submit} noValidate>
               <div className="bs-apply-grid">

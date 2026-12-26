@@ -803,3 +803,9 @@ html body .app-container.app-container.app-container.app-container.app-container
 :is(#pc1, html):is(#pc2, html):is(#pc3, html) body .cm-mention-wrap .ay-pcard.ay-pcard.is-row { grid-template-rows: none !important; grid-auto-rows: auto !important; align-content: center !important; min-height: 0 !important; row-gap: 6px !important; }
 :is(#pc1, html):is(#pc2, html):is(#pc3, html) body .cm-mention-wrap .ay-pcard.ay-pcard.is-row > .ay-pcard__price:empty { display: none !important; }
 :is(#pc1, html):is(#pc2, html):is(#pc3, html) body .cm-mention-wrap .ay-pcard.ay-pcard.is-row > :is(.ayk-plate, .ay-pcard__photo) { grid-row: 1 / span 3 !important; align-self: center; }
+
+/* Dec 18: "N new posts" bar on an open feed (useNewPostsCount). */
+.cm-new-posts { position: sticky; top: 12px; z-index: 5; display: flex; align-items: center; gap: 6px; margin: 0 auto 14px; padding: 10px 18px; border: 0; border-radius: 999px; background: #3e2723; color: #ffedac; font: 700 14px/1 var(--ay-font-ui, 'Figtree', system-ui, sans-serif); box-shadow: 0 6px 18px rgba(62, 39, 35, .18); cursor: pointer; }
+.cm-new-posts::before { content: '\2191'; }
+.cm-new-posts:focus-visible { outline: 3px solid #f7badd; outline-offset: 2px; }
+.app-container[data-theme='brand-dark'] .cm-new-posts { background: #ffedac; color: #3e2723; }

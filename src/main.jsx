@@ -17,7 +17,8 @@ import './styles/delight.css'
 import { installDelight } from './utils/delightRuntime.js'
 import { installMotion } from './utils/motion.js'
 import { markPerf } from './utils/perfTimings.js'
-import { countLanded } from './utils/journeyStep.js'
+import { countLanded, countJourneyStep } from './utils/journeyStep.js'
+import { goLink } from './utils/goLinks.js'
 
 // The whole mobile app (src/mobile/**, ~1.6MB of source) was bundled into the
 // web entry chunk even though the web only ever shows it on /mobile-preview.
@@ -304,6 +305,15 @@ if (!POSTHOG_KEY) {
   });
 }
 
+// Tracked email links (PR #207): /?go=<target> (or /go/<target>) records the visit and an anonymous go_<target> step, then forwards.
+// The app itself isn't drawn, so nobody sees a flash of the home page or a "page not found" on the way.
+const GO_LINK = typeof window !== 'undefined' && !Capacitor.isNativePlatform() ? goLink(window.location.pathname, window.location.search) : null;
+if (GO_LINK) {
+  if (GO_LINK.step) countJourneyStep(GO_LINK.step);
+  // Give the pageview and the step a moment to leave (both also flush on unload), then forward.
+  window.setTimeout(() => window.location.replace(GO_LINK.dest), POSTHOG_KEY && ANALYTICS_HOST_ALLOWED ? 600 : 150);
+}
+
 // The app runs posthog-js inside its WebView, so the native SDK's lifecycle
 // events never existed. Send the same names ("Application Opened" etc.) and
 // $app_version / $app_build, which the TestFlight dashboard already uses.
@@ -527,7 +537,9 @@ function mountApp() {
 // already has the landing's CSS inline; anywhere else (other routes, the iOS app) waits for the full
 // stylesheet first so nothing renders unstyled. Never more than 4s: a failed stylesheet can't hold the app.
 const fullCss = typeof document !== 'undefined' ? document.querySelector('link[data-ay-css]') : null;
-if (fullCss && !fullCss.sheet && !document.documentElement.classList.contains('ay-pre')) {
+if (GO_LINK) {
+  // Forwarding: nothing to draw.
+} else if (fullCss && !fullCss.sheet && !document.documentElement.classList.contains('ay-pre')) {
   let done = false;
   const go = () => { if (!done) { done = true; mountApp(); } };
   fullCss.addEventListener('load', go);
