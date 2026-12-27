@@ -24,6 +24,10 @@
  *  5. Deleted accounts per day (Dec 25, PR #209), from account_deletions (filled by a trigger on auth.users,
  *     however the account was deleted). No email or id is kept there. Event: daily_accounts_deleted
  *     { day, method, count }. The Dec 23 backfill row (deletions found before the log existed) has method 'backfill'.
+ *  6. Journey and retention totals by health area and by signup week (Dec 27, api/_cohortTotals.js):
+ *     daily_journey_funnel { day, need, stage, count, eligible? } and daily_signup_cohort { day, signup_week,
+ *     stage, count, eligible? }. Counted in the database for every member; only totals leave it, and any
+ *     group under 5 members is folded or left out.
  *
  * Only finished UTC days are sent; the daily run sends yesterday only, so each day is sent once. Each
  * (day, step, platform) or (day, method) also has a fixed event uuid, so a day sent twice by hand is merged
@@ -35,6 +39,7 @@
 import { createHash } from 'node:crypto';
 import { getServiceClient } from './_usageLimit.js';
 import { isFounderEmail } from '../src/utils/founderAnalytics.js';
+import { memberJourneys, cohortEvents } from './_cohortTotals.js';
 
 const DISTINCT_ID = 'ayna_daily_totals';
 const HOST = 'server.aynahealth.co';
@@ -258,6 +263,48 @@ async function proTotals(admin, from, to, now = new Date()) {
   ];
 }
 
+/** Every row of `table` (Supabase returns at most 1000 per request). */
+async function readAll(admin, table, columns) {
+  const out = [];
+  for (let from = 0; from < 200000; from += 1000) {
+    const { data, error } = await admin.from(table).select(columns).range(from, from + 999);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+async function allUsers(admin) {
+  const out = [];
+  for (let page = 1; page <= 50; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`listUsers: ${error.message}`);
+    const users = data?.users || [];
+    out.push(...users);
+    if (users.length < 1000) break;
+  }
+  return out;
+}
+
+/** Journey and retention totals (item 6). Team and anonymous accounts are left out. */
+async function cohortTotals(admin, now = new Date()) {
+  const users = (await allUsers(admin)).filter((u) => !u.is_anonymous && !u.deleted_at && !isTeamEmail(u.email));
+  const optional = (p) => p.catch((e) => { console.error('[analytics-daily] cohort:', String(e?.message || e).slice(0, 120)); return []; });
+  const [intakes, ecosystems, builds, aiUsage, reviews, feedback, ...pro] = await Promise.all([
+    readAll(admin, 'health_intakes', 'user_id, profile, created_at, updated_at'),
+    readAll(admin, 'user_ecosystems', 'user_id, in_ecosystem, created_at, updated_at'),
+    optional(readAll(admin, 'user_ecosystem_builds', 'user_id, created_at')),
+    optional(readAll(admin, 'user_ai_usage', 'user_id, action, count, created_at, updated_at')),
+    optional(readAll(admin, 'user_reviews', 'user_id, created_at, updated_at')),
+    optional(readAll(admin, 'feedback', 'user_id, created_at')),
+    ...['pro_trials', 'pro_subscriptions', 'pro_purchases', 'pro_apple_subscriptions', 'pro_focus_grants'].map((t) => optional(readAll(admin, t, 'user_id'))),
+  ]);
+  const proIds = new Set(pro.flat().map((r) => r.user_id).filter(Boolean));
+  const members = memberJourneys(users, { intakes, ecosystems, builds, aiUsage, reviews, feedback, proIds }, now.getTime());
+  return cohortEvents(isoDay(now), members, { base, common, uuid: stableUuid });
+}
+
 async function sendToPosthog(batch, fetchImpl) {
   const key = process.env.POSTHOG_PROJECT_KEY || process.env.VITE_PUBLIC_POSTHOG_KEY;
   const host = (process.env.POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, '');
@@ -284,8 +331,13 @@ export async function runDailyTotals({ days, admin = getServiceClient(), fetchIm
   let deletedError = null;
   try { deleted = deletionEvents(await deletedAccounts(admin, from, to)); } catch (e) { deletedError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] deleted:', deletedError); }
   events.push(...deleted);
+  // Journey and retention totals (item 6). Never stops the other totals.
+  let cohort = [];
+  let cohortError = null;
+  try { cohort = await cohortTotals(admin); } catch (e) { cohortError = String(e?.message || e).slice(0, 120); console.error('[analytics-daily] cohort:', cohortError); }
+  events.push(...cohort);
   if (events.length) await sendToPosthog(events, fetchImpl);
-  return { from, to, steps: (rows || []).length, pro: pro.length, deleted: deleted.length, ...(proError ? { proError } : {}), ...(deletedError ? { deletedError } : {}), sent: events.length };
+  return { from, to, steps: (rows || []).length, pro: pro.length, deleted: deleted.length, cohort: cohort.length, ...(cohortError ? { cohortError } : {}), ...(proError ? { proError } : {}), ...(deletedError ? { deletedError } : {}), sent: events.length };
 }
 
 /** Manual run or backfill: GET /api/analytics-daily?days=N with the cron secret. */

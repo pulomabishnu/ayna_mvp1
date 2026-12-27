@@ -109,14 +109,42 @@ export function trackFirstMatchShown({ surface, matches_count = 0 } = {}) {
   trackEvent(EVENTS.FIRST_MATCH_SHOWN, { surface, matches_count, seconds_to_match: seconds });
 }
 
+// Dec 27: anonymous return windows for the step counter (journeyStep.js RETURN_STEPS). Set only on devices
+// first opened after this shipped, so older devices never look like new ones.
+const K_ANON_COHORT = 'ayna:an:anon_return_cohort';
+const K_ANON_SENT = 'ayna:an:anon_return_sent';
+/** Which return window a day count falls in (exported for tests). */
+export function returnWindow(days) {
+  if (!(days >= 1)) return null;
+  if (days === 1) return 'device_back_day_1';
+  if (days <= 7) return 'device_back_week_1';
+  if (days <= 14) return 'device_back_week_2';
+  if (days <= 30) return 'device_back_month_1';
+  return 'device_back_after_30';
+}
+function countReturn(isNewDevice, days) {
+  if (isNewDevice) { store.set(K_ANON_COHORT, '1'); countJourneyStep('device_first_open'); return; }
+  if (store.get(K_ANON_COHORT) !== '1') return;
+  const step = returnWindow(days);
+  if (!step) return;
+  let sent = [];
+  try { sent = JSON.parse(store.get(K_ANON_SENT) || '[]'); } catch { sent = []; }
+  if (!Array.isArray(sent) || sent.includes(step)) return;
+  store.set(K_ANON_SENT, JSON.stringify([...sent, step]));
+  countJourneyStep(step);
+}
+
 /** App or site opened; at most once per local day. Feeds D1/D7/D30. */
 export function trackAppOpened({ surface, signed_in = false } = {}, now = new Date()) {
   const today = localDayKey(now);
   if (store.get(K_LAST_OPEN) === today) return;
   store.set(K_LAST_OPEN, today);
   let first = store.get(K_FIRST_OPEN);
+  const isNewDevice = !first;
   if (!first) { first = today; store.set(K_FIRST_OPEN, today); }
-  trackEvent(EVENTS.APP_OPENED, { surface, signed_in, days_since_first_open: Math.max(0, localDaysBetween(first, today) || 0) });
+  const days = Math.max(0, localDaysBetween(first, today) || 0);
+  trackEvent(EVENTS.APP_OPENED, { surface, signed_in, days_since_first_open: days });
+  countReturn(isNewDevice, days);
 }
 
 /** A daily check-in saved. Sends how many local days this week (last 7) had one; never what was logged. */
