@@ -22,7 +22,7 @@ describe('tracked email links (/go/<target>)', () => {
     expect(goLink('/')).toBeNull();
   });
   it('every go_ step is allowed by the site, the API and the Supabase allowlist', () => {
-    const sql = readFileSync(new URL('../../supabase/journey_step_daily_steps_2026-12-25.sql', import.meta.url), 'utf8');
+    const sql = readFileSync(new URL('../../supabase/journey_step_daily_steps_2026-12-27.sql', import.meta.url), 'utf8');
     for (const key of Object.keys(GO_TARGETS)) {
       expect(JOURNEY_STEPS.has(`go_${key}`), key).toBe(true);
       expect(API_STEPS.includes(`go_${key}`), key).toBe(true);
