@@ -60,3 +60,16 @@ describe('quiz reveal milestones', () => {
     ]);
   });
 });
+
+describe('quizQuestionStep (Dec 27 anonymous quiz drop-off)', () => {
+  it('turns a question id into its anonymous step name', async () => {
+    const { quizQuestionStep } = await import('./funnelEvents.js');
+    const { JOURNEY_STEPS } = await import('./journeyStep.js');
+    expect(quizQuestionStep('lifeStage')).toBe('quiz_q_life_stage');
+    expect(quizQuestionStep('aboutYou_age')).toBe('quiz_q_age');
+    expect(quizQuestionStep('helpTopics')).toBe('quiz_q_help_topics');
+    for (const id of ['name', 'lifeStage', 'helpTopics', 'support', 'goals', 'conditions', 'medications', 'ready']) expect(JOURNEY_STEPS.has(quizQuestionStep(id))).toBe(true);
+    // Questions that only show because of an earlier answer are never counted.
+    for (const id of ['pregnancyTrimester', 'ttcDuration', 'postpartumTiming', 'periodFlow', 'periodPain', 'utiFrequency']) expect(JOURNEY_STEPS.has(quizQuestionStep(id))).toBe(false);
+  });
+});

@@ -39,9 +39,29 @@ export function trackLandingCta(cta, surface = 'web', copy = null) {
   try { client.capture('landing_cta_clicked', { cta, surface: SURFACES.has(surface) ? surface : 'web', ...(CTA_COPY[copy] ? { copy } : {}) }); } catch { /* never blocks */ }
 }
 
+/**
+ * Dec 27: the anonymous step counter (journeyStep.js) also gets which question was reached, so quiz
+ * drop-off shows for everyone, not only people who turned analytics on. Question name only, once per
+ * question per page load; questions that depend on an earlier answer aren't on the list (QUIZ_Q_STEPS).
+ * 'aboutYou_age' (website) -> quiz_q_age, 'lifeStage' -> quiz_q_life_stage.
+ */
+export function quizQuestionStep(stepId) {
+  const id = String(stepId || '').replace(/^aboutYou_/, '');
+  if (!SAFE_ID.test(id)) return null;
+  return `quiz_q_${id.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()}`;
+}
+const countedQuestions = new Set();
+function countQuestion(stepId) {
+  const step = quizQuestionStep(stepId);
+  if (!step || countedQuestions.has(step)) return;
+  countedQuestions.add(step);
+  countJourneyStep(step); // ignored unless the step is on the allowlist
+}
+
 const lastStep = { key: '' };
 export function trackQuizStep({ stepId, number, total, part = 'core', surface = 'web' }) {
   if (!SAFE_ID.test(String(stepId || ''))) return;
+  countQuestion(stepId);
   const key = `${surface}:${part}:${stepId}`;
   if (lastStep.key === key) return; // a re-render isn't a new view
   lastStep.key = key;
@@ -83,5 +103,6 @@ export function trackQuizAction(action, { stepId, part = 'core', surface = 'web'
 const QUIZ_MILESTONES = new Set(['quiz_core_completed', 'quiz_results_clicked']);
 export function trackQuizMilestone(event, surface = 'web') {
   if (!QUIZ_MILESTONES.has(event)) return;
+  if (event === 'quiz_core_completed') countQuestion('ready'); // the website's results reveal
   try { client.capture(event, { surface: SURFACES.has(surface) ? surface : 'web' }); } catch { /* never blocks */ }
 }

@@ -41,7 +41,17 @@ export const LANDING_CTA_STEPS = [
 ];
 // Dec 25: tracked email links (/go/<target>, src/utils/goLinks.js). Not landing buttons.
 export const GO_STEPS = ['go_appstore', 'go_review', 'go_focusgroup', 'go_wefunder'];
-export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS, ...GO_STEPS]);
+// Dec 27 (Ameera: "see where people are dropping off at every step, make everything anonymous"):
+// which quiz question was reached, by its name only (never an answer). Questions that only some people
+// see because of an earlier answer (pregnancy, trying to conceive, postpartum, cycle detail) are not
+// counted, so a count can't say anything about her health. quiz_q_ready = reached her results.
+export const QUIZ_Q_STEPS = ['name', 'age', 'life_stage', 'help_topics', 'support', 'safety', 'goals', 'conditions', 'allergies', 'medications',
+  'products', 'avoid_repeat', 'formats', 'price_range', 'brand_openness', 'avoid_ingredients', 'prefer_ingredients', 'fsa_hsa', 'zip', 'trust',
+  'recommendation_count', 'anything_else', 'connect', 'ready'].map((q) => `quiz_q_${q}`);
+// Dec 27: anonymous return visits, counted once per device per window, from the device's own first open
+// (no id leaves the phone or browser). Only devices first opened after this shipped are counted.
+export const RETURN_STEPS = ['device_first_open', 'device_back_day_1', 'device_back_week_1', 'device_back_week_2', 'device_back_month_1', 'device_back_after_30'];
+export const JOURNEY_STEPS = new Set(['landed', 'sign_up_free_clicked', 'quiz_started', 'quiz_completed', 'health_connected', 'account_created', ...LANDING_CTA_STEPS, ...GO_STEPS, ...QUIZ_Q_STEPS, ...RETURN_STEPS]);
 
 function currentPlatform() {
   try {

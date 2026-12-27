@@ -35,3 +35,15 @@ describe('analyticsEvents: ids, surface and counts only', () => {
     expect(sent.filter(([n]) => n === EVENTS.FIRST_MATCH_SHOWN)).toHaveLength(1);
   });
 });
+
+describe('returnWindow (Dec 27 anonymous return visits)', () => {
+  it('puts each day count in one window', async () => {
+    const { returnWindow } = await import('./analyticsEvents.js');
+    expect(returnWindow(0)).toBe(null);
+    expect(returnWindow(1)).toBe('device_back_day_1');
+    expect(returnWindow(7)).toBe('device_back_week_1');
+    expect(returnWindow(14)).toBe('device_back_week_2');
+    expect(returnWindow(30)).toBe('device_back_month_1');
+    expect(returnWindow(31)).toBe('device_back_after_30');
+  });
+});
