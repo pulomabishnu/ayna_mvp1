@@ -112,7 +112,7 @@ describe('rundown sync', () => {
     const planYesterday = { total: 2, done: 1, skipped: 0, missed: 1, feels: [{ title: 'Walk', feel: 'better' }] };
     const { cards } = buildRundown({ today: DAY, plan, planYesterday });
     const c = cards.find((x) => x.key === `plan:today:${DAY}`);
-    expect(c.title).toBe('3 things on your plan. 1 done.');
+    expect(c.title).toBe('1 of 3 done on your plan');
     expect(c.changed).toBe('Next: Walk at 6:00 PM. Yesterday: 1 of 2 done, 1 not logged.');
     expect(c.canDo).toBe('You said you felt better after walk yesterday.');
     expect(buildRundown({ today: DAY }).cards.some((x) => x.key.startsWith('plan:'))).toBe(false);

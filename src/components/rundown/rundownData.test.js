@@ -89,14 +89,17 @@ describe('cycle phase when off her period (an estimate)', () => {
   it('with 2+ cycles: cycle day, phase name, .gov sources, days to next', () => {
     const c = periodCard({ log: periods([[84, 5], [56, 5], [28, 5]]), today: TODAY });
     expect(c.kind).toBe('cycle');
-    expect(c.title).toMatch(/^Cycle day 29\./);
-    expect(c.kicker).toBe('Your cycle, an estimate');
+    // Dec 28 (less to read): the ring shows the day; the title is the takeaway.
+    expect(c.title).toBe('Period may start about now');
+    expect(c.body).toMatch(/^Day 29\./);
+    expect(c.kicker).toBe('Cycle estimate');
     expect(c.sources.every((s) => /\.gov\//.test(s.url))).toBe(true);
     expect(c.basisLine).toMatch(/estimate/);
   });
   it('mid-cycle: "Probably before ovulation" / possible ovulation days, never one day', () => {
     const c = periodCard({ log: periods([[89, 5], [61, 5], [33, 5], [10, 5]]), today: TODAY });
-    expect(c.title).toBe('Cycle day 11. In your possible ovulation days.');
+    expect(c.title).toBe('In your possible ovulation days');
+    expect(c.body).toMatch(/^Day 11\. Next period in about \d+ days\.$/);
     expect(c.phase.windowStart).toBeLessThan(c.phase.windowEnd);
   });
   it('one period only, or hormonal birth control: cycle day without a phase', () => {
@@ -118,7 +121,7 @@ describe('sleep card', () => {
   });
   it('short, close and long against her own usual', () => {
     const usual = Array(10).fill(420);
-    expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).title).toBe('You slept 5h 30m, about 1h 30m less than usual.');
+    expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).title).toBe('1h 30m less sleep than usual');
     expect(sleepCard(rows('sleep_minutes', [...usual, 400]), TODAY).title).toBe('You slept 6h 40m, close to your usual.');
     expect(sleepCard(rows('sleep_minutes', [...usual, 500]), TODAY).followUps).toEqual(['Why did I sleep longer last night?']);
     expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).followUps[0]).toBe('Why was my sleep shorter last night?');
