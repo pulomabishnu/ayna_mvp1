@@ -1,0 +1,9 @@
+/* Update #2: the free-product card's badges (same steps as the Profile card). */
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-art.is-reward { display: grid; gap: 16px; width: 100%; justify-items: start; }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__bar { display: block; width: 100%; height: 10px; border-radius: 999px; background: var(--s-line); overflow: hidden; }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__bar i { display: block; height: 100%; border-radius: inherit; background: var(--s-pink); }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__steps { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__steps li { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.2 var(--s-ui); color: var(--s-muted); }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__steps i { width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--s-line); border-radius: 50%; }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__steps .is-done { color: var(--s-fg); }
+.ay-rd.ays:is(#ays-a, .ays):is(#ays-b, .ays):is(#ays-c, .ays) .ay-rd-reward__steps .is-done i { background: var(--s-pink); border-color: var(--s-pink); }

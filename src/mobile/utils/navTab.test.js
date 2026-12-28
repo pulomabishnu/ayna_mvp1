@@ -85,3 +85,11 @@ describe('Home signed out', () => {
     expect(webHomeView({ signedIn: false, authLoading: true })).toBe('welcome');
   });
 });
+
+describe('free product push route (Update #2)', () => {
+  it('opens the free product flow at the right step', async () => {
+    const { routeForPush } = await import('../hooks/usePushNotifications.js');
+    expect(routeForPush({ route: 'free-product', stage: 'reward' })).toEqual({ screen: 'free-product', stage: 'reward' });
+    expect(routeForPush({ route: 'free-product' })).toEqual({ screen: 'free-product', stage: 'progress' });
+  });
+});
