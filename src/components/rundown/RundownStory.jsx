@@ -13,6 +13,7 @@ import { StoryTop } from '../story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from '../story/storyKit.js';
 import '../story/story.css';
 import './rundown-story.css';
+import './rundown-reward.css';
 
 /**
  * The rundown as a full-screen story (UX spec 8; story pass Oct 27, research
@@ -29,7 +30,7 @@ const AUTO_MS = 8000;
 const HRSA_FIND_CARE = 'https://findahealthcenter.hrsa.gov/';
 const OUTCOME_LABELS = { helpful: 'Helpful', no_change: 'No change', worse: 'Worse', side_effect: 'Side effect', unsure: 'Not sure', stopped: 'Stopped' };
 const LEVEL_WORDS = ['', 'Limited evidence', 'Some evidence', 'Strong evidence'];
-const STILL = new Set(['checkin', 'care', 'followup', 'ask']); // never auto-advance past these
+const STILL = new Set(['checkin', 'care', 'followup', 'ask', 'reward']); // never auto-advance past these
 
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -87,6 +88,18 @@ function CardArt({ card, count }) {
     );
   }
   if (card.kind === 'community' && card.body) return <blockquote className="ay-rd-art is-quote"><p>{card.body}</p></blockquote>;
+  // Update #2: her real badges toward the free product (same steps as the Profile card), and how far along she is.
+  if (card.kind === 'reward' && card.reward?.steps?.length) {
+    const r = card.reward;
+    const pct = r.state === 'ready' ? 100 : r.pct;
+    return (
+      <div className="ay-rd-art is-reward" aria-hidden="true">
+        <p className="ays-big is-huge"><b>{r.state === 'ready' ? r.total : r.done}</b><small>{`of ${r.total} badges`}</small></p>
+        <span className="ay-rd-reward__bar"><i style={{ width: `${pct}%` }} /></span>
+        <ol className="ay-rd-reward__steps">{r.steps.map((st) => <li key={st.key} className={st.done || r.state === 'ready' ? 'is-done' : ''}><i />{st.label}</li>)}</ol>
+      </div>
+    );
+  }
   return null;
 }
 
@@ -106,6 +119,8 @@ function Body({ card, h, done }) {
           {done && <p className="ay-rd-note" role="status">Saved to your log.</p>}
         </div>
       );
+    case 'reward':
+      return h.openReward ? <span className="ay-rd-actions"><button type="button" className="ay-rd-primary" onClick={() => h.openReward(card)}>{card.cta || 'Open'}</button></span> : null;
     case 'followup':
       return (
         <div className="ay-rd-choices" role="group" aria-label="How did it go?">
@@ -292,7 +307,7 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
 /**
  * @param {{ cards, title, onClose, onSeen, onCheckIn, onOutcome, onAsk, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction }} props
  */
-export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer }) {
+export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward }) {
   // The app's product sheet (null on the website): opens over this story,
   // which stays on the same card, paused, until the sheet closes.
   const sheet = useContext(ProductSheetContext);
@@ -412,6 +427,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     explore: onExplore ? () => { onAction?.(card, 'open'); onExplore(); } : null,
     askFollowUp: onAskFollowUp ? (f) => { onAction?.(closingCard || card, 'ask'); onAskFollowUp(f); } : null,
     findCare: onFindCare,
+    openReward: onOpenReward ? (c) => { onAction?.(c, 'open'); onOpenReward(c.reward?.state === 'ready' ? 'reward' : 'progress'); } : null,
     notForMe: onNotUseful ? (c) => hide(c, 'not_relevant') : null,
     matchFor: (c) => { const k = swaps[c.key] || 0; return k ? c.alternates?.[k - 1] || c.match : c.match; },
     canSwap: (c) => (c.alternates?.length || 0) > (swaps[c.key] || 0),

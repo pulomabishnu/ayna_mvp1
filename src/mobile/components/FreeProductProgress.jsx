@@ -5,6 +5,7 @@ import { FEEDBACK_QUESTIONS, FEEDBACK_MIN_CHARS, validateFeedbackAnswer, joinLin
 import InviteSheet from './InviteSheet.jsx';
 import './free-product-progress.css';
 import FreeProductSheet from './FreeProductSheet.jsx';
+import { freeProductSteps } from '../../utils/freeProductSteps.js';
 
 /* "Earn a free product" on the app Profile (Dec 14, founder: badges toward a free product as one progress
    bar; "make it smaller"; "they can answer the questions in the app"). Badges: quiz, account, the
@@ -106,23 +107,14 @@ export default function FreeProductProgress({ signedIn = false, hasQuiz = false,
   if (signedIn && status && !status.error && !status.claim && !c?.live) return null;
   if (signedIn && status?.error) return null;
 
-  const needAnswers = c?.feedbackRequired ?? 3;
-  const needFriends = c?.referralsRequired ?? 3;
-  const answers = Math.min(status?.feedbackComplete || 0, needAnswers);
-  const friends = Math.min(status?.referralsVerified || 0, needFriends);
-  // Dec 14 (founder): "post 1 thing in ayna Community". The server says how many (0 = off, until the
-  // migration runs); signed out we show the 1 it will ask for.
-  const needPosts = c ? (c.postsRequired ?? 0) : 1;
-  const posts = Math.min(status?.postsDone || 0, needPosts);
-  const steps = [
-    { key: 'quiz', label: 'Quiz', done: hasQuiz },
-    { key: 'account', label: 'Join', sr: 'free account', done: signedIn },
-    { key: 'answers', label: 'Answers', count: `${answers}/${needAnswers}`, sr: `${answers} of ${needAnswers} answers`, done: answers >= needAnswers, part: needAnswers ? answers / needAnswers : 1 },
-    { key: 'friends', label: 'Friends', count: `${friends}/${needFriends}`, sr: `${friends} of ${needFriends} friends`, done: friends >= needFriends, part: needFriends ? friends / needFriends : 1 },
-    ...(needPosts > 0 ? [{ key: 'post', label: 'Post', count: needPosts > 1 ? `${posts}/${needPosts}` : null, sr: needPosts === 1 ? 'one Community post' : `${posts} of ${needPosts} posts`, done: posts >= needPosts, part: posts / needPosts }] : []),
-  ];
-  const doneCount = steps.filter((s) => s.done).length;
-  const pct = Math.round((steps.reduce((t, s) => t + (s.done ? 1 : (s.part || 0)), 0) / steps.length) * 100);
+  // Badges, progress and the next step come from one helper, shared with the Daily Rundown card (Update #2).
+  const fp = freeProductSteps(status, { signedIn, hasQuiz });
+  const { steps } = fp;
+  const doneCount = fp.done;
+  const pct = fp.pct;
+  const stepOf = (k) => steps.find((s) => s.key === k) || { have: 0, need: 0 };
+  const answers = stepOf('answers').have; const needAnswers = stepOf('answers').need;
+  const posts = stepOf('post').have || 0; const needPosts = stepOf('post').need || 0;
   const claimed = Boolean(status?.claim);
   const ready = claimed || status?.eligible;
   const ends = endsLabel(c?.endsAt);
