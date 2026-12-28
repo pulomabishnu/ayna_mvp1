@@ -38,6 +38,24 @@ export const PHASES = {
   },
 };
 
+/**
+ * The rundown's phase card (Dec 27 ayna sync, Puloma: "display the phase you're in and what that means"):
+ * the textbook name, one plain line, and up to two short points. Read Dec 28: the phase names (menses,
+ * follicular, ovulation, luteal) are Cleveland Clinic's; the PMS timing ("about a week or two before their
+ * period") is womenshealth.gov's PMS page; the rest says only what PHASES above say.
+ */
+export const PHASE_CARD_SOURCES = [
+  { label: 'Cleveland Clinic: Menstrual cycle', url: 'https://my.clevelandclinic.org/health/articles/10132-menstrual-cycle' },
+  { label: 'womenshealth.gov: Premenstrual syndrome', url: 'https://womenshealth.gov/menstrual-cycle/premenstrual-syndrome' },
+  ...PHASE_SOURCES,
+];
+export const PHASE_CARD = {
+  period: { term: 'Period', line: 'Your period. Day 1 is the first day of bleeding.', points: ['Your uterine lining is shedding'] },
+  follicular: { term: 'Follicular', line: 'After your period, before ovulation.', points: ['Your uterine lining builds up again', 'Ovulation has probably not happened yet'] },
+  ovulation: { term: 'Ovulation', line: 'Your possible ovulation days.', points: ['Ovulation could happen on any of these days', 'Pregnancy is most likely from sex around now'] },
+  luteal: { term: 'Luteal', line: 'The days after ovulation, before your period.', points: ['Ovulation has probably happened', 'Many people get PMS a week or two before a period'] },
+};
+
 // womenshealth.gov: ovulation comes 7 to 19 days before the next period.
 export const OVULATION_TO_PERIOD = { min: 7, max: 19 };
 

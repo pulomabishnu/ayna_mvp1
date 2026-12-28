@@ -12,7 +12,13 @@ import { StoryTop } from '../story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from '../story/storyKit.js';
 import '../story/story.css';
 import './rundown-story.css';
+import './rundown-reward.css';
 import './rundown-calm.css';
+import './rundown-v3.css';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, Mirror, WeekPies, WeekRing, RoutineBlocks } from './RundownArt.jsx';
+import { greeting } from './rundownWords.js';
+import { PHASE_CARD } from '../../health/phase.js';
+import { LOG_FIELDS } from '../../health/dailyLog.js';
 
 /**
  * The rundown as a full-screen story (UX spec 8; story pass Oct 27, research
@@ -29,7 +35,8 @@ const AUTO_MS = 8000;
 const HRSA_FIND_CARE = 'https://findahealthcenter.hrsa.gov/';
 const OUTCOME_LABELS = { helpful: 'Helpful', no_change: 'No change', worse: 'Worse', side_effect: 'Side effect', unsure: 'Not sure', stopped: 'Stopped' };
 const LEVEL_WORDS = ['', 'Limited evidence', 'Some evidence', 'Strong evidence'];
-const STILL = new Set(['checkin', 'care', 'followup', 'ask']); // never auto-advance past these
+const STILL = new Set(['checkin', 'care', 'followup', 'ask', 'reward', 'routine', 'post']); // never auto-advance past these
+const PAIN_WHERE = LOG_FIELDS.find((f) => f.id === 'pain_where');
 
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -87,6 +94,18 @@ function CardArt({ card, count }) {
     );
   }
   if (card.kind === 'community' && card.body) return <blockquote className="ay-rd-art is-quote"><p>{card.body}</p></blockquote>;
+  // Update #2: her real badges toward the free product (same steps as the Profile card), and how far along she is.
+  if (card.kind === 'reward' && card.reward?.steps?.length) {
+    const r = card.reward;
+    const pct = r.state === 'ready' ? 100 : r.pct;
+    return (
+      <div className="ay-rd-art is-reward" aria-hidden="true">
+        <p className="ays-big is-huge"><b>{r.state === 'ready' ? r.total : r.done}</b><small>{`of ${r.total} badges`}</small></p>
+        <span className="ay-rd-reward__bar"><i style={{ width: `${pct}%` }} /></span>
+        <ol className="ay-rd-reward__steps">{r.steps.map((st) => <li key={st.key} className={st.done || r.state === 'ready' ? 'is-done' : ''}><i />{st.label}</li>)}</ol>
+      </div>
+    );
+  }
   return null;
 }
 
@@ -102,9 +121,27 @@ function Body({ card, h, done }) {
               {done?.value === v && <svg className="ays-ci__ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
             </button>
           ))}
-          {done && <p className="ay-rd-note" role="status">Saved to your log.</p>}
+          {/* Dec 27 ayna sync: pain isn't always cramps. Once she says she has pain, ask where (log field pain_where). */}
+          {card.field === 'pain' && done?.value > 0 && PAIN_WHERE && (
+            <div className="ay-v3-where" role="group" aria-label="Where is it?">
+              <p>Where is it?</p>
+              {PAIN_WHERE.values.map((v, k) => <button key={v} type="button" className="ay-v3-pill" aria-pressed={done?.where === v} onClick={() => h.painWhere(card, v)}>{PAIN_WHERE.options[k]}</button>)}
+            </div>
+          )}
+          {done && <p className="ay-rd-note" role="status">{done.where ? 'Saved. ayna tracks each kind across your cycle.' : 'Saved to your log.'}</p>}
         </div>
       );
+    case 'routine':
+      return <RoutineBlocks routine={card.routine} onToggle={h.toggleRoutine} onChange={h.openRoutine} />;
+    case 'post':
+      return (
+        <span className="ay-rd-actions is-stack">
+          {h.writePost && <button type="button" className="ay-rd-primary" onClick={h.writePost}>Write a post</button>}
+          <button type="button" className="ay-rd-link" onClick={() => h.next()}>Not today</button>
+        </span>
+      );
+    case 'reward':
+      return h.openReward ? <span className="ay-rd-actions"><button type="button" className="ay-rd-primary" onClick={() => h.openReward(card)}>{card.cta || 'Open'}</button></span> : null;
     case 'followup':
       return (
         <div className="ay-rd-choices" role="group" aria-label="How did it go?">
@@ -125,9 +162,10 @@ function Body({ card, h, done }) {
             <div className="ay-rd-prow">
               <button type="button" className="ay-rd-prow__open ay-rd-mirror" onClick={() => h.openSheet(m.product)} aria-label={`${m.product.name}, ${m.percent}% match. Open the product.`}>
                 <span className="ay-rd-prow__img"><ProductImage product={m.product} src={m.product.image || m.product.imageUrl} alt="" style={{ objectFit: 'contain' }} /></span>
+                <span className="ay-v3-badge" aria-hidden="true"><b>{m.percent}%</b>match</span>
               </button>
               <p className="ay-rd-mirror__name">{m.product.name}</p>
-              <p className="ay-rd-mirror__pct"><b>{m.percent}%</b> match</p>
+              {String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <p className="ay-v3-meta">{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</p>}
               <button type="button" className={`ay-rd-prow__add ay-rd-primary${h.sheet.inRoutine(m.product.id) ? ' is-on' : ''}`} aria-label={h.sheet.inRoutine(m.product.id) ? `${m.product.name} added to your products` : `Add ${m.product.name} to my products`} onClick={() => h.addNext(m.product)}>
                 <span>{h.sheet.inRoutine(m.product.id) ? 'Added' : 'Add to my products'}</span>
               </button>
@@ -141,9 +179,10 @@ function Body({ card, h, done }) {
           <div className="ay-rd-prow">
             <button type="button" className="ay-rd-mirror" onClick={() => h.whyMatch?.(m.product)} aria-label={`${m.product.name}, ${m.percent}% match. See it.`} disabled={!h.whyMatch}>
               <span className="ay-rd-prow__img"><ProductImage product={m.product} src={m.product.image || m.product.imageUrl} alt="" style={{ objectFit: 'contain' }} /></span>
+              <span className="ay-v3-badge" aria-hidden="true"><b>{m.percent}%</b>match</span>
             </button>
             <p className="ay-rd-mirror__name">{m.product.name}</p>
-            <p className="ay-rd-mirror__pct"><b>{m.percent}%</b> match</p>
+            {String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <p className="ay-v3-meta">{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</p>}
             {h.whyMatch && <button type="button" className="ay-rd-primary" onClick={() => h.whyMatch(m.product)}>See it and add</button>}
           </div>
           {h.canSwap(card) ? <button type="button" className="ay-rd-link" onClick={() => h.swap(card)}>Show another</button> : h.notForMe && <button type="button" className="ay-rd-link" onClick={() => h.notForMe(card)}>Not for me</button>}
@@ -207,6 +246,11 @@ function Body({ card, h, done }) {
     }
     case 'period':
     case 'cycle':
+      if (card.kind === 'cycle' && card.phase?.id && PHASE_CARD[card.phase.id]) {
+        const left = card.explain?.daysToNext;
+        const pts = [...PHASE_CARD[card.phase.id].points, left > 0 && left <= 14 ? `Period in about ${left} ${left === 1 ? 'day' : 'days'}` : null].filter(Boolean);
+        return <ul className="ay-v3-points" aria-label="Common now">{pts.map((t) => <li key={t}>{t}</li>)}</ul>;
+      }
       if (card.check) {
         return (
           <div className="ay-rd-choices ay-rdd-ask" role="group" aria-label={card.title}>
@@ -228,6 +272,7 @@ function Body({ card, h, done }) {
     case 'closing':
       // The questions live on their own last card now (founder, Oct 27 13:51): this one only says goodbye.
       return (<>
+        <WeekPies week={card.week} />
         <span className="ay-rd-actions">
           {/* Dec 28 (mockup): one button to finish, the reminder as a small link. No recap chips. */}
           {!h.hasAsk && <button type="button" className="ay-rd-primary" onClick={h.close}>Done</button>}
@@ -281,7 +326,7 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
 /**
  * @param {{ cards, title, onClose, onSeen, onCheckIn, onOutcome, onAsk, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction }} props
  */
-export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer }) {
+export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
   // The app's product sheet (null on the website): opens over this story,
   // which stays on the same card, paused, until the sheet closes.
   const sheet = useContext(ProductSheetContext);
@@ -379,6 +424,10 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     goTo: (k) => { setDir(k < i ? -1 : 1); setI(k); },
     next: () => go(1),
     close,
+    painWhere: (c, v) => { onCheckIn?.('pain_where', v); setDone((s) => ({ ...s, [c.key]: { ...(s[c.key] || {}), where: v } })); onAction?.(c, 'answer'); },
+    toggleRoutine: onToggleRoutine ? (it) => { onToggleRoutine(it); onAction?.(card, 'answer'); } : null,
+    openRoutine: onOpenRoutine ? () => { onAction?.(card, 'open'); onOpenRoutine(); } : null,
+    writePost: onWritePost ? () => { onAction?.(card, 'open'); onWritePost(); } : null,
     checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onCheckIn?.(c.field, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
     periodAnswer: (c, v) => { onPeriodAnswer?.(v); onAction?.(c, 'answer'); },
     logFlow: (c, v) => { onCheckIn?.('flow', v); onAction?.(c, 'answer'); },
@@ -404,6 +453,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     explore: onExplore ? () => { onAction?.(card, 'open'); onExplore(); } : null,
     askFollowUp: onAskFollowUp ? (f) => { onAction?.(closingCard || card, 'ask'); onAskFollowUp(f); } : null,
     findCare: onFindCare,
+    openReward: onOpenReward ? (c) => { onAction?.(c, 'open'); onOpenReward(c.reward?.state === 'ready' ? 'reward' : 'progress'); } : null,
     notForMe: onNotUseful ? (c) => hide(c, 'not_relevant') : null,
     matchFor: (c) => { const k = swaps[c.key] || 0; return k ? c.alternates?.[k - 1] || c.match : c.match; },
     canSwap: (c) => (c.alternates?.length || 0) > (swaps[c.key] || 0),
@@ -422,13 +472,28 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   // data and safety cards (the Your data band), butter for the rest. Dark mode: both espresso.
   // Nov 11 (founder: "better than Spotify Wrapped"): Wrapped's colour-per-card rhythm in our three
   // colours. The opening and closing are pink, her data espresso, everything else butter.
-  const surface = ['opening', 'closing'].includes(card.kind) ? 'is-pink' : isData || card.category === 'safety' || card.kind === 'ask' ? 'is-espresso' : 'is-butter';
+  // Dec 28 v3 (Figma): one bold colour per card, alternating so no two neighbours match.
+  const isFact = String(card.key || '').startsWith('fact:');
+  const V3_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', routine: 'is-butter', sleep: 'is-pink', steps: 'is-butter', signal: 'is-pink', delta: 'is-butter', match: 'is-espresso', checkin: 'is-butter', post: 'is-espresso', reward: 'is-pink', closing: 'is-espresso', ask: 'is-pink', community: 'is-espresso', read: 'is-butter' };
+  const surface = card.category === 'safety' ? 'is-espresso' : isFact ? 'is-butter' : V3_SURFACE[card.kind] || 'is-butter';
 
   // One action on the glance: the card's own (Body), else Ask why / See data.
   // Dec 28 (founder: overstimulating): no Ask pill on the glance. Ask ayna sits inside "How ayna got this".
   // See data lives in "How ayna got this" too: the glance is the picture and the line.
   const oneAction = null;
-  const art = isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
+  const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} />
+    : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
+      : card.kind === 'sleep' ? <SleepArt card={card} />
+        : card.kind === 'signal' && card.range ? <SignalArt card={card} />
+          : isFact ? <FactArt />
+            : card.kind === 'closing' ? <Mirror className="is-pink"><b>{card.title}</b></Mirror>
+              : isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
+  // The words under the picture (v3): a small label, one big line, one short line.
+  const phaseInfo = card.kind === 'cycle' && card.phase?.id ? PHASE_CARD[card.phase.id] : null;
+  const kickerText = card.kind === 'opening' || card.kind === 'closing' ? null
+    : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
+  const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
+  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo || card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? null : card.body;
   const safety = card.category === 'safety' || card.kind === 'care';
 
   const node = (
@@ -446,10 +511,11 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
             <div className="ays-words">
               {/* The frame cards' labels ("Your daily rundown", "Done") repeat the bar: not shown. The daily fact keeps
                   its "Daily ayna fact" label (focus group, Nov 11: it read like a fact about her). */}
-              {card.kicker && (card.category !== 'frame' || String(card.key || '').startsWith('fact:')) && <p className="ay-rd-kicker ays-kicker">{String(card.key || '').startsWith('fact:') ? 'Did you know?' : card.kind === 'match' ? 'Today\u2019s pick' : card.kicker}</p>}
-              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(card.title || '').length > 56 ? ' is-long' : ''}`}>{card.title}</h2>
+              {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
+              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}${card.kind === 'closing' ? ' sr-only' : ''}`}>{titleText}</h2>
+              {card.kind === 'routine' && <WeekRing pct={card.routine?.weekPct} />}
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
-              {card.body && card.kind !== 'community' && <p className="ay-rd-body ays-body">{card.body}</p>}
+              {bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
               {/* Safety stays on the glance: the reason and the sources, never folded. */}
               {safety && card.reason && <p className="ay-rd-basis">{card.reason}</p>}
               {safety && (card.sources || []).length > 0 && <p className="ay-rd-basis">Source: {card.sources.map((s, k) => <span key={s.url}>{k ? ', ' : ''}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></span>)}</p>}
