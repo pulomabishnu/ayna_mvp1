@@ -19,6 +19,7 @@ import { cycleStartsFrom, cyclesFrom, PATTERN_METRICS } from '../../health/cycle
 import { READ_SUMMARIES } from '../../data/readPicks.js';
 import { DATA_RULES, deltaCard, periodCard, periodStatus, sleepCard, stepsCard } from './rundownData.js';
 import { nextStepLine } from '../../utils/freeProductSteps.js';
+import { phaseBody, commonFor } from './phaseBody.js';
 
 export const CATEGORY_RANK = {
   // Her data comes right after safety and care (founder, Oct 24 23:29). Nov 12 run-through: the one-tap
@@ -62,7 +63,12 @@ const FIELD_OPTIONS = {
   pms: { values: [0, 1, 2, 3], labels: ['None', 'Mild', 'Moderate', 'Severe'] },
   sleep: { values: [1, 2, 3], labels: ['Rough', 'Okay', 'Good'] },
   mood: { values: [1, 2, 3], labels: ['Low', 'Okay', 'Good'] },
+  energy: { values: [1, 2, 3], labels: ['Low', 'Okay', 'Good'] },
+  skin: { values: [1, 2, 3], labels: ['Flared', 'Okay', 'Clear'] },
+  hair: { values: [1, 2, 3], labels: ['Shedding', 'Okay', 'Good'] },
 };
+const ROTATE_CHECKINS = ['sleep', 'mood', 'energy'];
+const CHECKIN_TITLES = { sleep: 'How did you sleep?', mood: 'How is your mood today?', energy: 'How is your energy today?' };
 
 const weekday = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
 
@@ -237,6 +243,17 @@ export function buildRundown(input = {}) {
   // Gentler on a period day or with moderate or severe pain logged (rest counts too).
   const onPeriod = !quiet && periodStatus({ log, healthRows, today, answer }).state === 'on';
   const sorePain = [log?.[today]?.pain, log?.[addDays(today, -1)]?.pain].some((v) => typeof v === 'number' && v >= 2);
+  // 3d. Her body around now (Dec 28): what she has logged on these cycle days before, plus what's common in her phase.
+  const pStat = quiet ? null : periodStatus({ log, healthRows, today, answer });
+  const pb = pStat ? phaseBody({ log, periods: pStat.periods || [], today }) : null;
+  const phaseId = onPeriod ? 'period' : pc?.phase?.id || null;
+  const toNext = pc?.avgLength && pc?.cycleDay ? pc.avgLength - pc.cycleDay + 1 : null;
+  const common = phaseId ? commonFor(phaseId, toNext) : { items: [], sources: [] };
+  // Shown on her cycle or period card ("What you might feel"), not as another card: one thought per card.
+  if (pc && pb && (pb.personal.length || common.items.length)) {
+    pc.feel = { personal: pb.personal.slice(0, 3), common: common.items.filter((x) => !pb.personal.some((m) => m.label.toLowerCase() === x.toLowerCase())).slice(0, pb.personal.length ? 3 : 4), logged: pb.logged, cycleDay: pb.cycleDay, sources: common.sources };
+    pc.sources = [...(pc.sources || []), ...common.sources.filter((x) => !(pc.sources || []).some((y) => y.url === x.url))];
+  }
   const stc = stepsCard(healthRows, today, { gentle: onPeriod || sorePain });
   if (stc) dataCards.push(stc);
   // 3b. Recent change from connected signals (existing baseline logic), drawn as her range.
@@ -313,6 +330,7 @@ export function buildRundown(input = {}) {
   }
   for (const c of dataCards.slice(0, RUNDOWN_RULES.maxDataCards)) add(c);
   for (const c of dataCards.slice(RUNDOWN_RULES.maxDataCards)) skipped.push({ key: c.key, why: 'data_cap' });
+
   // Yesterday's own check-in, when it was clearly off her usual.
   for (const field of ['pain', 'pms', 'sleep', 'mood']) {
     const lc = logChange(log, field, today);
@@ -383,21 +401,30 @@ export function buildRundown(input = {}) {
   // The same estimate the cycle card shows (it also reads health-app periods), then the log's own.
   const posNow = (pc?.cycleDay && pc?.avgLength ? { cycleDay: pc.cycleDay, daysToNext: pc.avgLength - pc.cycleDay + 1 } : null) || cyclePosition(log, today);
   const bleedingNow = ['light', 'medium', 'heavy', 'spotting'].includes(todays.flow);
+  // Dec 28 (Ameera: "every day it asks me about my PMS when I'm on my period"): on a period day the period card
+  // has no cycle day, so the old check fell through to "no estimate, ask anyway". Now a period day (logged or
+  // estimated) counts as bleeding, and PMS is only asked inside its window, never without an estimate.
+  const periodNow = bleedingNow || onPeriod || pc?.explain?.state === 'on';
   const inWindow = (n) => {
-    if (!posNow) return true;
-    if (n === 'period_pain') return bleedingNow || posNow.cycleDay <= 4 || posNow.daysToNext <= 2;
-    if (n === 'pms') return !bleedingNow && posNow.cycleDay > 5 && posNow.daysToNext <= 6;
+    if (n === 'period_pain') return periodNow || !posNow || posNow.cycleDay <= 4 || posNow.daysToNext <= 2;
+    if (n === 'pms') return !periodNow && Boolean(posNow) && posNow.cycleDay > 5 && posNow.daysToNext <= 6;
     return true;
   };
   const checkNeed = needs.find((n) => CHECKIN_BY_NEED[n] && todays[CHECKIN_BY_NEED[n].field] == null && inWindow(n));
-  if (checkNeed) {
+  // Her own question first (Dec 28: "it should ask you specific questions"): the symptom she logs most on these
+  // cycle days, worded for her. PMS is still never asked on a period day.
+  const mine = pb?.personal.find((m) => todays[m.field] == null && FIELD_OPTIONS[m.field] && !(m.field === 'pms' && periodNow));
+  if (mine) {
+    add({ key: `checkin:${mine.field}:${today}`, category: 'symptom', topic: mine.field, kind: 'checkin', kicker: 'Check-in', title: mine.ask, field: mine.field, options: FIELD_OPTIONS[mine.field], symptom: mine.id, body: `You logged ${mine.label.toLowerCase()} around day ${pb.cycleDay} in ${mine.hits} of your last ${pb.logged} cycles.` });
+  } else if (checkNeed) {
     const c = CHECKIN_BY_NEED[checkNeed];
     add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field] });
-  } else if (input.hasProfile && todays.sleep == null && !needs.some((n) => CHECKIN_BY_NEED[n] && inWindow(n) && todays[CHECKIN_BY_NEED[n].field] == null)) {
-    // No cycle need to ask about (no goal picked yet, or a goal like hot
-    // flashes that has no log field): one plain sleep check-in, so a first
-    // rundown still has something real to do. Only once she has a profile.
-    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Check-in', title: CHECKIN_BY_NEED.cycle_sleep.title, field: 'sleep', options: FIELD_OPTIONS.sleep });
+  } else if (input.hasProfile) {
+    // Nothing from her goals fits today: one everyday question, rotating sleep, mood and energy by day so it isn't
+    // the same one every morning (Dec 28: "it's the same every day"). Skips anything she already logged today.
+    const k0 = Math.floor(Date.parse(`${today}T12:00:00Z`) / 864e5) % ROTATE_CHECKINS.length;
+    const pick = [...ROTATE_CHECKINS.slice(k0), ...ROTATE_CHECKINS.slice(0, k0)].find((f) => todays[f] == null);
+    if (pick) add({ key: `checkin:${pick}:${today}`, category: 'symptom', topic: pick, kind: 'checkin', kicker: 'Check-in', title: CHECKIN_TITLES[pick], field: pick, options: FIELD_OPTIONS[pick] });
   }
 
   // 5. Patterns: cycle context when she is about to enter a window where a
@@ -592,7 +619,7 @@ export function buildRundown(input = {}) {
     key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'See you tomorrow.',
     // The week's % is the end card's giant number (RundownArt ClosingArt); the body is the reason to come back.
     body: tomorrow || 'Come back tomorrow for a new one.',
-    weekPct: routine?.weekPct ?? null, week: routine?.week || null, followUps,
+    weekPct: routine?.weekPct ?? null, monthPct: routine?.monthPct ?? null, week: routine?.week || null, followUps,
   };
   return { cards: [opening, ...content, closing], skipped };
 }
