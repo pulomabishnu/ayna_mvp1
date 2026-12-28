@@ -92,7 +92,8 @@ describe('Daily Rundown', () => {
     const product = { id: 'p-fan', name: 'Cooling fan' };
     const decision = decide(buildTodayState({ today: TODAY }));
     const r = buildRundown({ today: TODAY, decision, hasProfile: true, needLabels: { 'meno.hot_flashes': 'hot flashes' }, matches: [{ product, percent: 80, needId: 'meno.hot_flashes' }] });
-    expect(r.cards.find((c) => c.kind === 'checkin')).toMatchObject({ field: 'sleep' });
+    // One everyday question, rotating by day (Dec 28): sleep, mood or energy.
+    expect(['sleep', 'mood', 'energy']).toContain(r.cards.find((c) => c.kind === 'checkin').field);
     expect(r.cards.find((c) => c.kind === 'match').title).toBe('A match for your hot flashes goal');
     // Without a profile, nothing is made up.
     expect(buildRundown({ today: TODAY, decision }).cards).toEqual([]);
@@ -265,5 +266,26 @@ describe('Daily Rundown v3 (Dec 27 ayna sync)', () => {
     expect(r.cards.some((c) => String(c.key).startsWith('fact:'))).toBe(false);
     expect(buildRundown({ ...fx, today: odd, canPost: false }).cards.some((c) => c.kind === 'post')).toBe(false);
     expect(buildRundown({ ...fx }).cards.some((c) => c.kind === 'post')).toBe(false); // the 24th is even
+  });
+});
+
+describe('Daily Rundown check-in fits the day (Dec 28)', () => {
+  const DAY = '2026-12-10';
+  const back = (n) => { const d = new Date(`${DAY}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  it('never asks about PMS on a period day, even with a PMS goal', () => {
+    const log = { [DAY]: { flow: 'medium' }, [back(1)]: { flow: 'heavy' } };
+    const decision = { items: [], debug: { needs: { pms: 1 } } };
+    const r = buildRundown({ today: DAY, decision, log, hasProfile: true });
+    expect(r.cards.some((c) => c.kind === 'checkin' && c.field === 'pms')).toBe(false);
+  });
+  it('never asks about PMS without a cycle estimate', () => {
+    const decision = { items: [], debug: { needs: { pms: 1 } } };
+    const r = buildRundown({ today: DAY, decision, log: {}, hasProfile: true });
+    expect(r.cards.some((c) => c.kind === 'checkin' && c.field === 'pms')).toBe(false);
+  });
+  it('rotates the everyday question across days', () => {
+    const decision = { items: [], debug: { needs: {} } };
+    const fields = ['2026-12-10', '2026-12-11', '2026-12-12'].map((d) => buildRundown({ today: d, decision, hasProfile: true }).cards.find((c) => c.kind === 'checkin')?.field);
+    expect(new Set(fields).size).toBe(3);
   });
 });

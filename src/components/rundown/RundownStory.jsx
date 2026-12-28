@@ -15,9 +15,11 @@ import './rundown-story.css';
 import './rundown-reward.css';
 import './rundown-calm.css';
 import './rundown-v3.css';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, WeekPies, WeekRing, RoutineBlocks } from './RundownArt.jsx';
-import { greeting } from './rundownWords.js';
-import { PHASE_CARD } from '../../health/phase.js';
+import './rundown-v3b.css';
+import { loadRundownFonts } from './fonts/index.js';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelList } from './RundownArt.jsx';
+import { greeting, patternFor, surfaceAt } from './rundownWords.js';
+import { PHASE_CARD, PHASE_HAPPENING } from '../../health/phase.js';
 import { LOG_FIELDS } from '../../health/dailyLog.js';
 
 /**
@@ -134,12 +136,8 @@ function Body({ card, h, done }) {
     case 'routine':
       return <RoutineBlocks routine={card.routine} onToggle={h.toggleRoutine} onChange={h.openRoutine} />;
     case 'post':
-      return (
-        <span className="ay-rd-actions is-stack">
-          {h.writePost && <button type="button" className="ay-rd-primary" onClick={h.writePost}>Write a post</button>}
-          <button type="button" className="ay-rd-link" onClick={() => h.next()}>Not today</button>
-        </span>
-      );
+      // Update #2 (Dec 27 sync): type a post right in the rundown. Post opens the Community composer with the text in it.
+      return <PostBox onPost={h.writePost} onSkip={() => h.next()} />;
     case 'reward':
       return h.openReward ? <span className="ay-rd-actions"><button type="button" className="ay-rd-primary" onClick={() => h.openReward(card)}>{card.cta || 'Open'}</button></span> : null;
     case 'followup':
@@ -246,8 +244,10 @@ function Body({ card, h, done }) {
     case 'cycle':
       if (card.kind === 'cycle' && card.phase?.id && PHASE_CARD[card.phase.id]) {
         const left = card.explain?.daysToNext;
-        const pts = [...PHASE_CARD[card.phase.id].points, left > 0 && left <= 14 ? `Period in about ${left} ${left === 1 ? 'day' : 'days'}` : null].filter(Boolean);
-        return <ul className="ay-v3-points" aria-label="Common now">{pts.map((t, k) => <li key={t} style={{ '--k': k }}>{t}</li>)}</ul>;
+        const soon = left > 0 && left <= 14 ? `Period in about ${left} ${left === 1 ? 'day' : 'days'}` : null;
+        // The badge draws "Period in about N days"; the list keeps it for screen readers.
+        // With "What you might feel" (her own logs + what's common now), that list replaces the generic points.
+        return <PhaseFoot left={soon ? left : null} points={card.feel ? <FeelList feel={card.feel} extra={soon} /> : <ul className="ay-v3-points" aria-label="Common now">{PHASE_CARD[card.phase.id].points.map((t, k) => <li key={t} style={{ '--k': k }}>{t}</li>)}{soon && <li className="sr-only">{soon}</li>}</ul>} />;
       }
       if (card.check) {
         return (
@@ -257,6 +257,7 @@ function Body({ card, h, done }) {
         );
       }
       return (<>
+        {card.feel && <FeelList feel={card.feel} />}
         {card.flowAsk && (
           <div className="ay-rd-choices ay-rdd-ask is-flow" role="group" aria-label={card.flowAsk.title}>
             <p className="ay-rd-basis">{card.flowAsk.title}</p>
@@ -270,7 +271,6 @@ function Body({ card, h, done }) {
     case 'closing':
       // The questions live on their own last card now (founder, Oct 27 13:51): this one only says goodbye.
       return (<>
-        <WeekPies week={card.week} />
         <span className="ay-rd-actions">
           {/* Dec 28 (mockup): one button to finish, the reminder as a small link. No recap chips. */}
           {!h.hasAsk && <button type="button" className="ay-rd-primary" onClick={h.close}>Done</button>}
@@ -324,6 +324,12 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
 /**
  * @param {{ cards, title, onClose, onSeen, onCheckIn, onOutcome, onAsk, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction }} props
  */
+// Cards that draw their own headline (RundownArt posters).
+const POSTER_KINDS = new Set(['opening', 'cycle', 'sleep', 'signal', 'closing', 'match', 'checkin', 'reward', 'post', 'routine']);
+
+// The poster fonts start loading as soon as the rundown is part of the page.
+loadRundownFonts();
+
 export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
   // The app's product sheet (null on the website): opens over this story,
   // which stays on the same card, paused, until the sheet closes.
@@ -425,7 +431,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     painWhere: (c, v) => { onCheckIn?.('pain_where', v); setDone((s) => ({ ...s, [c.key]: { ...(s[c.key] || {}), where: v } })); onAction?.(c, 'answer'); },
     toggleRoutine: onToggleRoutine ? (it) => { onToggleRoutine(it); onAction?.(card, 'answer'); } : null,
     openRoutine: onOpenRoutine ? () => { onAction?.(card, 'open'); onOpenRoutine(); } : null,
-    writePost: onWritePost ? () => { onAction?.(card, 'open'); onWritePost(); } : null,
+    writePost: onWritePost ? (text) => { onAction?.(card, 'open'); onWritePost(typeof text === 'string' ? text : ''); } : null,
     checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onCheckIn?.(c.field, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
     periodAnswer: (c, v) => { onPeriodAnswer?.(v); onAction?.(c, 'answer'); },
     logFlow: (c, v) => { onCheckIn?.('flow', v); onAction?.(c, 'answer'); },
@@ -472,31 +478,37 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   // colours. The opening and closing are pink, her data espresso, everything else butter.
   // Dec 28 v3 (Figma): one bold colour per card, alternating so no two neighbours match.
   const isFact = String(card.key || '').startsWith('fact:');
-  // Dec 28, the mix Ameera picked: bold full colour for the big moments, the butter page for the rest.
-  const V3_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', closing: 'is-espresso' };
-  const surface = card.category === 'safety' ? 'is-espresso' : isFact ? 'is-butter' : V3_SURFACE[card.kind] || 'is-butter';
+  // Dec 28 posters (Ameera's inspo): each card has its own colour, and no two cards in a row share one.
+  const surface = surfaceAt(list, Math.min(i, n - 1));
 
   // One action on the glance: the card's own (Body), else Ask why / See data.
   // Dec 28 (founder: overstimulating): no Ask pill on the glance. Ask ayna sits inside "How ayna got this".
   // See data lives in "How ayna got this" too: the glance is the picture and the line.
   const oneAction = null;
-  const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} />
+  const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} />
     : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
       : card.kind === 'sleep' ? <SleepArt card={card} />
         : card.kind === 'signal' && card.range ? <SignalArt card={card} />
-          : isFact ? <FactArt />
+          : isFact ? <FactArt card={card} />
             : card.kind === 'closing' ? <ClosingArt card={card} />
-              : isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
+              : card.kind === 'match' && card.match ? <PickHead card={card} match={h.matchFor(card)} />
+                : card.kind === 'checkin' ? <CheckinHead card={card} />
+                  : card.kind === 'reward' ? <RewardArt card={card} />
+                    : card.kind === 'post' ? <PostArt card={card} />
+                      : card.kind === 'routine' ? null
+                        : isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
+  // Poster cards draw their own headline; the h2 stays for screen readers (and some keep a short line under it).
+  const poster = POSTER_KINDS.has(card.kind) || isFact;
   // The words under the picture (v3): a small label, one big line, one short line.
   const phaseInfo = card.kind === 'cycle' && card.phase?.id ? PHASE_CARD[card.phase.id] : null;
   const kickerText = card.kind === 'opening' || card.kind === 'closing' ? null
     : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
   const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
-  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo || card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? null : card.body;
+  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? null : card.body;
   const safety = card.category === 'safety' || card.kind === 'care';
 
   const node = (
-    <div ref={rootRef} className={`ay-rd ays is-calm ${surface} is-${card.kind}${rm ? ' is-still' : ''}`} data-theme={theme} role="dialog" aria-modal="true" aria-roledescription="story" aria-label={title} tabIndex={-1}>
+    <div ref={rootRef} className={`ay-rd ays is-calm ${surface} is-${card.kind}${rm ? ' is-still' : ''}`} data-theme={theme} style={patternFor(card.kind) ? { '--ay-pat': patternFor(card.kind) } : undefined} role="dialog" aria-modal="true" aria-roledescription="story" aria-label={title} tabIndex={-1}>
       <div className="ay-rd-frame ays-frame">
         <StoryTop
           count={n} index={i} running={timed} ms={AUTO_MS} title="ayna"
@@ -505,14 +517,13 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
         />
         <p className="sr-only" aria-live="polite">{`Card ${i + 1} of ${n}: ${card.title}`}</p>
         <div className="ay-rd-stage ays-stage" {...gest.bind}>
-          <article className={`ay-rd-card ays-card${dir < 0 ? ' is-back' : ''}${isData ? ' is-data' : ''}${art ? ' has-art' : ''}${String(card.key || '').startsWith('fact:') ? ' is-fact' : ''}`} key={`${card.key}:${card.title}`} aria-labelledby={`ay-rd-t-${i}`}>
+          <article className={`ay-rd-card ays-card${poster ? ' is-poster' : ''}${dir < 0 ? ' is-back' : ''}${isData ? ' is-data' : ''}${art ? ' has-art' : ''}${String(card.key || '').startsWith('fact:') ? ' is-fact' : ''}`} key={`${card.key}:${card.title}`} aria-labelledby={`ay-rd-t-${i}`}>
             {art && <div className="ays-visual">{art}</div>}
             <div className="ays-words">
               {/* The frame cards' labels ("Your daily rundown", "Done") repeat the bar: not shown. The daily fact keeps
                   its "Daily ayna fact" label (focus group, Nov 11: it read like a fact about her). */}
               {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
-              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{titleText}</h2>
-              {card.kind === 'routine' && <WeekRing pct={card.routine?.weekPct} />}
+              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{phaseInfo && titleText.includes(', ') ? <>{titleText.split(', ')[0]}, <em>{titleText.split(', ').slice(1).join(', ')}</em></> : titleText}</h2>
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
               {bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
               {/* Safety stays on the glance: the reason and the sources, never folded. */}
