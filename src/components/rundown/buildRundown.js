@@ -590,8 +590,9 @@ export function buildRundown(input = {}) {
   const tomorrow = next === 1 ? 'Tomorrow: your period may start.' : next === 2 ? 'Your period may start in about 2 days.' : null;
   const closing = {
     key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'See you tomorrow.',
-    body: [routine?.weekPct != null ? `${routine.weekPct}% of your routine this week.` : null, tomorrow].filter(Boolean).join(' ') || 'Come back tomorrow for a new one.',
-    week: routine?.week || null, followUps,
+    // The week's % is the end card's giant number (RundownArt ClosingArt); the body is the reason to come back.
+    body: tomorrow || 'Come back tomorrow for a new one.',
+    weekPct: routine?.weekPct ?? null, week: routine?.week || null, followUps,
   };
   return { cards: [opening, ...content, closing], skipped };
 }

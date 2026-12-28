@@ -254,7 +254,7 @@ describe('Daily Rundown v3 (Dec 27 ayna sync)', () => {
     expect(r.cards.slice(1, -1).length).toBeLessThanOrEqual(RUNDOWN_RULES.maxContentCards + 1);
     const end = r.cards.at(-1);
     expect(end.title).toBe('See you tomorrow.');
-    expect(end.body).toMatch(/^64% of your routine this week\./);
+    expect(end.weekPct).toBe(64);
     expect(end.week).toEqual(routine.week);
   });
   it('on odd days a post prompt takes the fact\u2019s place, only if she can post', () => {
