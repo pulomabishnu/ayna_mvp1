@@ -104,7 +104,7 @@ function Faq({ onMoney }) {
   );
 }
 
-export default function HomeV6({ signedIn = false, hasProfile = false, onStartQuiz, onGoHome, onLogIn, onViewAbout, onOpenProduct, onViewHowWeMakeMoney }) {
+export default function HomeV6({ signedIn = false, hasProfile = false, onStartQuiz, onUseWeb, onGoHome, onLogIn, onViewAbout, onOpenProduct, onViewHowWeMakeMoney }) {
   const ready = useCatalogReady();
   const [rain] = useState(() => wideRainCols(seededRandom(rainSeed())));
   const pageRef = useRef(null);
@@ -121,7 +121,13 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
   const HOME_STEPS = { nav: 'cta_home_nav', hero: 'cta_home_hero', end: 'cta_home_end' };
   const webGo = (place) => (home
     ? step(HOME_STEPS[place], onGoHome)
-    : () => { countJourneyStep(WEB_STEPS[place]); trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.(); });
+    // Dec 27 (Ameera): "Use on web" opens the original website home (onUseWeb); the quiz is one tap from there.
+    // Without onUseWeb (tests, older callers) it still starts the quiz, counted as a sign-up click like before.
+    : () => {
+      countJourneyStep(WEB_STEPS[place]);
+      if (onUseWeb) { trackLandingCta('use_web', 'web'); onUseWeb(); return; }
+      trackLandingCta('sign_up_free', 'web', 'Use ayna on the web'); onStartQuiz?.();
+    });
   const webLabel = home ? 'Go to your Home' : 'Or use ayna on the web';
   // Dec 16: spelled out so every step name is greppable and matches the /api/step + SQL allowlists.
   const APP_STEPS = { hero: 'cta_app_hero', nav: 'cta_app_nav', band: 'cta_app_band', end: 'cta_app_end', hero_android: 'cta_app_hero_android', band_android: 'cta_app_band_android', end_android: 'cta_app_end_android' };

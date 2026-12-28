@@ -41,6 +41,16 @@ describe('HomeV6 buttons, one step each', () => {
     expect(onLogIn).toHaveBeenCalledTimes(1);
   });
 
+  it('Dec 27: with onUseWeb, "Use on web" opens the original web home and is not counted as a sign-up click', () => {
+    const onUseWeb = vi.fn(); const onStartQuiz = vi.fn();
+    mount(<HomeV6 onUseWeb={onUseWeb} onStartQuiz={onStartQuiz} />);
+    click(all('button', 'Use on web')[0]);
+    all('button.h6-web', 'Or use ayna on the web').forEach(click);
+    expect(steps()).toEqual(['cta_web_nav', 'cta_web_hero', 'cta_web_end']);
+    expect(onUseWeb).toHaveBeenCalledTimes(3);
+    expect(onStartQuiz).not.toHaveBeenCalled();
+  });
+
   it('signed in with a profile, the same buttons count as Go to your Home by place', () => {
     const onGoHome = vi.fn();
     mount(<HomeV6 signedIn hasProfile onGoHome={onGoHome} />);
