@@ -135,7 +135,7 @@ describe('Daily Rundown', () => {
     const rows = Array.from({ length: 10 }, (_, i) => ({ metric: 'sleep_minutes', day: addDays(TODAY, -(i + 1)), value: 420 }));
     expect(sleepChange([...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }], TODAY).diff).toBe(-80);
     const r = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }] });
-    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: 'You slept 5h 40m, about 1h 20m less than usual.', lastNight: 340, usual: 420 });
+    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: '1h 20m less sleep than usual', lastNight: 340, usual: 420 });
     // Within her usual: still her data, but no "what it may affect" lines.
     const ok = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 400 }] }).cards.find((c) => c.kind === 'sleep');
     expect(ok.title).toBe('You slept 6h 40m, close to your usual.');
@@ -184,7 +184,7 @@ describe('Rundown weighted to last night and recent context (data -> action)', (
   it('recovery signal below her own range: a card, no claimed meaning', () => {
     const r = buildRundown({ ...fromFixture(), healthRows: rowsFor('hrv_rmssd_ms', 50, 30) });
     const c = r.cards.find((x) => x.key.startsWith('change:hrv_rmssd_ms'));
-    expect(c.title).toBe('Your recovery signal is lower than your recent range.');
+    expect(c.title).toBe('Recovery signal lower than usual');
     expect(c.mayAffect).toBeUndefined();
     expect(c.seeData).toEqual({ tab: 'heart' });
     expect(buildRundown({ ...fromFixture(), healthRows: rowsFor('hrv_rmssd_ms', 50, 50) }).cards.some((x) => x.key.startsWith('change:hrv'))).toBe(false);

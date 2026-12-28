@@ -74,11 +74,11 @@ export const RUNDOWN_SOURCES = {
  * the data. Thresholds are ranking heuristics, not clinical cut-offs.
  */
 export const BASELINE_SIGNALS = [
-  { metric: 'hrv_rmssd_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Your recovery signal is lower than your recent range.', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
-  { metric: 'hrv_sdnn_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Your recovery signal is lower than your recent range.', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
-  { metric: 'readiness_score', worse: 'lower', z: 1.5, tab: 'recovery', title: 'Your readiness score is lower than your recent range.', what: 'Readiness', unit: (v) => String(Math.round(v)) },
-  { metric: 'resting_hr_bpm', worse: 'higher', z: 1.5, tab: 'heart', title: 'Your resting heart rate is higher than your recent range.', what: 'Resting heart rate', unit: (v) => `${Math.round(v)} bpm` },
-  { metric: 'temp_deviation_c', worse: 'higher', z: 1.5, tab: 'temperature', title: 'Your temperature is higher than your recent range.', what: 'Temperature change from your normal', unit: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} °C` },
+  { metric: 'hrv_rmssd_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Recovery signal lower than usual', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
+  { metric: 'hrv_sdnn_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Recovery signal lower than usual', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
+  { metric: 'readiness_score', worse: 'lower', z: 1.5, tab: 'recovery', title: 'Readiness lower than usual', what: 'Readiness', unit: (v) => String(Math.round(v)) },
+  { metric: 'resting_hr_bpm', worse: 'higher', z: 1.5, tab: 'heart', title: 'Resting heart rate higher than usual', what: 'Resting heart rate', unit: (v) => `${Math.round(v)} bpm` },
+  { metric: 'temp_deviation_c', worse: 'higher', z: 1.5, tab: 'temperature', title: 'Temperature higher than usual', what: 'Temperature change from your normal', unit: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} °C` },
 ];
 
 export function baselineSignal(healthRows, metric, today) {
@@ -247,7 +247,7 @@ export function buildRundown(input = {}) {
       key: `change:${sig.metric}:${b.day}`, category: 'data', topic: sig.metric, kind: 'signal', tone: 'sky', kicker: 'Something changed',
       range: { low: b.mean - b.sd, high: b.mean + b.sd, last: b.last, lowLabel: sig.unit(b.mean - b.sd), highLabel: sig.unit(b.mean + b.sd), lastLabel: sig.unit(b.last), what: sig.what },
       title: sig.title,
-      body: 'Log how you feel today, so ayna can see whether this goes with anything else.',
+      body: 'Log how you feel today.',
       facts: [{ k: 'Your recent range', v: `${sig.unit(b.mean - b.sd)} to ${sig.unit(b.mean + b.sd)}` }, { k: b.day === today ? 'Today' : 'Last night', v: sig.unit(b.last) }],
       changed: `${sig.what}: ${sig.unit(b.last)}, outside your recent range from ${b.n} days of your connected data.`,
       canDo: 'Log how you feel today, so ayna can see whether this goes with anything else.',
@@ -350,7 +350,7 @@ export function buildRundown(input = {}) {
     const yLine = y && y.total > 0 ? `Yesterday: ${y.done} of ${y.total} done${y.missed ? `, ${y.missed} not logged` : ''}.` : null;
     add({
       key: `plan:today:${today}`, category: 'goal', kind: 'text', kicker: 'Your plan today',
-      title: left > 0 ? `${plan.total} ${plan.total === 1 ? 'thing' : 'things'} on your plan. ${plan.done} done.` : `Everything on today's plan is ticked off.`,
+      title: left > 0 ? `${plan.done} of ${plan.total} done on your plan` : 'Today\u2019s plan: all done',
       changed: [plan.next ? `Next: ${plan.next.title}${plan.next.time ? ` at ${plan.next.time}` : ''}.` : null, yLine].filter(Boolean).join(' ') || null,
       canDo: felt ? `You said you felt ${felt.feel} after ${felt.title.toLowerCase()} yesterday.` : 'Tick things off on your Routine tab.',
       signature: `${plan.total}:${plan.done}:${plan.skipped}`,
@@ -377,12 +377,12 @@ export function buildRundown(input = {}) {
   const checkNeed = needs.find((n) => CHECKIN_BY_NEED[n] && todays[CHECKIN_BY_NEED[n].field] == null && inWindow(n));
   if (checkNeed) {
     const c = CHECKIN_BY_NEED[checkNeed];
-    add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Your check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field], body: 'One tap. It goes into your log and shapes tomorrow.' });
+    add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field] });
   } else if (input.hasProfile && todays.sleep == null && !needs.some((n) => CHECKIN_BY_NEED[n] && inWindow(n) && todays[CHECKIN_BY_NEED[n].field] == null)) {
     // No cycle need to ask about (no goal picked yet, or a goal like hot
     // flashes that has no log field): one plain sleep check-in, so a first
     // rundown still has something real to do. Only once she has a profile.
-    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Your check-in', title: CHECKIN_BY_NEED.cycle_sleep.title, field: 'sleep', options: FIELD_OPTIONS.sleep, body: 'One tap. It goes into your log, so ayna can see how you are doing over time.' });
+    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Check-in', title: CHECKIN_BY_NEED.cycle_sleep.title, field: 'sleep', options: FIELD_OPTIONS.sleep });
   }
 
   // 5. Patterns: cycle context when she is about to enter a window where a
@@ -530,7 +530,7 @@ export function buildRundown(input = {}) {
   const extras = factSlot ? [factCard] : [];
   const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...main.filter((c) => c.category !== 'safety'), ...extras];
   if (!content.length) return { cards: [], skipped };
-  const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown`, body: 'Here is your health in 60 seconds.' };
+  const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown` };
   // End of the rundown: Ask follow-ups about the cards she just saw (max 3).
   const followUps = [];
   for (const c of content) for (const q of c.followUps || []) if (!followUps.some((f) => f.question === q) && followUps.length < 3) followUps.push({ question: q, cardKey: c.key });
