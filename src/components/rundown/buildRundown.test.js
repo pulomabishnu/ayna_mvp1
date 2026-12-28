@@ -135,10 +135,10 @@ describe('Daily Rundown', () => {
     const rows = Array.from({ length: 10 }, (_, i) => ({ metric: 'sleep_minutes', day: addDays(TODAY, -(i + 1)), value: 420 }));
     expect(sleepChange([...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }], TODAY).diff).toBe(-80);
     const r = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }] });
-    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: '1h 20m less sleep than usual', lastNight: 340, usual: 420 });
+    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: '1h 20m less than usual.', lastNight: 340, usual: 420 });
     // Within her usual: still her data, but no "what it may affect" lines.
     const ok = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 400 }] }).cards.find((c) => c.kind === 'sleep');
-    expect(ok.title).toBe('You slept 6h 40m, close to your usual.');
+    expect(ok.title).toBe('Close to your usual.');
     expect(ok.mayAffect).toBeUndefined();
   });
 
@@ -242,5 +242,28 @@ describe('Dec 16: check-in only asks what fits the day', () => {
     }
     const near = cyclePosition(fx.log, TODAY);
     expect(near.daysToNext).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('Daily Rundown v3 (Dec 27 ayna sync)', () => {
+  const routine = { blocks: [{ name: 'Morning', items: [{ key: 'act:a', type: 'activity', id: 'a', title: 'Magnesium', time: '08:00', state: 'done' }] }], done: 1, total: 3, weekPct: 64, week: [{ day: TODAY, share: 0.33 }], nudge: null };
+  it('her day always makes the cut, and the end says how her week went', () => {
+    const r = buildRundown(fromFixture('today', { routine }));
+    const day = r.cards.find((c) => c.kind === 'routine');
+    expect(day).toMatchObject({ title: '1 of 3 done', kicker: 'Your day' });
+    expect(r.cards.slice(1, -1).length).toBeLessThanOrEqual(RUNDOWN_RULES.maxContentCards + 1);
+    const end = r.cards.at(-1);
+    expect(end.title).toBe('See you tomorrow.');
+    expect(end.body).toMatch(/^64% of your routine this week\./);
+    expect(end.week).toEqual(routine.week);
+  });
+  it('on odd days a post prompt takes the fact\u2019s place, only if she can post', () => {
+    const odd = '2026-10-25';
+    const fx = fromFixture('today', { canPost: true });
+    const r = buildRundown({ ...fx, today: odd });
+    expect(r.cards.some((c) => c.kind === 'post')).toBe(true);
+    expect(r.cards.some((c) => String(c.key).startsWith('fact:'))).toBe(false);
+    expect(buildRundown({ ...fx, today: odd, canPost: false }).cards.some((c) => c.kind === 'post')).toBe(false);
+    expect(buildRundown({ ...fx }).cards.some((c) => c.kind === 'post')).toBe(false); // the 24th is even
   });
 });

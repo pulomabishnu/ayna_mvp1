@@ -18,11 +18,12 @@ import { addDays, daysBetweenDays } from '../../health/dailyLog.js';
 import { cycleStartsFrom, cyclesFrom, PATTERN_METRICS } from '../../health/cyclePatterns.js';
 import { READ_SUMMARIES } from '../../data/readPicks.js';
 import { DATA_RULES, deltaCard, periodCard, periodStatus, sleepCard, stepsCard } from './rundownData.js';
+import { nextStepLine } from '../../utils/freeProductSteps.js';
 
 export const CATEGORY_RANK = {
   // Her data comes right after safety and care (founder, Oct 24 23:29). Nov 12 run-through: the one-tap
   // check-in moves to the start (right after safety), so she acts before reading.
-  safety: 1, symptom: 1.5, data: 2, goal: 3, change: 4, pattern: 6, education: 7, match: 8, complement: 8.5, saved: 9, community: 10, win: 11,
+  safety: 1, symptom: 1.5, data: 2, goal: 3, change: 4, pattern: 6, education: 7, match: 8, complement: 8.5, saved: 9, community: 10, reward: 10.5, win: 11,
 };
 export const CATEGORIES = Object.keys(CATEGORY_RANK);
 // Ranking heuristics, not clinical thresholds.
@@ -41,7 +42,11 @@ export const RUNDOWN_RULES = {
   matchMinPercent: 50,
   savedMinDays: 3,
   winMinDays: 3,
+  rewardEveryDays: 3, // Update #2: the free-product card in progress shows at most once every 3 days
+  rewardEndingDays: 3, // ...or every day in the campaign's last 3 days
 };
+
+const content0Cycle = (list) => list.find((c) => c.kind === 'cycle' || c.kind === 'period')?.cycleDay || null;
 
 const WEDGE_TO_INTAKE_NEED = { period_pain: ['pain.menstrual_cramp', 'pain.pelvic'], pms: ['cycle.pms', 'mood.pmdd', 'mood.cycle_related'], cycle_sleep: ['sleep.trouble'] };
 const EDUCATION_BY_NEED = { period_pain: 'period-pain-when-to-seek-care' };
@@ -199,7 +204,7 @@ export function todaySignals({ log = {}, healthRows = [], today, answer = null, 
  * @returns {{ cards: object[], skipped: object[] }}
  */
 export function buildRundown(input = {}) {
-  const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {} } = input;
+  const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {}, reward = null } = input;
   const needs = Object.keys(decision?.debug?.needs || {});
   const cards = [];
   const skipped = [];
@@ -343,7 +348,17 @@ export function buildRundown(input = {}) {
   // Her day plan (founder brief Nov 15: the rundown syncs with her routine). Only what she added:
   // counts, the next step, and how she said she felt after an activity yesterday.
   const plan = input.plan;
-  if (plan && plan.total > 0) {
+  // Dec 27 ayna sync: her day as Morning / Afternoon / Night, with this week's % and one nudge (routine.js).
+  const routine = input.routine;
+  if (routine && routine.total > 0) {
+    add({
+      key: `routine:${today}`, category: 'goal', kind: 'routine', kicker: 'Your day',
+      title: routine.done >= routine.total ? 'All done today' : `${routine.done} of ${routine.total} done`,
+      routine,
+      basisLine: 'From the routine you set up. Tap a step to tick it off.',
+      signature: `${routine.total}:${routine.done}`,
+    });
+  } else if (plan && plan.total > 0) {
     const left = plan.total - plan.done - plan.skipped;
     const y = input.planYesterday;
     const felt = (y?.feels || [])[0];
@@ -486,6 +501,26 @@ export function buildRundown(input = {}) {
     add({ key: `community:${cm.id}`, category: 'community', kind: 'community', kicker: cm.isNew ? 'New in Community' : 'Community', title, body: cm.title, communityItem: cm, footnote: 'Experiences differ. The same symptom can have different causes.' });
   }
 
+  // 9b. Free product (Update #2, Dec 27; app design research Dec 16: "free-product progress as a Rundown card").
+  //     Only from the campaign's real status (utils/freeProductSteps.js), handed in by Rundown.jsx. Ready to pick:
+  //     every day until she picks it. In progress: at most once every 3 days, every day in the last 3 days.
+  //     Never when the campaign is off, she isn't signed in, or she already claimed. "Not useful" hides it.
+  if (reward?.state === 'ready') {
+    add({ key: 'reward:ready', category: 'reward', kind: 'reward', kicker: 'Free product', title: 'Your free product is ready', body: 'You earned every badge. Pick yours in a few taps.', cta: 'Pick it', reward });
+  } else if (reward?.state === 'progress' && reward.total > 0) {
+    const endsIn = reward.endsAt ? daysBetweenDays(today, String(reward.endsAt).slice(0, 10)) : null;
+    const ending = endsIn != null && endsIn >= 0 && endsIn <= RUNDOWN_RULES.rewardEndingDays;
+    if (ending || shownOn(memory, 'reward:progress', today, RUNDOWN_RULES.rewardEveryDays - 1) === 0) {
+      const left = reward.total - reward.done;
+      add({
+        key: 'reward:progress', category: 'reward', kind: 'reward', kicker: 'Free product',
+        title: left === 1 ? 'One badge left for your free product' : 'Your free product is getting closer',
+        body: [nextStepLine(reward.next), ending ? (endsIn === 0 ? 'It ends today.' : `It ends in ${endsIn} ${endsIn === 1 ? 'day' : 'days'}.`) : ''].filter(Boolean).join(' '),
+        cta: 'Keep going', reward,
+      });
+    }
+  }
+
   // 10. Extra: a plain count of her own check-ins this week.
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter((d) => log?.[d] && Object.keys(FIELD_OPTIONS).concat('flow', 'skin').some((f) => log[d][f] != null));
   if (days.length >= RUNDOWN_RULES.winMinDays) add({ key: `win:checkins:${today}`, category: 'win', kind: 'stat', kicker: 'Your week', title: `You checked in ${days.length} ${days.length === 1 ? 'day' : 'days'} this week.`, body: 'Each one makes your patterns clearer.' });
@@ -502,6 +537,8 @@ export function buildRundown(input = {}) {
     kept.push(c);
   }
   kept.sort((a, b) => CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category]);
+  // The free-product card never makes a rundown on its own (Update #2): with nothing else today, no rundown.
+  if (kept.length && kept.every((c) => c.category === 'reward')) { for (const c of kept) skipped.push({ key: c.key, why: 'alone' }); kept.length = 0; }
   // One card per topic among her data and "what changed" cards (no two sleep cards).
   for (let k = kept.length - 1; k >= 0; k -= 1) {
     const c = kept[k];
@@ -522,18 +559,39 @@ export function buildRundown(input = {}) {
   // The daily pick always makes the cut (a shorter rundown still ends on something to try).
   const pick = pool.find((c) => c.category === 'match');
   if (pick && room > 0 && !rest.includes(pick)) rest.splice(rest.length - 1, 1, pick);
+  // Dec 27 ayna sync ("the routine is the thing that keeps me coming back"): her day always makes the cut too,
+  // in place of the last card that isn't the pick.
+  const day = pool.find((c) => c.kind === 'routine');
+  if (day && room > 1 && !rest.includes(day)) {
+    let k = rest.length - 1;
+    while (k >= 0 && rest[k] === pick) k -= 1;
+    if (k >= 0) rest.splice(k, 1, day); else rest.push(day);
+    rest.sort((x, y) => CATEGORY_RANK[x.category] - CATEGORY_RANK[y.category]);
+  }
   // Founder, Nov 11: a daily ayna fact, near the end; it never takes a content slot (and always shows).
   const fact = factFor(today);
   const factCard = { key: `fact:${fact.id}:${today}`, category: 'frame', kind: 'text', kicker: 'Daily health fact', title: fact.text, sources: [fact.source], basisLine: `From ${fact.source.label}.` };
   // Focus group, Nov 11 (10 pages was too long): the whole rundown is at most opening + 5 + the end.
   const main = [...protectedCards, ...rest];
-  const extras = factSlot ? [factCard] : [];
+  // Dec 27 ayna sync ("encourage people to post"): on odd days, if she can post, a prompt takes the fact's place.
+  const cyc = content0Cycle(main);
+  const postCard = input.canPost && Number(today.slice(-2)) % 2 === 1
+    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'Share a tip or how you feel. You can post without your name.' }
+    : null;
+  const extras = factSlot ? [postCard || factCard] : [];
   const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...main.filter((c) => c.category !== 'safety'), ...extras];
   if (!content.length) return { cards: [], skipped };
   const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown` };
   // End of the rundown: Ask follow-ups about the cards she just saw (max 3).
   const followUps = [];
   for (const c of content) for (const q of c.followUps || []) if (!followUps.some((f) => f.question === q) && followUps.length < 3) followUps.push({ question: q, cardKey: c.key });
-  const closing = { key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'That is your rundown.', body: 'Come back tomorrow for a new one.', followUps };
+  // Dec 27 ayna sync: the end shows how her routine went this week and a reason to come back tomorrow.
+  const next = [...content, ...main].find((c) => c.kind === 'cycle' && c.explain?.daysToNext != null)?.explain?.daysToNext;
+  const tomorrow = next === 1 ? 'Tomorrow: your period may start.' : next === 2 ? 'Your period may start in about 2 days.' : null;
+  const closing = {
+    key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'See you tomorrow.',
+    body: [routine?.weekPct != null ? `${routine.weekPct}% of your routine this week.` : null, tomorrow].filter(Boolean).join(' ') || 'Come back tomorrow for a new one.',
+    week: routine?.week || null, followUps,
+  };
   return { cards: [opening, ...content, closing], skipped };
 }
