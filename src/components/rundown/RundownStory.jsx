@@ -15,7 +15,7 @@ import './rundown-story.css';
 import './rundown-reward.css';
 import './rundown-calm.css';
 import './rundown-v3.css';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, Mirror, WeekPies, WeekRing, RoutineBlocks } from './RundownArt.jsx';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, WeekPies, WeekRing, RoutineBlocks } from './RundownArt.jsx';
 import { greeting } from './rundownWords.js';
 import { PHASE_CARD } from '../../health/phase.js';
 import { LOG_FIELDS } from '../../health/dailyLog.js';
@@ -162,10 +162,9 @@ function Body({ card, h, done }) {
             <div className="ay-rd-prow">
               <button type="button" className="ay-rd-prow__open ay-rd-mirror" onClick={() => h.openSheet(m.product)} aria-label={`${m.product.name}, ${m.percent}% match. Open the product.`}>
                 <span className="ay-rd-prow__img"><ProductImage product={m.product} src={m.product.image || m.product.imageUrl} alt="" style={{ objectFit: 'contain' }} /></span>
-                <span className="ay-v3-badge" aria-hidden="true"><b>{m.percent}%</b>match</span>
               </button>
               <p className="ay-rd-mirror__name">{m.product.name}</p>
-              {String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <p className="ay-v3-meta">{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</p>}
+              <p className="ay-v4-matchrow"><span className="ay-v4-pill">{m.percent}% match</span>{String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <span>{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</span>}</p>
               <button type="button" className={`ay-rd-prow__add ay-rd-primary${h.sheet.inRoutine(m.product.id) ? ' is-on' : ''}`} aria-label={h.sheet.inRoutine(m.product.id) ? `${m.product.name} added to your products` : `Add ${m.product.name} to my products`} onClick={() => h.addNext(m.product)}>
                 <span>{h.sheet.inRoutine(m.product.id) ? 'Added' : 'Add to my products'}</span>
               </button>
@@ -179,10 +178,9 @@ function Body({ card, h, done }) {
           <div className="ay-rd-prow">
             <button type="button" className="ay-rd-mirror" onClick={() => h.whyMatch?.(m.product)} aria-label={`${m.product.name}, ${m.percent}% match. See it.`} disabled={!h.whyMatch}>
               <span className="ay-rd-prow__img"><ProductImage product={m.product} src={m.product.image || m.product.imageUrl} alt="" style={{ objectFit: 'contain' }} /></span>
-              <span className="ay-v3-badge" aria-hidden="true"><b>{m.percent}%</b>match</span>
             </button>
             <p className="ay-rd-mirror__name">{m.product.name}</p>
-            {String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <p className="ay-v3-meta">{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</p>}
+            <p className="ay-v4-matchrow"><span className="ay-v4-pill">{m.percent}% match</span>{String(m.product.price || '').match(/\$\d[\d,]*(?:\.\d+)?/) && <span>{String(m.product.price).match(/\$\d[\d,]*(?:\.\d+)?/)[0]}</span>}</p>
             {h.whyMatch && <button type="button" className="ay-rd-primary" onClick={() => h.whyMatch(m.product)}>See it and add</button>}
           </div>
           {h.canSwap(card) ? <button type="button" className="ay-rd-link" onClick={() => h.swap(card)}>Show another</button> : h.notForMe && <button type="button" className="ay-rd-link" onClick={() => h.notForMe(card)}>Not for me</button>}
@@ -474,7 +472,8 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   // colours. The opening and closing are pink, her data espresso, everything else butter.
   // Dec 28 v3 (Figma): one bold colour per card, alternating so no two neighbours match.
   const isFact = String(card.key || '').startsWith('fact:');
-  const V3_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', routine: 'is-butter', sleep: 'is-pink', steps: 'is-butter', signal: 'is-pink', delta: 'is-butter', match: 'is-espresso', checkin: 'is-butter', post: 'is-espresso', reward: 'is-pink', closing: 'is-espresso', ask: 'is-pink', community: 'is-espresso', read: 'is-butter' };
+  // Dec 28, the mix Ameera picked: bold full colour for the big moments, the butter page for the rest.
+  const V3_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', closing: 'is-espresso' };
   const surface = card.category === 'safety' ? 'is-espresso' : isFact ? 'is-butter' : V3_SURFACE[card.kind] || 'is-butter';
 
   // One action on the glance: the card's own (Body), else Ask why / See data.
@@ -486,7 +485,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
       : card.kind === 'sleep' ? <SleepArt card={card} />
         : card.kind === 'signal' && card.range ? <SignalArt card={card} />
           : isFact ? <FactArt />
-            : card.kind === 'closing' ? <Mirror className="is-pink"><b>{card.title}</b></Mirror>
+            : card.kind === 'closing' ? <ClosingArt card={card} />
               : isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
   // The words under the picture (v3): a small label, one big line, one short line.
   const phaseInfo = card.kind === 'cycle' && card.phase?.id ? PHASE_CARD[card.phase.id] : null;
@@ -512,7 +511,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
               {/* The frame cards' labels ("Your daily rundown", "Done") repeat the bar: not shown. The daily fact keeps
                   its "Daily ayna fact" label (focus group, Nov 11: it read like a fact about her). */}
               {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
-              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}${card.kind === 'closing' ? ' sr-only' : ''}`}>{titleText}</h2>
+              <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{titleText}</h2>
               {card.kind === 'routine' && <WeekRing pct={card.routine?.weekPct} />}
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
               {bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
