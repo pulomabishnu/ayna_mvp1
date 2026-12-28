@@ -116,7 +116,7 @@ function Body({ card, h, done }) {
         <div className="ay-rd-choices" role="group" aria-label={card.title}>
           {card.options.values.map((v, i) => (
             // Nov 16 (founder: "center it, spice it up"): each answer shows how much, as a row of dots.
-            <button key={String(v)} type="button" className="ay-rd-chip ays-ci" aria-pressed={done?.value === v} onClick={() => h.checkIn(card, v)} style={{ '--i': i }}>
+            <button key={String(v)} type="button" className="ay-rd-chip ays-ci" aria-pressed={done?.value === v} onClick={() => h.checkIn(card, v)} style={{ '--i': i, '--k': i }}>
               <span className="ays-ci__txt">{card.options.labels[i]}</span>
               {done?.value === v && <svg className="ays-ci__ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
             </button>
@@ -249,7 +249,7 @@ function Body({ card, h, done }) {
       if (card.kind === 'cycle' && card.phase?.id && PHASE_CARD[card.phase.id]) {
         const left = card.explain?.daysToNext;
         const pts = [...PHASE_CARD[card.phase.id].points, left > 0 && left <= 14 ? `Period in about ${left} ${left === 1 ? 'day' : 'days'}` : null].filter(Boolean);
-        return <ul className="ay-v3-points" aria-label="Common now">{pts.map((t) => <li key={t}>{t}</li>)}</ul>;
+        return <ul className="ay-v3-points" aria-label="Common now">{pts.map((t, k) => <li key={t} style={{ '--k': k }}>{t}</li>)}</ul>;
       }
       if (card.check) {
         return (
