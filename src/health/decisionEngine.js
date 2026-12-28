@@ -495,7 +495,7 @@ function followUpCandidates(tries, today, labels) {
     return item({
       id: `follow_up:${t.id}`, tier: 'symptom', type: 'follow_up', priority: PRIORITY.follow_up,
       title: `Did ${name} help?`,
-      body: days != null ? `You started ${days} ${days === 1 ? 'day' : 'days'} ago. Your answer shapes what ayna suggests next.` : 'Your answer shapes what ayna suggests next.',
+      body: days != null ? `Started ${days} ${days === 1 ? 'day' : 'days'} ago.` : '',
       reason: 'It is time to check how it went.',
       actions: OUTCOMES.map((o) => ({ id: `outcome:${o}`, label: OUTCOME_LABELS[o] })),
       basis: { kind: 'try', tryId: t.id, need: t.need || null, startedDay: t.startedDay, horizonDays: t.horizonDays },
