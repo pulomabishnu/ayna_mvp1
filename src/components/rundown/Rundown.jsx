@@ -1,3 +1,4 @@
+import { saveDraft, draftKey } from '../../utils/community/composerDraft.js';
 import { complementsFor, ownsProduct } from '../../matching/complements.js';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildRundown, cyclePosition, sleepChange, todaySignals } from './buildRundown.js';
@@ -434,7 +435,8 @@ export default function Rundown({
               setRoutineTick((n) => n + 1);
             } catch { /* storage unavailable */ }
           }}
-          onWritePost={onWritePost ? () => { close({ seen: 0, count: cards.length }); finish(false); onWritePost(); } : undefined}
+          // Text typed in the rundown goes into the Community composer's saved draft, so the composer opens with it in.
+          onWritePost={onWritePost ? (text) => { if (text) saveDraft(draftKey('app', userId || 'guest'), { kind: 'post', body: text }); close({ seen: 0, count: cards.length }); finish(false); onWritePost(); } : undefined}
           onOpenRoutine={onOpenRoutine ? () => { close({ seen: 0, count: cards.length }); finish(false); onOpenRoutine(); } : undefined}
           onOpenReward={reward ? (stage) => {
             close({ seen: 0, count: cards.length }); finish(false);
