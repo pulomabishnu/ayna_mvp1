@@ -43,13 +43,15 @@ describe('RundownStory', () => {
     mount(<RundownStory cards={CARDS} onClose={() => {}} onCheckIn={onCheckIn} onNotUseful={onNotUseful} />);
     act(() => btn('Next card').click());
     expect(btn('Not useful')).toBeUndefined();
-    act(() => btn('Next card').click());
-    act(() => btn('Moderate').click());
-    expect(onCheckIn).toHaveBeenCalledWith('pain', 2);
+    // Dec 28 (Dec 5 mockup): the check-in comes last, right before the end.
     act(() => btn('Next card').click());
     act(() => btn('Not useful').click());
     act(() => btn('I already knew this').click());
     expect(onNotUseful).toHaveBeenCalledWith(expect.objectContaining({ key: 'pattern:x' }), 'already_knew');
+    expect(document.querySelector('[aria-live]').textContent).toContain('How is your pain today?');
+    act(() => btn('Moderate').click());
+    expect(onCheckIn).toHaveBeenCalledWith('pain', 2);
+    act(() => btn('Next card').click());
     expect(document.querySelector('[aria-live]').textContent).toContain('That is your rundown.');
   });
 
