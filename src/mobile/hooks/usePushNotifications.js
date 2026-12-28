@@ -105,6 +105,8 @@ export function routeForPush(data = {}) {
   if (data.route === 'community' && data.postId) return { screen: 'community-post', postId: String(data.postId) };
   if (data.route === 'community') return { screen: 'community' };
   if (data.route === 'saved') return { screen: 'saved' };
+  // Update #2: the free-product push (api/_rewardPush.js).
+  if (data.route === 'free-product') return { screen: 'free-product', stage: data.stage === 'reward' ? 'reward' : 'progress' };
   return null;
 }
 
@@ -119,6 +121,8 @@ export function usePushRoutes(onRoute) {
       // iOS Update #1: which kind of push and where the tap went (never the message text or a product name).
       const data = action?.notification?.data || {};
       try { posthog.capture('push_notification_opened', { destination: route?.screen || 'none', pushType: typeof data.type === 'string' ? data.type.slice(0, 40) : null, category: typeof data.category === 'string' ? data.category.slice(0, 40) : null }); } catch { /* ignore */ }
+      // Update #2: the free-product push opens its own sheet over whatever screen she's on.
+      if (route?.screen === 'free-product') { import('../components/openFreeProductSheet.jsx').then((m) => m.openFreeProductSheet(route.stage)).catch(() => {}); return; }
       if (route) ref.current?.(route);
     });
     return () => { handle.then((h) => h.remove()).catch(() => {}); };

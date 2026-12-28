@@ -13,7 +13,7 @@
  */
 import { addDays, daysBetweenDays, FLOW_RANK } from '../../health/dailyLog.js';
 import { resolveDaily, series } from '../../health/dedupe.js';
-import { estimatePhase, PHASE_SOURCES } from '../../health/phase.js';
+import { estimatePhase, PHASE_CARD_SOURCES } from '../../health/phase.js';
 
 export const DATA_RULES = {
   maxDataCards: 3, // focus group Nov 11: shorter rundown
@@ -248,7 +248,7 @@ export function periodCard({ log, healthRows, today, answer, hormonalBC = false,
     cycleDay, avgLength: avg, periodLength: st.cur.length, phase: { id: phase.id, name: phase.name, windowStart: phase.windowStart, windowEnd: phase.windowEnd },
     note: answeredNote,
     basisLine: phase.basis,
-    sources: PHASE_SOURCES,
+    sources: PHASE_CARD_SOURCES,
     followUps: [phase.id === 'luteal' ? 'What happens after ovulation?' : phase.id === 'ovulation' ? 'What are possible ovulation days?' : 'What happens before ovulation?'],
     explain: { kind: 'cycle', cycleDay, avgLength: avg, phase: phase.id, daysToNext },
   };
@@ -301,7 +301,7 @@ export function sleepCard(healthRows, today) {
   if (s.diff <= -DATA_RULES.sleepChangeMinutes) {
     return {
       ...common, pct: s.pct,
-      title: `${FMT.minutes(-s.diff)} less sleep than usual`,
+      title: `${FMT.minutes(-s.diff)} less than usual.`,
       body: usualLine,
       changed: `Last night: ${FMT.minutes(s.lastNight)}, about ${FMT.minutes(-s.diff)} less than your recent average of ${FMT.minutes(s.usual)}.`,
       mayAffect: 'Short sleep can make it harder to focus, react and manage emotions.',
@@ -316,7 +316,7 @@ export function sleepCard(healthRows, today) {
   if (s.diff >= DATA_RULES.sleepChangeMinutes) {
     return {
       ...common, pct: s.pct,
-      title: `${FMT.minutes(s.diff)} more sleep than usual`,
+      title: `${FMT.minutes(s.diff)} more than usual.`,
       body: usualLine, basisLine: sleepBasis,
       followUps: ['Why did I sleep longer last night?'],
       explain: { kind: 'sleep_data', lastNight: s.lastNight, avg: s.usual, longer: true },
@@ -324,7 +324,7 @@ export function sleepCard(healthRows, today) {
   }
   return {
     ...common, pct: s.pct,
-    title: `You slept ${FMT.minutes(s.lastNight)}, close to your usual.`,
+    title: 'Close to your usual.',
     body: usualLine, basisLine: 'From your connected sleep data.',
     followUps: ['How has my sleep been this week?'],
     explain: { kind: 'sleep_data', lastNight: s.lastNight, avg: s.usual },

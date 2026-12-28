@@ -256,6 +256,8 @@ export default function AynaHomeScreen(props) {
           onSetUp={!hasProfile && !quizDraft ? tap('take_quiz', onStartQuiz) : undefined}
           community={rundownCommunity}
           onOpenPost={tap('community_post', onOpenCommunityPost)}
+          onWritePost={onOpenCommunitySeed ? tap('write_post', () => onOpenCommunitySeed({ kind: 'post' })) : undefined}
+          onOpenRoutine={tap('routine', () => openDashboard())}
           onRundownFinish={onRundownFinish}
           // Rundown details and the log open right here on Home (founder, Nov 10: no dead end behind Pro).
           homeLog
