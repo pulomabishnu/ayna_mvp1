@@ -8,7 +8,8 @@
  *   Record   = { id, activityId, day, status: 'done'|'skipped', feel: 'better'|'same'|'worse'|null, at }
  *
  * States: done / skipped / missed (time passed by over an hour, nothing recorded) / due / upcoming /
- * snoozed (meds). Nothing is ever auto-marked done. On this phone only; never sent to analytics.
+ * snoozed (meds). Nothing is auto-marked done, except a walk she planned once her steps today reach the goal
+ * (routine.js, Dec 27 ayna sync). On this phone only; never sent to analytics.
  */
 import { readMeds, dosesFor, doseState, doseLabel, fmtTime, localDay } from './medications.js';
 import { readGoals } from './myGoals.js';

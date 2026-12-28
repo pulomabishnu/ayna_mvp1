@@ -93,7 +93,8 @@ describe('cycle phase when off her period (an estimate)', () => {
     expect(c.title).toBe('Period may start about now');
     expect(c.body).toMatch(/^Day 29\./);
     expect(c.kicker).toBe('Cycle estimate');
-    expect(c.sources.every((s) => /\.gov\//.test(s.url))).toBe(true);
+    // Dec 28: the phase names come from Cleveland Clinic (the .gov pages don't name the phases).
+    expect(c.sources.every((s) => /\.gov\/|my\.clevelandclinic\.org\//.test(s.url))).toBe(true);
     expect(c.basisLine).toMatch(/estimate/);
   });
   it('mid-cycle: "Probably before ovulation" / possible ovulation days, never one day', () => {
@@ -121,8 +122,8 @@ describe('sleep card', () => {
   });
   it('short, close and long against her own usual', () => {
     const usual = Array(10).fill(420);
-    expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).title).toBe('1h 30m less sleep than usual');
-    expect(sleepCard(rows('sleep_minutes', [...usual, 400]), TODAY).title).toBe('You slept 6h 40m, close to your usual.');
+    expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).title).toBe('1h 30m less than usual.');
+    expect(sleepCard(rows('sleep_minutes', [...usual, 400]), TODAY).title).toBe('Close to your usual.');
     expect(sleepCard(rows('sleep_minutes', [...usual, 500]), TODAY).followUps).toEqual(['Why did I sleep longer last night?']);
     expect(sleepCard(rows('sleep_minutes', [...usual, 330]), TODAY).followUps[0]).toBe('Why was my sleep shorter last night?');
   });
