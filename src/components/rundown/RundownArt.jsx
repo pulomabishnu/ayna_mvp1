@@ -1,152 +1,347 @@
 /**
- * The Daily Rundown (Dec 28, the mix Ameera picked in Figma: "B for the big moments, A for the rest").
- * Bold (one full colour, giant type) for the opening, her phase and the end; soft (butter page, one espresso
- * tile, one pink accent, no outlines, her Nov 11 rules) for her day, her data, the pick and the check-in.
- * Styles: rundown-v3.css. Every picture has a text equivalent; the drawing itself is aria-hidden.
+ * The Daily Rundown posters (Dec 28, from Ameera's inspo boards: Spotify Wrapped collectible cards, Assape's repeated
+ * words, Flockt's tilted pills, GrinGrin's round text badges, Too Much's full-width condensed type, Aspect's serif
+ * quotes). Brand colours only. Styles: rundown-v3.css.
+ *
+ * Every poster is decoration plus a text equivalent: the drawn parts are aria-hidden, and the card's real title stays
+ * in the h2 (visually hidden on poster cards, see RundownStory). Headlines are sized to fit their line from the
+ * font's measured widths (fitStyle), never by eye, so long words never clip.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FMT } from './rundownData.js';
 import { PHASE_CARD } from '../../health/phase.js';
-import { phaseChip } from './rundownWords.js';
+import { phaseChip, fitStyle } from './rundownWords.js';
 
 const dateOf = (key) => { const day = String(key || '').split(':').pop(); return /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00`) : null; };
 
-/** Counts up to `to` once (Wrapped's big-number moment). Shows the final number at once under reduced motion. */
-function CountUp({ to, format = (v) => String(v), ms = 900 }) {
+/** Counts up to `to` once. Shows the final number at once under reduced motion. */
+function CountUp({ to, format = (v) => String(v), ms = 700 }) {
   const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
   const [v, setV] = useState(still ? to : 0);
   useEffect(() => {
     if (still || !Number.isFinite(to)) return undefined;
-    let raf = 0; const t0 = performance.now();
-    const step = (t) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(step); };
+    let raf = 0; const t0 = performance.now() + 180; // starts once the card has landed
+    const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / ms)); setV(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [to, ms, still]);
   return format(v);
 }
 
-export function Mirror({ className = '', children }) {
-  return <div className={`ay-v3-mirror ${className}`.trim()}>{children}</div>;
+/** A round badge with text running around the edge and a big centre (GrinGrin). */
+export function Badge({ ring, center, className = '' }) {
+  const id = useId().replace(/:/g, '');
+  const text = `${ring} · `.repeat(Math.max(1, Math.ceil(34 / (ring.length + 3))));
+  return (
+    <svg className={`ay-p-badge ${className}`.trim()} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="60" r="57" />
+      <defs><path id={`b${id}`} d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0" /></defs>
+      <text className="ay-p-badge__ring" textLength="258" lengthAdjust="spacing"><textPath href={`#b${id}`}>{text}</textPath></text>
+      <text className="ay-p-badge__c" x="60" y="60" dy=".34em" textAnchor="middle" style={{ fontSize: center.length > 3 ? 28 : 34 }}>{center}</text>
+    </svg>
+  );
 }
 
-/** Bold: today's date, giant, and her phase in one plain line. */
-export function OpeningArt({ card, list }) {
+const Marker = ({ children, className = '' }) => <span className={`ay-p-marker ${className}`.trim()} aria-hidden="true">{children}</span>;
+
+/* ---------- The posters ---------- */
+
+export function OpeningArt({ card, list, content }) {
   const d = dateOf(card.key);
   if (!d) return null;
   const chip = phaseChip(list);
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? 'good morning!' : hour < 17 ? 'good afternoon!' : 'good evening!';
   return (
-    <div className="ay-v4-open" aria-hidden="true">
-      <b><CountUp to={d.getDate()} ms={600} /></b>
-      <span>{`${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${d.toLocaleDateString('en-US', { month: 'long' })}`}</span>
-      {chip && <small>{chip}</small>}
+    <div className="ay-p ay-p-open" aria-hidden="true">
+      <p className="ay-p-eyebrow">{`${d.toLocaleDateString('en-US', { weekday: 'long' })} · ${d.toLocaleDateString('en-US', { month: 'long' })}`}</p>
+      <div className="ay-p-open__date">
+        <b className="ay-p-A">{d.getDate()}</b>
+        {chip && <span className="ay-p-tag is-ink is-tilt-r">{chip}</span>}
+        <Marker className="is-tape">{hello}</Marker>
+      </div>
+      <div className="ay-p-foot">
+        <p className="ay-p-A ay-p-head" style={fitStyle('Here’s your day', 64)}>Here’s your day</p>
+        <p className="ay-p-small">{`${content} ${content === 1 ? 'thing' : 'things'} · about a minute`}</p>
+      </div>
     </div>
   );
 }
 
-/** Bold: her phase name, giant, and where she is in her cycle. */
+/** Her phase, giant, and where today sits in her cycle. Day bars: period pink, fertile window outlined, today tall. */
 export function PhaseArt({ card }) {
   const len = Math.min(45, Math.max(21, card.avgLength || 28));
   const p = card.phase?.id ? PHASE_CARD[card.phase.id] : null;
+  const term = p ? p.term : `Day ${card.cycleDay}`;
+  const win = card.phase || {};
+  const ovDay = win.windowEnd ? Math.round((win.windowStart + win.windowEnd) / 2) : null;
   return (
-    <figure className="ay-v4-phase" role="img" aria-label={`Cycle day ${card.cycleDay} of about ${len}.${p ? ` ${p.term} phase, an estimate.` : ''}`}>
-      <b aria-hidden="true">{p ? p.term : card.cycleDay}</b>
-      <span aria-hidden="true">{p ? `day ${card.cycleDay} of ${len}` : 'cycle day'}</span>
+    <figure className="ay-p ay-p-phase" role="img" aria-label={`Cycle day ${card.cycleDay} of about ${len}.${p ? ` ${p.term} phase, an estimate.` : ''}`}>
+      <div className="ay-p-phase__name" aria-hidden="true">
+        {p && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'period' ? 'You’re on your' : 'You’re in your'}</span>}
+        <b className="ay-p-A" style={fitStyle(term, 150)}>{term}</b>
+        {p && card.phase.id !== 'period' && <span className="ay-p-A ay-p-phase__pre">phase</span>}
+        <Marker className="ay-p-phase__day">{`day ${card.cycleDay}!`}</Marker>
+      </div>
+      <div className="ay-p-cycle" aria-hidden="true">
+        <ol>
+          {Array.from({ length: len }, (_, i) => {
+            const day = i + 1;
+            const cls = [day === card.cycleDay && 'is-today', day <= (card.periodLength || 0) && 'is-period', win.windowStart && day >= win.windowStart && day <= win.windowEnd && 'is-window', day < card.cycleDay && 'is-past'].filter(Boolean).join(' ');
+            return <li key={day} className={cls} style={{ '--k': i }} />;
+          })}
+        </ol>
+        <p>
+          <span>Period</span>
+          {ovDay && <span style={{ left: `${((ovDay - 0.5) / len) * 100}%` }}>Ovulation</span>}
+          <span style={{ left: `${((card.cycleDay - 0.5) / len) * 100}%` }}>Today</span>
+        </p>
+      </div>
     </figure>
   );
 }
 
-/** Soft: last night in the espresso tile, then her night and her usual as two plain bars. */
+const side = (card) => { const d = dateOf(card.key) || new Date(); return `AYNA · RUNDOWN · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}`; };
+
+/** A Wrapped-style collectible card: one big number, a plain comparison, two stats. */
+function Collectible({ card, label, big, bigText, compare, stats = [] }) {
+  return (
+    <div className="ay-p-cardstack">
+      <div className="ay-p-cc is-back" />
+      <div className="ay-p-cc">
+        <span className="ay-p-cc__side">{side(card)}</span>
+        <p className="ay-p-cc__label">{label}</p>
+        <b className="ay-p-A ay-p-cc__big" style={fitStyle(bigText, 112)}>{big}</b>
+        {compare}
+        {stats.length > 0 && (
+          <dl className="ay-p-cc__stats">
+            {stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="ay-p-A">{v}</dd></div>)}
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function SleepArt({ card }) {
   const max = Math.max(card.lastNight || 0, card.usual || 0, 1);
+  const diff = card.usual ? Math.round(card.lastNight - card.usual) : null;
+  const sign = diff == null ? '' : diff < 0 ? '−' : '+';
   return (
-    <figure className="ay-v4-stat" role="img" aria-label={`Last night: ${FMT.minutes(card.lastNight)}.${card.usual ? ` Your usual: ${FMT.minutes(card.usual)}.` : ''}`}>
-      <div className="ay-v4-tile" aria-hidden="true"><small>Last night</small><b><CountUp to={Math.round(card.lastNight)} format={(v) => FMT.minutes(v)} /></b></div>
-      {card.usual ? (
-        <div className="ay-v4-bars" aria-hidden="true">
-          <p><span>You</span><i className="is-you" style={{ '--w': `${(card.lastNight / max) * 100}%` }} /><em>{FMT.minutes(card.lastNight)}</em></p>
-          <p><span>Usual</span><i style={{ '--w': `${(card.usual / max) * 100}%` }} /><em>{FMT.minutes(card.usual)}</em></p>
-        </div>
-      ) : null}
+    <figure className="ay-p ay-p-stat" role="img" aria-label={`Last night: ${FMT.minutes(card.lastNight)}.${card.usual ? ` Your usual: ${FMT.minutes(card.usual)}.` : ''}`}>
+      <p className="ay-p-A ay-p-head" aria-hidden="true" style={fitStyle('Last night', 64)}>Last night</p>
+      <div aria-hidden="true">
+        <Collectible
+          card={card}
+          label="You slept"
+          big={<CountUp to={Math.round(card.lastNight)} format={(v) => FMT.minutes(v).replace(/\s/g, '')} />}
+          bigText={FMT.minutes(Math.round(card.lastNight)).replace(/\s/g, '')}
+          compare={card.usual ? (
+            <div className="ay-p-cc__bar">
+              <i><b style={{ width: `${(card.lastNight / max) * 100}%` }} /></i>
+              <span><span>You</span><span>{`Usual ${FMT.minutes(card.usual)}`}</span></span>
+            </div>
+          ) : null}
+          stats={card.usual ? [['Vs usual', `${sign}${FMT.minutes(Math.abs(diff))}`], ['Your usual', FMT.minutes(card.usual)]] : []}
+        />
+      </div>
     </figure>
   );
 }
 
-/** Soft: one reading in the espresso tile, and where it sits against her usual range. */
 export function SignalArt({ card }) {
   const r = card.range;
   if (!r) return null;
-  const m = String(r.lastLabel).match(/^([\d.,]+)\s*(.*)$/);
   const span = Math.max(r.high - r.low, 1e-6);
   const lo = Math.min(r.low, r.last) - span * 0.6; const hi = Math.max(r.high, r.last) + span * 0.6;
   const pos = (v) => `${(100 * (v - lo)) / (hi - lo)}%`;
   return (
-    <figure className="ay-v4-stat" role="img" aria-label={`${r.what}: ${r.lastLabel}. Your usual range: ${r.lowLabel} to ${r.highLabel}.`}>
-      <div className="ay-v4-tile" aria-hidden="true"><small>{r.what}</small><b>{m && /^\d+$/.test(m[1]) ? <CountUp to={Number(m[1])} /> : m ? m[1] : r.lastLabel}{m && m[2] && <em> {m[2]}</em>}</b></div>
-      <div className="ay-v4-range" aria-hidden="true">
-        <i className="is-band" style={{ left: pos(r.low), width: `calc(${pos(r.high)} - ${pos(r.low)})` }} />
-        <i className="is-dot" style={{ left: pos(r.last) }} />
+    <figure className="ay-p ay-p-stat" role="img" aria-label={`${r.what}: ${r.lastLabel}. Your usual range: ${r.lowLabel} to ${r.highLabel}.`}>
+      <p className="ay-p-A ay-p-head" aria-hidden="true" style={fitStyle(r.what, 64)}>{r.what}</p>
+      <div aria-hidden="true">
+        <Collectible
+          card={card}
+          label="Last reading"
+          big={r.lastLabel}
+          bigText={r.lastLabel}
+          compare={(
+            <div className="ay-p-cc__range">
+              <i className="is-band" style={{ left: pos(r.low), width: `calc(${pos(r.high)} - ${pos(r.low)})` }} />
+              <i className="is-dot" style={{ left: pos(r.last) }} />
+            </div>
+          )}
+          stats={[['Usual from', r.lowLabel], ['Usual to', r.highLabel]]}
+        />
       </div>
-      <p className="ay-v4-rangekey" aria-hidden="true"><span>You · {r.lastLabel}</span><span>Usual · {r.lowLabel} to {r.highLabel}</span></p>
     </figure>
   );
 }
 
-export function FactArt() {
-  return null;
+/** Did you know: a pill, then the fact as a big serif quote (Aspect). */
+export function FactArt({ card }) {
+  const q = String(card.title || '').replace(/\.$/, '');
+  // Fika-style: the last two words in italic.
+  const words = q.split(' ');
+  const head = words.slice(0, -2).join(' '); const tail = words.slice(-2).join(' ');
+  return (
+    <div className="ay-p ay-p-fact" aria-hidden="true">
+      <span className="ay-p-tag is-acc is-tilt-l">Did you know?</span>
+      <p className="ay-p-S ay-p-fact__q" style={{ '--q': `${q.length < 50 ? 52 : q.length < 80 ? 44 : q.length < 120 ? 36 : 30}px` }}>{'“'}{head} <em>{`${tail}.”`}</em></p>
+      <span className="ay-p-fact__blob"><b className="ay-p-S">”</b></span>
+    </div>
+  );
 }
 
-/** Bold: how much of her routine she did this week, giant, for the end. */
+/** Under her phase: what's common now, and a badge when her period is close. */
+export function PhaseFoot({ left, points }) {
+  return (
+    <div className="ay-p-phasefoot">
+      {points}
+      {left && <Badge className="ay-p-phase__badge" ring={`Period in about ${left} ${left === 1 ? 'day' : 'days'}`} center={`${left}D`} />}
+    </div>
+  );
+}
+
+/** What she might feel now: hers first (from her check-ins on these cycle days), then what's common in this phase. */
+export function FeelList({ feel, extra = null }) {
+  const { personal = [], common = [], logged = 0 } = feel;
+  return (
+    <div className="ay-p-feel">
+      <p className="ay-p-feel__h">What you might feel</p>
+      <ul>
+        {personal.map((m, k) => (
+          <li key={m.id} className="is-mine" style={{ '--k': k }}>
+            <span className="ay-p-feel__tag">{m.label}</span>
+            <small>{`${m.hits} of your last ${logged} cycles`}</small>
+          </li>
+        ))}
+        {common.map((x, k) => <li key={x} style={{ '--k': personal.length + k }}><span className="ay-p-feel__tag">{x}</span></li>)}
+      </ul>
+      {common.length > 0 && <p className="ay-p-fine">{personal.length ? 'Pink: from your check-ins. The rest: common now.' : 'Common now. Check in and ayna learns yours.'}</p>}
+      {extra && <p className="sr-only">{extra}</p>}
+    </div>
+  );
+}
+
+export function PickHead({ card, match }) {
+  const label = String(card.title || '').trim();
+  return (
+    <div className="ay-p ay-p-pickhead" aria-hidden="true">
+      <p className="ay-p-A ay-p-head" style={fitStyle('Today’s pick', 76)}>Today’s pick</p>
+      {match && <Badge className="ay-p-pickhead__badge" ring="Your match" center={`${match.percent}%`} />}
+      {label && label.length <= 26 && <Marker className="is-tape ay-p-pickhead__why">{label.toLowerCase()}</Marker>}
+    </div>
+  );
+}
+
+export function CheckinHead({ card }) {
+  const t0 = String(card.title || '').replace(/\s+today\?$/i, '?');
+  const t = t0.length > 14 ? t0.replace(/^(\S+\s+\S+)\s/, '$1\n') : t0;
+  return (
+    <div className="ay-p ay-p-checkhead" aria-hidden="true">
+      <p className="ay-p-A ay-p-head" style={fitStyle(t, 96)}>{t}</p>
+      <Marker className="ay-p-checkhead__hint">pick one</Marker>
+    </div>
+  );
+}
+
+export function RewardArt({ card }) {
+  const r = card.reward || {};
+  const steps = r.steps || [];
+  return (
+    <div className="ay-p ay-p-reward" aria-hidden="true">
+      <p className="ay-p-A ay-p-head" style={fitStyle('Free\nproduct', 104)}>{'Free\nproduct'}</p>
+      <Marker className="ay-p-reward__note">{r.state === 'ready' ? 'it’s ready!' : 'almost there!'}</Marker>
+      <ul className="ay-p-steps">
+        {steps.map((s, k) => (
+          <li key={s.key} className={s.done ? 'is-done' : ''} style={{ '--k': k }}>
+            <i>{s.done ? '✓' : k + 1}</i>
+            <span>{s.label}{s.count && !s.done ? ` · ${s.count}` : ''}</span>
+          </li>
+        ))}
+      </ul>
+      {r.total > 0 && <Badge className="ay-p-reward__badge" ring={`${r.done} of ${r.total} done`} center={`${r.done}/${r.total}`} />}
+    </div>
+  );
+}
+
+export function PostArt({ card }) {
+  const q = String(card.title || '').replace(/^Your turn:\s*/i, '');
+  return (
+    <div className="ay-p ay-p-post" aria-hidden="true">
+      <p className="ay-p-A ay-p-head" style={fitStyle('Your turn', 100)}>Your turn</p>
+      <p className="ay-p-S ay-p-post__q">{q.charAt(0).toUpperCase() + q.slice(1)}</p>
+    </div>
+  );
+}
+
+/** The end: her week as a collectible card over a repeated "See you tomorrow". */
 export function ClosingArt({ card }) {
-  const pct = card.weekPct;
-  if (pct == null) return null;
-  return <p className="ay-v4-endpct" aria-hidden="true"><b><CountUp to={pct} />%</b><span>of your routine this week</span></p>;
-}
-
-/** This week as seven small pies, one per day: how much of her routine she did. */
-export function WeekPies({ week = [] }) {
-  if (!week?.length) return null;
+  const week = card.week || [];
   const done = week.filter((w) => w.share != null);
+  const best = done.length ? done.reduce((a, w) => (w.share > a.share ? w : a)) : null;
+  const stats = [
+    best && best.share > 0 ? ['Best day', new Date(`${best.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })] : null,
+    card.monthPct != null ? ['This month', `${card.monthPct}%`] : null,
+  ].filter(Boolean);
   return (
-    <figure className="ay-v3-week" role="img" aria-label={`This week: ${done.map((w) => `${new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })} ${Math.round(w.share * 100)}%`).join(', ')}.`}>
-      <ol aria-hidden="true">
-        {week.map((w, k) => {
-          const deg = w.share == null ? 0 : Math.round(w.share * 360);
-          return <li key={w.day} style={{ '--k': k }}><i style={{ '--deg': `${deg}deg` }} className={w.share == null ? 'is-none' : ''} /><span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span></li>;
-        })}
-      </ol>
-    </figure>
+    <div className="ay-p ay-p-end" aria-hidden="true">
+      {card.weekPct != null && (
+        <Collectible
+          card={card}
+          label="Your week so far"
+          big={<><CountUp to={card.weekPct} />%</>}
+          bigText={`${card.weekPct}%`}
+          compare={(
+            <>
+              <p className="ay-p-cc__sub">of your routine done</p>
+              <ol className="ay-p-pies">
+                {week.map((w, k) => (
+                  <li key={w.day} style={{ '--k': k }}>
+                    <i style={{ '--deg': `${w.share == null ? 0 : Math.round(w.share * 360)}deg` }} />
+                    <span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          stats={stats}
+        />
+      )}
+      <svg className="ay-p-smile" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="40" /><circle cx="37" cy="42" r="4.5" className="is-dot" /><circle cx="63" cy="42" r="4.5" className="is-dot" /><path d="M31 58 Q50 79 69 58" /></svg>
+      <p className="ay-p-A ay-p-head" style={fitStyle('See you tomorrow', 60)}>See you tomorrow</p>
+    </div>
   );
 }
 
-/** Soft: this week's share of her routine as one pink bar. */
-export function WeekRing({ pct }) {
-  if (pct == null) return null;
-  return (
-    <p className="ay-v4-week">
-      <span>{pct}% this week</span>
-      <i aria-hidden="true"><b style={{ width: `${pct}%` }} /></i>
-    </p>
-  );
-}
+/* ---------- Interactive pieces (rendered in the card's action area) ---------- */
 
 const CHECK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
-/** Her day: Morning / Afternoon / Night, each step a real button that ticks it off (or back). */
+/** Her day: Morning / Afternoon / Night, each step a pill that ticks it off (or back). */
 export function RoutineBlocks({ routine, onToggle, onChange }) {
+  const [kept, setKept] = useState(false);
+  const label = routine.done >= routine.total ? 'all done!' : `${routine.done} of ${routine.total}!`;
+  const order = routine.blocks.flatMap((b) => b.items.map((it) => it.key));
   return (
-    <div className="ay-v3-routine">
-      {routine.blocks.map((b, k) => (
-        <section key={b.name} style={{ '--k': k }} className={`ay-v3-block is-${b.name.toLowerCase().replace(' ', '-')}`} aria-label={b.name}>
-          <h3>{b.name}</h3>
+    <div className="ay-p-routine">
+      <div className="ay-p-routine__head" aria-hidden="true">
+        <p className="ay-p-A ay-p-head" style={fitStyle('Your day', 110)}>Your day</p>
+        <Marker className="is-tape ay-p-routine__count">{label}</Marker>
+      </div>
+      {routine.blocks.map((b) => (
+        <section key={b.name} className="ay-p-block" aria-label={b.name}>
+          <h3 className="ay-p-M">{b.name.toLowerCase()}</h3>
           <ul>
             {b.items.map((it) => {
               const done = it.state === 'done';
+              const k = order.indexOf(it.key);
               return (
-                <li key={it.key}>
-                  <button type="button" className={`ay-v3-step${done ? ' is-done' : ''}`} aria-pressed={done} onClick={() => onToggle?.(it)} disabled={!onToggle || it.state === 'upcoming'}>
-                    <span className="ay-v3-box" aria-hidden="true">{done && CHECK}</span>
-                    <span className="ay-v3-step__t">{it.title}</span>
-                    {it.steps && <small>{FMT.steps(it.steps.now)} / {FMT.steps(it.steps.goal)} steps</small>}
+                <li key={it.key} style={{ '--k': k }}>
+                  <button type="button" className={`ay-p-pill${done ? ' is-done' : ''}${k % 3 === 1 ? ' is-tilt-r' : k % 3 === 2 ? ' is-tilt-l' : ''}`} aria-pressed={done} onClick={() => onToggle?.(it)} disabled={!onToggle || it.state === 'upcoming'}>
+                    {done && CHECK}
+                    <span>{it.title}</span>
+                    {it.steps && <small>{`${FMT.steps(it.steps.now)} / ${FMT.steps(it.steps.goal)} steps`}</small>}
                   </button>
                 </li>
               );
@@ -154,13 +349,39 @@ export function RoutineBlocks({ routine, onToggle, onChange }) {
           </ul>
         </section>
       ))}
-      {routine.nudge && (
-        <p className="ay-v3-nudge">
-          <span>{`You skipped ${routine.nudge.title.toLowerCase()} ${routine.nudge.days} of the last 7 days. Want to change it?`}</span>
-          {onChange && <button type="button" onClick={onChange}>Change it</button>}
-        </p>
-      )}
-      {routine.blocks.some((b) => b.items.some((i) => i.steps)) && <p className="ay-v3-fine">Your walk ticks itself off at 7,000 steps.</p>}
+      <div className="ay-p-routine__foot">
+        {routine.weekPct != null && <Badge className="ay-p-routine__badge" ring="This week" center={`${routine.weekPct}%`} />}
+        {routine.nudge && !kept ? (
+          <div className="ay-p-nudge">
+            <p>{`${routine.nudge.title} skipped ${routine.nudge.days} of the last 7 days. Change it?`}</p>
+            <span>
+              {onChange && <button type="button" className="ay-p-mini is-ink" onClick={onChange}>Change it</button>}
+              <button type="button" className="ay-p-mini" onClick={() => setKept(true)}>Keep it</button>
+            </span>
+          </div>
+        ) : routine.blocks.some((b) => b.items.some((i) => i.steps)) ? <p className="ay-p-fine">Your walk ticks itself off at 7,000 steps.</p> : null}
+      </div>
+    </div>
+  );
+}
+
+const PROMPTS = ['How I feel today', 'What’s helping', 'A question for everyone'];
+
+/** Type a post right here. "Post" opens the Community composer with the text in it (moderation, posting without
+ *  your name and the rules all live there). */
+export function PostBox({ onPost, onSkip }) {
+  const [text, setText] = useState('');
+  return (
+    <div className="ay-p-postbox">
+      <label className="sr-only" htmlFor="ay-p-post">Write a post</label>
+      <textarea id="ay-p-post" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here…" rows={3} maxLength={2000} />
+      <div className="ay-p-prompts" role="group" aria-label="Ideas">
+        {PROMPTS.map((p) => <button key={p} type="button" className="ay-p-mini" onClick={() => setText((t) => (t.trim() ? t : `${p}: `))}>{p}</button>)}
+      </div>
+      <span className="ay-rd-actions is-stack">
+        {onPost && <button type="button" className="ay-rd-primary" onClick={() => onPost(text.trim())}>{text.trim() ? 'Post' : 'Write a post'}</button>}
+        <button type="button" className="ay-rd-link" onClick={onSkip}>Not today</button>
+      </span>
     </div>
   );
 }
