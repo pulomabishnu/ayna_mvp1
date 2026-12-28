@@ -56,6 +56,21 @@ export const PHASE_CARD = {
   luteal: { term: 'Luteal', line: 'The days after ovulation, before your period.', points: ['Ovulation has probably happened', 'Many people get PMS a week or two before a period'] },
 };
 
+// What's happening in her body in each phase, one plain line (Dec 28: "it teaches you things like what's the luteal
+// phase"). Read on Dec 28 from the pages themselves:
+// Cleveland Clinic menstrual cycle: follicular "estrogen rises, which causes the lining of your uterus ... to grow and
+// thicken"; ovulation "A sudden increase in ... luteinizing hormone (LH) — causes your ovary to release its egg";
+// luteal "progesterone rises to help prepare your uterine lining for pregnancy", and if not pregnant "estrogen and
+// progesterone levels drop and the thick lining of your uterus sheds". womenshealth.gov (Your menstrual cycle):
+// "Very low levels of estrogen and progesterone tell your body to begin menstruation"; the egg "lives for just 12 to
+// 24 hours after ovulation".
+export const PHASE_HAPPENING = {
+  period: 'Estrogen and progesterone are at their lowest, which tells your body to shed your uterine lining.',
+  follicular: 'Estrogen is rising, and it makes your uterine lining grow thicker again.',
+  ovulation: 'A rise in a hormone called LH releases an egg. The egg lives for 12 to 24 hours.',
+  luteal: 'Progesterone rises to get your uterine lining ready. If you’re not pregnant, it drops and your period starts.',
+};
+
 // womenshealth.gov: ovulation comes 7 to 19 days before the next period.
 export const OVULATION_TO_PERIOD = { min: 7, max: 19 };
 

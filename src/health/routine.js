@@ -67,6 +67,9 @@ export function routineFor(day = localDay(), { now = new Date(), healthRows = []
   const week = Array.from({ length: 7 }, (_, k) => { const d = shift(day, k - 6); return { day: d, share: d === day ? items.filter((i) => i.state === 'done').length / items.length : dayShare(d, { now, ...opts }) }; });
   const past = week.filter((w) => w.share != null);
   const weekPct = past.length ? Math.round((past.reduce((a, w) => a + w.share, 0) / past.length) * 100) : null;
+  // The month (Dec 27 sync: "weekly or monthly"): the last 30 days with a plan, today included.
+  const month = Array.from({ length: 30 }, (_, k) => (k < 7 ? week[6 - k].share : dayShare(shift(day, -k), { now, ...opts }))).filter((v) => v != null);
+  const monthPct = month.length > 7 ? Math.round((month.reduce((a, v) => a + v, 0) / month.length) * 100) : null;
   // One nudge: the activity she skipped or missed most over the last 7 days (not today), if it's 5 or more.
   let nudge = null;
   const acts = items.filter((i) => i.type === 'activity');
@@ -78,5 +81,5 @@ export function routineFor(day = localDay(), { now = new Date(), healthRows = []
     }
     if (n >= ROUTINE_RULES.skipDays && (!nudge || n > nudge.days)) nudge = { title: a.title, days: n };
   }
-  return { blocks, done: items.filter((i) => i.state === 'done').length, total: items.length, weekPct, week, nudge, steps };
+  return { blocks, done: items.filter((i) => i.state === 'done').length, total: items.length, weekPct, monthPct, week, nudge, steps };
 }
