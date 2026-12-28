@@ -4,11 +4,26 @@
  * with her phase, big numbers with a plain comparison, and her day as Morning / Afternoon / Night.
  * Styles: rundown-v3.css. Every picture has a text equivalent; the drawing itself is aria-hidden.
  */
+import { useEffect, useState } from 'react';
 import { FMT } from './rundownData.js';
 import { PHASE_CARD } from '../../health/phase.js';
 import { phaseChip } from './rundownWords.js';
 
 const dateOf = (key) => { const day = String(key || '').split(':').pop(); return /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00`) : null; };
+
+/** Counts up to `to` once (Wrapped's big-number moment). Shows the final number at once under reduced motion. */
+function CountUp({ to, format = (v) => String(v), ms = 900 }) {
+  const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
+  const [v, setV] = useState(still ? to : 0);
+  useEffect(() => {
+    if (still || !Number.isFinite(to)) return undefined;
+    let raf = 0; const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms, still]);
+  return format(v);
+}
 
 export function Mirror({ className = '', children }) {
   return <div className={`ay-v3-mirror ${className}`.trim()}>{children}</div>;
@@ -44,7 +59,7 @@ export function PhaseArt({ card }) {
           const today = i + 1 === card.cycleDay;
           const period = i < (card.periodLength || 0);
           const win = card.phase?.windowStart && i + 1 >= card.phase.windowStart && i + 1 <= card.phase.windowEnd;
-          return <circle key={i} cx={C + R * Math.cos(a)} cy={C + R * Math.sin(a)} r={today ? 12 : 5.5} className={today ? 'is-today' : period ? 'is-period' : win ? 'is-window' : i + 1 < card.cycleDay ? 'is-past' : ''} />;
+          return <circle key={i} style={{ '--k': i }} cx={C + R * Math.cos(a)} cy={C + R * Math.sin(a)} r={today ? 12 : 5.5} className={today ? 'is-today' : period ? 'is-period' : win ? 'is-window' : i + 1 < card.cycleDay ? 'is-past' : ''} />;
         })}
       </svg>
       <span className="ay-v3-dial__mid" aria-hidden="true">
@@ -60,7 +75,7 @@ export function SleepArt({ card }) {
   const max = Math.max(card.lastNight || 0, card.usual || 0, 1);
   return (
     <figure className="ay-v3-sleep" role="img" aria-label={`Last night: ${FMT.minutes(card.lastNight)}.${card.usual ? ` Your usual: ${FMT.minutes(card.usual)}.` : ''}`}>
-      <p className="ay-v3-huge" aria-hidden="true">{FMT.minutes(card.lastNight)}</p>
+      <p className="ay-v3-huge" aria-hidden="true"><CountUp to={Math.round(card.lastNight)} format={(v) => FMT.minutes(v)} /></p>
       {card.usual ? (
         <div className="ay-v3-bars" aria-hidden="true">
           <span className="is-you" style={{ '--w': `${Math.max(28, (card.lastNight / max) * 100)}%` }}>You · {FMT.minutes(card.lastNight)}</span>
@@ -81,7 +96,7 @@ export function SignalArt({ card }) {
   const pos = (v) => `${(100 * (v - lo)) / (hi - lo)}%`;
   return (
     <figure className="ay-v3-signal" role="img" aria-label={`${r.what}: ${r.lastLabel}. Your usual range: ${r.lowLabel} to ${r.highLabel}.`}>
-      <p className="ay-v3-huge is-xl" aria-hidden="true">{m ? m[1] : r.lastLabel}{m && m[2] && <span className="ay-v3-sticker is-tilt-r">{m[2]}</span>}</p>
+      <p className="ay-v3-huge is-xl" aria-hidden="true">{m && /^\d+$/.test(m[1]) ? <CountUp to={Number(m[1])} /> : m ? m[1] : r.lastLabel}{m && m[2] && <span className="ay-v3-sticker is-tilt-r">{m[2]}</span>}</p>
       <div className="ay-v3-range" aria-hidden="true">
         <i className="is-band" style={{ left: pos(r.low), width: `calc(${pos(r.high)} - ${pos(r.low)})` }} />
         <i className="is-dot" style={{ left: pos(r.last) }} />
@@ -102,9 +117,9 @@ export function WeekPies({ week = [] }) {
   return (
     <figure className="ay-v3-week" role="img" aria-label={`This week: ${done.map((w) => `${new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })} ${Math.round(w.share * 100)}%`).join(', ')}.`}>
       <ol aria-hidden="true">
-        {week.map((w) => {
+        {week.map((w, k) => {
           const deg = w.share == null ? 0 : Math.round(w.share * 360);
-          return <li key={w.day}><i style={{ '--deg': `${deg}deg` }} className={w.share == null ? 'is-none' : ''} /><span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span></li>;
+          return <li key={w.day} style={{ '--k': k }}><i style={{ '--deg': `${deg}deg` }} className={w.share == null ? 'is-none' : ''} /><span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span></li>;
         })}
       </ol>
     </figure>
@@ -127,8 +142,8 @@ const CHECK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4
 export function RoutineBlocks({ routine, onToggle, onChange }) {
   return (
     <div className="ay-v3-routine">
-      {routine.blocks.map((b) => (
-        <section key={b.name} className={`ay-v3-block is-${b.name.toLowerCase().replace(' ', '-')}`} aria-label={b.name}>
+      {routine.blocks.map((b, k) => (
+        <section key={b.name} style={{ '--k': k }} className={`ay-v3-block is-${b.name.toLowerCase().replace(' ', '-')}`} aria-label={b.name}>
           <h3>{b.name}</h3>
           <ul>
             {b.items.map((it) => {
