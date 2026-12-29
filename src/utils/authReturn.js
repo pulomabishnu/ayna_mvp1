@@ -8,6 +8,8 @@
  * back. A deliberate post-login destination (Saved, the ecosystem after the
  * quiz) is never "/", so those still win. Same-origin paths only.
  */
+import { takeOAuthSource } from './oauthNewAccount.js';
+
 const KEY = 'ayna_auth_return_to';
 const MAX_AGE_MS = 30 * 60 * 1000;
 // Pages that already decide where sign-in goes, or must not be returned to.
@@ -28,6 +30,9 @@ const here = (win) => `${win.location.pathname}${win.location.search}${win.locat
 /** Before a sign-in that leaves the page (Google, Apple). */
 export function rememberReturnTo(win = window, now = Date.now()) {
   const path = safeReturnPath(here(win));
+  // A brand's first Google sign-in on Brand Studio makes her account. Clear any shopper "sign in
+  // only" mark left in this browser, or the callback would treat her new account as unknown and remove it.
+  if (path && SEPARATE_PAGE.test(path.split(/[?#]/)[0])) { try { takeOAuthSource(); } catch { /* storage blocked */ } }
   try {
     if (path) win.sessionStorage.setItem(KEY, JSON.stringify({ path, at: now }));
     else win.sessionStorage.removeItem(KEY);
