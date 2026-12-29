@@ -81,7 +81,7 @@ export function PhaseArt({ card }) {
         {p && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'period' ? 'You’re on your' : 'You’re in your'}</span>}
         <b className="ay-p-A" style={fitStyle(term, 132)}>{term}</b>
         {p && card.phase.id !== 'period' && <span className="ay-p-A ay-p-phase__pre">phase</span>}
-        <span className="ay-p-phase__daytxt">{`Day ${card.cycleDay} of about ${len}`}</span>
+        <span className="ay-p-phase__daytxt">{card.dayText || `Day ${card.cycleDay} of about ${len}`}</span>
       </div>
       <div className="ay-p-cycle" aria-hidden="true">
         <ol>
@@ -92,7 +92,7 @@ export function PhaseArt({ card }) {
           })}
         </ol>
         <p>
-          <span>Period</span>
+          {card.phase?.id !== 'period' && <span>Period</span>}
           {ovDay && <span style={{ left: `${((ovDay - 0.5) / len) * 100}%` }}>Ovulation</span>}
           <span style={{ left: `${((card.cycleDay - 0.5) / len) * 100}%` }}>Today</span>
         </p>
