@@ -624,7 +624,8 @@ export function buildRundown(input = {}) {
   // after the opening, so she never has to look for it. It counts toward the five.
   // Nov 16 (founder: "No daily fact"): the daily fact always shows, after the five, before the end.
   const factSlot = protectedCards.length || body.length || checkins.length ? 1 : 0;
-  const room = Math.max(0, RUNDOWN_RULES.maxContentCards - protectedCards.length - checkins.length);
+  // The sleep log is extra: it never pushes out her cycle card or anything else (Dec 29: her period page dropped out).
+  const room = Math.max(0, RUNDOWN_RULES.maxContentCards - protectedCards.length - Math.min(checkins.length, 1));
   const pool = body.filter((c) => !c.protected);
   const rest = pool.slice(0, room);
   // The daily pick always makes the cut (a shorter rundown still ends on something to try).
