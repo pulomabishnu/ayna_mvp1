@@ -380,21 +380,151 @@ export function RoutineBlocks({ routine, onToggle, onChange }) {
 
 const PROMPTS = ['How I feel today', 'What’s helping', 'A question for everyone'];
 
-/** Type a post right here. "Post" opens the Community composer with the text in it (moderation, posting without
- *  your name and the rules all live there). */
-export function PostBox({ onPost, onSkip }) {
+/** Type a post right here and post it, without leaving the rundown (Dec 27 sync; iOS Update #2). Ideas come
+ *  from her own day (card.prompts). Posts without her name unless she turns that off. If it can't post here
+ *  (signed out, no Community profile yet), "Finish in Community" opens the composer with her words in it. */
+export function PostBox({ prompts, onPost, onOpen, onSkip }) {
   const [text, setText] = useState('');
+  const [anon, setAnon] = useState(true);
+  const [state, setState] = useState({ k: 'idle' });
+  const ideas = (prompts && prompts.length ? prompts : PROMPTS).slice(0, 3);
+  const ready = text.trim().length >= 3;
+  const send = async () => {
+    if (!ready || state.k === 'busy') return;
+    if (!onPost) { onOpen?.(text.trim()); return; }
+    setState({ k: 'busy' });
+    let r = null;
+    try { r = await onPost(text.trim(), { anonymous: anon }); } catch { r = { ok: false, reason: 'failed' }; }
+    if (r?.ok) setState({ k: 'done' });
+    else setState({ k: 'err', reason: r?.reason || 'failed', msg: r?.message || '' });
+  };
+  if (state.k === 'done') {
+    return (
+      <div className="ay-p-postbox is-done" role="status">
+        <p className="ay-p-posted"><span className="ay-p-posted__tick" aria-hidden="true">{CHECK}</span>Posted{anon ? ' without your name' : ''}.</p>
+        <p className="ay-p-fine">You’ll get a notification when someone replies.</p>
+        <span className="ay-rd-actions is-stack"><button type="button" className="ay-rd-primary" onClick={onSkip}>Next</button></span>
+      </div>
+    );
+  }
+  const errText = state.k !== 'err' ? '' : state.reason === 'rules' ? 'Part of this breaks the community rules. Change it and try again.'
+    : state.reason === 'signed_out' || state.reason === 'no_profile' ? 'Finish posting in Community. Your words come with you.'
+    : state.msg || 'That didn’t post. Try again.';
+  const toCommunity = state.k === 'err' && (state.reason === 'signed_out' || state.reason === 'no_profile');
   return (
     <div className="ay-p-postbox">
-      <label className="sr-only" htmlFor="ay-p-post">Write a post</label>
-      <textarea id="ay-p-post" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here…" rows={3} maxLength={2000} />
-      <div className="ay-p-prompts" role="group" aria-label="Ideas">
-        {PROMPTS.map((p) => <button key={p} type="button" className="ay-p-mini" onClick={() => setText((t) => (t.trim() ? t : `${p}: `))}>{p}</button>)}
+      <div className="ay-p-prompts" role="group" aria-label="Ideas to start with">
+        {ideas.map((p) => <button key={p} type="button" className="ay-p-mini" onClick={() => setText((t) => (t.trim() ? t : `${p} `))}>{p}</button>)}
       </div>
+      <label className="sr-only" htmlFor="ay-p-post">Write a post</label>
+      <textarea id="ay-p-post" value={text} onChange={(e) => { setText(e.target.value); if (state.k === 'err') setState({ k: 'idle' }); }} placeholder="Type here…" rows={3} maxLength={2000} />
+      <label className="ay-p-anon"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} /><span>Post without my name</span></label>
+      {errText && <p className="ay-p-err" role="alert">{errText}</p>}
       <span className="ay-rd-actions is-stack">
-        {onPost && <button type="button" className="ay-rd-primary" onClick={() => onPost(text.trim())}>{text.trim() ? 'Post' : 'Write a post'}</button>}
+        {toCommunity && onOpen
+          ? <button type="button" className="ay-rd-primary" onClick={() => onOpen(text.trim())}>Finish in Community</button>
+          : <button type="button" className="ay-rd-primary" disabled={!ready || state.k === 'busy'} onClick={send}>{state.k === 'busy' ? 'Posting…' : 'Post'}</button>}
         <button type="button" className="ay-rd-link" onClick={onSkip}>Not today</button>
       </span>
     </div>
+  );
+}
+
+/* ---------- Every other card gets a poster too (Dec 29, Ameera: "make sure ur not leaving out any cards, all of
+   them should have a design"). One short condensed headline, one picture of the card's own data, one marker.
+   The h2 under it carries the words, so everything here is decoration (aria-hidden). ---------- */
+
+const HEAD_BY_KICKER = {
+  'From your check-ins': null, 'A pattern in your logs': 'A pattern', 'Your cycle': 'Your cycle', 'Your routine': 'Your routine',
+  'Your plan today': 'Today', 'Something to know': 'Good to know', 'Something you tried': 'Did it help?', 'Your week': 'Your week',
+  'Putting it together': 'Together', 'Since yesterday': 'Since yesterday', 'Your steps': 'Steps', 'Your period': 'Period',
+  Community: 'Community', 'New in Community': 'Community', 'You saved this': 'Saved', 'New for your ecosystem': 'Goes with it',
+};
+const FIELD_HEAD = { mood: 'Mood', energy: 'Energy', sleep: 'Sleep', pain: 'Pain', pms: 'PMS', skin: 'Skin', hair: 'Hair', flow: 'Flow' };
+
+/** The headline word for any card without its own poster. */
+function infoHead(card) {
+  if (card.kind === 'period') return card.day ? `Day ${card.day}` : 'Period';
+  if (card.kind === 'steps') return 'Steps';
+  if (card.kind === 'delta') return 'Since yesterday';
+  if (card.kind === 'together') return 'Together';
+  if (card.kind === 'community') return 'Community';
+  if (card.kind === 'followup') return 'Did it help?';
+  if (card.kind === 'read') return 'Good to know';
+  if (card.kind === 'stat') return 'Your week';
+  if (card.kicker === 'From your check-ins') return FIELD_HEAD[card.topic] || 'Your check-ins';
+  return HEAD_BY_KICKER[card.kicker] || String(card.kicker || 'Today').replace(/^Your /, '');
+}
+
+const ARROW = { up: '\u2191', down: '\u2193', flat: '\u2192' };
+
+export function InfoArt({ card }) {
+  const head = infoHead(card);
+  let pic = null; let mark = null;
+  if (card.kind === 'period' && card.day) {
+    const usual = Math.min(10, Math.max(card.usual || 5, card.day));
+    pic = <span className="ay-p-drops">{Array.from({ length: usual }, (_, k) => <i key={k} className={k < card.day ? 'is-on' : ''} />)}</span>;
+    mark = card.left > 1 ? `about ${card.left} days left` : card.left === 1 ? 'maybe the last day' : card.usual ? `your usual is ${card.usual} days` : null;
+  } else if (card.kind === 'steps' && Array.isArray(card.week)) {
+    const vals = card.week.map((d) => (typeof d === 'number' ? d : d?.value));
+    const max = Math.max(1, card.usual || 0, ...vals.filter((v) => v != null));
+    const yi = vals.length - 2;
+    pic = (
+      <span className="ay-p-bars">
+        {card.usual ? <i className="ay-p-bars__usual" style={{ bottom: `${(card.usual / max) * 100}%` }} /> : null}
+        {card.week.map((d, k) => {
+          const v = vals[k];
+          return <span key={k} className={`ay-p-bars__b${k === yi ? ' is-y' : ''}${v == null ? ' is-none' : ''}`}><b style={{ height: `${v == null ? 4 : Math.max(6, (v / max) * 100)}%` }} /><small>{typeof d === 'object' && d?.label ? d.label.slice(0, 1) : ''}</small></span>;
+        })}
+      </span>
+    );
+    const y = vals[yi];
+    mark = y != null ? `${FMT.steps(y)} yesterday` : null;
+  } else if (card.kind === 'delta' && card.deltas?.length) {
+    pic = <span className="ay-p-pills">{card.deltas.slice(0, 3).map((r, k) => <span key={r.id || k} className={`ay-p-tag${k % 2 ? ' is-tilt-r' : ' is-tilt'}${k === 0 ? ' is-ink' : ''}`}>{`${r.label} ${ARROW[r.dir] || ''} ${r.change}`}</span>)}</span>;
+  } else if (card.kind === 'together' && card.links?.length) {
+    pic = (
+      <span className="ay-p-chain">
+        {card.links.map((l, k) => <span key={l.k} className="ay-p-chain__i">{k > 0 && <em aria-hidden="true">+</em>}<span className={`ay-p-tag${k === 0 ? ' is-ink' : ''}`}><b>{l.k}</b>{` ${l.v}`}</span></span>)}
+      </span>
+    );
+    mark = 'often go together';
+  } else if (card.kind === 'community') {
+    const n = card.communityItem?.count;
+    pic = (
+      <span className="ay-p-bubble">
+        {n ? <Badge ring="people talking" center={String(n)} className="is-sm" /> : null}
+        <span className="ay-p-bubble__q ay-p-S">{card.body || card.communityItem?.title}</span>
+      </span>
+    );
+  } else if (card.kind === 'stat') {
+    const n = Number(String(card.title || '').match(/\d+/)?.[0]);
+    if (Number.isFinite(n)) {
+      pic = <span className="ay-p-week">{Array.from({ length: 7 }, (_, k) => <i key={k} className={k < n ? 'is-on' : ''} />)}</span>;
+      mark = `${n} of 7 days!`;
+    }
+  } else if (card.kind === 'read') {
+    mark = '1 minute read';
+  } else if (card.kicker === 'From your check-ins' && FIELD_HEAD[card.topic]) {
+    mark = 'from your check-ins';
+  } else if (card.kicker === 'A pattern in your logs' || card.kind === 'followup') {
+    mark = card.kind === 'followup' ? 'tell ayna' : 'from your logs';
+  }
+  // The bars are a picture; screen readers get every day as text (as the old chart did).
+  const srSteps = card.kind === 'steps' && Array.isArray(card.week) && typeof card.week[0] === 'object' ? (
+    <ul className="sr-only">
+      {card.week.map((d) => <li key={d.day || d.label}>{d.today ? 'Today so far' : d.label}: {d.value == null ? 'no data' : `${FMT.steps(d.value)} steps`}</li>)}
+      {card.usual != null && <li>Your usual: about {FMT.steps(card.usual)} steps a day</li>}
+    </ul>
+  ) : null;
+  return (
+    <>
+      <div className={`ay-p ay-p-info is-${card.kind}`} aria-hidden="true">
+        <p className="ay-p-A ay-p-head" style={fitStyle(head, 96)}>{head}</p>
+        {pic}
+        {mark && <Marker className="is-tape">{mark}</Marker>}
+      </div>
+      {srSteps}
+    </>
   );
 }

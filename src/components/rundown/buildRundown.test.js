@@ -261,14 +261,16 @@ describe('Daily Rundown v3 (Dec 27 ayna sync)', () => {
     expect(end.weekPct).toBe(64);
     expect(end.week).toEqual(routine.week);
   });
-  it('on odd days a post prompt takes the fact\u2019s place, only if she can post', () => {
-    const odd = '2026-10-25';
+  it('every day, if she can post, a "Your turn" page with ideas from her own day (Dec 29: "u can type and post directly")', () => {
     const fx = fromFixture('today', { canPost: true });
-    const r = buildRundown({ ...fx, today: odd });
-    expect(r.cards.some((c) => c.kind === 'post')).toBe(true);
-    expect(r.cards.some((c) => String(c.key).startsWith('fact:'))).toBe(false);
-    expect(buildRundown({ ...fx, today: odd, canPost: false }).cards.some((c) => c.kind === 'post')).toBe(false);
-    expect(buildRundown({ ...fx }).cards.some((c) => c.kind === 'post')).toBe(false); // the 24th is even
+    for (const day of ['2026-10-24', '2026-10-25']) {
+      const r = buildRundown({ ...fx, today: day });
+      const post = r.cards.find((c) => c.kind === 'post');
+      expect(post).toBeTruthy();
+      expect(post.prompts).toHaveLength(3);
+      expect(r.cards.at(-2)).toBe(post); // last page before the end
+    }
+    expect(buildRundown({ ...fx, canPost: false }).cards.some((c) => c.kind === 'post')).toBe(false);
   });
 });
 
