@@ -524,8 +524,11 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const safety = card.category === 'safety' || card.kind === 'care';
   // Dec 29: period days teach too (the phase page only showed off her period).
   const periodTeach = card.kind === 'period' && card.day && !card.flowAsk && !card.check ? PHASE_HAPPENING.period : null;
+  // Dec 29: period days get the phase page too ("You're on your PERIOD, day 2"), not just a day count.
+  const periodArt = card.kind === 'period' && Number(card.day) > 0;
   const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} />
     : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
+    : periodArt ? <PhaseArt card={{ ...card, cycleDay: card.day, phase: { id: 'period' }, periodLength: card.usual || Math.max(card.day, 5), dayText: card.usual ? `Day ${card.day} of about ${card.usual}` : `Day ${card.day}` }} />
       : card.kind === 'sleep' ? <SleepArt card={card} />
         : card.kind === 'signal' && card.range ? <SignalArt card={card} />
           : isFact ? <FactArt card={card} />
@@ -541,8 +544,8 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   // Poster cards draw their own headline; the h2 stays for screen readers (and some keep a short line under it).
   // The words under the picture (v3): a small label, one big line, one short line.
   const phaseInfo = card.kind === 'cycle' && card.phase?.id ? PHASE_CARD[card.phase.id] : null;
-  const infoArt = !POSTER_KINDS.has(card.kind) && !isFact && !safety && card.kind !== 'ask';
-  const poster = POSTER_KINDS.has(card.kind) || isFact || infoArt;
+  const infoArt = !POSTER_KINDS.has(card.kind) && !isFact && !safety && card.kind !== 'ask' && !periodArt;
+  const poster = POSTER_KINDS.has(card.kind) || isFact || infoArt || periodArt;
   const kickerText = card.kind === 'opening' || card.kind === 'closing' || infoArt ? null
     : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
   const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
