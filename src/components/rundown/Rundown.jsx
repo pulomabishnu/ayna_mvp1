@@ -1,5 +1,5 @@
 import { complementsFor, ownsProduct } from '../../matching/complements.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildRundown, cyclePosition, sleepChange, todaySignals } from './buildRundown.js';
 import { NEED_BY_ID } from '../../matching/ontology.js';
 import { buildWeeklyRecap } from './weeklyRecap.js';
@@ -20,6 +20,10 @@ import { withoutMedicines } from '../../health/medicineProduct.js';
 import { readRoutinePrefs } from '../../health/routines.js';
 import { onboardingDoneAt, onboardingJustFinished } from '../../health/onboardingSignal.js';
 import './rundown.css';
+import { getCampaignStatus } from '../freeProduct/campaignClient.js';
+import { freeProductSteps } from '../../utils/freeProductSteps.js';
+// The app's free-product flow (pick, claim, shipping), only loaded when she opens it from the rundown.
+const FreeProductSheet = lazy(() => import('../../mobile/components/FreeProductSheet.jsx'));
 import ItemMenu from '../today/ItemMenu.jsx';
 import { rebookIfOn } from '../today/rundownPush.js';
 import { planSummary } from '../../health/dayPlan.js';
@@ -68,6 +72,22 @@ export default function Rundown({
   if (!open && memAtOpen !== memory) setMemAtOpen(memory);
   const catalogReady = useCatalogReady();
   const today = t.today;
+  // Update #2 (Dec 27): the free-product card. Its real status from /api/campaign, signed in only.
+  const [campaign, setCampaign] = useState(null);
+  const [rewardSheet, setRewardSheet] = useState(null); // 'progress' | 'reward' (app)
+  useEffect(() => {
+    if (!userId) return undefined;
+    let live = true;
+    getCampaignStatus().then((s) => { if (live) setCampaign({ uid: userId, s: s || null }); }).catch(() => { if (live) setCampaign(null); });
+    return () => { live = false; };
+  }, [userId, today]);
+  const reward = useMemo(() => {
+    // Only her own status (an account switch never shows the last account's progress).
+    const st = campaign?.uid === userId ? campaign.s : null;
+    if (!userId || !st || st.error) return null;
+    const r = freeProductSteps(st, { signedIn: true, hasQuiz: Boolean(intake) });
+    return r.state === 'ready' || r.state === 'progress' ? r : null;
+  }, [userId, campaign, intake]);
 
   // Her matches, scored by the one engine (no other source of a percent),
   // with the same inputs as Shop and the product page (health profile,
@@ -146,9 +166,10 @@ export default function Rundown({
     // never changed, because the rundown kept building from the copy taken when it opened.
     memory: memory.periodAnswers === memAtOpen.periodAnswers ? memAtOpen : { ...memAtOpen, periodAnswers: memory.periodAnswers }, hasProfile: Boolean(intake), needLabels,
     hormonalBC: Boolean(t.hormonalBC), postCycle: Boolean(t.postCycle), pregnant: Boolean(t.pregnant),
+    reward,
     // Her day plan, read when the rundown builds (on this phone only).
     ...(() => { try { const y = new Date(); y.setDate(y.getDate() - 1); return { plan: planSummary(planDay()), planYesterday: planSummary(planDay(y), { now: new Date() }) }; } catch { return {}; } })(),
-  }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant]);
+  }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant, reward]);
   const weekly = useMemo(() => buildWeeklyRecap({ today, log: t.log, tries: t.tries, patterns: t.patterns, saved }), [today, t.log, t.tries, t.patterns, saved]);
   const cards = open === 'weekly' ? weekly.cards : daily.cards;
 
@@ -390,6 +411,11 @@ export default function Rundown({
           onOpenPost={onOpenPost ? (id) => { close({ seen: 0, count: cards.length }); finish(false); onOpenPost(id); } : undefined}
           onExplore={onExplore ? () => { close({ seen: 0, count: cards.length }); onExplore(); } : undefined}
           onFindCare={onFindCare}
+          onOpenReward={reward ? (stage) => {
+            close({ seen: 0, count: cards.length }); finish(false);
+            if (variant === 'app') setRewardSheet(stage);
+            else if (typeof window !== 'undefined') window.location.assign(stage === 'reward' ? '/free-product/reward' : '/free-product');
+          } : undefined}
           onNotUseful={(card, reason) => {
             setMemory(markNotUseful(card, reason, today));
             trackToday('rundown_card_action', { kind: open, category: card.category, action: 'not_useful' });
@@ -397,6 +423,11 @@ export default function Rundown({
           }}
           onRemindTomorrow={open === 'daily' ? async () => REMIND_TEXT[await scheduleTodayReminder({ kind: 'rundown', sendAt: localAt(addDays(today, 1), RUNDOWN_HOUR) })] || REMIND_TEXT.error : undefined}
         />
+      )}
+      {rewardSheet && (
+        <Suspense fallback={null}>
+          <FreeProductSheet stage={rewardSheet} onClose={() => { setRewardSheet(null); getCampaignStatus().then((s) => setCampaign({ uid: userId, s: s || null })).catch(() => {}); }} />
+        </Suspense>
       )}
     </section>
   );
