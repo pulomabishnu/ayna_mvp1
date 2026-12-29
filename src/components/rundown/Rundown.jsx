@@ -183,6 +183,7 @@ export default function Rundown({
     // Dec 27 ayna sync: her day as Morning / Afternoon / Night. A planned walk ticks itself off at 7,000 steps.
     routine: (() => { try { const day = planDay(); autoTickWalks({ day, steps: stepsToday(t.healthRows || [], day) }); return routineFor(day, { healthRows: t.healthRows || [] }); } catch { return null; } })(),
     canPost: Boolean(onWritePost),
+    canPlan: Boolean(onOpenRoutine),
   }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant, reward, routineTick, onWritePost]); // eslint-disable-line react-hooks/exhaustive-deps
   const weekly = useMemo(() => buildWeeklyRecap({ today, log: t.log, tries: t.tries, patterns: t.patterns, saved }), [today, t.log, t.tries, t.patterns, saved]);
   const cards = open === 'weekly' ? weekly.cards : daily.cards;

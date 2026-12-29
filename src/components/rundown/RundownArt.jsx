@@ -298,7 +298,7 @@ export function ClosingArt({ card }) {
     card.monthPct != null ? ['This month', `${card.monthPct}%`] : null,
   ].filter(Boolean);
   return (
-    <div className="ay-p ay-p-end" aria-hidden="true">
+    <div className={`ay-p ay-p-end${card.weekPct == null ? ' is-solo' : ''}`} aria-hidden="true">
       {card.weekPct != null && (
         <Collectible
           card={card}
@@ -452,6 +452,7 @@ function infoHead(card) {
   if (card.kind === 'followup') return 'Did it help?';
   if (card.kind === 'read') return 'Good to know';
   if (card.kind === 'stat') return 'Your week';
+  if (card.kind === 'routine_empty') return 'Your day';
   if (card.kicker === 'From your check-ins') return FIELD_HEAD[card.topic] || 'Your check-ins';
   return HEAD_BY_KICKER[card.kicker] || String(card.kicker || 'Today').replace(/^Your /, '');
 }
@@ -503,6 +504,9 @@ export function InfoArt({ card }) {
       pic = <span className="ay-p-week">{Array.from({ length: 7 }, (_, k) => <i key={k} className={k < n ? 'is-on' : ''} />)}</span>;
       mark = `${n} of 7 days!`;
     }
+  } else if (card.kind === 'routine_empty') {
+    pic = <span className="ay-p-pills">{['Morning', 'Afternoon', 'Night'].map((b, k) => <span key={b} className={`ay-p-tag${k === 0 ? ' is-ink' : ''}`}>{b}</span>)}</span>;
+    mark = 'about 2 minutes';
   } else if (card.kind === 'read') {
     mark = '1 minute read';
   } else if (card.kicker === 'From your check-ins' && FIELD_HEAD[card.topic]) {
