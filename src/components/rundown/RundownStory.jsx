@@ -8,6 +8,7 @@ import { READ_PHOTOS } from '../../data/readCovers.js';
 import { ProductSheetContext } from '../../mobile/productSheetContext.js';
 import { holdLine } from '../../utils/matchState.js';
 import { DATA_KINDS } from './DataCharts.jsx';
+import { shareAynaLink } from '../../mobile/utils/shareLink.js';
 import { StoryTop } from '../story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from '../story/storyKit.js';
 import '../story/story.css';
@@ -277,7 +278,9 @@ function Body({ card, h, done }) {
       return (<>
         <span className="ay-rd-actions">
           {/* Dec 28 (mockup): one button to finish, the reminder as a small link. No recap chips. */}
-          {!h.hasAsk && <button type="button" className="ay-rd-primary" onClick={h.close}>Done</button>}
+          {/* Dec 29: this is the last page again, so it always has Done. Share sends a link only, never her data. */}
+          <button type="button" className="ay-rd-primary" onClick={h.close}>Done</button>
+          {h.share && <button type="button" className="ay-rd-link" onClick={h.share}>{h.shared || 'Share ayna'}</button>}
           {h.remindTomorrow && <button type="button" className="ay-rd-link" onClick={h.remindTomorrow}>Remind me tomorrow</button>}
         </span>
       </>);
@@ -290,7 +293,7 @@ function Body({ card, h, done }) {
             {card.followUps.map((f) => <li key={f.question}><button type="button" onClick={() => h.askFollowUp(f)}><span>{f.question}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button></li>)}
           </ul>
         </div>
-        <span className="ay-rd-actions"><button type="button" className="ay-rd-link" onClick={h.close}>Done</button></span>
+        <span className="ay-rd-actions"><button type="button" className="ay-rd-link" onClick={() => h.next()}>Not now</button></span>
       </>);
     default:
       return null;
@@ -343,6 +346,7 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const sheet = useContext(ProductSheetContext);
   const suspended = Boolean(sheet?.isOpen);
   const [i, setI] = useState(0);
+  const [shared, setShared] = useState(null);
   const [paused, setPaused] = useState(false);
   const [done, setDone] = useState({});
   const [hidden, setHidden] = useState({});
@@ -444,6 +448,8 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const h = {
     list,
     hasAsk: Boolean(askCard),
+    share: async () => { const r = await shareAynaLink({ title: 'ayna', text: 'My daily rundown is on ayna. Get yours:' }); onAction?.(card, `share_${r}`); setShared(r === 'copied' ? 'Link copied' : r === 'shared' ? 'Shared' : null); },
+    shared,
     recap,
     goTo: (k) => { setDir(k < i ? -1 : 1); setI(k); },
     next: () => go(1),

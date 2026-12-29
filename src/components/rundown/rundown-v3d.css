@@ -11,7 +11,7 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info { justify-content: flex-start !important; gap: 24px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info .ays-words { margin-top: 0; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 8px; }
-.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-head { margin: 0; line-height: .92; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-head { margin: 0; line-height: .92 !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-tag { --r: 0deg !important; transform: none !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-marker { transform: rotate(-2deg); }
 
@@ -26,7 +26,7 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b b { display: block; width: 100%; border-radius: 8px 8px 2px 2px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b.is-y b { background: var(--fg); }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b.is-none b { background: none; border-top: 2px dotted color-mix(in srgb, var(--fg) 40%, transparent); }
-.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b small { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; font: 700 12px/1 var(--s-ui); opacity: .7; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b small { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; font: 700 12px/1 var(--s-ui) !important; opacity: .7; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__usual { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--fg); opacity: .6; z-index: 1; }
 
 /* Since yesterday / together: flat pills, joined by a condensed plus. */
@@ -35,12 +35,12 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-tag.is-ink { background: var(--fg); color: var(--bg); }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain__i { display: inline-flex; align-items: center; gap: 8px; }
-.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain em { font: 400 28px/1 var(--A); font-style: normal; }
-.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain .ay-p-tag b { font-weight: 800; margin-right: 4px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain em { font: 400 28px/1 var(--A) !important; font-style: normal !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain .ay-p-tag b { font-weight: 800 !important; margin-right: 4px; }
 
 /* Community: the post itself, as a speech bubble, with the round badge. */
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble { position: relative; display: block; width: 100%; }
-.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { display: block; padding: 16px 72px 16px 16px; border-radius: 24px 24px 24px 4px; background: var(--fg); color: var(--bg); font: 400 26px/1.1 var(--S); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { display: block; padding: 16px 72px 16px 16px; border-radius: 24px 24px 24px 4px; background: var(--fg); color: var(--bg); font: 400 26px/1.1 var(--S) !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble .ay-p-badge.is-sm { position: absolute; right: -8px; bottom: -36px; width: 76px; height: 76px; }
 
 /* Your week: seven dots. */
@@ -54,7 +54,7 @@
 
 @media (max-height: 740px) {
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars { height: 88px; }
-  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { font-size: 22px; }
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { font-size: 22px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-marker { transform: none; } }
 
