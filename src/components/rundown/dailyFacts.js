@@ -24,9 +24,14 @@ export const DAILY_FACTS = [
 
 const dayNumber = (iso) => Math.floor(Date.parse(`${iso}T12:00:00Z`) / 86400000);
 
-/** Today's fact. */
-export function factFor(today) {
+// Facts about periods, PMS and cycles don't fit someone who isn't having periods right now (Dec 29: a pregnant
+// test user got "Menopause is when you have not had a period for 12 months in a row").
+const CYCLE_ONLY = new Set(['cycle-range', 'pms-common', 'blood-amount', 'lifetime', 'calcium-pms', 'heavier-young', 'sleep-pms', 'menopause-12', 'pmdd', 'pms-30s']);
+
+/** Today's fact. With { noCycle } (pregnant, or no periods now) only the general ones. */
+export function factFor(today, { noCycle = false } = {}) {
+  const list = noCycle ? DAILY_FACTS.filter((f) => !CYCLE_ONLY.has(f.id)) : DAILY_FACTS;
   const n = dayNumber(today);
-  if (!Number.isFinite(n)) return DAILY_FACTS[0];
-  return DAILY_FACTS[((n % DAILY_FACTS.length) + DAILY_FACTS.length) % DAILY_FACTS.length];
+  if (!Number.isFinite(n)) return list[0];
+  return list[((n % list.length) + list.length) % list.length];
 }

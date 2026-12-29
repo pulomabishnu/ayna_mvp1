@@ -419,6 +419,10 @@ export function buildRundown(input = {}) {
       canDo: felt ? `You said you felt ${felt.feel} after ${felt.title.toLowerCase()} yesterday.` : 'Tick things off on your Routine tab.',
       signature: `${plan.total}:${plan.done}:${plan.skipped}`,
     });
+  } else if (input.canPlan) {
+    // Dec 27 ayna sync (Puloma: "it literally tells you ... in the morning ... in the afternoon ... at night"): with
+    // nothing set up yet, her day is still a page, with the way to set it up.
+    add({ key: `routine:empty:${today}`, category: 'goal', kind: 'routine_empty', kicker: 'Your day', title: 'Plan your morning, afternoon and night.', body: 'Pick a few things for each. ayna ticks off a walk from your steps.' });
   }
 
   // 4. Current symptoms: one micro check-in for her top need, if today is not logged for it.
@@ -620,7 +624,7 @@ export function buildRundown(input = {}) {
   if (pick && room > 0 && !rest.includes(pick)) rest.splice(rest.length - 1, 1, pick);
   // Dec 27 ayna sync ("the routine is the thing that keeps me coming back"): her day always makes the cut too,
   // in place of the last card that isn't the pick.
-  const day = pool.find((c) => c.kind === 'routine');
+  const day = pool.find((c) => c.kind === 'routine' || c.kind === 'routine_empty');
   if (day && room > 1 && !rest.includes(day)) {
     let k = rest.length - 1;
     while (k >= 0 && rest[k] === pick) k -= 1;
@@ -628,7 +632,7 @@ export function buildRundown(input = {}) {
     rest.sort((x, y) => CATEGORY_RANK[x.category] - CATEGORY_RANK[y.category]);
   }
   // Founder, Nov 11: a daily ayna fact, near the end; it never takes a content slot (and always shows).
-  const fact = factFor(today);
+  const fact = factFor(today, { noCycle: Boolean(input.pregnant || input.postCycle) });
   const factCard = { key: `fact:${fact.id}:${today}`, category: 'frame', kind: 'text', kicker: 'Daily health fact', title: fact.text, sources: [fact.source], basisLine: `From ${fact.source.label}.` };
   // Focus group, Nov 11 (10 pages was too long): the whole rundown is at most opening + 5 + the end.
   const main = [...protectedCards, ...rest];
