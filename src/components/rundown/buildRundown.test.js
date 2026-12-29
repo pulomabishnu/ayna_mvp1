@@ -294,3 +294,19 @@ describe('Daily Rundown check-in fits the day (Dec 28)', () => {
     expect(new Set(fields).size).toBe(3);
   });
 });
+
+describe('Daily Rundown: her day and the daily fact fit her (Dec 29)', () => {
+  it('with nothing planned yet, her day is still a page, with the way to set it up', () => {
+    const fx = fromFixture('today', { canPlan: true });
+    const r = buildRundown({ ...fx, routine: null, plan: null });
+    expect(r.cards.some((c) => c.kind === 'routine_empty')).toBe(true);
+    expect(buildRundown({ ...fx, routine: null, plan: null, canPlan: false }).cards.some((c) => c.kind === 'routine_empty')).toBe(false);
+  });
+  it('no period facts when she is pregnant', async () => {
+    const { factFor } = await import('./dailyFacts.js');
+    for (let d = 1; d <= 28; d += 1) {
+      const day = `2026-12-${String(d).padStart(2, '0')}`;
+      expect(['walk-mood', 'gratitude']).toContain(factFor(day, { noCycle: true }).id);
+    }
+  });
+});
