@@ -75,4 +75,11 @@ describe('restoreAfterSignIn: Brand Studio', () => {
     expect(replace).toHaveBeenCalledWith('/brand-studio?brand=lava');
     expect(win.setTimeout).not.toHaveBeenCalled();
   });
+
+  it('does not reload Brand Studio when she signed in on it', () => {
+    const replace = vi.fn();
+    const win = { location: { pathname: '/brand-studio', replace }, setTimeout: vi.fn(), clearTimeout: vi.fn(), history: { replaceState: vi.fn() } };
+    restoreAfterSignIn('/brand-studio', { win });
+    expect(replace).not.toHaveBeenCalled();
+  });
 });
