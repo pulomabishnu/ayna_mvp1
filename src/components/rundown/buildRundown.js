@@ -462,6 +462,13 @@ export function buildRundown(input = {}) {
     if (pick) add({ key: `checkin:${pick}:${today}`, category: 'symptom', topic: pick, kind: 'checkin', kicker: 'Check-in', title: CHECKIN_TITLES[pick], field: pick, options: FIELD_OPTIONS[pick] });
   }
 
+  // 4b. Last night without a watch (Dec 29, Ameera: "what happened to log your sleep and logging in the beginning"):
+  //     when no device or typed entry covers last night, the sleep log is always one of the first pages, next to
+  //     her symptom check-in. Once she types it, the Last night card takes over.
+  if (!sl && input.hasProfile && !cards.some((c) => c.kind === 'checkin' && c.field === 'sleep')) {
+    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Check-in', title: 'How\u2019d you sleep?', field: 'sleep', options: FIELD_OPTIONS.sleep, sleepLog: true });
+  }
+
   // 5. Patterns: cycle context when she is about to enter a window where a
   //    pattern usually shows; otherwise the pattern insights decide() chose.
   const pos = cyclePosition(log, today);
@@ -609,7 +616,8 @@ export function buildRundown(input = {}) {
     if (kept.slice(0, k).some((x) => ['change', 'data'].includes(x.category) && sameTopic(x.topic, c.topic))) { skipped.push({ key: c.key, why: 'same_topic' }); kept.splice(k, 1); }
   }
   // The one-tap check-in (one at most). Nov 9 it went last; Nov 11 it moved to the front (below).
-  const checkins = kept.filter((c) => c.kind === 'checkin').slice(0, 1);
+  // Dec 29: up to two, the sleep log first (it's the morning question), then her symptom check-in.
+  const checkins = kept.filter((c) => c.kind === 'checkin').sort((x, y) => Number(Boolean(y.sleepLog)) - Number(Boolean(x.sleepLog))).slice(0, 2).filter((c, k, all) => k === 0 || c.sleepLog || all[0].sleepLog);
   const body = kept.filter((c) => c.kind !== 'checkin');
   const protectedCards = body.filter((c) => c.protected);
   // Focus group, Nov 11 (Zoleka, and the founders' follow-up): the one-tap check-in is the first page
