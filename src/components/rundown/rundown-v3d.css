@@ -1,0 +1,59 @@
+/*
+ * Dec 29: every card has a poster (Ameera: "make sure ur not leaving out any cards") and the posters get calmer
+ * ("it can't look disorganized"; the Dribbble beauty-store shots she sent: one neutral ground, one condensed
+ * headline, a serif line, hairline rows, one dark pill button).
+ * ayna's own cues stay fixed so it still looks like ayna (Romaniuk on distinctive assets: keep the form, vary the
+ * use): butter/pink/espresso, the condensed poster headline, the serif line, one handwritten marker, the round
+ * badge. Everything else is flat: no tilts on these cards, no outlines, hairlines instead of boxes.
+ * Spacing: 8pt steps (8, 16, 24, 32). Two more ids than rundown-v3c.
+ */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info .ays-visual { flex: 0 0 auto !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info { justify-content: flex-start !important; gap: 24px !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info .ays-words { margin-top: 0; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 8px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-head { margin: 0; line-height: .92; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-tag { --r: 0deg !important; transform: none !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-marker { transform: rotate(-2deg); }
+
+/* Period: one drop per usual day, today's filled. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-drops { display: flex; gap: 8px; flex-wrap: wrap; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-drops i { width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: inset 0 0 0 2px var(--fg); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-drops i.is-on { background: var(--hi); box-shadow: none; }
+
+/* Steps: seven bars, yesterday filled, her usual as a hairline. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars { position: relative; display: flex; align-items: flex-end; gap: 8px; width: 100%; height: 128px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 24%, transparent); padding-bottom: 20px; box-sizing: content-box; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b b { display: block; width: 100%; border-radius: 8px 8px 2px 2px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b.is-y b { background: var(--fg); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b.is-none b { background: none; border-top: 2px dotted color-mix(in srgb, var(--fg) 40%, transparent); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__b small { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; font: 700 12px/1 var(--s-ui); opacity: .7; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars__usual { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--fg); opacity: .6; z-index: 1; }
+
+/* Since yesterday / together: flat pills, joined by a condensed plus. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-tag { background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--fg); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-tag.is-ink { background: var(--fg); color: var(--bg); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain__i { display: inline-flex; align-items: center; gap: 8px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain em { font: 400 28px/1 var(--A); font-style: normal; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-chain .ay-p-tag b { font-weight: 800; margin-right: 4px; }
+
+/* Community: the post itself, as a speech bubble, with the round badge. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble { position: relative; display: block; width: 100%; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { display: block; padding: 16px 72px 16px 16px; border-radius: 24px 24px 24px 4px; background: var(--fg); color: var(--bg); font: 400 26px/1.1 var(--S); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble .ay-p-badge.is-sm { position: absolute; right: -8px; bottom: -36px; width: 76px; height: 76px; }
+
+/* Your week: seven dots. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-week { display: flex; gap: 8px; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-week i { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg); }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-week i.is-on { background: var(--fg); box-shadow: none; }
+
+/* The words under an info poster: one serif line, one short line. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info .ay-rd-title { font: 400 clamp(24px, 7.6cqw, 30px)/1.08 var(--S) !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ays-card.is-info .ay-rd-body { font: 500 16px/1.4 var(--s-ui) !important; opacity: .85; max-width: 34ch; }
+
+@media (max-height: 740px) {
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bars { height: 88px; }
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-marker { transform: none; } }

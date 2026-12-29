@@ -7,7 +7,7 @@ import ProductImage from '../../mobile/components/ProductImage.jsx';
 import { READ_PHOTOS } from '../../data/readCovers.js';
 import { ProductSheetContext } from '../../mobile/productSheetContext.js';
 import { holdLine } from '../../utils/matchState.js';
-import { DataViz, DATA_KINDS } from './DataCharts.jsx';
+import { DATA_KINDS } from './DataCharts.jsx';
 import { StoryTop } from '../story/StoryShell.jsx';
 import { storyTheme, useStoryGestures } from '../story/storyKit.js';
 import '../story/story.css';
@@ -17,8 +17,9 @@ import './rundown-calm.css';
 import './rundown-v3.css';
 import './rundown-v3b.css';
 import './rundown-v3c.css';
+import './rundown-v3d.css';
 import { loadRundownFonts } from './fonts/index.js';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt } from './RundownArt.jsx';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt } from './RundownArt.jsx';
 import { greeting, patternFor, surfaceAt } from './rundownWords.js';
 import { PHASE_CARD, PHASE_HAPPENING } from '../../health/phase.js';
 import { LOG_FIELDS } from '../../health/dailyLog.js';
@@ -138,7 +139,7 @@ function Body({ card, h, done }) {
       return <RoutineBlocks routine={card.routine} onToggle={h.toggleRoutine} onChange={h.openRoutine} />;
     case 'post':
       // Update #2 (Dec 27 sync): type a post right in the rundown. Post opens the Community composer with the text in it.
-      return <PostBox onPost={h.writePost} onSkip={() => h.next()} />;
+      return <PostBox prompts={card.prompts} onPost={h.postNow} onOpen={h.writePost} onSkip={() => h.next()} />;
     case 'reward':
       return h.openReward ? <span className="ay-rd-actions"><button type="button" className="ay-rd-primary" onClick={() => h.openReward(card)}>{card.cta || 'Open'}</button></span> : null;
     case 'followup':
@@ -334,7 +335,7 @@ const POSTER_KINDS = new Set(['opening', 'feel', 'cycle', 'sleep', 'signal', 'cl
 // The poster fonts start loading as soon as the rundown is part of the page.
 loadRundownFonts();
 
-export default function RundownStory({ cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
+export default function RundownStory({ onPostNow = null, cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
   // The app's product sheet (null on the website): opens over this story,
   // which stays on the same card, paused, until the sheet closes.
   const sheet = useContext(ProductSheetContext);
@@ -447,6 +448,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     painWhere: (c, v) => { onCheckIn?.('pain_where', v); setDone((s) => ({ ...s, [c.key]: { ...(s[c.key] || {}), where: v } })); onAction?.(c, 'answer'); },
     toggleRoutine: onToggleRoutine ? (it) => { onToggleRoutine(it); onAction?.(card, 'answer'); } : null,
     openRoutine: onOpenRoutine ? () => { onAction?.(card, 'open'); onOpenRoutine(); } : null,
+    postNow: onPostNow ? async (text, opts) => { const r = await onPostNow(text, opts); onAction?.(card, r?.ok ? 'posted' : 'post_failed'); return r; } : null,
     writePost: onWritePost ? (text) => { onAction?.(card, 'open'); onWritePost(typeof text === 'string' ? text : ''); } : null,
     // Dec 28 (Ameera: "why ask about cramps and then where the cramps are"): a question about one kind of pain
     // already says where it is, so that's saved with the answer.
@@ -503,6 +505,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   // Dec 28 (founder: overstimulating): no Ask pill on the glance. Ask ayna sits inside "How ayna got this".
   // See data lives in "How ayna got this" too: the glance is the picture and the line.
   const oneAction = null;
+  const safety = card.category === 'safety' || card.kind === 'care';
   const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} />
     : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
       : card.kind === 'sleep' ? <SleepArt card={card} />
@@ -515,16 +518,17 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
                   : card.kind === 'reward' ? <RewardArt card={card} />
                     : card.kind === 'post' ? <PostArt card={card} />
                       : card.kind === 'routine' ? null
-                        : isData ? <DataViz card={card} /> : <CardArt card={card} count={content} />;
+                        : safety || card.kind === 'ask' ? <CardArt card={card} count={content} />
+                          : <InfoArt card={card} />;
   // Poster cards draw their own headline; the h2 stays for screen readers (and some keep a short line under it).
-  const poster = POSTER_KINDS.has(card.kind) || isFact;
   // The words under the picture (v3): a small label, one big line, one short line.
   const phaseInfo = card.kind === 'cycle' && card.phase?.id ? PHASE_CARD[card.phase.id] : null;
-  const kickerText = card.kind === 'opening' || card.kind === 'closing' ? null
+  const infoArt = !POSTER_KINDS.has(card.kind) && !isFact && !safety && card.kind !== 'ask';
+  const poster = POSTER_KINDS.has(card.kind) || isFact || infoArt;
+  const kickerText = card.kind === 'opening' || card.kind === 'closing' || infoArt ? null
     : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
   const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
   const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? (card.canDo ? `Tonight: ${card.canDo}` : null) : card.body;
-  const safety = card.category === 'safety' || card.kind === 'care';
 
   const node = (
     <div ref={rootRef} className={`ay-rd ays is-calm ${surface} is-${card.kind}${rm ? ' is-still' : ''}`} data-theme={theme} style={patternFor(card.kind) ? { '--ay-pat': patternFor(card.kind) } : undefined} role="dialog" aria-modal="true" aria-roledescription="story" aria-label={title} tabIndex={-1}>
@@ -536,7 +540,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
         />
         <p className="sr-only" aria-live="polite">{`Card ${i + 1} of ${n}: ${card.title}`}</p>
         <div className="ay-rd-stage ays-stage" {...gest.bind}>
-          <article className={`ay-rd-card ays-card${poster ? ' is-poster' : ''}${dir < 0 ? ' is-back' : ''}${isData ? ' is-data' : ''}${art ? ' has-art' : ''}${String(card.key || '').startsWith('fact:') ? ' is-fact' : ''}`} key={`${card.key}:${card.title}`} aria-labelledby={`ay-rd-t-${i}`}>
+          <article className={`ay-rd-card ays-card${poster ? ' is-poster' : ''}${infoArt ? ' is-info' : ''}${dir < 0 ? ' is-back' : ''}${isData ? ' is-data' : ''}${art ? ' has-art' : ''}${String(card.key || '').startsWith('fact:') ? ' is-fact' : ''}`} key={`${card.key}:${card.title}`} aria-labelledby={`ay-rd-t-${i}`}>
             {art && <div className="ays-visual">{art}</div>}
             <div className="ays-words">
               {/* The frame cards' labels ("Your daily rundown", "Done") repeat the bar: not shown. The daily fact keeps

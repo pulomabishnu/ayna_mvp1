@@ -24,17 +24,18 @@ const opening = { key: 'opening', category: 'frame', kind: 'opening', kicker: 'k
 const closing = { key: 'closing', category: 'frame', kind: 'closing', kicker: 'Done', title: 'That is your rundown.' };
 
 describe('data cards in the story', () => {
-  it('steps: the chart animates with motion on, and has a text equivalent of every bar', () => {
+  it('steps: a poster with motion on, and a text equivalent of every bar', () => {
     setMotion(false);
     mount(<RundownStory cards={[stepsCard(steps, TODAY), closing]} onClose={() => {}} />);
     expect(document.querySelector('.ay-rd').classList.contains('is-still')).toBe(false);
-    expect(document.querySelectorAll('.ay-rdd-bar.ay-rdd-anim')).toHaveLength(7);
-    expect(document.querySelector('.ay-rdd-bar.is-today')).toBeTruthy();
-    const sr = [...document.querySelectorAll('.ay-rdd-steps .sr-only li')].map((li) => li.textContent);
+    // Dec 29: steps is a poster now (seven bars, yesterday filled) with every bar as text for screen readers.
+    expect(document.querySelectorAll('.ay-p-bars__b')).toHaveLength(7);
+    expect(document.querySelector('.ay-p-bars__b.is-y')).toBeTruthy();
+    const sr = [...document.querySelectorAll('.ays-visual .sr-only li')].map((li) => li.textContent);
     expect(sr).toHaveLength(8);
     expect(sr.at(-2)).toBe('Today so far: 800 steps');
     expect(sr.at(-1)).toBe('Your usual: about 6,000 steps a day');
-    expect(document.querySelector('.ay-rdd-steps svg').getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('.ay-p-info').getAttribute('aria-hidden')).toBe('true');
   });
   it('reduced motion: the story is still (static charts, no auto-advance or pause button)', () => {
     setMotion(true);
