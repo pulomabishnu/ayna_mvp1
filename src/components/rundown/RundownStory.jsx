@@ -20,7 +20,8 @@ import './rundown-v3b.css';
 import './rundown-v3c.css';
 import './rundown-v3d.css';
 import { loadRundownFonts } from './fonts/index.js';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt } from './RundownArt.jsx';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
+import { saveSleepEntry, readSleepEntries } from '../../health/sleepReport.js';
 import { greeting, patternFor, surfaceAt } from './rundownWords.js';
 import { PHASE_CARD, PHASE_HAPPENING } from '../../health/phase.js';
 import { LOG_FIELDS } from '../../health/dailyLog.js';
@@ -119,6 +120,8 @@ function Body({ card, h, done }) {
     case 'checkin':
       return (
         <div className="ay-rd-choices" role="group" aria-label={card.title}>
+          {card.sleepLog && <SleepLog initial={h.sleepEntry} onSave={h.saveSleep} />}
+          {card.sleepLog && <p className="ay-p-A ay-p-sub">How rested?</p>}
           {card.options.values.map((v, i) => (
             // Nov 16 (founder: "center it, spice it up"): each answer shows how much, as a row of dots.
             <button key={String(v)} type="button" className="ay-rd-chip ays-ci" aria-pressed={done?.value === v} onClick={() => h.checkIn(card, v)} style={{ '--i': i, '--k': i }}>
@@ -335,6 +338,7 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
 const SYMPTOM_WHERE = { cramps: 'cramps', back: 'back', head: 'head', pelvic: 'pelvic', breast: 'breast' };
 
 // Cards that draw their own headline (RundownArt posters).
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const POSTER_KINDS = new Set(['opening', 'feel', 'cycle', 'sleep', 'signal', 'closing', 'match', 'checkin', 'reward', 'post', 'routine']);
 
 // The poster fonts start loading as soon as the rundown is part of the page.
@@ -448,6 +452,8 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const h = {
     list,
     hasAsk: Boolean(askCard),
+    sleepEntry: (() => { try { return readSleepEntries()[localToday()] || null; } catch { return null; } })(),
+    saveSleep: (bed, wake) => { const r = saveSleepEntry(localToday(), { bed, wake }); if (r.ok) onAction?.(card, 'sleep_logged'); return r; },
     share: async () => { const r = await shareAynaLink({ title: 'ayna', text: 'My daily rundown is on ayna. Get yours:' }); onAction?.(card, `share_${r}`); setShared(r === 'copied' ? 'Link copied' : r === 'shared' ? 'Shared' : null); },
     shared,
     recap,
