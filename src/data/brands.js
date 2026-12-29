@@ -5738,6 +5738,9 @@ export const BRAND_PRODUCTS = [
     //
     // HIDDEN 2026-10-17 (not deleted) at Eliz's request: not visible anywhere
     // on the site. To make it live again, follow "Hidden products" in CLAUDE.md.
+    // Dec 29 (Melody at Liv Labs, via Eliz): the Fit Kit is the one Pippa listing and the
+    // Starter Kit is an option on it (src/data/productVariants.js). Keep THIS card hidden
+    // when Pippa goes live; only the Fit Kit's `hidden` line comes out.
     {
         id: 'p-livlabs-pippa-starter-kit',
         hidden: true,
@@ -5829,6 +5832,8 @@ export const BRAND_PRODUCTS = [
         id: 'p-livlabs-pippa-fit-kit',
         hidden: true,
         name: 'Pippa Resistance Spring Fit Kit',
+        // The line under the title; true of both options (Fit Kit and Starter Kit).
+        format: 'Pelvic floor resistance spring',
         brand: 'Liv Labs',
         category: 'pelvic-floor',
         type: 'physical',
@@ -5866,6 +5871,7 @@ export const BRAND_PRODUCTS = [
         whoItsFor: [
             'Physically active women who want the benefits of pelvic floor exercise without a kegel routine: group classes, running, dancing, weight lifting, military training and sports (per Liv Labs)',
             'Fit Kit: women who have had children and have been advised to do kegels (Liv Labs\' recommendation)',
+            'Starter Kit (one light spring, $119): women who have never had children and have been advised to do kegels, per Liv Labs. Choose Starter Kit under Size or option; Buy then opens the Starter Kit at Liv Labs.',
             'Liv Labs\' three uses: worn during workouts for a passive pelvic floor boost; as a recovery tool for biofeedback and retraining after childbirth or injury; and for added resistance during pelvic floor exercises',
         ],
         howToUse: {

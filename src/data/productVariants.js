@@ -1,6 +1,32 @@
 import { PRODUCT_VARIANTS_NOV2026 } from './productVariantsNov2026.js';
 // Verified manufacturer/retailer options. Never construct a size link from guessed labels.
 export const PRODUCT_VARIANTS = {
+  // Liv Labs (Melody, Dec 29): list the Fit Kit by default (far more popular) and link to
+  // the Starter Kit from it. One ayna listing (the Fit Kit card); the Starter Kit is an
+  // option that opens Liv Labs' Starter Kit page. Prices and pages read on livlabsfitness.com
+  // (products.json and both product pages), December 29, 2026.
+  "p-livlabs-pippa-fit-kit": {
+    "sourceUrl": "https://livlabsfitness.com/products/pippa-fit-kit",
+    "verifiedAt": "2026-12-29",
+    "familyName": "Pippa Resistance Spring",
+    "defaultVariantId": "46908442280185",
+    "variants": [
+      {
+        "id": "46908442280185",
+        "label": "Fit Kit (light + medium springs)",
+        "priceLabel": "$149.00",
+        "url": "https://livlabsfitness.com/products/pippa-fit-kit?variant=46908442280185",
+        "image": "/products/livlabs/pippa-two-sizes.webp"
+      },
+      {
+        "id": "46991152087289",
+        "label": "Starter Kit (light spring)",
+        "priceLabel": "$119.00",
+        "url": "https://livlabsfitness.com/products/pippa-resistance-spring-starter-kit?variant=46991152087289",
+        "image": "/products/livlabs/pippa-spring-in-hand.webp"
+      }
+    ]
+  },
   "p-belly-bandit": {
     "sourceUrl": "https://bellybandit.com/products/upsie-belly",
     "verifiedAt": "2026-09-26",
