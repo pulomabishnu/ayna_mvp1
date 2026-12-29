@@ -13,6 +13,19 @@ export const AI_CONSENT_TEXT = 'When I intentionally use an AI-powered feature, 
 export const AI_CONSENT_ERROR = 'Tick this box to agree to how AI features may process your wellness context.';
 
 /**
+ * Optional marketing-email opt-in (Dec 29, founder: "add marketing emails to the opt in for created
+ * accounts ... make it clear that these are marketing emails but use language so people opt in more").
+ * Unticked by default and never required. Names the sender (ayna), the kind of email (features, events,
+ * perks) and how to stop, which is what makes the consent specific and informed; the privacy policy and
+ * Email settings call them marketing emails. Ticked = ayna announcements + Partner news on in Email settings
+ * (supabase/migrations/20261229120000_marketing_email_opt_in.sql); unticked = both off.
+ */
+export const MARKETING_CONSENT_TEXT = 'Yes, send me emails from ayna about new features, events and perks made for me. Unsubscribe anytime.';
+// Same sentence in the app (Dec 29, founder picked this wording).
+export const MARKETING_CONSENT_SHORT = MARKETING_CONSENT_TEXT;
+export const MARKETING_CONSENT_VERSION = 'marketing-v1';
+
+/**
  * The acknowledgements as one sentence, ending where the legal links go.
  * `action`: what she is doing ("creating an account", "continuing").
  */
@@ -29,8 +42,14 @@ export const LEGAL_LINKS = [
 export const AGE_REQUIREMENT_VERSION = '18plus-v1';
 
 /** Consent + 18+ fields recorded on every new account (all sign-up paths and ConsentGate). */
-export function consentMetadata(now = new Date().toISOString(), { aiConsent = true } = {}) {
+export function consentMetadata(now = new Date().toISOString(), { aiConsent = true, marketingEmails } = {}) {
+  // Only sign-up forms that showed the marketing box pass marketingEmails; ConsentGate and older callers
+  // leave it out, so an existing account's email settings are never changed by re-consenting.
+  const marketing = typeof marketingEmails === 'boolean'
+    ? { marketing_emails_opt_in: marketingEmails, marketing_emails_opt_in_at: now, marketing_consent_version: MARKETING_CONSENT_VERSION }
+    : {};
   return {
+    ...marketing,
     consent_given_at: now,
     consent_version: CONSENT_VERSION,
     // The iPhone app passes her choice (optional there, App Review 5.1.2(i)); the website still requires it.

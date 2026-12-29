@@ -7,9 +7,9 @@
 export const EMAIL_GROUPS = [
   { id: 'safety', label: 'Safety alerts', help: 'A product on your shelf is recalled or gets a new warning. Sent right away.', freq: false },
   { id: 'community', label: 'Community activity', help: 'New followers, comments, replies, friend requests, recommendations and likes on your posts.', freq: true },
-  { id: 'announcements', label: 'ayna announcements', help: 'News from the ayna team: events, Q&As, giveaways and new features.', freq: false },
+  { id: 'announcements', label: 'ayna announcements', help: 'New features, events, Q&As, giveaways and perks from the ayna team. These are marketing emails.', freq: false },
   { id: 'ecosystem', label: 'Your ecosystem', help: 'New matches for your needs, a read picked for you, and when a product you suggested is added.', freq: true },
-  { id: 'partners', label: 'Partner news', help: 'Rare news from brands ayna partners with. Never changes your matches.', freq: false },
+  { id: 'partners', label: 'Partner news', help: 'Rare news from brands ayna partners with (marketing emails). Never changes your matches.', freq: false },
   { id: 'reminders', label: 'Reminders', help: 'Finish your quiz, or what is new after a while away.', freq: false },
 ];
 

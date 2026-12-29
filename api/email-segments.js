@@ -6,7 +6,8 @@
  * founder approval before any send.
  *
  * Segments: verified (email confirmed) x quiz done (a health_intakes row). People who unsubscribed
- * from everything, anonymous accounts and team/test accounts are left out. Auth: CRON_SECRET Bearer.
+ * from everything or turned off ayna announcements (marketing emails, including anyone who left the
+ * sign-up opt-in unticked, Dec 29), anonymous accounts and team/test accounts are left out. Auth: CRON_SECRET Bearer.
  */
 import { createClient } from '@supabase/supabase-js';
 import { isTeamEmail } from './analytics-daily.js';
@@ -43,11 +44,11 @@ export default async function handler(req, res) {
       const chunk = ids.slice(i, i + 500);
       const [q, p] = await Promise.all([
         admin.from('health_intakes').select('user_id').in('user_id', chunk),
-        admin.from('email_preferences').select('user_id, unsubscribed_all').in('user_id', chunk),
+        admin.from('email_preferences').select('user_id, unsubscribed_all, prefs').in('user_id', chunk),
       ]);
       if (q.error) throw q.error; if (p.error) throw p.error;
       for (const r of q.data || []) quizDone.add(r.user_id);
-      for (const r of p.data || []) if (r.unsubscribed_all) unsubscribed.add(r.user_id);
+      for (const r of p.data || []) if (r.unsubscribed_all || r.prefs?.announcements === false) unsubscribed.add(r.user_id);
     }
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ counts: segmentCounts(users, { quizDone, unsubscribed }), sent: 0 });

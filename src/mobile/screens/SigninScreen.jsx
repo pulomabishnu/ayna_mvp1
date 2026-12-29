@@ -8,7 +8,7 @@ import { savePendingReferralCode, pendingReferralCode } from '../../utils/badges
 import LegalFooter from '../components/LegalFooter.jsx';
 import { setTrialOptIn, takeTrialOptIn } from '../../pro/trialOptIn.js';
 import { stashPendingSignupMeta } from '../../utils/pendingConsent.js';
-import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, LEGAL_LINKS, consentMetadata, markAskHeardAbout } from '../../utils/signupConsent.js';
+import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, MARKETING_CONSENT_SHORT, LEGAL_LINKS, consentMetadata, markAskHeardAbout } from '../../utils/signupConsent.js';
 import { cleanFirstName } from '../data/intakeModel.js';
 import { getSupabaseClient, setRememberMe } from '../../utils/supabaseClient.js';
 import { CODE_COPY, EMAIL_CODE_LENGTH, cleanCode, isEmailNotConfirmed, verifyEmailCode } from '../../utils/authCodes.js';
@@ -203,6 +203,8 @@ export default function SigninScreen({
   const [email, setEmail] = useState(pending?.email || '');
   const [password, setPassword] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
+  // Optional marketing-email opt-in, unticked by default (signupConsent.js).
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   // Remember me (sign-in): controls ONLY where the Supabase session token is
   // stored (localStorage vs sessionStorage, src/utils/supabaseClient.js).
@@ -321,7 +323,7 @@ export default function SigninScreen({
     setRememberMe(true);
     try {
       keepInviteCode();
-      const { needsConfirmation } = await onSignUp({ email: email.trim(), password, firstName: firstName || undefined, metadata: consentMetadata(undefined, { aiConsent }) });
+      const { needsConfirmation } = await onSignUp({ email: email.trim(), password, firstName: firstName || undefined, metadata: consentMetadata(undefined, { aiConsent, marketingEmails: marketingOptIn }) });
       markAskHeardAbout();
       if (needsConfirmation) { setCheckNote(CODE_COPY.emailSent(email.trim())); setEmailCode(''); setMode('check-email'); }
       else onAuthenticated(firstName || undefined);
@@ -386,7 +388,7 @@ export default function SigninScreen({
     // to. Signing in with an existing account needs no re-consent.
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
-    stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
+    stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent, marketingEmails: marketingOptIn }) } : null);
     if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(false); keepInviteCode(); }
     // Before the OAuth redirect: the flag must already be set when the
     // returning setSession writes the session through the storage adapter.
@@ -405,7 +407,7 @@ export default function SigninScreen({
     // Same gates as handleGoogle above.
     if (mode === 'signup' && !validateRequired(SOCIAL_SIGNUP_FIELDS, 'continue')) return;
     setError('');
-    stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent }) } : null);
+    stashPendingSignupMeta(mode === 'signup' ? { ...(firstName ? { first_name: firstName, full_name: firstName } : {}), ...consentMetadata(undefined, { aiConsent, marketingEmails: marketingOptIn }) } : null);
     if (mode === 'signup') { markAskHeardAbout(); setTrialOptIn(false); keepInviteCode(); }
     setRememberMe(mode === 'signup' ? true : rememberMe);
     setAppleLoading(true);
@@ -535,9 +537,14 @@ export default function SigninScreen({
               <span className="pss__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
               <span><b>Optional:</b> let Ask ayna use limited wellness context when I ask it something. You can say yes later instead.</span>
             </label>
+            <label className={`pss__check is-optional${marketingOptIn ? ' is-on' : ''}`}>
+              <input type="checkbox" checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)} />
+              <span className="pss__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+              <span><b>Optional:</b> {MARKETING_CONSENT_SHORT}</span>
+            </label>
           </div>
           <div className="pss__spacer" />
-          <button type="button" className="pss__main" disabled={!allAgreed} onClick={() => { trackApp('signup_terms_agreed', { ai_consent: aiConsent }); setSignupStep('account'); try { window.scrollTo(0, 0); } catch { /* noop */ } }}>Continue</button>
+          <button type="button" className="pss__main" disabled={!allAgreed} onClick={() => { trackApp('signup_terms_agreed', { ai_consent: aiConsent, marketing_emails: marketingOptIn }); setSignupStep('account'); try { window.scrollTo(0, 0); } catch { /* noop */ } }}>Continue</button>
           {!allAgreed && <p className="pss__fine">Tick the first three to continue.</p>}
           <button type="button" className="pss__skip" onClick={() => { setError(''); setFieldErrors({}); setMode('signin'); }}>Already have an account? Sign in</button>
         </section>
