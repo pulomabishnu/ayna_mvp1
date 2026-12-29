@@ -632,13 +632,23 @@ export function buildRundown(input = {}) {
   const factCard = { key: `fact:${fact.id}:${today}`, category: 'frame', kind: 'text', kicker: 'Daily health fact', title: fact.text, sources: [fact.source], basisLine: `From ${fact.source.label}.` };
   // Focus group, Nov 11 (10 pages was too long): the whole rundown is at most opening + 5 + the end.
   const main = [...protectedCards, ...rest];
-  // Dec 27 ayna sync ("encourage people to post"): on odd days, if she can post, a prompt takes the fact's place.
+  // Dec 27 ayna sync ("community needs people to start posting ... in the daily rundown we can encourage people to
+  // post more ... have a prompt and have them type it ... and just post it") and iOS Update #2 ("prompts and u can
+  // type and post directly"): every day, if she can post, a "Your turn" page near the end. The ideas to start with
+  // come from her own day (her cycle day, what she has logged before around now, her routine).
   const cyc = content0Cycle(main);
-  const postCard = input.canPost && Number(today.slice(-2)) % 2 === 1
-    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'Share a tip or how you feel. You can post without your name.' }
+  const usual = (pb?.personal || [])[0];
+  const routineNext = (routine?.blocks || []).flatMap((b) => b.items || []).find((i) => i.state !== 'done' && i.type === 'activity');
+  const prompts = [
+    cyc ? `Day ${cyc} and I feel` : 'Today I feel',
+    usual?.label ? `What helps my ${String(usual.label).toLowerCase()}:` : 'Something that\u2019s helping me:',
+    routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
+  ];
+  const postCard = input.canPost
+    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'Share a tip or how you feel. You can post without your name.', prompts }
     : null;
   // Dec 28: "What you might feel" (personal, and it teaches) takes the daily fact's slot, right after her cycle card.
-  const extras = factSlot ? [postCard || (feel ? null : factCard)].filter(Boolean) : [];
+  const extras = factSlot ? [feel ? null : factCard, postCard].filter(Boolean) : [];
   const ordered = main.filter((c) => c.category !== 'safety');
   if (feel && factSlot) { const k = ordered.findIndex((c) => c === pc); ordered.splice(k >= 0 ? k + 1 : 0, 0, feel); }
   const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...ordered, ...extras];
