@@ -56,7 +56,11 @@ export function restoreAfterSignIn(path, { win = window, waitMs = 2500, every = 
   const targetPath = target.split(/[?#]/)[0];
   // Brand Studio is its own page, not part of the shopper app: go straight back now. Waiting for the
   // shopper app to reach "/" could run out on a slow load and leave a brand on the shopper home page.
-  if (SEPARATE_PAGE.test(targetPath)) { win.location.replace(target); return () => {}; }
+  if (SEPARATE_PAGE.test(targetPath)) {
+    // Already on it (email sign-in on Brand Studio itself): nothing to do.
+    if (win.location.pathname !== targetPath) win.location.replace(target);
+    return () => {};
+  }
   const started = Date.now();
   let timer = null;
   const tick = () => {
