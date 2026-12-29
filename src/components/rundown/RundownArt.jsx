@@ -298,8 +298,10 @@ export function ClosingArt({ card }) {
     card.monthPct != null ? ['This month', `${card.monthPct}%`] : null,
   ].filter(Boolean);
   return (
-    <div className={`ay-p ay-p-end${card.weekPct == null ? ' is-solo' : ''}`} aria-hidden="true">
-      {card.weekPct != null && (
+    // Dec 29: a big "0%" on her week reads as failing (INSEAD: don't highlight a broken streak). The week card only shows
+    // once she has done something this week.
+    <div className={`ay-p ay-p-end${!(card.weekPct > 0) ? ' is-solo' : ''}`} aria-hidden="true">
+      {card.weekPct > 0 && (
         <Collectible
           card={card}
           label="Your week so far"
