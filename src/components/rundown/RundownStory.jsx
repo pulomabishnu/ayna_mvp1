@@ -546,7 +546,8 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
               {bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
               {/* Safety stays on the glance: the reason and the sources, never folded. */}
-              {safety && card.reason && <p className="ay-rd-basis">{card.reason}</p>}
+              {/* Dec 29: her own data as something to bring, not another warning line */}
+              {safety && card.reason && <div className="ay-rd-bring"><p className="ay-rd-bring__h">Bring this to your appointment</p><p className="ay-rd-basis">{card.reason}</p></div>}
               {safety && (card.sources || []).length > 0 && <p className="ay-rd-basis">Source: {card.sources.map((s, k) => <span key={s.url}>{k ? ', ' : ''}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></span>)}</p>}
               {card.kind === 'community' && card.footnote && <p className="ay-rd-basis">{card.footnote}</p>}
             </div>
