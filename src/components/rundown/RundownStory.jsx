@@ -17,7 +17,7 @@ import './rundown-calm.css';
 import './rundown-v3.css';
 import './rundown-v3b.css';
 import { loadRundownFonts } from './fonts/index.js';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelList } from './RundownArt.jsx';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt } from './RundownArt.jsx';
 import { greeting, patternFor, surfaceAt } from './rundownWords.js';
 import { PHASE_CARD, PHASE_HAPPENING } from '../../health/phase.js';
 import { LOG_FIELDS } from '../../health/dailyLog.js';
@@ -247,7 +247,8 @@ function Body({ card, h, done }) {
         const soon = left > 0 && left <= 14 ? `Period in about ${left} ${left === 1 ? 'day' : 'days'}` : null;
         // The badge draws "Period in about N days"; the list keeps it for screen readers.
         // With "What you might feel" (her own logs + what's common now), that list replaces the generic points.
-        return <PhaseFoot left={soon ? left : null} points={card.feel ? <FeelList feel={card.feel} extra={soon} /> : <ul className="ay-v3-points" aria-label="Common now">{PHASE_CARD[card.phase.id].points.map((t, k) => <li key={t} style={{ '--k': k }}>{t}</li>)}{soon && <li className="sr-only">{soon}</li>}</ul>} />;
+        // Dec 28 ("less overwhelming"): the teaching line above says it; here just the estimate note and the badge.
+        return <PhaseFoot left={soon ? left : null} points={<ul className="ay-v3-points" aria-label="About this estimate">{soon && <li className="sr-only">{soon}</li>}<li className="is-note">An estimate from your logged periods.</li></ul>} />;
       }
       if (card.check) {
         return (
@@ -257,7 +258,6 @@ function Body({ card, h, done }) {
         );
       }
       return (<>
-        {card.feel && <FeelList feel={card.feel} />}
         {card.flowAsk && (
           <div className="ay-rd-choices ay-rdd-ask is-flow" role="group" aria-label={card.flowAsk.title}>
             <p className="ay-rd-basis">{card.flowAsk.title}</p>
@@ -325,7 +325,7 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
  * @param {{ cards, title, onClose, onSeen, onCheckIn, onOutcome, onAsk, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction }} props
  */
 // Cards that draw their own headline (RundownArt posters).
-const POSTER_KINDS = new Set(['opening', 'cycle', 'sleep', 'signal', 'closing', 'match', 'checkin', 'reward', 'post', 'routine']);
+const POSTER_KINDS = new Set(['opening', 'feel', 'cycle', 'sleep', 'signal', 'closing', 'match', 'checkin', 'reward', 'post', 'routine']);
 
 // The poster fonts start loading as soon as the rundown is part of the page.
 loadRundownFonts();
@@ -350,16 +350,20 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   // Nov 16 (founder): answering a check-in rebuilds the cards (her answer is now logged), which used to drop
   // that card. An answered card stays where it was and shows her answer.
   const [answered, setAnswered] = useState({});
+  // Dec 28 (Ameera: "when you log, don't make the page go away"): the check-ins she opened with stay, answered or
+  // not, and a check-in that only appears because of her answer doesn't push in mid-story.
+  const [firstCheckins] = useState(() => new Set(cards.filter((c) => c.kind === 'checkin').map((c) => c.key)));
   const merged = (() => {
-    const out = [...cards];
+    const out = cards.filter((c) => c.kind !== 'checkin' || firstCheckins.has(c.key) || answered[c.key]);
     const keys = new Set(out.map((c) => c.key));
-    Object.values(answered).forEach(({ card: c, at }) => { if (!keys.has(c.key)) out.splice(Math.min(at, out.length), 0, c); });
+    Object.values(answered).forEach(({ card: c }) => { if (!keys.has(c.key)) out.push(c); });
     return out;
   })();
-  // Dec 28 (Dec 5 mockup, NN/g: give before you ask): the check-in comes last, right before the end.
+  // Dec 28 (Ameera: "all the logging can be first"): the opening, any safety card, then the check-in, then her day to tick off,
+  // then everything else, then the end.
   const kept = merged.filter((c) => !hidden[c.key]);
-  const ends = kept.findIndex((c) => c.kind === 'closing');
-  const shown = ends < 0 ? kept : [...kept.slice(0, ends).filter((c) => c.kind !== 'checkin'), ...kept.slice(0, ends).filter((c) => c.kind === 'checkin'), ...kept.slice(ends)];
+  const LOG_FIRST = (c) => (c.kind === 'opening' ? 0 : c.category === 'safety' ? 0.5 : c.kind === 'checkin' ? 1 : c.kind === 'routine' ? 2 : c.kind === 'closing' ? 9 : 5);
+  const shown = kept.map((c, k) => [c, k]).sort((a, b) => LOG_FIRST(a[0]) - LOG_FIRST(b[0]) || a[1] - b[1]).map(([c]) => c);
   // The end-of-rundown questions become their own last card (founder, Oct 27 13:51):
   // finishing no longer opens Ask; a tap on a question does.
   const closingCard = shown.find((c) => c.kind === 'closing');
@@ -432,7 +436,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     toggleRoutine: onToggleRoutine ? (it) => { onToggleRoutine(it); onAction?.(card, 'answer'); } : null,
     openRoutine: onOpenRoutine ? () => { onAction?.(card, 'open'); onOpenRoutine(); } : null,
     writePost: onWritePost ? (text) => { onAction?.(card, 'open'); onWritePost(typeof text === 'string' ? text : ''); } : null,
-    checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onCheckIn?.(c.field, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
+    checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c } })); onCheckIn?.(c.field, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
     periodAnswer: (c, v) => { onPeriodAnswer?.(v); onAction?.(c, 'answer'); },
     logFlow: (c, v) => { onCheckIn?.('flow', v); onAction?.(c, 'answer'); },
     outcome: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onOutcome?.(c.item, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
@@ -450,8 +454,8 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     // added, then move on.
     addNext: sheet ? (p) => {
       if (!sheet.inRoutine(p.id)) { sheet.addToRoutine(p); onAction?.(card, 'add'); }
+      // Dec 28 ("don't make the page go away"): it says it was added and stays; she moves on when she wants.
       setMsg('Added to your products.');
-      setTimeout(() => go(1), 1100);
     } : null,
     ask: onAsk ? (q) => { onAction?.(card, 'ask'); onAsk(q); } : null,
     explore: onExplore ? () => { onAction?.(card, 'open'); onExplore(); } : null,
@@ -491,8 +495,9 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
         : card.kind === 'signal' && card.range ? <SignalArt card={card} />
           : isFact ? <FactArt card={card} />
             : card.kind === 'closing' ? <ClosingArt card={card} />
-              : card.kind === 'match' && card.match ? <PickHead card={card} match={h.matchFor(card)} />
+              : card.kind === 'match' && card.match ? <PickHead card={card} />
                 : card.kind === 'checkin' ? <CheckinHead card={card} />
+                  : card.kind === 'feel' ? <FeelArt card={card} />
                   : card.kind === 'reward' ? <RewardArt card={card} />
                     : card.kind === 'post' ? <PostArt card={card} />
                       : card.kind === 'routine' ? null
@@ -504,7 +509,7 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   const kickerText = card.kind === 'opening' || card.kind === 'closing' ? null
     : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
   const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
-  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? null : card.body;
+  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? (card.canDo ? `Tonight: ${card.canDo}` : null) : card.body;
   const safety = card.category === 'safety' || card.kind === 'care';
 
   const node = (
