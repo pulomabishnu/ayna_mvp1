@@ -57,3 +57,12 @@
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-bubble__q { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-info .ay-p-marker { transform: none; } }
+
+/* The end with no routine yet: the smile sits above the headline instead of on top of it. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-end.is-solo { justify-content: center; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm) .ay-p-end.is-solo .ay-p-smile { position: static; width: 112px; height: 112px; margin: 0 0 16px; }
+
+/* Small phones: the Ask questions page fit (it ran 51px over at 375x667). */
+@media (max-height: 740px) {
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#d1,.is-calm):is(#d2,.is-calm).is-ask .ays-visual { display: none !important; }
+}

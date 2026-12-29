@@ -137,6 +137,8 @@ function Body({ card, h, done }) {
       );
     case 'routine':
       return <RoutineBlocks routine={card.routine} onToggle={h.toggleRoutine} onChange={h.openRoutine} />;
+    case 'routine_empty':
+      return h.openRoutine ? <span className="ay-rd-actions is-stack"><button type="button" className="ay-rd-primary" onClick={h.openRoutine}>Set up your day</button></span> : null;
     case 'post':
       // Update #2 (Dec 27 sync): type a post right in the rundown. Post opens the Community composer with the text in it.
       return <PostBox prompts={card.prompts} onPost={h.postNow} onOpen={h.writePost} onSkip={() => h.next()} />;
@@ -375,13 +377,14 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   // Dec 28 (Ameera: "all the logging can be first"): the opening, any safety card, then the check-in, then her day to tick off,
   // then everything else, then the end.
   const kept = merged.filter((c) => !hidden[c.key]);
-  const LOG_FIRST = (c) => (c.kind === 'opening' ? 0 : c.category === 'safety' ? 0.5 : c.kind === 'checkin' ? 1 : c.kind === 'routine' ? 2 : c.kind === 'closing' ? 9 : 5);
+  const LOG_FIRST = (c) => (c.kind === 'opening' ? 0 : c.category === 'safety' ? 0.5 : c.kind === 'checkin' ? 1 : c.kind === 'routine' || c.kind === 'routine_empty' ? 2 : c.kind === 'closing' ? 9 : 5);
   const shown = kept.map((c, k) => [c, k]).sort((a, b) => LOG_FIRST(a[0]) - LOG_FIRST(b[0]) || a[1] - b[1]).map(([c]) => c);
   // The end-of-rundown questions become their own last card (founder, Oct 27 13:51):
   // finishing no longer opens Ask; a tap on a question does.
   const closingCard = shown.find((c) => c.kind === 'closing');
   const askCard = onAskFollowUp && closingCard?.followUps?.length ? { key: `ask:${closingCard.key}`, category: 'frame', kind: 'ask', kicker: '', title: 'Ask ayna about today', followUps: closingCard.followUps.slice(0, 3) } : null;
-  const list = askCard ? [...shown, askCard] : shown;
+  // Dec 29 (Ameera: no pages left over after the end): the questions come just before "See you tomorrow", which is last.
+  const list = askCard ? [...shown.filter((c) => c !== closingCard), askCard, ...(closingCard ? [closingCard] : [])] : shown;
   const n = list.length;
   const card = list[Math.min(i, n - 1)];
   // The cards can be rebuilt while she is on one (her period answer adjusts
