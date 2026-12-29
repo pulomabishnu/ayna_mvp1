@@ -15,14 +15,14 @@ export function greeting(now = new Date()) {
 }
 
 // Anton's advance widths in em, measured in Chromium at 100px (Dec 28). Anything not listed is about 0.47em.
-const W = { 0: 0.5, 2: 0.49, 3: 0.49, 4: 0.5, 5: 0.49, 6: 0.5, 7: 0.45, 8: 0.5, 9: 0.5, I: 0.227, J: 0.36, ' ': 0.2, '’': 0.16, "'": 0.16, '.': 0.2, ',': 0.2, '!': 0.24, '?': 0.42, M: 0.62, W: 0.712, '%': 0.62, '/': 0.36, 1: 0.36 };
+const W = { 0: 0.5, 2: 0.49, 3: 0.49, 4: 0.5, 5: 0.49, 6: 0.5, 7: 0.45, 8: 0.5, 9: 0.5, I: 0.227, J: 0.36, ' ': 0.2, '’': 0.16, "'": 0.16, '.': 0.2, ',': 0.2, '!': 0.3, '?': 0.5, M: 0.62, W: 0.712, '%': 0.62, '/': 0.36, 1: 0.36 };
 const emWidth = (line) => [...String(line).toUpperCase()].reduce((n, ch) => n + (W[ch] ?? 0.47), 0);
 
 /**
  * Font size for a condensed headline so its longest line fills the card's width (cqw = 1% of the card's width), but
  * never above `max` px. The card is a size container (rundown-v3.css), so this works on every phone width.
  */
-export function fitStyle(text, max = 120, fill = 0.98) {
+export function fitStyle(text, max = 120, fill = 0.94) {
   const lines = String(text || '').split('\n');
   const em = Math.max(...lines.map(emWidth), 1);
   return { fontSize: `min(${max}px, ${((100 * fill) / em).toFixed(2)}cqw)` };

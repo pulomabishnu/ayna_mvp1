@@ -53,6 +53,9 @@ export function useStoryGestures({ onPrev, onNext, onClose }) {
     onClick: (e) => {
       if (swallow.current) { swallow.current = false; return; }
       if (isControl(e.target)) return;
+      // Dec 28 (Ameera: clicking skipped pages): with a mouse, a click never turns the page; the arrows do. Taps on a
+      // phone still do (left third back, the rest forward).
+      if (e.nativeEvent?.pointerType === 'mouse' || (e.nativeEvent?.pointerType == null && typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
       const r = e.currentTarget.getBoundingClientRect();
       if (e.clientX - r.left < r.width * 0.3) onPrev?.(); else onNext?.();
     },

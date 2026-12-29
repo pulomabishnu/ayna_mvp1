@@ -124,7 +124,7 @@ function Body({ card, h, done }) {
             </button>
           ))}
           {/* Dec 27 ayna sync: pain isn't always cramps. Once she says she has pain, ask where (log field pain_where). */}
-          {card.field === 'pain' && done?.value > 0 && PAIN_WHERE && (
+          {card.field === 'pain' && !SYMPTOM_WHERE[card.symptom] && done?.value > 0 && PAIN_WHERE && (
             <div className="ay-v3-where" role="group" aria-label="Where is it?">
               <p>Where is it?</p>
               {PAIN_WHERE.values.map((v, k) => <button key={v} type="button" className="ay-v3-pill" aria-pressed={done?.where === v} onClick={() => h.painWhere(card, v)}>{PAIN_WHERE.options[k]}</button>)}
@@ -324,6 +324,9 @@ function More({ card, h, onSeeData, onNotUseful, hide, dataAsk }) {
 /**
  * @param {{ cards, title, onClose, onSeen, onCheckIn, onOutcome, onAsk, onWhyMatch, onSave, onCompare, onUnsave, onOpenRead, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction }} props
  */
+// A check-in about one kind of pain (phaseBody SYMPTOMS) already names where it is.
+const SYMPTOM_WHERE = { cramps: 'cramps', back: 'back', head: 'head', pelvic: 'pelvic', breast: 'breast' };
+
 // Cards that draw their own headline (RundownArt posters).
 const POSTER_KINDS = new Set(['opening', 'feel', 'cycle', 'sleep', 'signal', 'closing', 'match', 'checkin', 'reward', 'post', 'routine']);
 
@@ -436,7 +439,9 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
     toggleRoutine: onToggleRoutine ? (it) => { onToggleRoutine(it); onAction?.(card, 'answer'); } : null,
     openRoutine: onOpenRoutine ? () => { onAction?.(card, 'open'); onOpenRoutine(); } : null,
     writePost: onWritePost ? (text) => { onAction?.(card, 'open'); onWritePost(typeof text === 'string' ? text : ''); } : null,
-    checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c } })); onCheckIn?.(c.field, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
+    // Dec 28 (Ameera: "why ask about cramps and then where the cramps are"): a question about one kind of pain
+    // already says where it is, so that's saved with the answer.
+    checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c } })); onCheckIn?.(c.field, v); if (c.field === 'pain' && v > 0 && SYMPTOM_WHERE[c.symptom]) onCheckIn?.('pain_where', SYMPTOM_WHERE[c.symptom]); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
     periodAnswer: (c, v) => { onPeriodAnswer?.(v); onAction?.(c, 'answer'); },
     logFlow: (c, v) => { onCheckIn?.('flow', v); onAction?.(c, 'answer'); },
     outcome: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onOutcome?.(c.item, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
