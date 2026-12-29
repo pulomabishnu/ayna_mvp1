@@ -522,6 +522,8 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   // See data lives in "How ayna got this" too: the glance is the picture and the line.
   const oneAction = null;
   const safety = card.category === 'safety' || card.kind === 'care';
+  // Dec 29: period days teach too (the phase page only showed off her period).
+  const periodTeach = card.kind === 'period' && card.day && !card.flowAsk && !card.check ? PHASE_HAPPENING.period : null;
   const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} />
     : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
       : card.kind === 'sleep' ? <SleepArt card={card} />
@@ -544,7 +546,8 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const kickerText = card.kind === 'opening' || card.kind === 'closing' || infoArt ? null
     : isFact ? 'Did you know?' : card.kind === 'match' ? card.title : phaseInfo ? 'Your phase' : card.category === 'frame' && card.kind !== 'post' ? null : card.kicker;
   const titleText = card.kind === 'opening' ? `${greeting()}\nHere\u2019s your day.` : card.kind === 'match' ? 'Today\u2019s pick' : phaseInfo ? phaseInfo.line : card.title;
-  const bodyText = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? (card.canDo ? `Tonight: ${card.canDo}` : null) : card.body;
+  const bodyText0 = card.kind === 'opening' ? `${content} ${content === 1 ? 'thing' : 'things'} · about a minute` : isFact ? (card.sources?.[0]?.label ? `From ${card.sources[0].label}` : null) : phaseInfo ? PHASE_HAPPENING[card.phase.id] || null : card.kind === 'community' || (card.kind === 'sleep' && card.usual) ? (card.canDo ? `Tonight: ${card.canDo}` : null) : card.body;
+  const bodyText = periodTeach ? [bodyText0, periodTeach].filter(Boolean).join(' ') : bodyText0;
 
   const node = (
     <div ref={rootRef} className={`ay-rd ays is-calm ${surface} is-${card.kind}${rm ? ' is-still' : ''}`} data-theme={theme} style={patternFor(card.kind) ? { '--ay-pat': patternFor(card.kind) } : undefined} role="dialog" aria-modal="true" aria-roledescription="story" aria-label={title} tabIndex={-1}>
