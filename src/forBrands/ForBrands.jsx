@@ -267,7 +267,8 @@ export default function ForBrands() {
           <a href="#faq" onClick={scrollToId('faq')}>FAQ</a>
         </nav>
         <div className="fb-top__r">
-          <a className="fb-top__link" href={SIGN_IN_URL} onClick={signIn}>Sign in</a>
+          {/* Dec 29 (founder): Brand Studio sign-in lives here, in this header. */}
+          <a className="fb-top__link" href={SIGN_IN_URL} onClick={signIn}><span className="fb-top__long">Brand Studio sign in</span><span className="fb-top__short">Sign in</span></a>
           <a className="fb-pill" href="#book" onClick={goBook}>Book a demo</a>
         </div>
       </header>

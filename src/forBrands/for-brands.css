@@ -22,6 +22,8 @@
 .fb-beta { font: 800 10px/1 var(--f); font-style: normal; letter-spacing: .08em; text-transform: uppercase; background: var(--p); padding: 4px 7px; border-radius: 999px; align-self: center; }
 .fb-top__r { display: flex; align-items: center; gap: 4px; }
 .fb-top__link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; font-weight: 700; font-size: 15px; text-decoration: none; border-radius: 999px; }
+.fb-top__short { display: none; }
+@media (max-width: 420px) { .fb-top__long { display: none; } .fb-top__short { display: inline; } }
 .fb-top__link:hover { background: rgba(62, 39, 35, .07); }
 .fb-pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; margin-left: 4px; background: var(--e); color: var(--b) !important; border-radius: 999px; font-weight: 800; font-size: 15px; text-decoration: none; }
 
