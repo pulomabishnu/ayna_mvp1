@@ -657,6 +657,9 @@ export function buildRundown(input = {}) {
   if (feel && factSlot) { const k = ordered.findIndex((c) => c === pc); ordered.splice(k >= 0 ? k + 1 : 0, 0, feel); }
   const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...ordered, ...extras];
   if (!content.length) return { cards: [], skipped };
+  // Dec 27 sync (Eliz: a sleep log that works without a watch) + the Dec 28 mockup: when no device recorded last
+  // night, the sleep check-in also takes bedtime and wake-up time.
+  for (const c of content) if (c.kind === 'checkin' && c.field === 'sleep' && !sl) { c.sleepLog = true; c.title = 'How\u2019d you sleep?'; }
   const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown` };
   // End of the rundown: Ask follow-ups about the cards she just saw (max 3).
   const followUps = [];
