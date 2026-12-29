@@ -16,6 +16,7 @@ import './rundown-reward.css';
 import './rundown-calm.css';
 import './rundown-v3.css';
 import './rundown-v3b.css';
+import './rundown-v3c.css';
 import { loadRundownFonts } from './fonts/index.js';
 import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt } from './RundownArt.jsx';
 import { greeting, patternFor, surfaceAt } from './rundownWords.js';
@@ -349,6 +350,14 @@ export default function RundownStory({ cards, title = 'Your daily rundown', onCl
   const [rm] = useState(reducedMotion);
   const [theme] = useState(storyTheme);
   const rootRef = useRef(null);
+  // Dec 28 (Ameera: "some looked squished"): on a computer the card keeps the phone's exact size and the whole thing
+  // scales down evenly to fit the window, instead of squeezing the layout.
+  useEffect(() => {
+    const fit = () => { const el = rootRef.current; if (!el) return; const v = window.innerWidth >= 700 ? Math.min(1, (window.innerHeight - 48) / 852) : 1; el.style.setProperty('--ay-fit', String(Math.max(0.6, v))); };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   const [backTo] = useState(() => (typeof document !== 'undefined' ? document.activeElement : null));
   // Nov 16 (founder): answering a check-in rebuilds the cards (her answer is now logged), which used to drop
   // that card. An answered card stays where it was and shows her answer.
