@@ -345,7 +345,7 @@ export function RoutineBlocks({ routine, onToggle, onChange }) {
         <p className="ay-p-A ay-p-head" style={fitStyle('Your day', 88)}>Your day</p>
         <Marker className="is-tape ay-p-routine__count">{label}</Marker>
       </div>
-      {routine.weekPct != null && <p className="ay-p-routine__week"><b>{`${routine.weekPct}%`}</b> of your routine this week{routine.monthPct != null ? ` · ${routine.monthPct}% this month` : ''}</p>}
+      {routine.weekPct > 0 && <p className="ay-p-routine__week"><b>{`${routine.weekPct}%`}</b> of your routine this week{routine.monthPct != null ? ` · ${routine.monthPct}% this month` : ''}</p>}
       {routine.blocks.map((b) => (
         <section key={b.name} className="ay-p-block" aria-label={b.name}>
           <h3 className="ay-p-M">{b.name.toLowerCase()}</h3>
