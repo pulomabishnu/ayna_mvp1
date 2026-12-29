@@ -78,3 +78,8 @@
 /* PERIOD DAYS use the phase page. */
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm).is-period .ays-card { justify-content: flex-start !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm).is-period .ays-act { margin-top: auto !important; }
+
+/* Your turn: space between the tick and its label. Period page: its 5px overflow. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-anon { display: flex !important; align-items: center !important; gap: 10px !important; margin-top: 10px !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm).is-period .ay-p-phase__name b { line-height: .9 !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm).is-period .ays-card { gap: 10px !important; }

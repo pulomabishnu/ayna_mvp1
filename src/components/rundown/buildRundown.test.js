@@ -290,8 +290,16 @@ describe('Daily Rundown check-in fits the day (Dec 28)', () => {
   });
   it('rotates the everyday question across days', () => {
     const decision = { items: [], debug: { needs: {} } };
-    const fields = ['2026-12-10', '2026-12-11', '2026-12-12'].map((d) => buildRundown({ today: d, decision, hasProfile: true }).cards.find((c) => c.kind === 'checkin')?.field);
-    expect(new Set(fields).size).toBe(3);
+    const days = ['2026-12-10', '2026-12-11', '2026-12-12'].map((d) => buildRundown({ today: d, decision, hasProfile: true }).cards.filter((c) => c.kind === 'checkin'));
+    // Dec 29: with no watch and nothing typed, the sleep log is the first page every day; the everyday question follows it.
+    for (const list of days) { expect(list[0].field).toBe('sleep'); expect(list[0].sleepLog).toBe(true); expect(list.length).toBeLessThanOrEqual(2); }
+    const second = days.map((list) => list[1]?.field).filter(Boolean);
+    expect(new Set(second)).toEqual(new Set(['mood', 'energy']));
+  });
+  it('with last night recorded, there is no sleep log page', () => {
+    const fx = fromFixture('today', { hasProfile: true, healthRows: makeTodayFixture('today', TODAY).healthRows });
+    expect(buildRundown({ ...fx }).cards.some((c) => c.sleepLog)).toBe(false);
+    expect(buildRundown({ ...fx, healthRows: [] }).cards.some((c) => c.sleepLog)).toBe(true);
   });
 });
 
