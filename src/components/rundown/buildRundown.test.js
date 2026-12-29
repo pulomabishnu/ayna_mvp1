@@ -28,7 +28,8 @@ describe('Daily Rundown', () => {
     expect(r.cards[0].kind).toBe('opening');
     expect(r.cards.at(-1).kind).toBe('closing');
     // The check-in goes last (founder, Nov 9), so the order check skips it.
-    const content = r.cards.slice(1, -1).filter((c) => c.kind !== 'checkin').map((c) => c.category);
+    // Dec 28: "What you might feel" sits right after the cycle card (it takes the daily fact's slot), so skip it here.
+    const content = r.cards.slice(1, -1).filter((c) => c.kind !== 'checkin' && c.kind !== 'feel').map((c) => c.category);
     expect(content[0]).toBe('data'); // her data first: where she is in her cycle
     expect(content[1]).toBe('goal'); // then the due follow-up
     expect(content).toContain('pattern');
@@ -126,7 +127,9 @@ describe('Daily Rundown', () => {
     // the daily fact and the check-in included, fits in the cap.
     // Nov 16 (founder): plus the daily fact, which always shows.
     expect(r.cards.length - 2).toBeLessThanOrEqual(RUNDOWN_RULES.maxContentCards + 1);
-    expect(r.cards.at(-2).kicker).toBe('Daily health fact');
+    // The daily fact's slot goes to "What you might feel" when she has one (Dec 28).
+    if (r.cards.some((c) => c.kind === 'feel')) expect(r.cards.some((c) => c.kicker === 'Daily health fact')).toBe(false);
+    else expect(r.cards.at(-2).kicker).toBe('Daily health fact');
     const ci = r.cards.findIndex((c) => c.kind === 'checkin');
     // Nov 11 follow-up: the check-in is the first page after the opening (after any safety card).
     if (ci >= 0) expect(ci).toBe(1 + r.cards.filter((c) => c.category === 'safety').length);
