@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { getSupabaseClient } from '../utils/supabaseClient';
 import { BRAND_STUDIO_URL, checkBrandMember, hiddenKey, read, write } from '../utils/brandStudioMember';
 
 async function openStudio() {
@@ -48,4 +49,21 @@ export function BrandStudioNudge({ userId, bottom = 16, fetchImpl }) {
       <button type="button" onClick={hide} aria-label="Hide" style={{ background: 'transparent', color: '#fff8dc', border: 0, fontSize: 20, lineHeight: 1, minWidth: 44, minHeight: 44, cursor: 'pointer' }}>×</button>
     </div>
   );
+}
+
+/**
+ * Mounted once next to the website and the app (main.jsx). Follows the sign-in itself, so the
+ * shopper app's own files stay untouched. In the app it sits above the tab bar.
+ */
+export function BrandStudioNudgeForSignedIn({ app = false }) {
+  const [userId, setUserId] = useState(null);
+  useEffect(() => {
+    const auth = getSupabaseClient()?.auth;
+    if (!auth) return undefined;
+    let live = true;
+    auth.getSession().then(({ data }) => { if (live) setUserId(data?.session?.user?.id || null); }).catch(() => {});
+    const { data } = auth.onAuthStateChange((_event, session) => { if (live) setUserId(session?.user?.id || null); });
+    return () => { live = false; data?.subscription?.unsubscribe?.(); };
+  }, []);
+  return <BrandStudioNudge userId={userId} bottom={app ? 'calc(env(safe-area-inset-bottom, 0px) + 92px)' : 16} />;
 }

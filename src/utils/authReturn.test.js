@@ -66,3 +66,13 @@ describe('restoreAfterSignIn', () => {
     expect(window.location.pathname).toBe('/');
   });
 });
+
+describe('restoreAfterSignIn: Brand Studio', () => {
+  it('goes straight back to Brand Studio without waiting for "/"', () => {
+    const replace = vi.fn();
+    const win = { location: { pathname: '/auth/callback', replace }, setTimeout: vi.fn(), clearTimeout: vi.fn(), history: { replaceState: vi.fn() } };
+    restoreAfterSignIn('/brand-studio?brand=lava', { win });
+    expect(replace).toHaveBeenCalledWith('/brand-studio?brand=lava');
+    expect(win.setTimeout).not.toHaveBeenCalled();
+  });
+});

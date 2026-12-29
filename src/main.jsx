@@ -25,6 +25,7 @@ import { goLink } from './utils/goLinks.js'
 // Lazy-load it so normal website visitors never download it; native
 // (Capacitor) builds load it from local assets, where the extra request is
 // free.
+import { BrandStudioNudgeForSignedIn } from './components/BrandStudioNudge.jsx'
 const MobileApp = React.lazy(() => import('./mobile/MobileApp.jsx'))
 import './styles/search-focus.css'
 import './styles/page-tops.css'
@@ -525,6 +526,8 @@ function mountApp() {
             <MobileApp />
           </React.Suspense>
         ) : <App />}
+        {/* Brand people who signed in on the website or app: Brand Studio is on the website (Dec 28). */}
+        {!devHarness && !isJoinPage ? <BrandStudioNudgeForSignedIn app={isMobilePreview} /> : null}
       </ErrorBoundary>
     </React.StrictMode>
   );

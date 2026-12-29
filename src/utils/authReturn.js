@@ -11,6 +11,8 @@
 const KEY = 'ayna_auth_return_to';
 const MAX_AGE_MS = 30 * 60 * 1000;
 // Pages that already decide where sign-in goes, or must not be returned to.
+// Pages served apart from the shopper app (vercel.json rewrites).
+const SEPARATE_PAGE = /^\/(?:brand-studio|partner-studio)(?:\/|\.html$|$)/;
 const SKIP = [/^\/$/, /^\/auth\//, /^\/confirmed\/?$/, /^\/mobile-preview/, /^\/quiz/];
 
 export function safeReturnPath(p) {
@@ -52,6 +54,9 @@ export function restoreAfterSignIn(path, { win = window, waitMs = 2500, every = 
   const target = safeReturnPath(path);
   if (!target) return () => {};
   const targetPath = target.split(/[?#]/)[0];
+  // Brand Studio is its own page, not part of the shopper app: go straight back now. Waiting for the
+  // shopper app to reach "/" could run out on a slow load and leave a brand on the shopper home page.
+  if (SEPARATE_PAGE.test(targetPath)) { win.location.replace(target); return () => {}; }
   const started = Date.now();
   let timer = null;
   const tick = () => {

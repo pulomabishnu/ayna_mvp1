@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../utils/authToken', () => ({ getAccessToken: vi.fn(async () => 'tok') }));
+vi.mock('../utils/supabaseClient', () => ({ getSupabaseClient: () => null }));
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => false } }));
 
 import { BrandStudioNudge } from './BrandStudioNudge.jsx';
