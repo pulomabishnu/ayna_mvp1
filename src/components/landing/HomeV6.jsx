@@ -144,9 +144,9 @@ export default function HomeV6({ signedIn = false, hasProfile = false, onStartQu
           </div>
           <a className="h6-logo" href="/" aria-label="ayna home">ayna</a>
           <div className="h6-nav__r">
-            {/* Dec 29 (founder): brands who already have an account need a way in from the top, phones too.
-                A plain link (full page load) to Brand Studio's own sign-in, so the shopper sign-in is untouched. */}
-            <a className="h6-nav__studio" href="/brand-studio" onClick={() => countJourneyStep('cta_brands_signin')}>Brand Studio</a>
+            {/* Dec 29 (founder): Brand Studio lives in the For brands page header. Phones hide the left links,
+                so For brands shows here on phones only, and brands can always reach it. */}
+            <a className="h6-nav__brands" href="/for-brands" onClick={() => countJourneyStep('cta_brands_nav')}>For brands</a>
             {!signedIn && onLogIn && <button type="button" onClick={step('cta_login_nav', onLogIn)}>Log in</button>}
             <a className="h6-pill" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={appTap('nav')}>Get the app</a>
           </div>
