@@ -248,6 +248,7 @@ export function CheckinHead({ card }) {
   return (
     <div className="ay-p ay-p-checkhead" aria-hidden="true">
       <p className="ay-p-A ay-p-head" style={fitStyle(t, 84)}>{t}</p>
+      {card.sleepLog && <Marker className="is-tape">no watch needed</Marker>}
     </div>
   );
 }
@@ -532,5 +533,29 @@ export function InfoArt({ card }) {
       </div>
       {srSteps}
     </>
+  );
+}
+
+
+/** Last night without a watch (Dec 27 sync; the Dec 28 mockup): bedtime and wake-up as two tiles. Saves as soon as
+ *  both are real times; the line under them says how long that was. */
+export function SleepLog({ initial, onSave }) {
+  const [bed, setBed] = useState(initial?.bed || '23:00');
+  const [wake, setWake] = useState(initial?.wake || '07:00');
+  const [res, setRes] = useState(initial?.minutes ? { ok: true, minutes: initial.minutes } : null);
+  const set = (k, v) => {
+    const next = { bed, wake, [k]: v };
+    if (k === 'bed') setBed(v); else setWake(v);
+    setRes(onSave ? onSave(next.bed, next.wake) : null);
+  };
+  const mins = res?.ok ? res.minutes : null;
+  return (
+    <div className="ay-p-sleeplog">
+      <div className="ay-p-sleeplog__tiles">
+        <label><span>Bedtime</span><input type="time" value={bed} onChange={(e) => set('bed', e.target.value)} /></label>
+        <label><span>Woke up</span><input type="time" value={wake} onChange={(e) => set('wake', e.target.value)} /></label>
+      </div>
+      <p className="ay-p-fine" role="status">{res?.error ? res.error : mins ? `About ${Math.floor(mins / 60)}h ${mins % 60}m \u00b7 saved, you can change it` : 'Set both and ayna works out the hours.'}</p>
+    </div>
   );
 }
