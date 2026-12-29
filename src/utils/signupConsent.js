@@ -15,12 +15,14 @@ export const AI_CONSENT_ERROR = 'Tick this box to agree to how AI features may p
 /**
  * Optional marketing-email opt-in (Dec 29, founder: "add marketing emails to the opt in for created
  * accounts ... make it clear that these are marketing emails but use language so people opt in more").
- * Unticked by default and never required. Friendly first, then the plain words "marketing emails" so
- * nobody is surprised. Ticked = ayna announcements + Partner news on in Email settings
+ * Unticked by default and never required. Names the sender (ayna), the kind of email (features, events,
+ * perks) and how to stop, which is what makes the consent specific and informed; the privacy policy and
+ * Email settings call them marketing emails. Ticked = ayna announcements + Partner news on in Email settings
  * (supabase/migrations/20261229120000_marketing_email_opt_in.sql); unticked = both off.
  */
-export const MARKETING_CONSENT_TEXT = 'Yes, email me when ayna launches new features, events and perks made for me. These are marketing emails, and I can unsubscribe anytime.';
-export const MARKETING_CONSENT_SHORT = 'Email me when ayna launches new features, events and perks made for me (marketing emails, unsubscribe anytime).';
+export const MARKETING_CONSENT_TEXT = 'Yes, send me emails from ayna about new features, events and perks made for me. Unsubscribe anytime.';
+// Same sentence in the app (Dec 29, founder picked this wording).
+export const MARKETING_CONSENT_SHORT = MARKETING_CONSENT_TEXT;
 export const MARKETING_CONSENT_VERSION = 'marketing-v1';
 
 /**

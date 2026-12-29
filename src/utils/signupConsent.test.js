@@ -29,9 +29,10 @@ describe('marketing-email opt-in at sign-up (Dec 29)', () => {
     expect(m.consent_given_at).toBe(now);
   });
 
-  it('says plainly that these are marketing emails and how to stop them', () => {
+  it('names the sender, the kind of email and how to stop them', () => {
     for (const t of [MARKETING_CONSENT_TEXT, MARKETING_CONSENT_SHORT]) {
-      expect(t).toMatch(/marketing emails/i);
+      expect(t).toMatch(/emails from ayna/i);
+      expect(t).toMatch(/new features, events and perks/i);
       expect(t).toMatch(/unsubscribe anytime/i);
     }
   });
