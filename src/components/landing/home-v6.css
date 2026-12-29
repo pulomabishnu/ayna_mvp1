@@ -24,6 +24,8 @@
 .h6-nav__l, .h6-nav__r { display: flex; align-items: center; gap: 28px; }
 .h6-nav__l a { text-decoration: none; }
 .h6-nav__r { justify-self: end; }
+.h6-nav__studio { text-decoration: none; font-size: 13px; }
+.h6-nav__r > * { white-space: nowrap; }
 .h6-logo { font: 700 40px/1 var(--d); letter-spacing: -.03em; text-decoration: none; }
 .h6-pill { background: var(--e); color: var(--b) !important; border-radius: 999px; padding: 12px 20px; font: 800 15px var(--f); text-decoration: none; }
 .h6-float { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
@@ -134,12 +136,16 @@
   .h6-app { padding: 0 32px; }
   .h6-why__row { grid-template-columns: repeat(2, 1fr); row-gap: 48px; }
 }
+/* Very narrow phones: Brand Studio stays one tap away in the footer. */
+@media (max-width: 359px) { .h6-nav__studio { display: none; } }
 /* phone */
 @media (max-width: 720px) {
   .h6-nav { grid-template-columns: auto 1fr; padding: 16px 18px; }
   .h6-nav__l { display: none; }
   .h6-logo { font-size: 32px; }
-  .h6-nav__r { gap: 16px; font-size: 15px; }
+  .h6-nav__r { gap: 12px; font-size: 15px; }
+  .h6-nav__studio { font-size: 13px; }
+  .h6-nav__r .h6-pill { padding: 10px 14px; font-size: 14px; }
   .h6-hero { min-height: 0; padding-bottom: 300px; }
   .h6-copy { margin-top: 28px; }
   .h6-copy > p { font-size: 17px; margin: 16px auto 22px; }
