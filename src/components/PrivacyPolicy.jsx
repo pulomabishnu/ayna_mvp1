@@ -9,14 +9,14 @@ const PROCESSORS = [
   ['PostHog', 'Optional product analytics are off until you explicitly opt in. Before you choose, ayna counts page visits and app errors anonymously, without cookies, browser storage or an identifier, so we can tell whether the site is reached and working; choosing Keep analytics off or sending Global Privacy Control stops this too. If you turn analytics on, ayna uses a dedicated analytics identifier instead of your account ID, and analytics include the pages you visit, the products you view and click (product name or ID), and which features you use (for example, that you opened the medication tracker or saved a product), across your visits; they exclude search text, quiz answers, conditions, symptoms and other health-profile details, and page titles. Session recording and automatic click/text capture are disabled. Analytics are never sold or used for advertising. You can opt out again in Privacy Preferences.'],
   ['OpenAI, Anthropic, and Google Gemini', 'Depending on feature availability and server configuration, one provider may process a prompt, product information and limited relevant health context when you intentionally use an AI-powered feature such as Ask ayna or AI product insights. Not every request is sent to every provider. A health screenshot you choose to read in Upload health data is sent to Anthropic only after you tap "Read it", and ayna does not store the image.'],
   ['Twilio', 'Phone verification and opted-in SMS features such as safety or recall messaging.'],
-  ['Resend', 'Transactional and support email.'],
+  ['Resend', 'Account, transactional and support email, notification emails you keep on in Email settings, and, only if you opt in, marketing emails about new features, events and perks.'],
   ['Search providers', 'For sensitive symptom or condition searches, ayna checks its reviewed first-party health knowledge before using an external search service. External search is permitted only after the internal database has no adequate match; the fallback query is minimized and does not append your saved diagnosis list or health profile. Ordinary non-health product discovery may still use external search directly.'],
   ['Retailers and affiliate networks', 'When you choose a Buy link, the destination retailer may receive normal web-request information and an affiliate identifier. ayna does not send your saved ayna health profile to a retailer as part of an ordinary Buy-link click.'],
 ];
 
 export default function PrivacyPolicy({ onBack, backLabel }) {
   return (
-    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 27, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Privacy policy" crumb="Privacy" updated="Last updated December 29, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           This policy explains how ayna handles personal information when you use www.aynahealth.co and related ayna services. ayna is a wellness, educational and product-discovery service, not a healthcare provider or emergency service. ayna accounts and account-only health features are for adults age 18 and older.
         </p>
@@ -154,7 +154,20 @@ export default function PrivacyPolicy({ onBack, backLabel }) {
         </section>
 
         <section>
-          <h2>13. Changes and contact</h2>
+          <h2 id="emails">13. Emails from ayna</h2>
+          <p>
+            ayna always sends the emails your account needs to work, such as sign-in codes, password resets, security notices, data exports and account deletion confirmations. You can&apos;t turn these off while you have an account.
+          </p>
+          <p>
+            Marketing emails, such as news about new features, events, giveaways, perks and partner news, are optional. When you create an account you can choose to get them; the box is unticked unless you tick it. You can change your mind at any time in Email settings or with the unsubscribe link at the bottom of every marketing email. Other notification emails (for example community activity, reminders or safety alerts about products you saved) follow your choices in Email settings.
+          </p>
+          <p>
+            We do not put tracking pixels in our emails to see whether you opened them. When you tap a button in an ayna email, we count which button was used as an anonymous daily total, as described in Analytics and privacy preferences above. We send email through Resend and never sell your email address.
+          </p>
+        </section>
+
+        <section>
+          <h2>14. Changes and contact</h2>
           <p>
             We may update this policy as the product or law changes. Material changes will be reflected by changing the date above and, when required, by providing additional notice or requesting additional consent before using existing information for a newly disclosed purpose.
           </p>

@@ -12,7 +12,7 @@ import { recordNewAccount } from '../utils/analyticsIdentity.js';
 import { AUTH_EVENTS, trackAuth, trackAuthFailure } from '../utils/authAnalytics.js';
 import { stashPendingConsent, stashPendingSignupMeta } from '../utils/pendingConsent.js';
 import { pendingReferralMeta } from '../utils/freeProductCampaign.js';
-import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, acknowledgementLead, LEGAL_LINKS, consentMetadata, markAskHeardAbout } from '../utils/signupConsent.js';
+import { AI_CONSENT_ERROR, AI_CONSENT_TEXT, MARKETING_CONSENT_TEXT, acknowledgementLead, LEGAL_LINKS, consentMetadata, markAskHeardAbout } from '../utils/signupConsent.js';
 import { cleanFirstName } from '../mobile/data/intakeModel.js';
 import { clearError, errorSummary, firstErrorKey, revealField, warnHaptic } from '../utils/formErrors.js';
 import InlineError from './InlineError.jsx';
@@ -30,6 +30,16 @@ function Field({ id, label, error, children }) {
     <label htmlFor={id}>{label}</label>
     {children}
     <InlineError id={`${id}-err`}>{error}</InlineError>
+  </div>;
+}
+
+/** Optional marketing-email opt-in, unticked by default (signupConsent.js). */
+export function MarketingConsentBox({ id, checked, onChange }) {
+  return <div className="ay-auth-check-item ay-auth-marketing">
+    <label className="ay-auth-check">
+      <input id={id} type="checkbox" name="consent-marketing" checked={checked} onChange={onChange} />
+      <span><b>Optional:</b> {MARKETING_CONSENT_TEXT}</span>
+    </label>
   </div>;
 }
 
@@ -94,6 +104,8 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
   const [successMsg, setSuccessMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
+  // Optional, unticked by default; never blocks sign-up.
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   // Remember me (sign-in): controls ONLY where the Supabase session token is
   // stored (localStorage vs sessionStorage, src/utils/supabaseClient.js).
   // Defaults on. Never deletes any account data.
@@ -262,7 +274,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
             data: {
               ...pendingReferralMeta(),
               ...nameMeta,
-              ...consentMetadata(),
+              ...consentMetadata(undefined, { marketingEmails: isSignup ? marketingOptIn : undefined }),
             },
           },
         });
@@ -401,7 +413,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
           data: {
             ...pendingReferralMeta(),
             ...nameMeta,
-            ...consentMetadata(),
+            ...consentMetadata(undefined, { marketingEmails: isSignup ? marketingOptIn : undefined }),
           },
         },
       });
@@ -458,7 +470,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
       // gave. App shows ConsentGate (below) to any OAuth account with no
       // consent on record instead (main, 2026-09).
       if (isSignup) {
-        stashPendingSignupMeta({ ...nameMeta, ...consentMetadata() });
+        stashPendingSignupMeta({ ...nameMeta, ...consentMetadata(undefined, { marketingEmails: marketingOptIn }) });
         stashPendingConsent();
         markAskHeardAbout();
       } else {
@@ -496,7 +508,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
       // Same reasoning as handleGoogle just above: Apple's provider also
       // auto-provisions an account for any unseen Apple ID.
       if (isSignup) {
-        stashPendingSignupMeta({ ...nameMeta, ...consentMetadata() });
+        stashPendingSignupMeta({ ...nameMeta, ...consentMetadata(undefined, { marketingEmails: marketingOptIn }) });
         stashPendingConsent();
         markAskHeardAbout();
       } else {
@@ -526,6 +538,7 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
     setAuthMethod('email');
     setPhoneStep('number');
     setAiConsent(false);
+    setMarketingOptIn(false);
     setEmailSignupStep('details');
     setEmailCode('');
     setNeedsConfirmation(false);
@@ -697,7 +710,10 @@ export default function AuthGate({ isModal = false, embedded = false, onSkip, co
         {!resetView && <>
           {/* Consent first, above Apple and Google (focus group, Nov 9). */}
           {isSignup && (
-            <AiConsentBox id={FIELD_IDS.aiConsent} checked={aiConsent} onChange={toggleAiConsent} error={fieldErrors.aiConsent} />
+            <>
+              <AiConsentBox id={FIELD_IDS.aiConsent} checked={aiConsent} onChange={toggleAiConsent} error={fieldErrors.aiConsent} />
+              <MarketingConsentBox id="auth-consent-marketing" checked={marketingOptIn} onChange={() => setMarketingOptIn((v) => !v)} />
+            </>
           )}
           <div className="ay-auth-oauth" style={styles.oauthRow}>
             <button

@@ -9,7 +9,7 @@ export default function TermsOfUse({ onBack, backLabel }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <EdPage title="Terms of use" crumb="Terms" updated="Last updated November 28, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
+    <EdPage title="Terms of use" crumb="Terms" updated="Last updated December 29, 2026" onBack={onBack} backLabel={backLabel} toc glance bandLabel="In short" band={<div className="uq-legal-intro">
         <p>
           These Terms govern your use of www.aynahealth.co and related ayna services (the “Services”). The Services are currently operated by Ayna Health, Inc., doing business as ayna (“ayna,” “we,” “us,” or “our”). By using the Services, you agree to these Terms and our Privacy Policy.
         </p>
@@ -53,6 +53,9 @@ export default function TermsOfUse({ onBack, backLabel }) {
           <h2>5. Accounts and security</h2>
           <p>
             You are responsible for providing accurate account information, keeping your login credentials confidential, and notifying us if you believe your account has been compromised. You may not impersonate another person, access another user’s account or data, probe or bypass security controls, interfere with the Services, or use the Services unlawfully.
+          </p>
+          <p>
+            We send the emails your account needs (such as sign-in, security, data export and deletion emails). Marketing emails about new features, events and perks are optional: you choose them when you create an account and can unsubscribe any time in Email settings or from the link in any marketing email. See the <a href="/privacy-policy#emails">Privacy policy</a>.
           </p>
         </section>
 
