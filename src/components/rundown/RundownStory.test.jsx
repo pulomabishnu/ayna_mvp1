@@ -43,15 +43,16 @@ describe('RundownStory', () => {
     mount(<RundownStory cards={CARDS} onClose={() => {}} onCheckIn={onCheckIn} onNotUseful={onNotUseful} />);
     act(() => btn('Next card').click());
     expect(btn('Not useful')).toBeUndefined();
-    // Dec 28 (Dec 5 mockup): the check-in comes last, right before the end.
+    // Dec 28 (Ameera: "all the logging can be first"): after safety, the check-in; answering doesn't move the page.
+    act(() => btn('Next card').click());
+    expect(document.querySelector('[aria-live]').textContent).toContain('How is your pain today?');
+    act(() => btn('Moderate').click());
+    expect(onCheckIn).toHaveBeenCalledWith('pain', 2);
+    expect(document.querySelector('[aria-live]').textContent).toContain('How is your pain today?');
     act(() => btn('Next card').click());
     act(() => btn('Not useful').click());
     act(() => btn('I already knew this').click());
     expect(onNotUseful).toHaveBeenCalledWith(expect.objectContaining({ key: 'pattern:x' }), 'already_knew');
-    expect(document.querySelector('[aria-live]').textContent).toContain('How is your pain today?');
-    act(() => btn('Moderate').click());
-    expect(onCheckIn).toHaveBeenCalledWith('pain', 2);
-    act(() => btn('Next card').click());
     expect(document.querySelector('[aria-live]').textContent).toContain('That is your rundown.');
   });
 
@@ -95,5 +96,14 @@ describe('End of the rundown', () => {
     expect(btn('Finish')).toBeTruthy();
     act(() => [...document.querySelectorAll('.ay-rd-asks button')][0].click());
     expect(onAskFollowUp).toHaveBeenCalledWith({ question: 'Why was my sleep flagged?', cardKey: 'change:sleep' });
+  });
+
+  it('the free product card counts down to the campaign\'s real end date (Dec 28)', () => {
+    const reward = { state: 'progress', steps: [{ key: 'quiz', label: 'Quiz', done: true }, { key: 'post', label: 'Post', done: false }], done: 1, total: 2, endsAt: '2026-12-31T23:59:00Z' };
+    const cards = [CARDS[0], { key: 'reward:progress', category: 'reward', kind: 'reward', kicker: 'Free product', title: 'One badge left for your free product', body: 'It ends in 3 days.', cta: 'Keep going', reward, endsIn: 3 }, CARDS[4]];
+    mount(<RundownStory cards={cards} onClose={() => {}} />);
+    act(() => btn('Next card').click());
+    expect(document.body.textContent).toContain('only 3 days left!');
+    expect(document.querySelector('.ay-p-reward__badge.is-deadline')).toBeTruthy();
   });
 });
