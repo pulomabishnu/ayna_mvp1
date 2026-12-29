@@ -15,7 +15,7 @@ export function greeting(now = new Date()) {
 }
 
 // Anton's advance widths in em, measured in Chromium at 100px (Dec 28). Anything not listed is about 0.47em.
-const W = { I: 0.227, J: 0.36, ' ': 0.2, '’': 0.16, "'": 0.16, '.': 0.2, ',': 0.2, '!': 0.24, '?': 0.42, M: 0.62, W: 0.712, '%': 0.62, '/': 0.36, 1: 0.36 };
+const W = { 0: 0.5, 2: 0.49, 3: 0.49, 4: 0.5, 5: 0.49, 6: 0.5, 7: 0.45, 8: 0.5, 9: 0.5, I: 0.227, J: 0.36, ' ': 0.2, '’': 0.16, "'": 0.16, '.': 0.2, ',': 0.2, '!': 0.24, '?': 0.42, M: 0.62, W: 0.712, '%': 0.62, '/': 0.36, 1: 0.36 };
 const emWidth = (line) => [...String(line).toUpperCase()].reduce((n, ch) => n + (W[ch] ?? 0.47), 0);
 
 /**
@@ -38,7 +38,7 @@ export function patternFor(kind) {
 
 
 // Each kind's colour (Dec 28 mockup); a card that would match the one before it takes the next colour instead.
-const KIND_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', sleep: 'is-butter', signal: 'is-butter', steps: 'is-butter', routine: 'is-butter', match: 'is-pink', checkin: 'is-butter', reward: 'is-espresso', post: 'is-pink', closing: 'is-pink', ask: 'is-butter' };
+const KIND_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', feel: 'is-pink', period: 'is-espresso', sleep: 'is-butter', signal: 'is-butter', steps: 'is-butter', routine: 'is-butter', match: 'is-pink', checkin: 'is-butter', reward: 'is-espresso', post: 'is-pink', closing: 'is-pink', ask: 'is-butter' };
 const ORDER = ['is-pink', 'is-espresso', 'is-butter'];
 export function surfaceAt(list, idx) {
   let prev = null; let out = 'is-butter';
