@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import HomeV6 from './landing/HomeV6.jsx';
+// Dec 27: "Use ayna on the web" opens the original website home (before Dec 14), at /?web=1.
+const WebHomeClassic = lazy(() => import('./WebHomeClassic.jsx'));
 // Styles other pages still borrow from the old home (the 404 search, editorial type).
 import '../styles/eco-redesign.css';
 import '../styles/landing.css';
@@ -26,11 +28,31 @@ function HomeSkeleton() {
   );
 }
 
-export default function AynaLanding({ onStartQuiz, onViewAbout, onViewToday, onLogIn, onOpenProduct, user, hasProfile = false, loading = false }) {
+/** True when the address asks for the original web home (/?web=1). */
+const wantsClassicHome = (search = typeof window !== 'undefined' ? window.location.search : '') => {
+  try { return new URLSearchParams(search).get('web') === '1'; } catch { return false; }
+};
+
+export default function AynaLanding(props) {
+  const { onStartQuiz, onViewAbout, onViewToday, onLogIn, onOpenProduct, user, hasProfile = false, loading = false } = props;
+  const [classic, setClassic] = useState(() => wantsClassicHome());
+  // Back from the web home returns to the app-first home (and forward again).
+  useEffect(() => {
+    const sync = () => setClassic(wantsClassicHome());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const useWeb = () => {
+    try { window.history.pushState(window.history.state, '', '/?web=1'); } catch { /* old browser */ }
+    setClassic(true);
+    try { window.scrollTo(0, 0); } catch { /* jsdom */ }
+  };
   // HI01: hold a skeleton until the session and profile resolve, so the main action never flips.
   if (loading) return <HomeSkeleton />;
+  if (classic) return <Suspense fallback={<HomeSkeleton />}><WebHomeClassic {...props} /></Suspense>;
   return (
     <HomeV6
+      onUseWeb={useWeb}
       signedIn={Boolean(user)}
       hasProfile={hasProfile}
       onStartQuiz={onStartQuiz}
