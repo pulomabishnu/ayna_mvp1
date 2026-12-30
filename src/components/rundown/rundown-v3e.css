@@ -134,3 +134,16 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-fact { position: relative; overflow: hidden; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-fact__blob { right: 0 !important; bottom: 0 !important; width: 96px !important; height: 96px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-fact__blob b { font-size: 84px !important; translate: 0 14px !important; }
+
+/* TABLETS AND COMPUTERS (Dec 30): the phone-sized card was pinned to the top-left of a full pink screen. Now it sits
+   in the middle, over a dimmed app, with rounded corners. */
+@media (min-width: 700px) {
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) { display: grid !important; place-items: center !important; background: rgba(43, 26, 23, .86) !important; }
+  .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ays-frame { border-radius: 36px !important; box-shadow: 0 24px 80px rgba(0, 0, 0, .35) !important; }
+}
+
+/* PICK: when the reason is too long for the tape, it shows as a plain line under the headline (it was dropped). */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-pickhead__line { margin: 6px 0 0 !important; font: 700 15px/1.3 var(--s-ui) !important; text-align: left !important; opacity: .9; }
+
+/* YOUR TURN: the box grows to use the page, so there's no gap above Post. */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#e1,.is-calm):is(#e2,.is-calm):is(#e3,.is-calm) .ay-p-postbox textarea { flex: 1 1 128px !important; max-height: 280px !important; }
