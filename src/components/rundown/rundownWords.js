@@ -38,15 +38,15 @@ export function patternFor(kind) {
 
 
 // Each kind's colour (Dec 28 mockup); a card that would match the one before it takes the next colour instead.
-const KIND_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', feel: 'is-pink', period: 'is-espresso', sleep: 'is-butter', signal: 'is-butter', steps: 'is-butter', routine: 'is-butter', match: 'is-pink', checkin: 'is-butter', reward: 'is-espresso', post: 'is-pink', closing: 'is-pink', ask: 'is-butter' };
-const ORDER = ['is-pink', 'is-espresso', 'is-butter'];
+// Dec 30 (founder: "overstimulating"; her pick: bold for the big moments, soft for the rest). One calm butter page
+// for everything, and a full colour only for the opening, her cycle, a care card and the end.
+const KIND_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', closing: 'is-pink' };
 export function surfaceAt(list, idx) {
-  let prev = null; let out = 'is-butter';
+  let out = 'is-butter';
   for (let k = 0; k <= idx; k += 1) {
     const c = list[k];
-    let want = c.category === 'safety' ? 'is-espresso' : String(c.key || '').startsWith('fact:') ? 'is-espresso' : KIND_SURFACE[c.kind] || 'is-butter';
-    if (want === prev && c.category !== 'safety' && k !== list.length - 1) want = ORDER[(ORDER.indexOf(want) + 1) % 3];
-    out = want; prev = want;
+    const want = c.category === 'safety' ? 'is-espresso' : KIND_SURFACE[c.kind] || 'is-butter';
+    out = want;
   }
   return out;
 }
