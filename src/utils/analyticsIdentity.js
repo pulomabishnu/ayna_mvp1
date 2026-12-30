@@ -111,7 +111,7 @@ export async function resolveAccountAnalyticsId(supabase, userId) {
 
 const inFlight = new Map();
 const SIGNUP_METHODS = new Set(['email', 'google', 'apple', 'phone']);
-const HEARD_ABOUT = ['instagram', 'tiktok', 'friend_family', 'clinician', 'search', 'event', 'other'];
+const HEARD_ABOUT = ['instagram', 'tiktok', 'friend_family', 'clinician', 'search', 'event', 'depop', 'other'];
 
 /**
  * A new ayna account exists: send signed_up and add one to the anonymous

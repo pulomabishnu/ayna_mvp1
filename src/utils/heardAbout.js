@@ -11,6 +11,8 @@ export const HEARD_ABOUT_OPTIONS = [
   { value: 'clinician', label: 'Clinician' },
   { value: 'search', label: 'Search' },
   { value: 'event', label: 'Event' },
+  // Dec 29 (Puloma): cards in her Depop packages. An App Store install drops the QR code's UTMs, so this answer is how app sign-ups are tied to Depop.
+  { value: 'depop', label: 'Depop' },
   { value: 'other', label: 'Other' },
 ];
 
