@@ -34,6 +34,7 @@ import { routineFor, autoTickWalks, stepsToday } from '../../health/routine.js';
 import { toggleDone } from '../../health/myGoals.js';
 import { recordDose, undoDose } from '../../health/medications.js';
 import { enteredSleepRows } from '../../health/sleepReport.js';
+import { logStreak, logWeek } from '../../home/widgets/widgetData.js';
 import { localDay as planDay } from '../../health/medications.js';
 
 const REMIND_TEXT = {
@@ -182,6 +183,8 @@ export default function Rundown({
     ...(() => { try { const y = new Date(); y.setDate(y.getDate() - 1); return { plan: planSummary(planDay()), planYesterday: planSummary(planDay(y), { now: new Date() }) }; } catch { return {}; } })(),
     // Dec 27 ayna sync: her day as Morning / Afternoon / Night. A planned walk ticks itself off at 7,000 steps.
     routine: (() => { try { const day = planDay(); autoTickWalks({ day, steps: stepsToday(t.healthRows || [], day) }); return routineFor(day, { healthRows: t.healthRows || [] }); } catch { return null; } })(),
+    // Dec 30: her log streak and the last 7 days, for the end page (the same count as Home).
+    streak: (() => { try { const st = logStreak(t.log, today); return { days: st.days, today: st.today, week: logWeek(t.log, today) }; } catch { return null; } })(),
     canPost: Boolean(onWritePost),
     canPlan: Boolean(onOpenRoutine),
   }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant, reward, routineTick, onWritePost]); // eslint-disable-line react-hooks/exhaustive-deps
