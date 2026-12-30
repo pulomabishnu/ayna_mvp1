@@ -226,6 +226,13 @@ export function todaySignals({ log = {}, healthRows = [], today, answer = null, 
  *   memory (rundownStore), hasCare
  * @returns {{ cards: object[], skipped: object[] }}
  */
+// The campaign's last day on her calendar (the deadline is the end of a day where the team set it; the UTC date can be a day later).
+function endDayOf(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function buildRundown(input = {}) {
   const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {}, reward = null } = input;
   const needs = Object.keys(decision?.debug?.needs || {});
@@ -575,10 +582,10 @@ export function buildRundown(input = {}) {
   //     every day until she picks it. In progress: at most once every 3 days, every day in the last 3 days.
   //     Never when the campaign is off, she isn't signed in, or she already claimed. "Not useful" hides it.
   if (reward?.state === 'ready') {
-    const readyEnds = reward.endsAt ? daysBetweenDays(today, String(reward.endsAt).slice(0, 10)) : null;
+    const readyEnds = reward.endsAt ? daysBetweenDays(today, endDayOf(reward.endsAt)) : null;
     add({ key: 'reward:ready', category: 'reward', kind: 'reward', kicker: 'Free product', title: 'Your free product is ready', body: 'You earned every badge. Pick yours in a few taps.', cta: 'Pick it', reward, endsIn: readyEnds });
   } else if (reward?.state === 'progress' && reward.total > 0) {
-    const endsIn = reward.endsAt ? daysBetweenDays(today, String(reward.endsAt).slice(0, 10)) : null;
+    const endsIn = reward.endsAt ? daysBetweenDays(today, endDayOf(reward.endsAt)) : null;
     const ending = endsIn != null && endsIn >= 0 && endsIn <= RUNDOWN_RULES.rewardEndingDays;
     if (ending || shownOn(memory, 'reward:progress', today, RUNDOWN_RULES.rewardEveryDays - 1) === 0) {
       const left = reward.total - reward.done;
