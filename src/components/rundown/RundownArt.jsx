@@ -247,6 +247,7 @@ export function PickHead({ card }) {
     <div className="ay-p ay-p-pickhead" aria-hidden="true">
       <p className="ay-p-A ay-p-head" style={fitStyle('Today’s pick', 64)}>Today’s pick</p>
       {label && label.length <= 26 && <Marker className="is-tape ay-p-pickhead__why">{label.toLowerCase()}</Marker>}
+      {label && label.length > 26 && <p className="ay-p-pickhead__line">{label}</p>}
     </div>
   );
 }
