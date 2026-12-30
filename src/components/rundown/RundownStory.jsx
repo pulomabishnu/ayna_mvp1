@@ -20,6 +20,7 @@ import './rundown-v3b.css';
 import './rundown-v3c.css';
 import './rundown-v3d.css';
 import './rundown-v3e.css';
+import './rundown-v3f.css';
 import { loadRundownFonts } from './fonts/index.js';
 import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
 import { saveSleepEntry, readSleepEntries } from '../../health/sleepReport.js';
