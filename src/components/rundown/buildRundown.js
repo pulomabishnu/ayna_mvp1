@@ -681,6 +681,7 @@ export function buildRundown(input = {}) {
     // The week's % is the end card's giant number (RundownArt ClosingArt); the body is the reason to come back.
     body: tomorrow || 'Come back tomorrow for a new one.',
     weekPct: routine?.weekPct ?? null, monthPct: routine?.monthPct ?? null, week: routine?.week || null, followUps,
+    streak: input.streak || null,
   };
   return { cards: [opening, ...content, closing], skipped };
 }
