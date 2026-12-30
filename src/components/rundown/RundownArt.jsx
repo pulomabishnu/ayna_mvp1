@@ -308,6 +308,9 @@ export function ClosingArt({ card }) {
     best && best.share > 0 ? ['Best day', new Date(`${best.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })] : null,
     card.monthPct != null ? ['This month', `${card.monthPct}%`] : null,
   ].filter(Boolean);
+  // Dec 30: her log streak and the last 7 days (only once she has logged something: nothing to show is not a zero).
+  const sk = card.streak && Array.isArray(card.streak.week) ? card.streak : null;
+  const logged = sk ? sk.week.filter((w) => w.on).length : 0;
   return (
     // Dec 29: a big "0%" on her week reads as failing (INSEAD: don't highlight a broken streak). The week card only shows
     // once she has done something this week.
@@ -336,6 +339,19 @@ export function ClosingArt({ card }) {
       )}
       <svg className="ay-p-smile" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="40" /><circle cx="37" cy="42" r="4.5" className="is-dot" /><circle cx="63" cy="42" r="4.5" className="is-dot" /><path d="M31 58 Q50 79 69 58" /></svg>
       <p className="ay-p-A ay-p-head" style={fitStyle('See you tomorrow', 60)}>See you tomorrow</p>
+      {logged > 0 && (
+        <div className="ay-p-streak">
+          <p className="ay-p-streak__n"><b className="ay-p-A">{sk.days > 1 ? sk.days : logged}</b><span>{sk.days > 1 ? 'days in a row' : `of the last 7 days logged`}</span></p>
+          <ol className="ay-p-streak__week">
+            {sk.week.map((w, k) => (
+              <li key={w.day} className={`${w.on ? 'is-on' : ''}${w.today ? ' is-today' : ''}`} style={{ '--k': k }}>
+                <i />
+                <span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }
