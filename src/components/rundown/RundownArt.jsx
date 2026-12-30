@@ -46,11 +46,15 @@ const Marker = ({ children, className = '' }) => <span className={`ay-p-marker $
 
 /* ---------- The posters ---------- */
 
+const OPEN_LABEL = { checkin: 'Check-in', routine: 'Your day', routine_empty: 'Your day', period: 'Your cycle', cycle: 'Your cycle', feel: 'What you might feel', sleep: 'Last night', signal: 'Your body', match: 'Today\u2019s pick', post: 'Your turn', reward: 'Free product', steps: 'Your steps' };
+
 export function OpeningArt({ card, list, content }) {
   const d = dateOf(card.key);
   if (!d) return null;
   const chip = phaseChip(list);
   const hour = new Date().getHours();
+  // Dec 30: what's in today's rundown, in order, so the opening says what she's about to see (it was an empty gap).
+  const inside = [...new Set((list || []).map((c) => (c.category === 'safety' ? 'Something to act on' : OPEN_LABEL[c.kind] || null)).filter(Boolean))].slice(0, 5);
   const hello = hour < 12 ? 'good morning!' : hour < 17 ? 'good afternoon!' : 'good evening!';
   return (
     <div className="ay-p ay-p-open" aria-hidden="true">
@@ -60,6 +64,11 @@ export function OpeningArt({ card, list, content }) {
         {chip && <span className="ay-p-tag is-ink is-tilt-r">{chip}</span>}
         <Marker className="is-tape">{hello}</Marker>
       </div>
+      {inside.length > 1 && (
+        <ol className="ay-p-open__list">
+          {inside.map((label, k) => <li key={label}><b>{k + 1}</b><span>{label}</span></li>)}
+        </ol>
+      )}
       <div className="ay-p-foot">
         <p className="ay-p-A ay-p-head" style={fitStyle('Here’s your day', 64)}>Here’s your day</p>
         <p className="ay-p-small">{`${content} ${content === 1 ? 'thing' : 'things'} · about a minute`}</p>
