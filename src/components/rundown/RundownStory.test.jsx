@@ -104,7 +104,7 @@ describe('End of the rundown', () => {
     const cards = [CARDS[0], { key: 'reward:progress', category: 'reward', kind: 'reward', kicker: 'Free product', title: 'One badge left for your free product', body: 'It ends in 3 days.', cta: 'Keep going', reward, endsIn: 3 }, CARDS[4]];
     mount(<RundownStory cards={cards} onClose={() => {}} />);
     act(() => btn('Next card').click());
-    expect(document.body.textContent).toContain('only 3 days left!');
+    expect(document.body.textContent).toContain('Only 3 days left');
     expect(document.querySelector('.ay-p-reward__badge.is-deadline')).toBeTruthy();
   });
 });

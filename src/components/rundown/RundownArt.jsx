@@ -55,7 +55,7 @@ export function OpeningArt({ card, list, content }) {
   const hour = new Date().getHours();
   // Dec 30: what's in today's rundown, in order, so the opening says what she's about to see (it was an empty gap).
   const inside = [...new Set((list || []).map((c) => (c.category === 'safety' ? 'Something to act on' : OPEN_LABEL[c.kind] || null)).filter(Boolean))].slice(0, 5);
-  const hello = hour < 12 ? 'good morning!' : hour < 17 ? 'good afternoon!' : 'good evening!';
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   return (
     <div className="ay-p ay-p-open" aria-hidden="true">
       <p className="ay-p-eyebrow">{`${d.toLocaleDateString('en-US', { weekday: 'long' })} · ${d.toLocaleDateString('en-US', { month: 'long' })}`}</p>
@@ -272,7 +272,7 @@ export function RewardArt({ card }) {
   return (
     <div className="ay-p ay-p-reward" aria-hidden="true">
       <p className="ay-p-A ay-p-head" style={fitStyle('Free\nproduct', 104)}>{'Free\nproduct'}</p>
-      <Marker className="ay-p-reward__note">{r.state === 'ready' ? 'it’s ready!' : left != null && left <= 7 ? (left === 0 ? 'last day!' : `only ${left} ${left === 1 ? 'day' : 'days'} left!`) : 'almost there!'}</Marker>
+      <Marker className="ay-p-reward__note">{r.state === 'ready' ? 'It’s ready' : left != null && left <= 7 ? (left === 0 ? 'Last day' : `Only ${left} ${left === 1 ? 'day' : 'days'} left`) : 'Almost there'}</Marker>
       <ul className="ay-p-steps">
         {steps.map((s, k) => (
           <li key={s.key} className={s.done ? 'is-done' : ''} style={{ '--k': k }}>
@@ -363,7 +363,7 @@ const CHECK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4
 /** Her day: Morning / Afternoon / Night, each step a pill that ticks it off (or back). */
 export function RoutineBlocks({ routine, onToggle, onChange }) {
   const [kept, setKept] = useState(false);
-  const label = routine.done >= routine.total ? 'all done!' : `${routine.done} of ${routine.total}!`;
+  const label = routine.done >= routine.total ? 'All done' : `${routine.done} of ${routine.total}`;
   const order = routine.blocks.flatMap((b) => b.items.map((it) => it.key));
   return (
     <div className="ay-p-routine">
@@ -531,7 +531,7 @@ export function InfoArt({ card }) {
     const n = Number(String(card.title || '').match(/\d+/)?.[0]);
     if (Number.isFinite(n)) {
       pic = <span className="ay-p-week">{Array.from({ length: 7 }, (_, k) => <i key={k} className={k < n ? 'is-on' : ''} />)}</span>;
-      mark = `${n} of 7 days!`;
+      mark = `${n} of 7 days`;
     }
   } else if (card.kind === 'routine_empty') {
     pic = <span className="ay-p-pills">{['Morning', 'Afternoon', 'Night'].map((b, k) => <span key={b} className={`ay-p-tag${k === 0 ? ' is-ink' : ''}`}>{b}</span>)}</span>;
