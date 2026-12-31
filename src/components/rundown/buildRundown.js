@@ -233,6 +233,12 @@ function endDayOf(iso) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function addDaysKey(day, n) {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function buildRundown(input = {}) {
   const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {}, reward = null } = input;
   const needs = Object.keys(decision?.debug?.needs || {});
@@ -690,5 +696,17 @@ export function buildRundown(input = {}) {
     weekPct: routine?.weekPct ?? null, monthPct: routine?.monthPct ?? null, week: routine?.week || null, followUps,
     streak: input.streak || null,
   };
+  // Dec 30: each check-in carries her last 7 days of that answer (from her own log), so the page shows her week, not
+  // an empty space. Only what she logged; a day with no answer stays empty.
+  for (const c of content) {
+    if (c.kind !== 'checkin' || !c.field || !c.options) continue;
+    const max = Math.max(...c.options.values);
+    c.week = Array.from({ length: 7 }, (_, k) => {
+      const day = addDaysKey(today, k - 6);
+      const v = log?.[day]?.[c.field];
+      const at = v == null ? -1 : c.options.values.indexOf(v);
+      return { day, level: at < 0 ? null : max > 0 ? v / max : 0, label: at < 0 ? null : c.options.labels[at] };
+    });
+  }
   return { cards: [opening, ...content, closing], skipped };
 }
