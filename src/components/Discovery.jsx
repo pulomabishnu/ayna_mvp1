@@ -119,6 +119,17 @@ function resolveBrowseAiRoundQuery(qTrimForAi, categoryFilter, macroGroup, round
     return { queryText, isTypedSearchContinuation };
 }
 
+// Of the MAX_BROWSE_AI_ROUNDS a scope can use, how many run without the shopper asking. Each
+// round is a paid AI request against a per-IP hourly limit (default 15, api/_rateLimitProductInsights.js),
+// so letting all 10 run by themselves could lock a shopper out after one or two searches.
+const AUTO_BROWSE_AI_ROUNDS = 3;
+
+/** Whether the next browse-AI round may start by itself. `active` is false while the shop is
+ * kept mounted but hidden behind an open product page. */
+function canAutoRunBrowseAiRound({ active, rounds, budget, loading, itemCount, visibleCount }) {
+    return Boolean(active) && !loading && rounds < budget && itemCount <= visibleCount;
+}
+
 function getExplicitEligibility(item) {
     // Menstrual care products are qualified medical expenses for FSA/HSA use.
     // Use structured catalog categories only; never infer from names, images, or marketing copy.
@@ -563,7 +574,7 @@ export function relaxedQuery(q) {
     return r && r.toLowerCase() !== String(q || '').trim().toLowerCase() && r.split(' ').some((w) => w.length > 2) ? r : '';
 }
 
-export default function Discovery({ trackedProducts, toggleTrackProduct, myProducts, onToggleProduct, joinedWaitlists, toggleJoinWaitlist, omittedProducts, toggleOmitProduct, setCurrentView, onOpenProduct, initialSearch, recommendedProductIds, aynaReviews = {}, initialCategory, initialMacroGroup, initialPadFlow, initialPadPreference, initialPadUseCase, initialSymptom, hasQuizFrustrations = false, hasHealthImport = false, quizResults = null, healthProfile = null, savedProducts = {}, onToggleSaved, user = null, onRequirePersonalizeAuth = null, onAsk = null, matchOpts: matchOptsProp = null, inExplore = false, initialType = null, onOpenReads = null, lockType = false }) {
+export default function Discovery({ trackedProducts, toggleTrackProduct, myProducts, onToggleProduct, joinedWaitlists, toggleJoinWaitlist, omittedProducts, toggleOmitProduct, setCurrentView, onOpenProduct, initialSearch, recommendedProductIds, aynaReviews = {}, initialCategory, initialMacroGroup, initialPadFlow, initialPadPreference, initialPadUseCase, initialSymptom, hasQuizFrustrations = false, hasHealthImport = false, quizResults = null, healthProfile = null, savedProducts = {}, onToggleSaved, user = null, onRequirePersonalizeAuth = null, onAsk = null, matchOpts: matchOptsProp = null, inExplore = false, initialType = null, onOpenReads = null, lockType = false, active = true }) {
     // Arriving with an intent (a category link, a search) starts fresh; plain "Shop" restores her own filters.
     const memoUid = user?.id || '';
     if (shopMemo.uid !== memoUid) { shopMemo.uid = memoUid; shopMemo.v = readShopMemo(memoUid); }
@@ -689,6 +700,8 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
     // Reading/writing this ref instead of `prev` sidesteps the double-invoke pitfall entirely.
     const browseAiSuggestionsRef = useRef([]);
     const [browseAiRounds, setBrowseAiRounds] = useState(0);
+    // Rounds allowed so far for this scope; each "Load more" tap past it adds another batch.
+    const [browseAiBudget, setBrowseAiBudget] = useState(AUTO_BROWSE_AI_ROUNDS);
     const [browseAiLoading, setBrowseAiLoading] = useState(false);
     const browseAiAbortRef = useRef(null);
     // Synchronous guard against two overlapping runBrowseAiRound calls processing the same
@@ -1174,6 +1187,7 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
         browseAiSuggestionsRef.current = [];
         setBrowseAiSuggestions([]);
         setBrowseAiRounds(0);
+        setBrowseAiBudget(AUTO_BROWSE_AI_ROUNDS);
         setBrowseAiLoading(false);
         dryRoundStreakRef.current = 0;
         failStreakRef.current = 0;
@@ -1529,7 +1543,7 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
     //     double-fire a first AI round in parallel with runSearch's own initial call for
     //     the same query. A typed query is specific enough on its own that the "All"
     //     scope restriction below doesn't apply to it.
-    // Both share: under the round cap, not already loading, and visibleCount has caught up
+    // Both share: the shop is on screen, under the round budget, not already loading, and visibleCount has caught up
     // to everything currently available (catalog + AI so far).
     useEffect(() => {
         // An empty grid only means "nothing left" once the catalog is here.
@@ -1541,11 +1555,16 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
         } else if (macroGroup === 'all' && categoryFilter === 'all') {
             return;
         }
-        if (browseAiRounds >= MAX_BROWSE_AI_ROUNDS) return;
-        if (browseAiLoading) return;
-        if (gridItems.length > visibleCount) return;
+        if (!canAutoRunBrowseAiRound({
+            active,
+            rounds: browseAiRounds,
+            budget: browseAiBudget,
+            loading: browseAiLoading,
+            itemCount: gridItems.length,
+            visibleCount,
+        })) return;
         runBrowseAiRound(browseAiContextKey, browseAiRounds);
-    }, [ready, qTrimForAi, searchSubmitted, aiLoading, aiError, macroGroup, categoryFilter, browseAiRounds, browseAiLoading, gridItems.length, visibleCount, browseAiContextKey, runBrowseAiRound]);
+    }, [active, ready, qTrimForAi, searchSubmitted, aiLoading, aiError, macroGroup, categoryFilter, browseAiRounds, browseAiBudget, browseAiLoading, gridItems.length, visibleCount, browseAiContextKey, runBrowseAiRound]);
 
     useEffect(() => {
         if (qTrimForAi.length < 2) {
@@ -2200,6 +2219,20 @@ export default function Discovery({ trackedProducts, toggleTrackProduct, myProdu
                         disabled
                     >
                         Finding more…
+                    </button>
+                </div>
+            ) : gridItems.length > 0 && !aiLoading && browseAiRounds >= browseAiBudget && browseAiRounds < MAX_BROWSE_AI_ROUNDS ? (
+                // The automatic rounds are used up but the scope has more left: the shopper asks for them.
+                <div className="ayshop__more">
+                    <button
+                        type="button"
+                        className="ay-btn ay-btn--secondary"
+                        onClick={() => {
+                            setVisibleCount((c) => c + PAGE_SIZE);
+                            setBrowseAiBudget((b) => Math.min(b + AUTO_BROWSE_AI_ROUNDS, MAX_BROWSE_AI_ROUNDS));
+                        }}
+                    >
+                        Load more
                     </button>
                 </div>
             ) : gridItems.length > 0 && (qTrimForAi || !(macroGroup === 'all' && categoryFilter === 'all')) && browseAiRounds >= MAX_BROWSE_AI_ROUNDS ? (
