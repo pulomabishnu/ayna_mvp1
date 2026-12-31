@@ -384,10 +384,13 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
     Object.values(answered).forEach(({ card: c }) => { if (!keys.has(c.key)) out.push(c); });
     return out;
   })();
-  // Dec 28 (Ameera: "all the logging can be first"): the opening, any safety card, then the check-in, then her day to tick off,
-  // then everything else, then the end.
+  // The order tells one story (Dec 30, Ameera: "the order is good", "the ordering makes sense"):
+  //   hello -> anything to act on -> log how you are -> what your body is doing -> your day -> today's pick
+  //   -> free product / a fact -> your turn -> (ask) -> see you tomorrow.
+  // Dec 28 (Ameera: "all the logging can be first") still holds: every question comes before anything to read.
   const kept = merged.filter((c) => !hidden[c.key]);
-  const LOG_FIRST = (c) => (c.kind === 'opening' ? 0 : c.category === 'safety' ? 0.5 : c.kind === 'checkin' ? 1 : c.kind === 'routine' || c.kind === 'routine_empty' ? 2 : c.kind === 'closing' ? 9 : 5);
+  const RANK = { opening: 0, checkin: 1, period: 2, cycle: 2, feel: 2.2, routine: 3, routine_empty: 3, match: 4, reward: 4.5, post: 6, closing: 9 };
+  const LOG_FIRST = (c) => (c.category === 'safety' ? 0.5 : RANK[c.kind] ?? (c.category === 'data' ? 2.5 : 5));
   const shown = kept.map((c, k) => [c, k]).sort((a, b) => LOG_FIRST(a[0]) - LOG_FIRST(b[0]) || a[1] - b[1]).map(([c]) => c);
   // The end-of-rundown questions become their own last card (founder, Oct 27 13:51):
   // finishing no longer opens Ask; a tap on a question does.
