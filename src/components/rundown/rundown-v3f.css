@@ -162,3 +162,7 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#f1,.is-calm):is(#f2,.is-calm):is(#f3,.is-calm):is(#f4,.is-calm) .ay-p-end .ay-p-head { order: -2; margin-bottom: 16px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#f1,.is-calm):is(#f2,.is-calm):is(#f3,.is-calm):is(#f4,.is-calm) .ay-p-end .ay-p-smile { order: -1; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#f1,.is-calm):is(#f2,.is-calm):is(#f3,.is-calm):is(#f4,.is-calm) .ay-p-end .ay-p-streak { margin-top: 12px !important; }
+
+/* END: the "come back tomorrow" line sits right above Done (it floated in the middle of the gap). */
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#f1,.is-calm):is(#f2,.is-calm):is(#f3,.is-calm):is(#f4,.is-calm).is-closing .ays-act { margin-top: 0 !important; }
+.ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#f1,.is-calm):is(#f2,.is-calm):is(#f3,.is-calm):is(#f4,.is-calm).is-closing .ays-card { --cg: 12px; }
