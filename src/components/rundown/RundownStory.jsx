@@ -21,6 +21,8 @@ import './rundown-v3c.css';
 import './rundown-v3d.css';
 import './rundown-v3e.css';
 import './rundown-v3f.css';
+import './rundown-v3g.css';
+import './rundown-v3h.css';
 import { loadRundownFonts } from './fonts/index.js';
 import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
 import { saveSleepEntry, readSleepEntries } from '../../health/sleepReport.js';
@@ -121,7 +123,18 @@ function Body({ card, h, done }) {
   switch (card.kind) {
     case 'checkin':
       return (
-        <div className="ay-rd-choices" role="group" aria-label={card.title}>
+        <div className="ay-rd-choices" role="group" aria-label={card.title} style={{ '--n': card.options.values.length }}>
+          {/* Dec 30 (her Mobbin board: Calm Sleep's "How did you sleep last night?"): one soft shape in the middle that
+              grows with her answer and says it back, and the answers as stops on one track. Same buttons underneath. */}
+          {!card.sleepLog && (() => {
+            const at = done ? card.options.values.indexOf(done.value) : -1;
+            return (
+              <div className={`ay-p-orb${at < 0 ? ' is-idle' : ''}`} aria-hidden="true" style={{ '--lv': at < 0 ? 0.3 : (at + 1) / card.options.values.length }}>
+                <i /><i /><i />
+                <b>{at < 0 ? 'Tap one' : card.options.labels[at]}</b>
+              </div>
+            );
+          })()}
           {card.sleepLog && <SleepLog initial={h.sleepEntry} onSave={h.saveSleep} />}
           {card.sleepLog && <p className="ay-p-A ay-p-sub">How rested?</p>}
           {card.options.values.map((v, i) => (
