@@ -259,6 +259,21 @@ export function CheckinHead({ card }) {
     <div className="ay-p ay-p-checkhead" aria-hidden="true">
       <p className="ay-p-A ay-p-head" style={fitStyle(t, 84)}>{t}</p>
       {card.sleepLog && <Marker className="is-tape">no watch needed</Marker>}
+      {/* Dec 30: her last 7 days of this answer, as one soft shape with a dot per day (bigger = more). Hidden when
+          she has logged none of them, and on the sleep log (the time tiles sit there). */}
+      {!card.sleepLog && Array.isArray(card.week) && card.week.some((w) => w.level != null) && (
+        <div className="ay-p-week">
+          <p className="ay-p-week__h">Your last 7 days</p>
+          <ol>
+            {card.week.map((w, k) => (
+              <li key={w.day} className={w.level == null ? 'is-none' : ''} style={{ '--k': k, '--lv': w.level == null ? 0 : w.level }}>
+                <i />
+                <span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }
@@ -370,6 +385,8 @@ export function RoutineBlocks({ routine, onToggle, onChange }) {
       <div className="ay-p-routine__head" aria-hidden="true">
         <p className="ay-p-A ay-p-head" style={fitStyle('Your day', 88)}>Your day</p>
         <Marker className="is-tape ay-p-routine__count">{label}</Marker>
+        {/* Dec 30 (her Mobbin board, Calm Sleep "Tasks completed"): one bar that fills as she ticks things off. */}
+        <span className="ay-p-routine__bar"><i style={{ width: `${routine.total ? Math.round((routine.done / routine.total) * 100) : 0}%` }} /></span>
       </div>
       {routine.weekPct > 0 && <p className="ay-p-routine__week"><b>{`${routine.weekPct}%`}</b> of your routine this week{routine.monthPct != null ? ` · ${routine.monthPct}% this month` : ''}</p>}
       {routine.blocks.map((b) => (
