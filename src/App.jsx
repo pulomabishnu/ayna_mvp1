@@ -3386,6 +3386,7 @@ function App() {
           {/* The Shop page header (pink "Shop by need." band) lives in Discovery (founder, Oct 27). */}
           <Suspense fallback={<ViewLoadingFallback />}>
           <Discovery
+            active={SHOP_VIEWS.has(currentView)}
             matchOpts={matchOpts}
             trackedProducts={trackedProducts}
             toggleTrackProduct={toggleTrackProduct}
