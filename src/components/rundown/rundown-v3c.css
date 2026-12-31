@@ -29,7 +29,7 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-feel { gap: 24px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-feel ul { gap: 12px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ays-card.is-poster .ay-rd-choices { gap: 16px !important; }
-@media (max-height: 740px) {
+@media (max-height: 740px) and (max-width: 699px) {
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-routine { gap: 10px !important; }
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-feel { gap: 16px !important; }
 }
@@ -38,7 +38,7 @@
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-block h3 { margin-bottom: 6px !important; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-routine__head { margin-bottom: 0; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-routine__head .ay-p-head { line-height: .9 !important; }
-@media (max-height: 740px) {
+@media (max-height: 740px) and (max-width: 699px) {
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-head { line-height: .9 !important; }
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-phase__name { gap: 4px !important; }
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-phase__name > b { line-height: .84 !important; }
@@ -60,7 +60,7 @@
 
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-cc__stats dd { white-space: nowrap; }
 .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-cc__stats dt { white-space: nowrap; }
-@media (max-height: 740px) {
+@media (max-height: 740px) and (max-width: 699px) {
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-cc__stats dd { font-size: 22px !important; margin-top: 6px !important; }
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-cc__stats dt { font-size: 9px !important; letter-spacing: .12em !important; }
   .ay-rd.ays.is-calm:is(#v1,.is-calm):is(#v2,.is-calm):is(#v3,.is-calm):is(#v4,.is-calm):is(#v5,.is-calm):is(#v6,.is-calm):is(#v7,.is-calm):is(#v8,.is-calm):is(#v9,.is-calm):is(#lh1,.is-calm):is(#lh2,.is-calm) .ay-p-cc__stats { padding-top: 10px !important; }
