@@ -24,8 +24,9 @@ import './rundown-v3f.css';
 import './rundown-v3g.css';
 import './rundown-v3h.css';
 import './rundown-v3i.css';
+import './rundown-v3j.css';
 import { loadRundownFonts } from './fonts/index.js';
-import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
+import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, CareHero, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
 import { saveSleepEntry, readSleepEntries } from '../../health/sleepReport.js';
 import { greeting, patternFor, surfaceAt } from './rundownWords.js';
 import { PHASE_CARD, PHASE_HAPPENING } from '../../health/phase.js';
@@ -586,6 +587,7 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
               {/* The frame cards' labels ("Your daily rundown", "Done") repeat the bar: not shown. The daily fact keeps
                   its "Daily ayna fact" label (focus group, Nov 11: it read like a fact about her). */}
               {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
+              {safety && <CareHero card={card} />}
               <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{phaseInfo && titleText.includes(', ') ? <>{titleText.split(', ')[0]}, <em>{titleText.split(', ').slice(1).join(', ')}</em></> : titleText}</h2>
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
               {/* Dec 30 (Ameera: "isn't this a bit word heavy"): a care card with a glance shows the same words as a short
