@@ -443,7 +443,7 @@ export default function Rundown({
           }}
           // Text typed in the rundown goes into the Community composer's saved draft, so the composer opens with it in.
           // Dec 27 sync: posts straight from the rundown when she has a Community profile; otherwise the card offers the composer.
-          onPostNow={userId ? async (text, { anonymous = true } = {}) => {
+          onPostNow={userId ? async (text, { anonymous = false } = {}) => {
             let supabase = null; try { supabase = getSupabaseClient(); } catch { supabase = null; }
             const r = await postFromRundown({ supabase, userId, text, anonymous, topics: daily.cards.find((c) => c.kind === 'post')?.topics || [] });
             trackToday('rundown_post', { ok: r.ok, reason: r.ok ? null : r.reason, anonymous: Boolean(anonymous) });

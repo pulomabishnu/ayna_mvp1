@@ -9,7 +9,7 @@ import { extractHashtagTopics } from './topics.js';
 
 export const QUICK_POST_MIN = 3;
 
-export async function postFromRundown({ supabase, userId, text, anonymous = true, topics = [] } = {}) {
+export async function postFromRundown({ supabase, userId, text, anonymous = false, topics = [] } = {}) {
   const body = String(text || '').trim();
   if (body.length < QUICK_POST_MIN) return { ok: false, reason: 'empty' };
   if (breaksCommunityRules(body)) return { ok: false, reason: 'rules' };

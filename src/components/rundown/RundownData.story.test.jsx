@@ -58,6 +58,7 @@ describe('data cards in the story', () => {
     rerender(<RundownStory cards={[opening, { key: 'data:sleep', category: 'data', kind: 'text', kicker: 's', title: 'Sleep' }, answered, closing]} onClose={() => {}} onPeriodAnswer={onPeriodAnswer} />);
     expect(document.querySelector('.ay-rd-title').textContent).toBe('Day 2 of your period.');
     expect(btn('Medium')).toBeTruthy();
-    expect(document.querySelector('[aria-live]').textContent).toContain('Card 3 of 4');
+    // Dec 30: her cycle comes before the other data pages, so it is still the second card.
+    expect(document.querySelector('[aria-live]').textContent).toContain('Card 2 of 4');
   });
 });
