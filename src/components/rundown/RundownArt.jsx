@@ -206,7 +206,8 @@ export function PhaseFoot({ left, points }) {
   return (
     <div className="ay-p-phasefoot">
       {points}
-      {left && <Badge className="ay-p-phase__badge" ring={`Period in about ${left} ${left === 1 ? 'day' : 'days'}`} center={`${left}D`} />}
+      {/* Dec 30: a straight pill she can read at a glance (it was a round stamp with the words running in a circle). */}
+      {left && <span className="ay-p-phase__next"><b>{left}</b>{`${left === 1 ? 'day' : 'days'} until your period`}</span>}
     </div>
   );
 }
