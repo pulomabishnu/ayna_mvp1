@@ -587,11 +587,19 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
               {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
               <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{phaseInfo && titleText.includes(', ') ? <>{titleText.split(', ')[0]}, <em>{titleText.split(', ').slice(1).join(', ')}</em></> : titleText}</h2>
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
-              {bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
+              {/* Dec 30 (Ameera: "isn't this a bit word heavy"): a care card with a glance shows the same words as a short
+                  list. Nothing is hidden: the reason and the sources stay on the page, as before. */}
+              {safety && card.item?.glance ? (
+                <div className="ay-rd-glance">
+                  <p className="ay-rd-glance__lead">{card.item.glance.lead}</p>
+                  <ul>{card.item.glance.points.map((x) => <li key={x}>{x}</li>)}</ul>
+                  {card.item.glance.after && <p className="ay-rd-glance__after">{card.item.glance.after}</p>}
+                </div>
+              ) : bodyText && <p className="ay-rd-body ays-body">{bodyText}</p>}
               {/* Safety stays on the glance: the reason and the sources, never folded. */}
               {/* Dec 29: her own data as something to bring, not another warning line */}
-              {safety && card.reason && <div className="ay-rd-bring"><p className="ay-rd-bring__h">Bring this to your appointment</p><p className="ay-rd-basis">{card.reason}</p></div>}
-              {safety && (card.sources || []).length > 0 && <p className="ay-rd-basis">Source: {card.sources.map((s, k) => <span key={s.url}>{k ? ', ' : ''}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></span>)}</p>}
+              {safety && card.reason && <div className="ay-rd-bring"><p className="ay-rd-bring__h">For your appointment</p><p className="ay-rd-basis">{card.reason}</p></div>}
+              {safety && (card.sources || []).length > 0 && <p className="ay-rd-basis ay-rd-src">Source: {card.sources.map((s, k) => <span key={s.url}>{k ? ', ' : ''}<a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{String(s.label).split(':')[0]}</a></span>)}</p>}
               {card.kind === 'community' && card.footnote && <p className="ay-rd-basis">{card.footnote}</p>}
             </div>
             <div className="ays-act">
