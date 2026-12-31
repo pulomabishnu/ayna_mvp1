@@ -90,9 +90,12 @@ export function PhaseArt({ card }) {
         {p && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'period' ? 'You’re on your' : 'You’re in your'}</span>}
         <b className="ay-p-A" style={fitStyle(term, 132)}>{term}</b>
         {p && card.phase.id !== 'period' && <span className="ay-p-A ay-p-phase__pre">phase</span>}
-        <span className="ay-p-phase__daytxt">{card.dayText || `Day ${card.cycleDay} of about ${len}`}</span>
+        {card.dayText && <span className="ay-p-phase__daytxt">{card.dayText}</span>}
       </div>
-      <div className="ay-p-cycle" aria-hidden="true">
+      {/* Dec 30 (Ameera: "more visuals than words"; Mobbin, iOS: Clue and Stardust both show the cycle as a ring with
+          the number in the middle): one dot per day around a ring, period days pink, today the big one. */}
+      <div className="ay-p-cycle" aria-hidden="true" style={{ '--n': len }}>
+        <div className="ay-p-cycle__mid"><small>Day</small><b className="ay-p-A">{card.cycleDay}</b><span>{`of about ${len}`}</span></div>
         <ol>
           {Array.from({ length: len }, (_, i) => {
             const day = i + 1;
