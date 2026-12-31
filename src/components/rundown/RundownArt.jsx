@@ -204,6 +204,21 @@ export function FactArt({ card }) {
   );
 }
 
+/**
+ * The care page's picture (Dec 30, Ameera: "fix this", the page was words on the left and an empty middle). The same
+ * soft rings as the check-ins and the opening. When the card is about days she logged, the number of days sits in the
+ * rings; otherwise a plain care mark. Decorative: the sentence under it carries the words.
+ */
+export function CareHero({ card }) {
+  const b = card.item?.basis;
+  const days = b?.kind === 'pattern' && Array.isArray(b.days) && b.days.length ? b.days.length : null;
+  return (
+    <span className="ay-p-carehero" aria-hidden="true">
+      {days ? <b className="ay-p-A">{days}</b> : <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg>}
+    </span>
+  );
+}
+
 /** Under her phase: what's common now, and a badge when her period is close. */
 export function PhaseFoot({ left, points }) {
   return (
@@ -229,7 +244,7 @@ export function FeelArt({ card }) {
             {personal.map((m, k) => (
               <li key={m.id} className="is-mine" style={{ '--k': k }}>
                 <span className="ay-p-feel__tag">{m.label}</span>
-                <small><span className="ay-p-dots">{Array.from({ length: logged }, (_, d) => <i key={d} className={d < m.hits ? 'is-on' : ''} />)}</span>{`${m.hits} of your last ${logged} cycles`}</small>
+                <small><span className="ay-p-dots">{Array.from({ length: logged }, (_, d) => <i key={d} className={d < m.hits ? 'is-on' : ''} />)}</span>{`${m.hits} of ${logged} cycles`}</small>
               </li>
             ))}
           </ul>
