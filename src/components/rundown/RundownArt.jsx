@@ -414,7 +414,8 @@ const PROMPTS = ['How I feel today', 'What’s helping', 'A question for everyon
  *  (signed out, no Community profile yet), "Finish in Community" opens the composer with her words in it. */
 export function PostBox({ prompts, onPost, onOpen, onSkip }) {
   const [text, setText] = useState('');
-  const [anon, setAnon] = useState(true);
+  // Dec 30 (Ameera: "don't make post without my name the default"): her name by default; she can tick the box.
+  const [anon, setAnon] = useState(false);
   const [state, setState] = useState({ k: 'idle' });
   const ideas = (prompts && prompts.length ? prompts : PROMPTS).slice(0, 3);
   const ready = text.trim().length >= 3;
