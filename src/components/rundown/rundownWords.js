@@ -40,7 +40,9 @@ export function patternFor(kind) {
 // Each kind's colour (Dec 28 mockup); a card that would match the one before it takes the next colour instead.
 // Dec 30 (founder: "overstimulating"; her pick: bold for the big moments, soft for the rest). One calm butter page
 // for everything, and a full colour only for the opening, her cycle, a care card and the end.
-const KIND_SURFACE = { opening: 'is-pink', cycle: 'is-espresso', period: 'is-espresso', closing: 'is-pink' };
+// Later Dec 30 (Ameera: "use the inspo I sent"): her inspiration is full-colour screens, each with one headline and
+// one object. So colour is back, a fixed colour per kind of page (no shuffling), with the calm layout kept.
+const KIND_SURFACE = { opening: 'is-pink', checkin: 'is-butter', cycle: 'is-espresso', period: 'is-espresso', feel: 'is-pink', routine: 'is-butter', routine_empty: 'is-butter', match: 'is-pink', reward: 'is-espresso', post: 'is-espresso', ask: 'is-butter', closing: 'is-pink' };
 export function surfaceAt(list, idx) {
   let out = 'is-butter';
   for (let k = 0; k <= idx; k += 1) {
