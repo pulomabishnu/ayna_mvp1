@@ -70,6 +70,29 @@ export function routineFor(day = localDay(), { now = new Date(), healthRows = []
   // The month (Dec 27 sync: "weekly or monthly"): the last 30 days with a plan, today included.
   const month = Array.from({ length: 30 }, (_, k) => (k < 7 ? week[6 - k].share : dayShare(shift(day, -k), { now, ...opts }))).filter((v) => v != null);
   const monthPct = month.length > 7 ? Math.round((month.reduce((a, v) => a + v, 0) / month.length) * 100) : null;
+  // Dec 31 huddle (Puloma: "if there happens to be a certain day ... that I always complete something or I always
+  // don't ... it would just be one line"): the last 4 weeks by weekday. Only when a weekday has 3 or more planned
+  // days and stands clearly apart from her average. One line, worded without blame.
+  let pattern = null;
+  try {
+    const byDay = Array.from({ length: 7 }, () => []);
+    for (let k = 1; k <= 28; k += 1) {
+      const d = shift(day, -k);
+      const sh = k < 7 ? week[6 - k].share : dayShare(d, { now, ...opts });
+      if (sh != null) byDay[new Date(`${d}T12:00:00`).getDay()].push(sh);
+    }
+    const avg = byDay.map((v) => (v.length >= 3 ? v.reduce((a2, x) => a2 + x, 0) / v.length : null));
+    const known = avg.filter((v) => v != null);
+    if (known.length >= 4) {
+      const mean = known.reduce((a2, x) => a2 + x, 0) / known.length;
+      const NAMES = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+      const lo = avg.reduce((b, v, i2) => (v != null && (b < 0 || v < avg[b]) ? i2 : b), -1);
+      const hi = avg.reduce((b, v, i2) => (v != null && (b < 0 || v > avg[b]) ? i2 : b), -1);
+      const days = avg.map((v, i2) => ({ label: 'SMTWTFS'[i2], share: v }));
+      if (hi >= 0 && avg[hi] - mean >= 0.25) pattern = { kind: 'best', index: hi, line: `${NAMES[hi]} are your strongest day.`, days };
+      else if (lo >= 0 && mean - avg[lo] >= 0.25) pattern = { kind: 'light', index: lo, line: `${NAMES[lo]} tend to be your lightest day.`, days };
+    }
+  } catch { pattern = null; }
   // One nudge: the activity she skipped or missed most over the last 7 days (not today), if it's 5 or more.
   let nudge = null;
   const acts = items.filter((i) => i.type === 'activity');
@@ -81,5 +104,5 @@ export function routineFor(day = localDay(), { now = new Date(), healthRows = []
     }
     if (n >= ROUTINE_RULES.skipDays && (!nudge || n > nudge.days)) nudge = { title: a.title, days: n };
   }
-  return { blocks, done: items.filter((i) => i.state === 'done').length, total: items.length, weekPct, monthPct, week, nudge, steps };
+  return { blocks, done: items.filter((i) => i.state === 'done').length, total: items.length, weekPct, monthPct, week, nudge, steps, pattern };
 }
