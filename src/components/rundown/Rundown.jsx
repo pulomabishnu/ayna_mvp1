@@ -33,7 +33,7 @@ import { planSummary, recordActivity, undoActivity, planFor } from '../../health
 import { routineFor, autoTickWalks, stepsToday } from '../../health/routine.js';
 import { toggleDone } from '../../health/myGoals.js';
 import { recordDose, undoDose } from '../../health/medications.js';
-import { enteredSleepRows } from '../../health/sleepReport.js';
+import { enteredSleepRows, readSleepEntries } from '../../health/sleepReport.js';
 import { logStreak, logWeek } from '../../home/widgets/widgetData.js';
 import { localDay as planDay } from '../../health/medications.js';
 
@@ -72,6 +72,8 @@ export default function Rundown({
   // Dec 27 ayna sync: the community prompt card's "Write a post", and the routine nudge's "Change it".
   onWritePost = null,
   onOpenRoutine = null,
+  // Dec 31 huddle (Eliz): her first name on the opening page.
+  firstName = '',
 }) {
   // Ticking a routine step in the story rebuilds the cards (the count and the week change).
   const [routineTick, setRoutineTick] = useState(0);
@@ -186,6 +188,9 @@ export default function Rundown({
     // Dec 30: her log streak and the last 7 days, for the end page (the same count as Home).
     streak: (() => { try { const st = logStreak(t.log, today); return { days: st.days, today: st.today, week: logWeek(t.log, today) }; } catch { return null; } })(),
     canPost: Boolean(onWritePost),
+    // Dec 31 huddle: last night typed by hand keeps its page (she can change it); a product she uses, as a post idea.
+    sleepTyped: (() => { try { return Boolean(readSleepEntries()[planDay()]); } catch { return false; } })(),
+    myProduct: (() => { const p = (products || []).find((x) => x?.name && String(x.name).length <= 44); return p ? String(p.name) : null; })(),
     canPlan: Boolean(onOpenRoutine),
   }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant, reward, routineTick, onWritePost]); // eslint-disable-line react-hooks/exhaustive-deps
   const weekly = useMemo(() => buildWeeklyRecap({ today, log: t.log, tries: t.tries, patterns: t.patterns, saved }), [today, t.log, t.tries, t.patterns, saved]);
@@ -403,6 +408,7 @@ export default function Rundown({
       )}
       {open && cards.length > 0 && (
         <RundownStory
+          firstName={firstName}
           cards={cards}
           title={open === 'weekly' ? 'Your week on ayna' : 'Your daily rundown'}
           // Finishing or closing returns her to where she was (founder, Oct 27 13:51): Ask opens only
