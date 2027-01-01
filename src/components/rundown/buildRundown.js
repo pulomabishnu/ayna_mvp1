@@ -287,7 +287,7 @@ export function buildRundown(input = {}) {
     const feelCard = {
       key: `feel:${today}`, category: 'education', topic: 'feel', kind: 'feel', kicker: 'Your body now',
       title: top ? `You often get ${top.label.toLowerCase()} around day ${pb.cycleDay}.` : `What's common around day ${pb.cycleDay}.`,
-      personal: pb.personal.slice(0, 3), common: common.items.filter((x) => !pb.personal.some((m) => m.label.toLowerCase() === x.toLowerCase())).slice(0, pb.personal.length ? 3 : 5),
+      personal: pb.personal.filter((m) => !(m.label === 'Pain' && pb.personal.some((x) => x.label === 'Cramps'))).slice(0, 3), common: common.items.filter((x) => !pb.personal.some((m) => m.label.toLowerCase() === x.toLowerCase())).slice(0, pb.personal.length ? 3 : 5),
       logged: pb.logged, cycleDay: pb.cycleDay, sources: common.sources,
       body: top ? `From your check-ins on days ${Math.max(1, pb.cycleDay - 2)} to ${pb.cycleDay + 2} of your last ${pb.logged} cycles.` : 'Common now. Check in and ayna learns yours.',
       basisLine: 'From your own check-ins and .gov health pages. A pattern, not a diagnosis.',
@@ -671,7 +671,7 @@ export function buildRundown(input = {}) {
     cyc ? `Day ${cyc} and I feel` : 'Today I feel',
     usual?.label ? `What helps my ${String(usual.label).toLowerCase()}:` : 'Something that\u2019s helping me:',
     // Dec 31 huddle (Puloma: "here's one of the products that you've been using in your routine, like a suggested prompt").
-    input.myProduct ? `A product I\u2019m using: ${input.myProduct}.` : routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
+    input.myProduct ? `A product I\u2019m using: ${String(input.myProduct).split(/\s+/).slice(0, 3).join(' ')}.` : routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
   ];
   const postCard = input.canPost
     ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'This posts to the ayna Community, where other members can read it.', prompts }
