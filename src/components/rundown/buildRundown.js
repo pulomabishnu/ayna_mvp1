@@ -478,7 +478,9 @@ export function buildRundown(input = {}) {
   // 4b. Last night without a watch (Dec 29, Ameera: "what happened to log your sleep and logging in the beginning"):
   //     when no device or typed entry covers last night, the sleep log is always one of the first pages, next to
   //     her symptom check-in. Once she types it, the Last night card takes over.
-  if (!sl && input.hasProfile && !cards.some((c) => c.kind === 'checkin' && c.field === 'sleep')) {
+  //     Dec 31 huddle (Puloma: "once you complete it, you can't go back to it ... I would want to go back to this
+  //     page"): when last night is one she typed herself, the page stays, with her times in it, so she can change it.
+  if ((!sl || input.sleepTyped) && input.hasProfile && !cards.some((c) => c.kind === 'checkin' && c.field === 'sleep')) {
     add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Check-in', title: 'How\u2019d you sleep?', field: 'sleep', options: FIELD_OPTIONS.sleep, sleepLog: true });
   }
 
@@ -668,10 +670,11 @@ export function buildRundown(input = {}) {
   const prompts = [
     cyc ? `Day ${cyc} and I feel` : 'Today I feel',
     usual?.label ? `What helps my ${String(usual.label).toLowerCase()}:` : 'Something that\u2019s helping me:',
-    routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
+    // Dec 31 huddle (Puloma: "here's one of the products that you've been using in your routine, like a suggested prompt").
+    input.myProduct ? `A product I\u2019m using: ${input.myProduct}.` : routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
   ];
   const postCard = input.canPost
-    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'Share a tip or how you feel. You can post without your name.', prompts }
+    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'This posts to the ayna Community, where other members can read it.', prompts }
     : null;
   // Dec 28: "What you might feel" (personal, and it teaches) takes the daily fact's slot, right after her cycle card.
   const extras = factSlot ? [feel ? null : factCard, postCard].filter(Boolean) : [];
@@ -681,7 +684,7 @@ export function buildRundown(input = {}) {
   if (!content.length) return { cards: [], skipped };
   // Dec 27 sync (Eliz: a sleep log that works without a watch) + the Dec 28 mockup: when no device recorded last
   // night, the sleep check-in also takes bedtime and wake-up time.
-  for (const c of content) if (c.kind === 'checkin' && c.field === 'sleep' && !sl) { c.sleepLog = true; c.title = 'How\u2019d you sleep?'; }
+  for (const c of content) if (c.kind === 'checkin' && c.field === 'sleep' && (!sl || input.sleepTyped)) { c.sleepLog = true; c.title = 'How\u2019d you sleep?'; }
   const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown` };
   // End of the rundown: Ask follow-ups about the cards she just saw (max 3).
   const followUps = [];
