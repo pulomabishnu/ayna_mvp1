@@ -8,19 +8,19 @@ export const PRODUCT_VARIANTS = {
   "p-livlabs-pippa-fit-kit": {
     "sourceUrl": "https://livlabsfitness.com/products/pippa-fit-kit",
     "verifiedAt": "2026-12-29",
-    "familyName": "Pippa Resistance Spring",
+    "familyName": "Pippa® Resistance Spring",
     "defaultVariantId": "46908442280185",
     "variants": [
       {
         "id": "46908442280185",
-        "label": "Fit Kit (light + medium springs)",
+        "label": "Fit Kit",
         "priceLabel": "$149.00",
         "url": "https://livlabsfitness.com/products/pippa-fit-kit?variant=46908442280185",
         "image": "/products/livlabs/pippa-two-sizes.webp"
       },
       {
         "id": "46991152087289",
-        "label": "Starter Kit (light spring)",
+        "label": "Starter Kit",
         "priceLabel": "$119.00",
         "url": "https://livlabsfitness.com/products/pippa-resistance-spring-starter-kit?variant=46991152087289",
         "image": "/products/livlabs/pippa-spring-in-hand.webp"
