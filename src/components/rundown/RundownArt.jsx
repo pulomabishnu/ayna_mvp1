@@ -48,14 +48,15 @@ const Marker = ({ children, className = '' }) => <span className={`ay-p-marker $
 
 const OPEN_LABEL = { checkin: 'Check-in', routine: 'Your day', routine_empty: 'Your day', period: 'Your cycle', cycle: 'Your cycle', feel: 'What you might feel', sleep: 'Last night', signal: 'Your body', match: 'Today\u2019s pick', post: 'Your turn', reward: 'Free product', steps: 'Your steps' };
 
-export function OpeningArt({ card, list, content }) {
+export function OpeningArt({ card, list, content, name = '' }) {
   const d = dateOf(card.key);
   if (!d) return null;
   const chip = phaseChip(list);
   const hour = new Date().getHours();
   // Dec 30: what's in today's rundown, in order, so the opening says what she's about to see (it was an empty gap).
   const inside = [...new Set((list || []).map((c) => (c.category === 'safety' ? 'Something to act on' : OPEN_LABEL[c.kind] || null)).filter(Boolean))].slice(0, 5);
-  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  // Dec 31 huddle (Eliz: "what if it says their name"): her first name, when the account has one.
+  const hello = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
   return (
     <div className="ay-p ay-p-open" aria-hidden="true">
       <p className="ay-p-eyebrow">{`${d.toLocaleDateString('en-US', { weekday: 'long' })} · ${d.toLocaleDateString('en-US', { month: 'long' })}`}</p>
@@ -81,7 +82,10 @@ export function OpeningArt({ card, list, content }) {
 export function PhaseArt({ card }) {
   const len = Math.min(45, Math.max(21, card.avgLength || 28));
   const p = card.phase?.id ? PHASE_CARD[card.phase.id] : null;
-  const term = p ? p.term : `Day ${card.cycleDay}`;
+  // Dec 31 huddle (Puloma, 42 days since her last period: "instead of 42 ... it can say luteal phase"): with no
+  // phase estimate (a cycle past her usual length) the headline is "Your cycle", not a giant day number twice.
+  const term = p ? p.term : 'Your cycle';
+  const over = card.cycleDay > len;
   const win = card.phase || {};
   const ovDay = win.windowEnd ? Math.round((win.windowStart + win.windowEnd) / 2) : null;
   return (
@@ -95,11 +99,11 @@ export function PhaseArt({ card }) {
       {/* Dec 30 (Ameera: "more visuals than words"; Mobbin, iOS: Clue and Stardust both show the cycle as a ring with
           the number in the middle): one dot per day around a ring, period days pink, today the big one. */}
       <div className="ay-p-cycle" aria-hidden="true" style={{ '--n': len }}>
-        <div className="ay-p-cycle__mid"><small>Day</small><b className="ay-p-A">{card.cycleDay}</b><span>{`of about ${len}`}</span></div>
+        <div className="ay-p-cycle__mid"><small>{over ? 'Day' : p && card.phase.id !== 'period' ? p.term : 'Day'}</small><b className="ay-p-A">{card.cycleDay}</b><span>{over ? 'of this cycle' : p && card.phase.id !== 'period' ? `day of about ${len}` : `of about ${len}`}</span></div>
         <ol>
           {Array.from({ length: len }, (_, i) => {
             const day = i + 1;
-            const cls = [day === card.cycleDay && 'is-today', day <= (card.periodLength || 0) && 'is-period', win.windowStart && day >= win.windowStart && day <= win.windowEnd && 'is-window', day < card.cycleDay && 'is-past'].filter(Boolean).join(' ');
+            const cls = [(day === card.cycleDay || (over && day === len)) && 'is-today', day <= (card.periodLength || 0) && 'is-period', win.windowStart && day >= win.windowStart && day <= win.windowEnd && 'is-window', day < card.cycleDay && 'is-past'].filter(Boolean).join(' ');
             return <li key={day} className={cls} style={{ '--k': i }} />;
           })}
         </ol>
@@ -339,8 +343,8 @@ export function ClosingArt({ card }) {
   const done = week.filter((w) => w.share != null);
   const best = done.length ? done.reduce((a, w) => (w.share > a.share ? w : a)) : null;
   const stats = [
-    best && best.share > 0 ? ['Best day', new Date(`${best.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })] : null,
-    card.monthPct != null ? ['This month', `${card.monthPct}%`] : null,
+    best && best.share > 0 ? ['Best day this week', new Date(`${best.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })] : null,
+    card.monthPct != null ? ['Routine done this month', `${card.monthPct}%`] : null,
   ].filter(Boolean);
   // Dec 30: her log streak and the last 7 days (only once she has logged something: nothing to show is not a zero).
   const sk = card.streak && Array.isArray(card.streak.week) ? card.streak : null;
@@ -361,7 +365,7 @@ export function ClosingArt({ card }) {
               <ol className="ay-p-pies">
                 {week.map((w, k) => (
                   <li key={w.day} style={{ '--k': k }}>
-                    <i style={{ '--deg': `${w.share == null ? 0 : Math.round(w.share * 360)}deg` }} />
+                    <i style={{ '--deg': `${w.share == null ? 0 : Math.round(w.share * 360)}deg`, '--lv': w.share == null ? 0 : w.share }} />
                     <span>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
                   </li>
                 ))}
@@ -371,7 +375,7 @@ export function ClosingArt({ card }) {
           stats={stats}
         />
       )}
-      <svg className="ay-p-smile" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="40" /><circle cx="37" cy="42" r="4.5" className="is-dot" /><circle cx="63" cy="42" r="4.5" className="is-dot" /><path d="M31 58 Q50 79 69 58" /></svg>
+      {/* Dec 31 huddle (Puloma: "get rid of the smiley face at the top"): removed. */}
       <p className="ay-p-A ay-p-head" style={fitStyle('See you tomorrow', 60)}>See you tomorrow</p>
       {logged > 0 && (
         <div className="ay-p-streak">
@@ -407,7 +411,14 @@ export function RoutineBlocks({ routine, onToggle, onChange }) {
         {/* Dec 30 (her Mobbin board, Calm Sleep "Tasks completed"): one bar that fills as she ticks things off. */}
         <span className="ay-p-routine__bar"><i style={{ width: `${routine.total ? Math.round((routine.done / routine.total) * 100) : 0}%` }} /></span>
       </div>
-      {routine.weekPct > 0 && <p className="ay-p-routine__week"><b>{`${routine.weekPct}%`}</b> of your routine this week{routine.monthPct != null ? ` · ${routine.monthPct}% this month` : ''}</p>}
+      {/* Dec 31 huddle (Puloma: "make it more obvious what this means ... add a little more text"). */}
+      {routine.weekPct > 0 && <p className="ay-p-routine__week">You’ve done <b>{`${routine.weekPct}%`}</b> of your routine this week{routine.monthPct != null ? <> and <b>{`${routine.monthPct}%`}</b> this month</> : ''}.</p>}
+      {routine.pattern && (
+        <p className="ay-p-routine__pattern">
+          <span aria-hidden="true">{routine.pattern.days.map((d, k) => <i key={k} className={k === routine.pattern.index ? 'is-it' : ''} style={{ '--lv': d.share == null ? 0 : d.share }}><b />{d.label}</i>)}</span>
+          {routine.pattern.line}
+        </p>
+      )}
       {routine.blocks.map((b) => (
         <section key={b.name} className="ay-p-block" aria-label={b.name}>
           <h3 className="ay-p-M">{b.name.toLowerCase()}</h3>
@@ -482,6 +493,8 @@ export function PostBox({ prompts, onPost, onOpen, onSkip }) {
       <div className="ay-p-prompts" role="group" aria-label="Ideas to start with">
         {ideas.map((p) => <button key={p} type="button" className="ay-p-mini" onClick={() => setText((t) => (t.trim() ? t : `${p} `))}>{p}</button>)}
       </div>
+      {/* Dec 31 huddle (Puloma, Eliz: "make it more obvious that it's getting posted on the community"). */}
+      <p className="ay-p-where"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="3.2" /><circle cx="16.5" cy="10" r="2.6" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.600 5.500 4.600M14.500 14.600c2.600-.300 4.700 1 5.500 3.900" /></svg>Everyone in the ayna Community can read this</p>
       <label className="sr-only" htmlFor="ay-p-post">Write a post</label>
       <textarea id="ay-p-post" value={text} onChange={(e) => { setText(e.target.value); if (state.k === 'err') setState({ k: 'idle' }); }} placeholder="Type here…" rows={3} maxLength={2000} />
       <label className="ay-p-anon"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} /><span>Post without my name</span></label>
@@ -489,7 +502,7 @@ export function PostBox({ prompts, onPost, onOpen, onSkip }) {
       <span className="ay-rd-actions is-stack">
         {toCommunity && onOpen
           ? <button type="button" className="ay-rd-primary" onClick={() => onOpen(text.trim())}>Finish in Community</button>
-          : <button type="button" className="ay-rd-primary" disabled={!ready || state.k === 'busy'} onClick={send}>{state.k === 'busy' ? 'Posting…' : 'Post'}</button>}
+          : <button type="button" className="ay-rd-primary" disabled={!ready || state.k === 'busy'} onClick={send}>{state.k === 'busy' ? 'Posting…' : 'Post to Community'}</button>}
         <button type="button" className="ay-rd-link" onClick={onSkip}>Not today</button>
       </span>
     </div>
@@ -541,7 +554,7 @@ export function InfoArt({ card }) {
         {card.usual ? <i className="ay-p-bars__usual" style={{ bottom: `${(card.usual / max) * 100}%` }} /> : null}
         {card.week.map((d, k) => {
           const v = vals[k];
-          return <span key={k} className={`ay-p-bars__b${k === yi ? ' is-y' : ''}${v == null ? ' is-none' : ''}`}><b style={{ height: `${v == null ? 4 : Math.max(6, (v / max) * 100)}%` }} /><small>{typeof d === 'object' && d?.label ? d.label.slice(0, 1) : ''}</small></span>;
+          return <span key={k} className={`ay-p-bars__b${k === yi ? ' is-y' : ''}${v == null ? ' is-none' : ''}`}><em>{v == null ? '' : v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : String(v)}</em><b style={{ height: `${v == null ? 4 : Math.max(6, (v / max) * 100)}%` }} /><small>{typeof d === 'object' && d?.label ? d.label.slice(0, 1) : ''}</small></span>;
         })}
       </span>
     );

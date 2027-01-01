@@ -234,6 +234,7 @@ export default function AynaHomeScreen(props) {
         <div className="ay-hd ay-homefeed">
         {/* Picture first (founder Oct 26 16:43): with health data, her week as a bento of real charts; else the hero art. */}
         <TodayFeed
+          firstName={firstName}
           compact
           variant="app"
           userId={authUser?.id || null}
