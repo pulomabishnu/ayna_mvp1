@@ -25,6 +25,7 @@ import './rundown-v3g.css';
 import './rundown-v3h.css';
 import './rundown-v3i.css';
 import './rundown-v3j.css';
+import './rundown-v3k.css';
 import { loadRundownFonts } from './fonts/index.js';
 import { OpeningArt, PhaseArt, SleepArt, SignalArt, FactArt, ClosingArt, RoutineBlocks, PickHead, CheckinHead, RewardArt, CareHero, PostArt, PostBox, PhaseFoot, FeelArt, InfoArt, SleepLog } from './RundownArt.jsx';
 import { saveSleepEntry, readSleepEntries } from '../../health/sleepReport.js';
@@ -182,7 +183,7 @@ function Body({ card, h, done }) {
         // mirror, its name and match under it, one Add button and one small link. Tap the mirror for the sheet.
         return (
           <div className="ay-rd-product has-open is-row is-mirror">
-            <div className="ay-rd-prow">
+            <div className={`ay-rd-prow${m.product.image || m.product.imageUrl ? '' : ' is-nophoto'}`}>
               <button type="button" className="ay-rd-prow__open ay-rd-mirror" onClick={() => h.openSheet(m.product)} aria-label={`${m.product.name}, ${m.percent}% match. Open the product.`}>
                 <span className="ay-rd-prow__img"><ProductImage product={m.product} src={m.product.image || m.product.imageUrl} alt="" style={{ objectFit: 'contain' }} /></span>
               </button>
