@@ -8234,7 +8234,7 @@
  "p-coconu-oil-based-lubricant": {
   "name": "ca0b289eeb72",
   "brand": "bba1da4ffea5",
-  "price": "fcbba03ed9c8",
+  "price": "4e40f1891817",
   "summary": "113e5fe401b5",
   "description": "2be88ca4242c",
   "doctorOpinion": "148d0361c908",
@@ -8244,7 +8244,7 @@
   "category": "6e60483a6804",
   "url": "89094c542e7d",
   "image": "17381b73ae5f",
-  "whoItsFor": "5fa11fbd096e",
+  "whoItsFor": "355757a3033f",
   "howToUse": "78a5430636b0",
   "warnings": "84882219663c",
   "badges": "97d170e1550e",
@@ -8258,10 +8258,10 @@
  "p-coconu-water-based-lubricant": {
   "name": "c48868245cac",
   "brand": "bba1da4ffea5",
-  "price": "3528c940d908",
-  "summary": "fcd1a770fea6",
+  "price": "4e40f1891817",
+  "summary": "94fb298cecf7",
   "description": "2be88ca4242c",
-  "doctorOpinion": "3cacf9cff86f",
+  "doctorOpinion": "d1f9d33d1cdb",
   "communityReview": "2d18e8fa0641",
   "effectiveness": "a6f44b0d3d6f",
   "ingredients": "55d32e555de6",
@@ -8272,12 +8272,12 @@
   "howToUse": "bb586807d00c",
   "warnings": "9bbc98037567",
   "badges": "62c6c2c4c13a",
-  "safety.fdaStatus": "781901759e23",
-  "safety.materials": "757e6dd5c58d",
+  "safety.fdaStatus": "f172f84b2386",
+  "safety.materials": "cb0f78b9a640",
   "safety.recalls": "cbedc6af65ba",
   "safety.allergens": "2be88ca4242c",
   "safety.sideEffects": "aefeb1e4cbc4",
-  "safety.opinionAlerts": "83052d8038c2"
+  "safety.opinionAlerts": "f293c71e691c"
  },
  "p-joylux-photonic-gel": {
   "name": "ca0517b2bef8",

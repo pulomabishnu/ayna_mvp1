@@ -11793,10 +11793,10 @@ export const BRAND_PRODUCTS = [
         internal: false,
         healthFunctions: ['sexual-health'],
         tags: ['organic', 'hormone-free', 'fragrance-free'],
-        price: '$26.99 (3 fl oz / 88 mL tube, per coconu.com)',
+        price: '$26.99 (3 fl oz / 88 mL tube, per coconu.com); 15% off through ayna\'s link',
         whereToBuy: ['coconu.com'],
         url: 'https://coconu.com/products/coconu-oil-based',
-        affiliateUrl: 'https://coconu.com/products/coconu-oil-based?ref=ayna', // ayna affiliate link (Eliz, 2026-12-10: coconu.com/ayna redirects with ref=ayna)
+        affiliateUrl: 'https://coconu.com/ayna', // ayna affiliate link: applies the 15% discount and tracks commission (Coconu, Jan 2027)
         brandReviewsUrl: 'https://coconu.com/products/coconu-oil-based',
         brandReviewsLabel: 'Customer reviews on coconu.com: Oil Based Lubricant',
         brandReviewsSummary: '4.9 out of 5 from 974 reviews on coconu.com as of December 10, 2026.',
@@ -11823,8 +11823,7 @@ export const BRAND_PRODUCTS = [
         ],
         whoItsFor: [
             'Skin-on-skin sex or massage when you want a long-lasting glide',
-            'People who prefer an organic, plant-based ingredient list',
-            'Not compatible with condoms',
+            'People who prefer an organic ingredient list',
         ],
         howToUse: {
             intro: 'Per Coconu\'s directions:',
@@ -11901,10 +11900,10 @@ export const BRAND_PRODUCTS = [
         internal: false,
         healthFunctions: ['sexual-health'],
         tags: ['comfort', 'hormone-free', 'fragrance-free'],
-        price: '$26.99 (3 oz tube, per coconu.com)',
+        price: '$26.99 (3 fl oz / 88 mL tube, per coconu.com); 15% off through ayna\'s link',
         whereToBuy: ['coconu.com'],
         url: 'https://coconu.com/products/coconu-water-based',
-        affiliateUrl: 'https://coconu.com/products/coconu-water-based?ref=ayna', // ayna affiliate link (Eliz, 2026-12-10: coconu.com/ayna redirects with ref=ayna)
+        affiliateUrl: 'https://coconu.com/ayna', // ayna affiliate link: applies the 15% discount and tracks commission (Coconu, Jan 2027)
         brandReviewsUrl: 'https://coconu.com/products/coconu-water-based',
         brandReviewsLabel: 'Customer reviews on coconu.com: Water Based Lubricant',
         brandReviewsSummary: '4.8 out of 5 from 635 reviews on coconu.com as of December 10, 2026.',
@@ -11914,18 +11913,18 @@ export const BRAND_PRODUCTS = [
             '/products/coconu/water-based-lubricant-2.webp',
             '/products/coconu/water-based-lubricant-3.webp',
         ],
-        summary: 'A water-based lubricant made with organic coconut water instead of aloe, thickened with plant gums. It is FDA 510(k)-cleared.\n\nWhat it does: adds glide and moisture during sex and supplements your body\'s own lubrication. It works with latex and polyisoprene condoms and with toys, including silicone ones, per Coconu.\n\nHow to use it: start with a small amount and add more as needed. With a condom, put it on after the condom is in place.\n\nGood to know: the FDA clearance says it is not compatible with polyurethane condoms.',
+        summary: 'A water-based lubricant made with organic coconut water instead of aloe, thickened with plant gums. It is FDA 510(k)-cleared.\n\nWhy people choose it: Per Coconu, it is OB-GYN recommended, and it was named POPSUGAR\'s 2026 Best Water-Based Lube and Cosmopolitan\'s Best Organic Lube (2024 Lube Awards). No added fragrance, and made without glycerin, parabens, silicones, petroleum, alcohol, phthalates, synthetic fragrance or dyes, per Coconu.\n\nWhat it does: adds glide and moisture during sex and supplements your body\'s own lubrication. It works with latex and polyisoprene condoms and with toys, including silicone ones, per Coconu.\n\nHow to use it: start with a small amount and add more as needed. With a condom, put it on after the condom is in place.\n\nGood to know: the FDA clearance says it is not compatible with polyurethane condoms.',
         safety: {
-            fdaStatus: 'FDA 510(k)-cleared Class II personal lubricant, K210814 (Coconu, LLC, cleared June 14, 2021, product code NUC). The FDA summary says it is compatible with natural rubber latex and polyisoprene condoms and not compatible with polyurethane condoms, and that it passed biocompatibility tests (cytotoxicity, skin sensitization, vaginal irritation, systemic toxicity). Checked on openFDA December 10, 2026.',
-            materials: '3 oz tube. Ingredients, per coconu.com: organic coconut water, xanthan gum, cellulose gum, guar gum, potassium sorbate, sodium benzoate. No spermicides (including nonoxynol-9) or warming agents, per Coconu. The 2021 FDA summary lists a slightly different formula (it includes lactic acid and sodium dehydroacetate, and no guar gum), so the formula may have changed since.',
+            fdaStatus: 'FDA 510(k) cleared (K210814): Class II personal lubricant, cleared June 14, 2021 for Coconu, LLC (product code NUC). Per the FDA summary, it is compatible with natural rubber latex and polyisoprene condoms and not compatible with polyurethane condoms, and that it passed biocompatibility tests (cytotoxicity, skin sensitization, vaginal irritation, systemic toxicity). Checked on openFDA December 10, 2026.',
+            materials: '3 fl oz / 88 mL tube. Ingredients, per coconu.com: organic coconut water, xanthan gum, cellulose gum, guar gum, potassium sorbate, sodium benzoate. No added fragrance. Made without glycerin, parabens, silicones, petroleum, alcohol, phthalates, synthetic fragrance or dyes, per Coconu. No spermicides (including nonoxynol-9) or warming agents, per Coconu. The 2021 FDA summary lists a slightly different formula (it includes lactic acid and sodium dehydroacetate, and no guar gum), so the formula may have changed since.',
             recalls: 'No recalls are mentioned on coconu.com; check current FDA recall notices.',
             sideEffects: 'Coconu\'s page lists no side effects. Stop using it if you notice irritation.',
-            opinionAlerts: 'Not compatible with polyurethane condoms, per the FDA clearance; Coconu\'s page doesn\'t mention this. The FDA summary gives a shelf life of 8.5 months, while Coconu says 1 year unopened.',
+            opinionAlerts: 'Not compatible with polyurethane condoms, per the FDA clearance; Coconu\'s page doesn\'t mention this. Shelf life: 8.5 months (FDA 510(k) summary K210814).',
         },
         clinicianOpinionSource: 'brand',
-        clinicianAttribution: 'Sourced from Coconu\'s site, the FDA 510(k) summary for this product (K210814), and two independent studies of lubricants in general (not of Coconu).',
-        doctorOpinion: 'This is Coconu\'s FDA-cleared lube. Its 510(k) summary (K210814) says it is for penile or vaginal use to moisturize and lubricate, make sex easier and more comfortable, and add to the body\'s natural lubrication. In lab and animal tests it was not toxic to cells, didn\'t cause skin allergy and didn\'t irritate vaginal tissue.\n\nThe FDA summary says it works with latex and polyisoprene condoms but not with polyurethane condoms. Its measured pH is 4.0 to 5.0, close to the normal vaginal range. Coconu says it never gets sticky because it uses coconut water rather than aloe.\n\nWhat independent research says about lubricants in general: in a 5-week diary study of 2,453 women using one of six water- or silicone-based lubricants (not Coconu), lube use was linked to more pleasure and satisfaction, and the water-based ones to fewer genital symptoms. In a 2012 lab study of 14 lubricants, many water-based gels with very high osmolality damaged tissue samples. That was a lab study, not in people, and didn\'t include Coconu.',
-        doctorOpinionShort: 'FDA 510(k)-cleared (K210814). Works with latex and polyisoprene condoms but not polyurethane ones, per the FDA. Independent studies of other water-based lubes linked them to more pleasure and few genital symptoms.',
+        clinicianAttribution: 'A quote from Dr. Mallorie Cracroft, MD, FACOG, OB/Gyn and Integrative Women\'s Health Specialist, who recommends Coconu to her patients. She has no paid relationship with Coconu (confirmed to ayna, December 2026). Coconu shared the quote with ayna. Also the FDA 510(k) summary for this product (K210814), and two independent studies of lubricants in general (not of Coconu).',
+        doctorOpinion: '"I recommend Coconu because they use clean, organic ingredients and make products whose quality I trust for my patients. Both the water-based and oil-based lubricants work well, and I especially appreciate having options to consider for patients who are sensitive to ingredients or scents."\n\nDr. Mallorie Cracroft, MD, FACOG, OB/Gyn and Integrative Women\'s Health Specialist, who recommends Coconu to her patients. She has no paid relationship with Coconu. Quote shared with ayna by Coconu.\n\nThis is Coconu\'s FDA-cleared lube. Its 510(k) summary (K210814) says it is for penile or vaginal use to moisturize and lubricate, make sex easier and more comfortable, and add to the body\'s natural lubrication. In lab and animal tests it was not toxic to cells, didn\'t cause skin allergy and didn\'t irritate vaginal tissue.\n\nThe FDA summary says it works with latex and polyisoprene condoms but not with polyurethane condoms. Its measured pH is 4.0 to 5.0, close to the normal vaginal range. Coconu says it never gets sticky because it uses coconut water rather than aloe.\n\nWhat independent research says about lubricants in general: in a 5-week diary study of 2,453 women using one of six water- or silicone-based lubricants (not Coconu), lube use was linked to more pleasure and satisfaction, and the water-based ones to fewer genital symptoms. In a 2012 lab study of 14 lubricants, many water-based gels with very high osmolality damaged tissue samples. That was a lab study, not in people, and didn\'t include Coconu.',
+        doctorOpinionShort: 'An OB/Gyn who recommends Coconu to her patients says both Coconu lubricants work well. FDA 510(k) cleared (K210814). Works with latex and polyisoprene condoms but not polyurethane ones, per the FDA. Independent studies of other water-based lubes linked them to more pleasure and few genital symptoms.',
         doctorOpinionCitations: [
             { url: 'https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210814.pdf', label: 'FDA: 510(k) K210814 clearance letter and summary (Coconu Water Based Personal Lubricant, 2021)' },
             { url: 'https://pubmed.ncbi.nlm.nih.gov/21143591/', label: 'PubMed (NIH): Lubricant use, pleasure and genital symptoms in 2,453 women (J Sex Med, 2011)' },

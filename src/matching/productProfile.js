@@ -992,14 +992,14 @@ export function parsePrice(raw) {
 export const ATTRIBUTE_RULES = {
   fragrance: {
     variant: /(fragrance[- ]free|unscented) (options?|versions?|variants?)|in scented versions?|scented versions?/,
-    free: /fragrance[- ]free|unscented|non-(perfumed|scented)|no (added )?fragrance|without fragrance|free (from|of)[^.;]{0,60}fragrances?|no synthetic fragrance|(perfume|fragrance)s? and [a-z]+ free/,
+    free: /fragrance[- ]free|unscented|non-(perfumed|scented)|no (added )?fragrance|without fragrance|free (from|of)[^.;]{0,60}fragrances?|no synthetic fragrance|made without[^.;]{0,120}synthetic fragrances?|(perfume|fragrance)s? and [a-z]+ free/,
     yes: /\bfragrances?\b|\bparfum\b|\bscented\b|\bperfumed?\b/,
     ignore: /fragrance (sensitivit(y|ies)|allerg(y|ies))/,
     avoidKeys: ['fragrance'],
   },
   latex: { free: /latex[- ]free|no latex|without latex|free (from|of)[^.;]{0,40}latex/, yes: /\blatex\b|natural rubber/, avoidKeys: ['latex'],
-    ignore: /latex[- ](compatible|safe|condoms?)|(safe|compatible) (with|for) latex( condoms?)?|with latex condoms?/ },
-  dyes: { free: /dye[- ]free|no dyes?|free (from|of)[^.;]{0,60}dyes?|undyed/, yes: /\bdyes?\b|\bdyed\b|colorants?|fd&c/, avoidKeys: ['dyes'] },
+    ignore: /latex[- ](compatible|safe|condoms?)|latex (and|or) polyisoprene condoms?|(safe|compatible) (with|for) latex( condoms?)?|with latex condoms?/ },
+  dyes: { free: /dye[- ]free|no dyes?|free (from|of)[^.;]{0,60}dyes?|made without[^.;]{0,140}dyes?|undyed/, yes: /\bdyes?\b|\bdyed\b|colorants?|fd&c/, avoidKeys: ['dyes'] },
   parabens: { free: /paraben[- ]free|no parabens?|free (from|of)[^.;]{0,60}parabens?/, yes: /\bparabens?\b|methylparaben|propylparaben/ },
   sulfates: { free: /sulfate[- ]free|no sulfates?|free (from|of)[^.;]{0,60}sulfates?/, yes: /\bsulfates?\b|lauryl sulfate|laureth sulfate/, ignore: /ferrous sulfate|zinc sulfate|magnesium sulfate|sulfate\)/ },
   phthalates: { free: /phthalate[- ]free|no phthalates?|free (from|of)[^.;]{0,60}phthalates?/, yes: /\bphthalates?\b/ },

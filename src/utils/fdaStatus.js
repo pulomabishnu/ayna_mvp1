@@ -54,5 +54,9 @@ export function normalizeFdaStatus(raw) {
   else if (/wellness|fitness|apparel|garment|pleasure device|not a medical device|not fda-regulated|not regulated|absorbent hygiene|accessory|not fda-cleared|not listed with the fda/.test(t)) key = 'not-device';
   else if (/^n\/a|software|\bapp\b/.test(t)) key = 'na';
   if (!key) return null; // e.g. "Phthalate-free" or "Dermatologist tested": not an FDA status at all
+  // A 510(k) clearance with its K-number on file says which one (Coconu, Jan 2027:
+  // "FDA 510(k) cleared (K210814)"). The number in the catalog text was checked on openFDA.
+  const kNumber = key === 'cleared' && /510\(k\)/.test(t) ? s.match(/\bK\d{6}\b/) : null;
+  if (kNumber) return { key, ...FDA_STATUSES[key], label: `FDA 510(k) cleared (${kNumber[0]})`, detail: s };
   return { key, ...FDA_STATUSES[key], detail: s };
 }

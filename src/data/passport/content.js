@@ -88,6 +88,12 @@ export function buildTypedTags(product) {
     } else {
       label = TAG_LABELS[tag] || humanizeTag(tag);
       type = ATTRIBUTE_TAGS.has(tag) ? 'attribute' : 'fit';
+      // Coconu, Jan 2027: a product whose text says "no added fragrance" (and never
+      // "fragrance-free" or "unscented") is labelled that way, not "Fragrance free".
+      if (tag === 'fragrance-free') {
+        const own = [product.summary, product.safety?.materials, product.ingredients].join(' ').toLowerCase();
+        if (/no added fragrance/.test(own) && !/fragrance[- ]free|unscented/.test(own)) label = 'No added fragrance';
+      }
     }
     if (seen.has(label)) continue;
     seen.add(label);
