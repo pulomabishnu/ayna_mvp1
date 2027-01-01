@@ -43,6 +43,17 @@ export function componentFromStack(componentStack) {
   return '';
 }
 
+/**
+ * A lazy chunk that failed to load: usually a stale deploy (the tab still has
+ * the old hashed chunk names), sometimes a dropped request. Vite throws
+ * "Unable to preload CSS for /assets/…css" when a chunk's stylesheet fails.
+ */
+export function isChunkLoadError(error) {
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS/i.test(
+    String(error?.message || error || '')
+  );
+}
+
 /** Properties for an app_error event. $pathname comes from posthog-js. */
 // Production builds minify component names, so the stack often has none.
 // The app records its current screen (App.jsx / MobileApp.jsx set
