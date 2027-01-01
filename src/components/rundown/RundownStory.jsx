@@ -361,7 +361,7 @@ const POSTER_KINDS = new Set(['opening', 'feel', 'cycle', 'sleep', 'signal', 'cl
 // The poster fonts start loading as soon as the rundown is part of the page.
 loadRundownFonts();
 
-export default function RundownStory({ onPostNow = null, cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
+export default function RundownStory({ firstName = '', onPostNow = null, cards, title = 'Your daily rundown', onClose, onSeen, onCheckIn, onOutcome, onAsk, onAskFollowUp, onSeeData, onWhyMatch, onCompare, onUnsave, onOpenRead, onOpenPost, onExplore, onFindCare, onNotUseful, onRemindTomorrow, onAction, onPeriodAnswer, onOpenReward, onToggleRoutine, onWritePost, onOpenRoutine }) {
   // The app's product sheet (null on the website): opens over this story,
   // which stays on the same card, paused, until the sheet closes.
   const sheet = useContext(ProductSheetContext);
@@ -545,7 +545,7 @@ export default function RundownStory({ onPostNow = null, cards, title = 'Your da
   const periodTeach = card.kind === 'period' && card.day && !card.flowAsk && !card.check ? PHASE_HAPPENING.period : null;
   // Dec 29: period days get the phase page too ("You're on your PERIOD, day 2"), not just a day count.
   const periodArt = card.kind === 'period' && Number(card.day) > 0;
-  const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} />
+  const art = card.kind === 'opening' ? <OpeningArt card={card} list={list} content={content} name={firstName} />
     : card.kind === 'cycle' && card.cycleDay ? <PhaseArt card={card} />
     : periodArt ? <PhaseArt card={{ ...card, cycleDay: card.day, phase: { id: 'period' }, periodLength: card.usual || Math.max(card.day, 5), dayText: card.usual ? `Day ${card.day} of about ${card.usual}` : `Day ${card.day}` }} />
       : card.kind === 'sleep' ? <SleepArt card={card} />
