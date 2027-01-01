@@ -4,14 +4,14 @@ import { PHASE_CARD } from '../../health/phase.js';
 /** Her phase in a few words, from the cycle card in today's list (for the opening's sticker). */
 export function phaseChip(list = []) {
   const c = list.find((x) => x.kind === 'cycle' && x.phase?.id && PHASE_CARD[x.phase.id]);
-  if (c) return `${PHASE_CARD[c.phase.id].term} phase · day ${c.cycleDay}`;
+  if (c) return `${PHASE_CARD[c.phase.id].term} ${c.phase.id === 'ovulation' ? 'window' : 'phase'} · day ${c.cycleDay}`;
   const p = list.find((x) => x.kind === 'period' && x.day);
   return p ? `Period · day ${p.day}` : null;
 }
 
 export function greeting(now = new Date()) {
   const h = now.getHours();
-  return h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
+  return h < 5 ? 'Hello.' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
 }
 
 // Anton's advance widths in em, measured in Chromium at 100px (Dec 28). Anything not listed is about 0.47em.

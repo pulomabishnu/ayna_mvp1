@@ -56,7 +56,7 @@ export function OpeningArt({ card, list, content, name = '' }) {
   // Dec 30: what's in today's rundown, in order, so the opening says what she's about to see (it was an empty gap).
   const inside = [...new Set((list || []).map((c) => (c.category === 'safety' ? 'Something to act on' : OPEN_LABEL[c.kind] || null)).filter(Boolean))].slice(0, 5);
   // Dec 31 huddle (Eliz: "what if it says their name"): her first name, when the account has one.
-  const hello = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
+  const hello = `${hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
   return (
     <div className="ay-p ay-p-open" aria-hidden="true">
       <p className="ay-p-eyebrow">{`${d.toLocaleDateString('en-US', { weekday: 'long' })} · ${d.toLocaleDateString('en-US', { month: 'long' })}`}</p>
@@ -89,11 +89,13 @@ export function PhaseArt({ card }) {
   const win = card.phase || {};
   const ovDay = win.windowEnd ? Math.round((win.windowStart + win.windowEnd) / 2) : null;
   return (
-    <figure className="ay-p ay-p-phase" role="img" aria-label={`Cycle day ${card.cycleDay} of about ${len}.${p ? ` ${p.term} phase, an estimate.` : ''}`}>
+    <figure className="ay-p ay-p-phase" role="img" aria-label={`Cycle day ${card.cycleDay} of about ${len}.${p ? ` ${p.term} ${card.phase.id === 'ovulation' ? 'window' : 'phase'}, an estimate.` : ''}`}>
       <div className="ay-p-phase__name" aria-hidden="true">
-        {p && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'period' ? 'You’re on your' : 'You’re in your'}</span>}
+        {p && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'period' ? 'You’re on your' : card.phase.id === 'ovulation' ? 'You may be in your' : 'You’re in your'}</span>}
         <b className="ay-p-A" style={fitStyle(term, 132)}>{term}</b>
-        {p && card.phase.id !== 'period' && <span className="ay-p-A ay-p-phase__pre">phase</span>}
+        {p && card.phase.id !== 'period' && <span className="ay-p-A ay-p-phase__pre">{card.phase.id === 'ovulation' ? 'window' : 'phase'}</span>}
+        {/* Jan 1 (audit): ovulation is a range of days in phase.js, never one day, so the page shows the range. */}
+        {card.phase?.id === 'ovulation' && win.windowStart && <span className="ay-p-phase__range">{`About day ${win.windowStart} to day ${win.windowEnd}`}</span>}
         {card.dayText && <span className="ay-p-phase__daytxt">{card.dayText}</span>}
       </div>
       {/* Dec 30 (Ameera: "more visuals than words"; Mobbin, iOS: Clue and Stardust both show the cycle as a ring with
@@ -218,7 +220,7 @@ export function CareHero({ card }) {
   const days = b?.kind === 'pattern' && Array.isArray(b.days) && b.days.length ? b.days.length : null;
   return (
     <span className="ay-p-carehero" aria-hidden="true">
-      {days ? <b className="ay-p-A">{days}</b> : <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg>}
+      {days ? <><b className="ay-p-A">{days}</b><small>{days === 1 ? 'day' : 'days'}</small></> : <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg>}
     </span>
   );
 }
@@ -494,9 +496,9 @@ export function PostBox({ prompts, onPost, onOpen, onSkip }) {
         {ideas.map((p) => <button key={p} type="button" className="ay-p-mini" onClick={() => setText((t) => (t.trim() ? t : `${p} `))}>{p}</button>)}
       </div>
       {/* Dec 31 huddle (Puloma, Eliz: "make it more obvious that it's getting posted on the community"). */}
-      <p className="ay-p-where"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="3.2" /><circle cx="16.5" cy="10" r="2.6" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.600 5.500 4.600M14.500 14.600c2.600-.300 4.700 1 5.500 3.900" /></svg>Everyone in the ayna Community can read this</p>
       <label className="sr-only" htmlFor="ay-p-post">Write a post</label>
       <textarea id="ay-p-post" value={text} onChange={(e) => { setText(e.target.value); if (state.k === 'err') setState({ k: 'idle' }); }} placeholder="Type here…" rows={3} maxLength={2000} />
+      <p className="ay-p-where"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="3.2" /><circle cx="16.5" cy="10" r="2.6" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.600 5.500 4.600M14.500 14.600c2.600-.300 4.700 1 5.500 3.900" /></svg>Everyone in the ayna Community can read this</p>
       <label className="ay-p-anon"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} /><span>Post without my name</span></label>
       {errText && <p className="ay-p-err" role="alert">{errText}</p>}
       <span className="ay-rd-actions is-stack">
