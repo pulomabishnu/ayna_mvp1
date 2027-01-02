@@ -141,7 +141,15 @@ function Body({ card, h, done }) {
           })()}
           {card.sleepLog && <SleepLog initial={h.sleepEntry} onSave={h.saveSleep} />}
           {card.sleepLog && <p className="ay-p-A ay-p-sub">How rested?</p>}
-          {card.options.values.map((v, i) => (
+          {/* Jan 1 (Ameera: "it should just have the answer you clicked and you can click change answer"): once she
+              answers, the page shows her answer and one small link to change it; the choices come back only then. */}
+          {done && !h.editing[card.key] && (
+            <p className="ay-p-answered" role="status">
+              <span>Saved to your log</span>
+              <button type="button" className="ay-rd-link" onClick={() => h.editAnswer(card, true)}>Change answer</button>
+            </p>
+          )}
+          {(!done || h.editing[card.key]) && card.options.values.map((v, i) => (
             // Nov 16 (founder: "center it, spice it up"): each answer shows how much, as a row of dots.
             <button key={String(v)} type="button" className="ay-rd-chip ays-ci" aria-pressed={done?.value === v} onClick={() => h.checkIn(card, v)} style={{ '--i': i, '--k': i }}>
               <span className="ays-ci__txt">{card.options.labels[i]}</span>
@@ -155,7 +163,7 @@ function Body({ card, h, done }) {
               {PAIN_WHERE.values.map((v, k) => <button key={v} type="button" className="ay-v3-pill" aria-pressed={done?.where === v} onClick={() => h.painWhere(card, v)}>{PAIN_WHERE.options[k]}</button>)}
             </div>
           )}
-          {done && <p className="ay-rd-note" role="status">{done.where ? 'Saved. ayna tracks each kind across your cycle.' : 'Saved to your log.'}</p>}
+          {done && h.editing[card.key] && <p className="ay-rd-note" role="status">Tap the right one.</p>}
         </div>
       );
     case 'routine':
@@ -378,6 +386,7 @@ export default function RundownStory({ firstName = '', onPostNow = null, cards, 
   const [paused, setPaused] = useState(false);
   const [done, setDone] = useState({});
   const [hidden, setHidden] = useState({});
+  const [editing, setEditing] = useState({});
   const [msg, setMsg] = useState('');
   // Nov 16: "Show another" on today's pick swaps in the next best match, with Undo. Nothing is marked not for me.
   const [swaps, setSwaps] = useState({});
@@ -518,7 +527,9 @@ export default function RundownStory({ firstName = '', onPostNow = null, cards, 
     writePost: onWritePost ? (text) => { onAction?.(card, 'open'); onWritePost(typeof text === 'string' ? text : ''); } : null,
     // Dec 28 (Ameera: "why ask about cramps and then where the cramps are"): a question about one kind of pain
     // already says where it is, so that's saved with the answer.
-    checkIn: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c } })); onCheckIn?.(c.field, v); if (c.field === 'pain' && v > 0 && SYMPTOM_WHERE[c.symptom]) onCheckIn?.('pain_where', SYMPTOM_WHERE[c.symptom]); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
+    editing,
+    editAnswer: (c, on) => setEditing((s2) => ({ ...s2, [c.key]: on })),
+    checkIn: (c, v) => { setEditing((s2) => ({ ...s2, [c.key]: false })); setAnswered((x) => ({ ...x, [c.key]: { card: c } })); onCheckIn?.(c.field, v); if (c.field === 'pain' && v > 0 && SYMPTOM_WHERE[c.symptom]) onCheckIn?.('pain_where', SYMPTOM_WHERE[c.symptom]); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
     periodAnswer: (c, v) => { onPeriodAnswer?.(v); onAction?.(c, 'answer'); },
     logFlow: (c, v) => { onCheckIn?.('flow', v); onAction?.(c, 'answer'); },
     outcome: (c, v) => { setAnswered((x) => ({ ...x, [c.key]: { card: c, at: list.indexOf(c) } })); onOutcome?.(c.item, v); setDone((s) => ({ ...s, [c.key]: { value: v } })); onAction?.(c, 'answer'); },
@@ -639,7 +650,7 @@ export default function RundownStory({ firstName = '', onPostNow = null, cards, 
               {card.kind === 'community' && card.footnote && <p className="ay-rd-basis">{card.footnote}</p>}
             </div>
             <div className="ays-act">
-              <Body card={card} h={h} done={done[card.key]} />
+              <Body card={card} h={h} done={done[card.key] || (card.kind === 'checkin' && card.value != null ? { value: card.value } : undefined)} />
               {oneAction && <span className="ay-rd-actions">{oneAction}</span>}
               {msg && <p className="ay-rd-note" role="status">{msg}{undo && undo.key === card.key && <> <button type="button" className="ay-rd-undo" onClick={() => { setSwaps((x) => ({ ...x, [undo.key]: undo.k })); setUndo(null); setMsg('Back to the first pick.'); }}>Undo</button></>}</p>}
             </div>
