@@ -145,7 +145,7 @@ function Body({ card, h, done }) {
               answers, the page shows her answer and one small link to change it; the choices come back only then. */}
           {done && !h.editing[card.key] && (
             <p className="ay-p-answered" role="status">
-              <span>Saved to your log</span>
+              <span>{card.sleepLog && card.options.values.includes(done.value) ? `${card.options.labels[card.options.values.indexOf(done.value)]} \u00b7 saved to your log` : 'Saved to your log'}</span>
               <button type="button" className="ay-rd-link" onClick={() => h.editAnswer(card, true)}>Change answer</button>
             </p>
           )}
