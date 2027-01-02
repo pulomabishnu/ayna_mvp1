@@ -413,9 +413,33 @@ export default function RundownStory({ firstName = '', onPostNow = null, cards, 
   const closingCard = shown.find((c) => c.kind === 'closing');
   const askCard = onAskFollowUp && closingCard?.followUps?.length ? { key: `ask:${closingCard.key}`, category: 'frame', kind: 'ask', kicker: '', title: 'Ask ayna about today', followUps: closingCard.followUps.slice(0, 3) } : null;
   // Dec 29 (Ameera: no pages left over after the end): the questions come just before "See you tomorrow", which is last.
-  const list = askCard ? [...shown.filter((c) => c !== closingCard), askCard, ...(closingCard ? [closingCard] : [])] : shown;
+  const fresh = askCard ? [...shown.filter((c) => c !== closingCard), askCard, ...(closingCard ? [closingCard] : [])] : shown;
+  // Dec 31 huddle (Puloma: pages "disappearing or coming back"; Ameera: "the order was moving"): an answer rebuilds
+  // the cards, and pages used to drop out or change places under her. Now a page she has seen stays where it was
+  // (with its newest content), and a page that is new because of her answer comes in after the page she is on.
+  const [mem, setMem] = useState({ order: null, cache: {}, seen: {} });
+  const byKey = new Map(fresh.map((c) => [c.key, c]));
+  const order = (() => {
+    if (!mem.order) return fresh.map((c) => c.key);
+    const out = mem.order.filter((k) => !hidden[k] && (byKey.has(k) || mem.seen[k]));
+    const have = new Set(out);
+    const freshKeys = fresh.map((c) => c.key);
+    const at = Math.min(i, Math.max(0, out.length - 1));
+    freshKeys.forEach((k, f) => {
+      if (have.has(k)) return;
+      const after = freshKeys.slice(f + 1).map((x) => out.indexOf(x)).find((pos) => pos > at);
+      out.splice(after === undefined ? Math.min(at + 1, out.length) : after, 0, k);
+      have.add(k);
+    });
+    return out;
+  })();
+  const list = order.map((k) => byKey.get(k) || mem.cache[k]).filter(Boolean);
   const n = list.length;
   const card = list[Math.min(i, n - 1)];
+  // Remember the order, each page's newest content and what she has seen (state set while rendering, guarded).
+  if (order.join('|') !== (mem.order || []).join('|') || fresh.some((c) => mem.cache[c.key] !== c && (c.kind !== 'ask' || !mem.cache[c.key])) || (card && !mem.seen[card.key])) {
+    setMem({ order, cache: { ...mem.cache, ...Object.fromEntries(byKey) }, seen: card ? { ...mem.seen, [card.key]: true } : mem.seen });
+  }
   // The cards can be rebuilt while she is on one (her period answer adjusts
   // the rest): stay on the same card by key, never jump.
   const curKey = useRef(card?.key);

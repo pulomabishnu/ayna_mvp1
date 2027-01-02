@@ -108,3 +108,26 @@ describe('End of the rundown', () => {
     expect(document.querySelector('.ay-p-reward__badge.is-deadline')).toBeTruthy();
   });
 });
+
+describe('Pages stay put when the cards are rebuilt (Dec 31 huddle)', () => {
+  const live = () => document.querySelector('.ay-rd [aria-live]').textContent;
+  const O = { key: 'opening', category: 'frame', kind: 'opening', kicker: 'k', title: 'Your rundown', body: 'b' };
+  const A = { key: 'pattern:a', category: 'pattern', kind: 'text', kicker: 'k', title: 'Page A', body: 'a' };
+  const B = { key: 'pattern:b', category: 'pattern', kind: 'text', kicker: 'k', title: 'Page B', body: 'b' };
+  const N = { key: 'pattern:n', category: 'pattern', kind: 'text', kicker: 'k', title: 'Page New', body: 'n' };
+  const Z = { key: 'closing', category: 'frame', kind: 'closing', kicker: 'k', title: 'Done' };
+  it('a page she has seen stays, and a new page comes in after the one she is on', () => {
+    mount(<RundownStory cards={[O, A, B, Z]} onClose={() => {}} />);
+    act(() => btn('Next card').click());
+    act(() => btn('Next card').click());
+    expect(live()).toContain('Card 3 of 4: Page B');
+    // A rebuild drops page A (seen) and adds a new page that sorts before B.
+    act(() => root.render(<RundownStory cards={[O, N, B, Z]} onClose={() => {}} />));
+    expect(live()).toContain('Card 3 of 5: Page B');
+    act(() => btn('Previous card').click());
+    expect(live()).toContain('Card 2 of 5: Page A');
+    act(() => btn('Next card').click());
+    act(() => btn('Next card').click());
+    expect(live()).toContain('Card 4 of 5: Page New');
+  });
+});
