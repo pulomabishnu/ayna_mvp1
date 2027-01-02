@@ -115,6 +115,12 @@ export function PhaseArt({ card }) {
           <span style={{ left: `${((card.cycleDay - 0.5) / len) * 100}%` }}>Today</span>
         </p>
       </div>
+      {/* Jan 1 (Ameera: "make sure everything is clear, like what it means"): what the dots on the ring are. */}
+      <ul className="ay-p-cyclekey" aria-hidden="true">
+        {(card.periodLength || 0) > 0 && <li className="is-period"><i />Period</li>}
+        {win.windowStart && <li className="is-window"><i />Possible ovulation</li>}
+        <li className="is-today"><i />Today</li>
+      </ul>
     </figure>
   );
 }

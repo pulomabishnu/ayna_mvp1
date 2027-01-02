@@ -131,3 +131,23 @@ describe('Pages stay put when the cards are rebuilt (Dec 31 huddle)', () => {
     expect(live()).toContain('Card 4 of 5: Page New');
   });
 });
+
+describe('An answered check-in keeps its page (Jan 1)', () => {
+  const O = { key: 'opening', category: 'frame', kind: 'opening', kicker: 'k', title: 'Your rundown', body: 'b' };
+  const Q = { key: 'checkin:energy:today', category: 'symptom', kind: 'checkin', kicker: 'Check-in', title: 'How is your energy today?', field: 'energy', value: 2, options: { values: [1, 2, 3], labels: ['Low', 'Okay', 'Good'] } };
+  const Z = { key: 'closing', category: 'frame', kind: 'closing', kicker: 'k', title: 'Done' };
+  it('shows the answer she gave earlier today, and lets her change it', () => {
+    const onCheckIn = vi.fn();
+    mount(<RundownStory cards={[O, Q, Z]} onClose={() => {}} onCheckIn={onCheckIn} />);
+    act(() => btn('Next card').click());
+    const card = document.querySelector('.ays-card');
+    expect(card.querySelector('.ay-p-orb b').textContent).toBe('Okay');
+    expect(card.textContent).toContain('Saved to your log');
+    expect(btn('Low', card)).toBeUndefined();
+    act(() => btn('Change answer', card).click());
+    act(() => btn('Low', document.querySelector('.ays-card')).click());
+    expect(onCheckIn).toHaveBeenCalledWith('energy', 1);
+    expect(document.querySelector('.ays-card .ay-p-orb b').textContent).toBe('Low');
+    expect(document.querySelector('.ay-rd [aria-live]').textContent).toContain('Card 2 of 3');
+  });
+});
