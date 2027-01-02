@@ -1,0 +1,4 @@
+Fonts used by the Daily Rundown (rundown-v3.css), from Fontsource, in public/fonts:
+- rundown-anton.woff2: Anton by Vernon Adams, SIL Open Font License 1.1
+- rundown-marker.woff2: Permanent Marker by Font Diner, Apache License 2.0
+- rundown-serif.woff2, rundown-serif-italic.woff2: Instrument Serif by Instrument, SIL Open Font License 1.1

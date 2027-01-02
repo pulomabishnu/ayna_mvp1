@@ -234,6 +234,7 @@ export default function AynaHomeScreen(props) {
         <div className="ay-hd ay-homefeed">
         {/* Picture first (founder Oct 26 16:43): with health data, her week as a bento of real charts; else the hero art. */}
         <TodayFeed
+          firstName={firstName}
           compact
           variant="app"
           userId={authUser?.id || null}
@@ -256,6 +257,8 @@ export default function AynaHomeScreen(props) {
           onSetUp={!hasProfile && !quizDraft ? tap('take_quiz', onStartQuiz) : undefined}
           community={rundownCommunity}
           onOpenPost={tap('community_post', onOpenCommunityPost)}
+          onWritePost={onOpenCommunitySeed ? tap('write_post', () => onOpenCommunitySeed({ kind: 'post' })) : undefined}
+          onOpenRoutine={tap('routine', () => openDashboard())}
           onRundownFinish={onRundownFinish}
           // Rundown details and the log open right here on Home (founder, Nov 10: no dead end behind Pro).
           homeLog

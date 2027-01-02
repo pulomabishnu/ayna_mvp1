@@ -259,15 +259,14 @@ describe('Rundown product card and the sheet over the story', () => {
     // Closed: still the same card.
     act(() => root.render(ui({ ...ctx, isOpen: false })));
     expect(document.querySelector('[aria-live]').textContent).toContain('Card 2 of 4');
-    // Adding it moves on to the next card.
-    // Focus group, Nov 16: it says it was added, then moves on.
+    // Focus group, Nov 16: it says it was added. Dec 28 (Ameera: "don't make the page go away"): and it stays there.
     vi.useFakeTimers();
     act(() => add().click());
     expect(ctx.addToRoutine).toHaveBeenCalledWith(product);
     expect(document.body.textContent).toContain('Added to your products.');
     act(() => { vi.advanceTimersByTime(1200); });
     vi.useRealTimers();
-    expect(document.querySelector('[aria-live]').textContent).toContain('Card 3 of 4');
+    expect(document.querySelector('[aria-live]').textContent).toContain('Card 2 of 4');
   });
 
   it('a held product never shows a % on its Rundown card', () => {
@@ -349,14 +348,16 @@ describe('Rundown to chat hand-off', () => {
     expect(onFinish.mock.calls[0][0].toChat).toBe(false);
   });
 
-  it('finishing the daily rundown stays where she was (founder, Oct 27 13:51); its questions are the last card and still carry over', () => {
+  it('finishing the daily rundown stays where she was (founder, Oct 27 13:51); its questions come just before the end and still carry over', () => {
     const onFinish = vi.fn(); const onAsk = vi.fn();
     mount(<Rundown t={t} onFinish={onFinish} onAsk={onAsk} />);
     act(() => [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Play my rundown')).click());
     for (let i = 0; i < 20 && !btn('Finish'); i += 1) act(() => btn('Next card').click());
-    // The last card is Ask ayna, with questions from the cards she saw.
+    // Dec 29: Ask ayna comes just before the end (See you tomorrow is the last page), with questions from the cards she saw.
+    act(() => btn('Previous card').click());
     const asks = [...document.querySelectorAll('.ay-rd-asks button')].map((b) => b.textContent);
     expect(asks).toContain('Why was my sleep shorter last night?'); // from the sleep data card she saw
+    act(() => btn('Next card').click());
     act(() => btn('Finish').click());
     expect(onFinish).toHaveBeenCalledTimes(1);
     const { starters, toChat } = onFinish.mock.calls[0][0];
@@ -367,11 +368,12 @@ describe('Rundown to chat hand-off', () => {
     expect(typeof starters[0].buildContext).toBe('function');
   });
 
-  it('a question on the last card opens Ask with it', () => {
+  it('a question on the Ask card opens Ask with it', () => {
     const onFinish = vi.fn(); const onAsk = vi.fn();
     mount(<Rundown t={t} onFinish={onFinish} onAsk={onAsk} />);
     act(() => [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Play my rundown')).click());
     for (let i = 0; i < 20 && !btn('Finish'); i += 1) act(() => btn('Next card').click());
+    act(() => btn('Previous card').click());
     act(() => [...document.querySelectorAll('.ay-rd-asks button')].find((b) => b.textContent === 'Why was my sleep shorter last night?').click());
     expect(onAsk).toHaveBeenCalledWith('Why was my sleep shorter last night?', expect.objectContaining({ usesHealth: true }));
     expect(onFinish.mock.calls[0][0].toChat).toBe(false);

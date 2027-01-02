@@ -122,6 +122,16 @@ export default async function handler(req, res) {
       else if (body.state === 'pause') patch = { is_active: false };
       else if (body.state === 'resume') patch = { is_active: true };
       else if (body.state === 'end') patch = { ends_at: now };
+      // Dec 30 (founder: "for the free product give a deadline so it's more urgent"): a future end date. The
+      // campaign stays live until then; the Rundown and the progress page count down to it. null clears it.
+      else if (body.state === 'deadline') {
+        if (body.endsAt == null) patch = { ends_at: null };
+        else {
+          const at = Date.parse(body.endsAt);
+          if (!Number.isFinite(at) || at <= Date.now() + 60 * 60 * 1000) return res.status(400).json({ error: 'bad_date', message: 'Pick a date in the future.' });
+          patch = { ends_at: new Date(at).toISOString() };
+        }
+      }
       else return res.status(400).json({ error: 'bad_request' });
       if (body.state === 'resume' && !c?.starts_at) return res.status(409).json({ error: 'not_launched' });
       const { error: upErr } = await admin.from('reward_campaigns').update({ ...patch, updated_at: now }).eq('id', CAMPAIGN_ID);

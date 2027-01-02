@@ -13,7 +13,7 @@
  */
 import { addDays, daysBetweenDays, FLOW_RANK } from '../../health/dailyLog.js';
 import { resolveDaily, series } from '../../health/dedupe.js';
-import { estimatePhase, PHASE_SOURCES } from '../../health/phase.js';
+import { estimatePhase, PHASE_CARD_SOURCES } from '../../health/phase.js';
 
 export const DATA_RULES = {
   maxDataCards: 3, // focus group Nov 11: shorter rundown
@@ -236,16 +236,19 @@ export function periodCard({ log, healthRows, today, answer, hormonalBC = false,
       explain: { kind: 'cycle', cycleDay, avgLength: avg, late: true },
     };
   }
-  const next = daysToNext > 0 ? ` Your next period may start in about ${plural(daysToNext, 'day')}.` : ' Your next period may start about now.';
+  // Dec 28 (Ameera: "the daily rundown is so word heavy, so hard to read"): the ring already shows the cycle day,
+  // so the title is the one thing she wants to know (when her period may come) and the body is one short line.
+  const phaseLine = phase.id === 'ovulation' ? 'In your possible ovulation days.' : `Probably ${phase.name.toLowerCase()}.`;
   return {
-    ...common, kind: 'cycle', tone: 'sky', kicker: 'Your cycle, an estimate',
-    title: `Cycle day ${cycleDay}. ${phase.id === 'ovulation' ? 'In your possible ovulation days.' : `Probably ${phase.name.toLowerCase()}.`}`,
-    body: `${endedNote}${next.trim()}`,
+    ...common, kind: 'cycle', tone: 'sky', kicker: 'Cycle estimate',
+    // Within a week of her period, that is the headline; earlier in the cycle, where she is in it.
+    title: daysToNext <= 0 ? 'Period may start about now' : daysToNext <= 7 ? `Period likely in about ${plural(daysToNext, 'day')}` : phaseLine.replace(/\.$/, ''),
+    body: `${endedNote}Day ${cycleDay}.${daysToNext > 7 ? ` Next period in about ${plural(daysToNext, 'day')}.` : ` ${phaseLine}`}`,
     more: phase.what,
     cycleDay, avgLength: avg, periodLength: st.cur.length, phase: { id: phase.id, name: phase.name, windowStart: phase.windowStart, windowEnd: phase.windowEnd },
     note: answeredNote,
     basisLine: phase.basis,
-    sources: PHASE_SOURCES,
+    sources: PHASE_CARD_SOURCES,
     followUps: [phase.id === 'luteal' ? 'What happens after ovulation?' : phase.id === 'ovulation' ? 'What are possible ovulation days?' : 'What happens before ovulation?'],
     explain: { kind: 'cycle', cycleDay, avgLength: avg, phase: phase.id, daysToNext },
   };
@@ -292,12 +295,13 @@ export function sleepCard(healthRows, today) {
       explain: { kind: 'sleep_data', lastNight: s.lastNight },
     };
   }
-  const usualLine = `Your usual: ${FMT.minutes(s.usual)}.`;
+  // Dec 28: the ring shows last night's sleep, so the title says only the change and the body only her usual.
+  const usualLine = `Usual: ${FMT.minutes(s.usual)}`;
   const sleepBasis = `Your usual is your average over your last ${s.nights} nights. ${fromLine}`;
   if (s.diff <= -DATA_RULES.sleepChangeMinutes) {
     return {
       ...common, pct: s.pct,
-      title: `You slept ${FMT.minutes(s.lastNight)}, about ${FMT.minutes(-s.diff)} less than usual.`,
+      title: `${FMT.minutes(-s.diff)} less than usual.`,
       body: usualLine,
       changed: `Last night: ${FMT.minutes(s.lastNight)}, about ${FMT.minutes(-s.diff)} less than your recent average of ${FMT.minutes(s.usual)}.`,
       mayAffect: 'Short sleep can make it harder to focus, react and manage emotions.',
@@ -312,7 +316,7 @@ export function sleepCard(healthRows, today) {
   if (s.diff >= DATA_RULES.sleepChangeMinutes) {
     return {
       ...common, pct: s.pct,
-      title: `You slept ${FMT.minutes(s.lastNight)}, about ${FMT.minutes(s.diff)} more than usual.`,
+      title: `${FMT.minutes(s.diff)} more than usual.`,
       body: usualLine, basisLine: sleepBasis,
       followUps: ['Why did I sleep longer last night?'],
       explain: { kind: 'sleep_data', lastNight: s.lastNight, avg: s.usual, longer: true },
@@ -320,7 +324,7 @@ export function sleepCard(healthRows, today) {
   }
   return {
     ...common, pct: s.pct,
-    title: `You slept ${FMT.minutes(s.lastNight)}, close to your usual.`,
+    title: 'Close to your usual.',
     body: usualLine, basisLine: 'From your connected sleep data.',
     followUps: ['How has my sleep been this week?'],
     explain: { kind: 'sleep_data', lastNight: s.lastNight, avg: s.usual },
@@ -366,7 +370,8 @@ export function stepsCard(healthRows, today, { gentle = false } = {}) {
       explain: { kind: 'steps', learning: true },
     };
   }
-  const yLine = d.yesterday != null ? `Yesterday: ${FMT.steps(d.yesterday)}. Your usual: about ${FMT.steps(d.usual)}.` : `Your usual: about ${FMT.steps(d.usual)} a day.`;
+  // Dec 28: the chart already shows yesterday (big number) and her usual (dashed line), so no line under it repeats them.
+  const yLine = d.yesterday != null ? null : `Usual: about ${FMT.steps(d.usual)} a day`;
   return {
     ...common, level: msg?.level || null,
     title: msg ? msg.title : 'Your steps this week.',

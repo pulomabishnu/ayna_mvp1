@@ -411,6 +411,9 @@ function careCandidates({ state, ctx, logs, today, tries, window }) {
         id: 'care:pain_today', type: 'care', level: 'prompt', priority: PRIORITY.prompt,
         title: 'Get this pain checked today',
         body: 'Pain that is severe, new, sudden, worse than usual, stops you doing normal things or is not easing with your usual self-care should be checked today. If painkillers have not helped, contact your doctor or an urgent care clinic today.',
+        // The same words as the body, as a list (Dec 30, Ameera: the care page is word heavy). Nothing added or dropped:
+        // the Daily Rundown shows these instead of the paragraph; every other surface still shows the body.
+        glance: { lead: 'Get it checked today if your pain is', points: ['Severe', 'New', 'Sudden', 'Worse than usual', 'Stopping you doing normal things', 'Not easing with your usual self-care'], after: 'If painkillers have not helped, contact your doctor or an urgent care clinic today.' },
         reason: `You told us ${listWords(triggers.map((x) => TRIGGER_WORDS[x]))}.`,
         actions: [{ id: 'get_care', label: 'Find care' }, { id: 'urgent_signs', label: 'When to get help now' }, { id: 'care_summary', label: 'Make a summary for my visit' }],
         // MedlinePlus 003150 (sudden or severe pain: right away; treatments not relieving pain: contact provider) and
@@ -495,7 +498,7 @@ function followUpCandidates(tries, today, labels) {
     return item({
       id: `follow_up:${t.id}`, tier: 'symptom', type: 'follow_up', priority: PRIORITY.follow_up,
       title: `Did ${name} help?`,
-      body: days != null ? `You started ${days} ${days === 1 ? 'day' : 'days'} ago. Your answer shapes what ayna suggests next.` : 'Your answer shapes what ayna suggests next.',
+      body: days != null ? `Started ${days} ${days === 1 ? 'day' : 'days'} ago.` : '',
       reason: 'It is time to check how it went.',
       actions: OUTCOMES.map((o) => ({ id: `outcome:${o}`, label: OUTCOME_LABELS[o] })),
       basis: { kind: 'try', tryId: t.id, need: t.need || null, startedDay: t.startedDay, horizonDays: t.horizonDays },
@@ -764,7 +767,7 @@ function pick({ code, reason, source }) {
 }
 function publicItem(c) {
   const out = { id: c.id, type: c.type, tier: c.tier, title: c.title, body: c.body, reason: c.reason, actions: c.actions, basis: c.basis };
-  for (const k of ['level', 'signature', 'classId', 'drugClass', 'need']) if (c[k]) out[k] = c[k];
+  for (const k of ['level', 'signature', 'classId', 'drugClass', 'need', 'glance']) if (c[k]) out[k] = c[k];
   if (c.productIds?.length) out.productIds = c.productIds;
   return out;
 }

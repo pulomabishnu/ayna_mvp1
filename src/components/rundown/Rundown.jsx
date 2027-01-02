@@ -1,5 +1,8 @@
+import { saveDraft, draftKey } from '../../utils/community/composerDraft.js';
+import { postFromRundown } from '../../utils/community/quickPost.js';
+import { getSupabaseClient } from '../../utils/supabaseClient.js';
 import { complementsFor, ownsProduct } from '../../matching/complements.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildRundown, cyclePosition, sleepChange, todaySignals } from './buildRundown.js';
 import { NEED_BY_ID } from '../../matching/ontology.js';
 import { buildWeeklyRecap } from './weeklyRecap.js';
@@ -20,10 +23,18 @@ import { withoutMedicines } from '../../health/medicineProduct.js';
 import { readRoutinePrefs } from '../../health/routines.js';
 import { onboardingDoneAt, onboardingJustFinished } from '../../health/onboardingSignal.js';
 import './rundown.css';
+import { getCampaignStatus } from '../freeProduct/campaignClient.js';
+import { freeProductSteps } from '../../utils/freeProductSteps.js';
+// The app's free-product flow (pick, claim, shipping), only loaded when she opens it from the rundown.
+const FreeProductSheet = lazy(() => import('../../mobile/components/FreeProductSheet.jsx'));
 import ItemMenu from '../today/ItemMenu.jsx';
 import { rebookIfOn } from '../today/rundownPush.js';
-import { planSummary } from '../../health/dayPlan.js';
-import { enteredSleepRows } from '../../health/sleepReport.js';
+import { planSummary, recordActivity, undoActivity, planFor } from '../../health/dayPlan.js';
+import { routineFor, autoTickWalks, stepsToday } from '../../health/routine.js';
+import { toggleDone } from '../../health/myGoals.js';
+import { recordDose, undoDose } from '../../health/medications.js';
+import { enteredSleepRows, readSleepEntries } from '../../health/sleepReport.js';
+import { logStreak, logWeek } from '../../home/widgets/widgetData.js';
 import { localDay as planDay } from '../../health/medications.js';
 
 const REMIND_TEXT = {
@@ -58,7 +69,14 @@ export default function Rundown({
   onWeekly = null,
   // Called when the story closes (Today shows the notification ask after her first Rundown).
   onClosed = null,
+  // Dec 27 ayna sync: the community prompt card's "Write a post", and the routine nudge's "Change it".
+  onWritePost = null,
+  onOpenRoutine = null,
+  // Dec 31 huddle (Eliz): her first name on the opening page.
+  firstName = '',
 }) {
+  // Ticking a routine step in the story rebuilds the cards (the count and the week change).
+  const [routineTick, setRoutineTick] = useState(0);
   const [memory, setMemory] = useState(() => { setRundownOwner(userId); return readRundownMemory(); });
   const [open, setOpen] = useState(null); // 'daily' | 'weekly' | null
   // Focus group, Nov 11: the page count changed under her ("9 of 10", then "9 of 9") because each
@@ -68,6 +86,22 @@ export default function Rundown({
   if (!open && memAtOpen !== memory) setMemAtOpen(memory);
   const catalogReady = useCatalogReady();
   const today = t.today;
+  // Update #2 (Dec 27): the free-product card. Its real status from /api/campaign, signed in only.
+  const [campaign, setCampaign] = useState(null);
+  const [rewardSheet, setRewardSheet] = useState(null); // 'progress' | 'reward' (app)
+  useEffect(() => {
+    if (!userId) return undefined;
+    let live = true;
+    getCampaignStatus().then((s) => { if (live) setCampaign({ uid: userId, s: s || null }); }).catch(() => { if (live) setCampaign(null); });
+    return () => { live = false; };
+  }, [userId, today]);
+  const reward = useMemo(() => {
+    // Only her own status (an account switch never shows the last account's progress).
+    const st = campaign?.uid === userId ? campaign.s : null;
+    if (!userId || !st || st.error) return null;
+    const r = freeProductSteps(st, { signedIn: true, hasQuiz: Boolean(intake) });
+    return r.state === 'ready' || r.state === 'progress' ? r : null;
+  }, [userId, campaign, intake]);
 
   // Her matches, scored by the one engine (no other source of a percent),
   // with the same inputs as Shop and the product page (health profile,
@@ -146,9 +180,19 @@ export default function Rundown({
     // never changed, because the rundown kept building from the copy taken when it opened.
     memory: memory.periodAnswers === memAtOpen.periodAnswers ? memAtOpen : { ...memAtOpen, periodAnswers: memory.periodAnswers }, hasProfile: Boolean(intake), needLabels,
     hormonalBC: Boolean(t.hormonalBC), postCycle: Boolean(t.postCycle), pregnant: Boolean(t.pregnant),
+    reward,
     // Her day plan, read when the rundown builds (on this phone only).
     ...(() => { try { const y = new Date(); y.setDate(y.getDate() - 1); return { plan: planSummary(planDay()), planYesterday: planSummary(planDay(y), { now: new Date() }) }; } catch { return {}; } })(),
-  }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant]);
+    // Dec 27 ayna sync: her day as Morning / Afternoon / Night. A planned walk ticks itself off at 7,000 steps.
+    routine: (() => { try { const day = planDay(); autoTickWalks({ day, steps: stepsToday(t.healthRows || [], day) }); return routineFor(day, { healthRows: t.healthRows || [] }); } catch { return null; } })(),
+    // Dec 30: her log streak and the last 7 days, for the end page (the same count as Home).
+    streak: (() => { try { const st = logStreak(t.log, today); return { days: st.days, today: st.today, week: logWeek(t.log, today) }; } catch { return null; } })(),
+    canPost: Boolean(onWritePost),
+    // Dec 31 huddle: last night typed by hand keeps its page (she can change it); a product she uses, as a post idea.
+    sleepTyped: (() => { try { return Boolean(readSleepEntries()[planDay()]); } catch { return false; } })(),
+    myProduct: (() => { const p = (products || []).find((x) => x?.name && String(x.name).length <= 44); return p ? String(p.name) : null; })(),
+    canPlan: Boolean(onOpenRoutine),
+  }), [today, t.decision, t.patterns, t.log, t.tries, t.healthRows, matches, complements, savedForRundown, onOpenRead, community, memAtOpen, memory.periodAnswers, intake, needLabels, t.hormonalBC, t.postCycle, t.pregnant, reward, routineTick, onWritePost]); // eslint-disable-line react-hooks/exhaustive-deps
   const weekly = useMemo(() => buildWeeklyRecap({ today, log: t.log, tries: t.tries, patterns: t.patterns, saved }), [today, t.log, t.tries, t.patterns, saved]);
   const cards = open === 'weekly' ? weekly.cards : daily.cards;
 
@@ -364,6 +408,7 @@ export default function Rundown({
       )}
       {open && cards.length > 0 && (
         <RundownStory
+          firstName={firstName}
           cards={cards}
           title={open === 'weekly' ? 'Your week on ayna' : 'Your daily rundown'}
           // Finishing or closing returns her to where she was (founder, Oct 27 13:51): Ask opens only
@@ -390,6 +435,33 @@ export default function Rundown({
           onOpenPost={onOpenPost ? (id) => { close({ seen: 0, count: cards.length }); finish(false); onOpenPost(id); } : undefined}
           onExplore={onExplore ? () => { close({ seen: 0, count: cards.length }); onExplore(); } : undefined}
           onFindCare={onFindCare}
+          onToggleRoutine={(item) => {
+            try {
+              const day = planDay();
+              const cur = planFor(day).find((x) => x.key === item.key);
+              if (!cur) return;
+              const done = cur.state === 'done';
+              if (cur.type === 'activity') { if (done && cur.record) undoActivity(cur.record.id); else recordActivity({ activityId: cur.id, day, status: 'done' }); }
+              else if (cur.type === 'goal') toggleDone(cur.id, day);
+              else if (cur.type === 'med') { if (done && cur.record?.id) undoDose(cur.record.id); else recordDose({ medId: cur.id, day, time: cur.time, status: 'taken' }); }
+              setRoutineTick((n) => n + 1);
+            } catch { /* storage unavailable */ }
+          }}
+          // Text typed in the rundown goes into the Community composer's saved draft, so the composer opens with it in.
+          // Dec 27 sync: posts straight from the rundown when she has a Community profile; otherwise the card offers the composer.
+          onPostNow={userId ? async (text, { anonymous = false } = {}) => {
+            let supabase = null; try { supabase = getSupabaseClient(); } catch { supabase = null; }
+            const r = await postFromRundown({ supabase, userId, text, anonymous, topics: daily.cards.find((c) => c.kind === 'post')?.topics || [] });
+            trackToday('rundown_post', { ok: r.ok, reason: r.ok ? null : r.reason, anonymous: Boolean(anonymous) });
+            return r;
+          } : undefined}
+          onWritePost={onWritePost ? (text) => { if (text) saveDraft(draftKey('app', userId || 'guest'), { kind: 'post', body: text }); close({ seen: 0, count: cards.length }); finish(false); onWritePost(); } : undefined}
+          onOpenRoutine={onOpenRoutine ? () => { close({ seen: 0, count: cards.length }); finish(false); onOpenRoutine(); } : undefined}
+          onOpenReward={reward ? (stage) => {
+            close({ seen: 0, count: cards.length }); finish(false);
+            if (variant === 'app') setRewardSheet(stage);
+            else if (typeof window !== 'undefined') window.location.assign(stage === 'reward' ? '/free-product/reward' : '/free-product');
+          } : undefined}
           onNotUseful={(card, reason) => {
             setMemory(markNotUseful(card, reason, today));
             trackToday('rundown_card_action', { kind: open, category: card.category, action: 'not_useful' });
@@ -397,6 +469,11 @@ export default function Rundown({
           }}
           onRemindTomorrow={open === 'daily' ? async () => REMIND_TEXT[await scheduleTodayReminder({ kind: 'rundown', sendAt: localAt(addDays(today, 1), RUNDOWN_HOUR) })] || REMIND_TEXT.error : undefined}
         />
+      )}
+      {rewardSheet && (
+        <Suspense fallback={null}>
+          <FreeProductSheet stage={rewardSheet} onClose={() => { setRewardSheet(null); getCampaignStatus().then((s) => setCampaign({ uid: userId, s: s || null })).catch(() => {}); }} />
+        </Suspense>
       )}
     </section>
   );

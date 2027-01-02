@@ -378,6 +378,8 @@ export default function TodayFeed({ variant = 'app', userId = null, intake = nul
   saved = [], community = [], onAddGoal = null, onWhyMatch, onToggleSaved, onCompare, onOpenRead, onExplore, matchOpts = undefined, healthProfile = null, onSetUp, moreHeading = true, showHead = true,
   // The app's ayna home: a Community card's post, and the hand-off to the chat when the rundown ends.
   onOpenPost, onRundownFinish,
+  // Dec 27 ayna sync: the rundown's community prompt and the routine nudge.
+  onWritePost = null, onOpenRoutine = null, firstName = '',
   // The app's Home (team sync, Oct 25): one phone screen. The Rundown card and
   // 1 to 3 things for today, each the fact, "Ask why" and one way in;
   // everything else (answering, the log, saves) is on the full dashboard.
@@ -481,6 +483,9 @@ export default function TodayFeed({ variant = 'app', userId = null, intake = nul
         onEditAnswers={onEditAnswers}
         onSetUp={onSetUp}
         onOpenPost={onOpenPost}
+        onWritePost={onWritePost}
+        onOpenRoutine={onOpenRoutine}
+        firstName={firstName}
         onFinish={onRundownFinish}
         onWeekly={onWeekly}
         onClosed={() => setRundownSeen(seenFirstRundown(readRundownMemory()))}

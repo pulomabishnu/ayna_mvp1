@@ -38,6 +38,39 @@ export const PHASES = {
   },
 };
 
+/**
+ * The rundown's phase card (Dec 27 ayna sync, Puloma: "display the phase you're in and what that means"):
+ * the textbook name, one plain line, and up to two short points. Read Dec 28: the phase names (menses,
+ * follicular, ovulation, luteal) are Cleveland Clinic's; the PMS timing ("about a week or two before their
+ * period") is womenshealth.gov's PMS page; the rest says only what PHASES above say.
+ */
+export const PHASE_CARD_SOURCES = [
+  { label: 'Cleveland Clinic: Menstrual cycle', url: 'https://my.clevelandclinic.org/health/articles/10132-menstrual-cycle' },
+  { label: 'womenshealth.gov: Premenstrual syndrome', url: 'https://womenshealth.gov/menstrual-cycle/premenstrual-syndrome' },
+  ...PHASE_SOURCES,
+];
+export const PHASE_CARD = {
+  period: { term: 'Period', line: 'Your period. Day 1 is the first day of bleeding.', points: ['Your uterine lining is shedding'] },
+  follicular: { term: 'Follicular', line: 'After your period, before ovulation.', points: ['Your uterine lining builds up again', 'Ovulation has probably not happened yet'] },
+  ovulation: { term: 'Ovulation', line: 'Your possible ovulation days.', points: ['Ovulation could happen on any of these days', 'Pregnancy is most likely from sex around now'] },
+  luteal: { term: 'Luteal', line: 'The days after ovulation, before your period.', points: ['Ovulation has probably happened', 'Many people get PMS a week or two before a period'] },
+};
+
+// What's happening in her body in each phase, one plain line (Dec 28: "it teaches you things like what's the luteal
+// phase"). Read on Dec 28 from the pages themselves:
+// Cleveland Clinic menstrual cycle: follicular "estrogen rises, which causes the lining of your uterus ... to grow and
+// thicken"; ovulation "A sudden increase in ... luteinizing hormone (LH) — causes your ovary to release its egg";
+// luteal "progesterone rises to help prepare your uterine lining for pregnancy", and if not pregnant "estrogen and
+// progesterone levels drop and the thick lining of your uterus sheds". womenshealth.gov (Your menstrual cycle):
+// "Very low levels of estrogen and progesterone tell your body to begin menstruation"; the egg "lives for just 12 to
+// 24 hours after ovulation".
+export const PHASE_HAPPENING = {
+  period: 'Estrogen and progesterone are at their lowest, which tells your body to shed your uterine lining.',
+  follicular: 'Estrogen is rising, and it makes your uterine lining grow thicker again.',
+  ovulation: 'A rise in a hormone called LH releases an egg. The egg lives for 12 to 24 hours.',
+  luteal: 'Progesterone rises to get your uterine lining ready. If you’re not pregnant, it drops and your period starts.',
+};
+
 // womenshealth.gov: ovulation comes 7 to 19 days before the next period.
 export const OVULATION_TO_PERIOD = { min: 7, max: 19 };
 

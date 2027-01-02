@@ -18,11 +18,13 @@ import { addDays, daysBetweenDays } from '../../health/dailyLog.js';
 import { cycleStartsFrom, cyclesFrom, PATTERN_METRICS } from '../../health/cyclePatterns.js';
 import { READ_SUMMARIES } from '../../data/readPicks.js';
 import { DATA_RULES, deltaCard, periodCard, periodStatus, sleepCard, stepsCard } from './rundownData.js';
+import { nextStepLine } from '../../utils/freeProductSteps.js';
+import { phaseBody, commonFor } from './phaseBody.js';
 
 export const CATEGORY_RANK = {
   // Her data comes right after safety and care (founder, Oct 24 23:29). Nov 12 run-through: the one-tap
   // check-in moves to the start (right after safety), so she acts before reading.
-  safety: 1, symptom: 1.5, data: 2, goal: 3, change: 4, pattern: 6, education: 7, match: 8, complement: 8.5, saved: 9, community: 10, win: 11,
+  safety: 1, symptom: 1.5, data: 2, goal: 3, change: 4, pattern: 6, education: 7, match: 8, complement: 8.5, saved: 9, community: 10, reward: 10.5, win: 11,
 };
 export const CATEGORIES = Object.keys(CATEGORY_RANK);
 // Ranking heuristics, not clinical thresholds.
@@ -41,7 +43,11 @@ export const RUNDOWN_RULES = {
   matchMinPercent: 50,
   savedMinDays: 3,
   winMinDays: 3,
+  rewardEveryDays: 3, // Update #2: the free-product card in progress shows at most once every 3 days
+  rewardEndingDays: 3, // ...or every day in the campaign's last 3 days
 };
+
+const content0Cycle = (list) => list.find((c) => c.kind === 'cycle' || c.kind === 'period')?.cycleDay || null;
 
 const WEDGE_TO_INTAKE_NEED = { period_pain: ['pain.menstrual_cramp', 'pain.pelvic'], pms: ['cycle.pms', 'mood.pmdd', 'mood.cycle_related'], cycle_sleep: ['sleep.trouble'] };
 const EDUCATION_BY_NEED = { period_pain: 'period-pain-when-to-seek-care' };
@@ -57,7 +63,18 @@ const FIELD_OPTIONS = {
   pms: { values: [0, 1, 2, 3], labels: ['None', 'Mild', 'Moderate', 'Severe'] },
   sleep: { values: [1, 2, 3], labels: ['Rough', 'Okay', 'Good'] },
   mood: { values: [1, 2, 3], labels: ['Low', 'Okay', 'Good'] },
+  energy: { values: [1, 2, 3], labels: ['Low', 'Okay', 'Good'] },
+  skin: { values: [1, 2, 3], labels: ['Flared', 'Okay', 'Clear'] },
+  hair: { values: [1, 2, 3], labels: ['Shedding', 'Okay', 'Good'] },
 };
+const ROTATE_CHECKINS = ['sleep', 'mood', 'energy'];
+// Her usual symptom on these cycle days -> the needs a pick could help with (src/matching/ontology.js ids).
+const USUAL_NEEDS = {
+  cramps: ['pain.menstrual_cramp'], pain: ['pain.menstrual_cramp', 'pain.pelvic'], back: ['pain.back'], head: ['pain.cycle_headache', 'pain.headache'],
+  pelvic: ['pain.pelvic'], breast: ['cycle.breast_tenderness'], pms: ['cycle.pms', 'mood.cycle_related', 'bloating.cycle_related'],
+  sleep: ['sleep.trouble'], mood: ['mood.cycle_related', 'mood.low'], energy: ['energy.fatigue'], skin: ['skin.hormonal', 'skin.acne'], hair: ['hair.loss'],
+};
+const CHECKIN_TITLES = { sleep: 'How did you sleep?', mood: 'How is your mood today?', energy: 'How is your energy today?' };
 
 const weekday = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
 
@@ -74,11 +91,11 @@ export const RUNDOWN_SOURCES = {
  * the data. Thresholds are ranking heuristics, not clinical cut-offs.
  */
 export const BASELINE_SIGNALS = [
-  { metric: 'hrv_rmssd_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Your recovery signal is lower than your recent range.', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
-  { metric: 'hrv_sdnn_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Your recovery signal is lower than your recent range.', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
-  { metric: 'readiness_score', worse: 'lower', z: 1.5, tab: 'recovery', title: 'Your readiness score is lower than your recent range.', what: 'Readiness', unit: (v) => String(Math.round(v)) },
-  { metric: 'resting_hr_bpm', worse: 'higher', z: 1.5, tab: 'heart', title: 'Your resting heart rate is higher than your recent range.', what: 'Resting heart rate', unit: (v) => `${Math.round(v)} bpm` },
-  { metric: 'temp_deviation_c', worse: 'higher', z: 1.5, tab: 'temperature', title: 'Your temperature is higher than your recent range.', what: 'Temperature change from your normal', unit: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} °C` },
+  { metric: 'hrv_rmssd_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Recovery signal lower than usual', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
+  { metric: 'hrv_sdnn_ms', worse: 'lower', z: 1.5, tab: 'heart', title: 'Recovery signal lower than usual', what: 'Heart rate variability', unit: (v) => `${Math.round(v)} ms` },
+  { metric: 'readiness_score', worse: 'lower', z: 1.5, tab: 'recovery', title: 'Readiness lower than usual', what: 'Readiness', unit: (v) => String(Math.round(v)) },
+  { metric: 'resting_hr_bpm', worse: 'higher', z: 1.5, tab: 'heart', title: 'Resting heart rate higher than usual', what: 'Resting heart rate', unit: (v) => `${Math.round(v)} bpm` },
+  { metric: 'temp_deviation_c', worse: 'higher', z: 1.5, tab: 'temperature', title: 'Temperature higher than usual', what: 'Temperature change from your normal', unit: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} °C` },
 ];
 
 export function baselineSignal(healthRows, metric, today) {
@@ -185,6 +202,17 @@ export function todaySignals({ log = {}, healthRows = [], today, answer = null, 
   const pms = Math.max(...[t.pms, y.pms].filter((v) => typeof v === 'number'), -1);
   if (pms >= 2) out.push({ id: 'pms', words: 'the PMS you logged', reason: 'You logged PMS.', needs: ['cycle.pms', 'mood.cycle_related', 'bloating.cycle_related', 'cycle.breast_tenderness'] });
   if (t.mood === 1 || y.mood === 1) out.push({ id: 'mood', words: 'your mood', reason: 'You logged a low mood.', needs: ['mood.low', 'mood.cycle_related', 'mood.general_anxiety'] });
+  // Dec 28 (Ameera: the pick "can be generated from what they logged"): what she usually logs on these cycle days
+  // (phaseBody), so the pick gets ahead of it, not only yesterday's log.
+  if (!quiet) {
+    const pb = phaseBody({ log, periods: periodStatus({ log, healthRows, today, answer }).periods || [], today });
+    const have = new Set(out.map((x) => x.id));
+    for (const m of pb?.personal || []) {
+      const needs = USUAL_NEEDS[m.id];
+      if (!needs || have.has(m.id)) continue;
+      out.push({ id: `usual:${m.id}`, words: `the ${m.label.toLowerCase()} you often get around now`, reason: `You logged ${m.label.toLowerCase()} around day ${pb.cycleDay} in ${m.hits} of your last ${pb.logged} cycles.`, needs });
+    }
+  }
   if (!quiet && pos && pos.daysToNext >= 1 && pos.daysToNext <= 4) out.push({ id: 'before', words: 'the days before your period', reason: `Your period is due in about ${pos.daysToNext} ${pos.daysToNext === 1 ? 'day' : 'days'}.`, needs: ['cycle.pms', 'bloating.cycle_related', 'pain.menstrual_cramp', 'period.product_support'] });
   return out;
 }
@@ -198,8 +226,21 @@ export function todaySignals({ log = {}, healthRows = [], today, answer = null, 
  *   memory (rundownStore), hasCare
  * @returns {{ cards: object[], skipped: object[] }}
  */
+// The campaign's last day on her calendar (the deadline is the end of a day where the team set it; the UTC date can be a day later).
+function endDayOf(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function addDaysKey(day, n) {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function buildRundown(input = {}) {
-  const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {} } = input;
+  const { today, decision = { items: [] }, patterns = [], log = {}, healthRows = [], matches = [], saved = [], reads = false, community = [], memory = {}, reward = null } = input;
   const needs = Object.keys(decision?.debug?.needs || {});
   const cards = [];
   const skipped = [];
@@ -232,6 +273,31 @@ export function buildRundown(input = {}) {
   // Gentler on a period day or with moderate or severe pain logged (rest counts too).
   const onPeriod = !quiet && periodStatus({ log, healthRows, today, answer }).state === 'on';
   const sorePain = [log?.[today]?.pain, log?.[addDays(today, -1)]?.pain].some((v) => typeof v === 'number' && v >= 2);
+  let feel = null;
+  // 3d. Her body around now (Dec 28): what she has logged on these cycle days before, plus what's common in her phase.
+  const pStat = quiet ? null : periodStatus({ log, healthRows, today, answer });
+  const pb = pStat ? phaseBody({ log, periods: pStat.periods || [], today }) : null;
+  const phaseId = onPeriod ? 'period' : pc?.phase?.id || null;
+  const toNext = pc?.avgLength && pc?.cycleDay ? pc.avgLength - pc.cycleDay + 1 : null;
+  const common = phaseId ? commonFor(phaseId, toNext) : { items: [], sources: [] };
+  // Its own card right after her cycle card (Dec 28: the phase card got crowded with it): what she logged on these
+  // cycle days before, then what's common now.
+  if (pc && pb && (pb.personal.length || common.items.length)) {
+    const top = pb.personal[0];
+    const feelCard = {
+      key: `feel:${today}`, category: 'education', topic: 'feel', kind: 'feel', kicker: 'Your body now',
+      title: top ? `You often get ${top.label.toLowerCase()} around day ${pb.cycleDay}.` : `What's common around day ${pb.cycleDay}.`,
+      personal: pb.personal.filter((m) => !(m.label === 'Pain' && pb.personal.some((x) => x.label === 'Cramps'))).slice(0, 3), common: common.items.filter((x) => !pb.personal.some((m) => m.label.toLowerCase() === x.toLowerCase())).slice(0, pb.personal.length ? 3 : 5),
+      logged: pb.logged, cycleDay: pb.cycleDay, sources: common.sources,
+      body: top ? `From your check-ins on days ${Math.max(1, pb.cycleDay - 2)} to ${pb.cycleDay + 2} of your last ${pb.logged} cycles.` : 'Common now. Check in and ayna learns yours.',
+      basisLine: 'From your own check-ins and .gov health pages. A pattern, not a diagnosis.',
+      // Only her own pattern earns an Ask question; the cycle card already asks about the day.
+      followUps: top ? [`Why do I get ${top.label.toLowerCase()} around day ${pb.cycleDay}?`] : [],
+      signature: `${pb.cycleDay}:${pb.personal.map((m) => m.id).join(',')}`,
+    };
+    feel = feelCard;
+  }
+
   const stc = stepsCard(healthRows, today, { gentle: onPeriod || sorePain });
   if (stc) dataCards.push(stc);
   // 3b. Recent change from connected signals (existing baseline logic), drawn as her range.
@@ -247,7 +313,7 @@ export function buildRundown(input = {}) {
       key: `change:${sig.metric}:${b.day}`, category: 'data', topic: sig.metric, kind: 'signal', tone: 'sky', kicker: 'Something changed',
       range: { low: b.mean - b.sd, high: b.mean + b.sd, last: b.last, lowLabel: sig.unit(b.mean - b.sd), highLabel: sig.unit(b.mean + b.sd), lastLabel: sig.unit(b.last), what: sig.what },
       title: sig.title,
-      body: 'Log how you feel today, so ayna can see whether this goes with anything else.',
+      body: 'Log how you feel today.',
       facts: [{ k: 'Your recent range', v: `${sig.unit(b.mean - b.sd)} to ${sig.unit(b.mean + b.sd)}` }, { k: b.day === today ? 'Today' : 'Last night', v: sig.unit(b.last) }],
       changed: `${sig.what}: ${sig.unit(b.last)}, outside your recent range from ${b.n} days of your connected data.`,
       canDo: 'Log how you feel today, so ayna can see whether this goes with anything else.',
@@ -308,6 +374,7 @@ export function buildRundown(input = {}) {
   }
   for (const c of dataCards.slice(0, RUNDOWN_RULES.maxDataCards)) add(c);
   for (const c of dataCards.slice(RUNDOWN_RULES.maxDataCards)) skipped.push({ key: c.key, why: 'data_cap' });
+
   // Yesterday's own check-in, when it was clearly off her usual.
   for (const field of ['pain', 'pms', 'sleep', 'mood']) {
     const lc = logChange(log, field, today);
@@ -343,18 +410,32 @@ export function buildRundown(input = {}) {
   // Her day plan (founder brief Nov 15: the rundown syncs with her routine). Only what she added:
   // counts, the next step, and how she said she felt after an activity yesterday.
   const plan = input.plan;
-  if (plan && plan.total > 0) {
+  // Dec 27 ayna sync: her day as Morning / Afternoon / Night, with this week's % and one nudge (routine.js).
+  const routine = input.routine;
+  if (routine && routine.total > 0) {
+    add({
+      key: `routine:${today}`, category: 'goal', kind: 'routine', kicker: 'Your day',
+      title: routine.done >= routine.total ? 'All done today' : `${routine.done} of ${routine.total} done`,
+      routine,
+      basisLine: 'From the routine you set up. Tap a step to tick it off.',
+      signature: `${routine.total}:${routine.done}`,
+    });
+  } else if (plan && plan.total > 0) {
     const left = plan.total - plan.done - plan.skipped;
     const y = input.planYesterday;
     const felt = (y?.feels || [])[0];
     const yLine = y && y.total > 0 ? `Yesterday: ${y.done} of ${y.total} done${y.missed ? `, ${y.missed} not logged` : ''}.` : null;
     add({
       key: `plan:today:${today}`, category: 'goal', kind: 'text', kicker: 'Your plan today',
-      title: left > 0 ? `${plan.total} ${plan.total === 1 ? 'thing' : 'things'} on your plan. ${plan.done} done.` : `Everything on today's plan is ticked off.`,
+      title: left > 0 ? `${plan.done} of ${plan.total} done on your plan` : 'Today\u2019s plan: all done',
       changed: [plan.next ? `Next: ${plan.next.title}${plan.next.time ? ` at ${plan.next.time}` : ''}.` : null, yLine].filter(Boolean).join(' ') || null,
       canDo: felt ? `You said you felt ${felt.feel} after ${felt.title.toLowerCase()} yesterday.` : 'Tick things off on your Routine tab.',
       signature: `${plan.total}:${plan.done}:${plan.skipped}`,
     });
+  } else if (input.canPlan) {
+    // Dec 27 ayna sync (Puloma: "it literally tells you ... in the morning ... in the afternoon ... at night"): with
+    // nothing set up yet, her day is still a page, with the way to set it up.
+    add({ key: `routine:empty:${today}`, category: 'goal', kind: 'routine_empty', kicker: 'Your day', title: 'Plan your morning, afternoon and night.', body: 'Pick a few things for each. ayna ticks off a walk from your steps.' });
   }
 
   // 4. Current symptoms: one micro check-in for her top need, if today is not logged for it.
@@ -368,21 +449,53 @@ export function buildRundown(input = {}) {
   // The same estimate the cycle card shows (it also reads health-app periods), then the log's own.
   const posNow = (pc?.cycleDay && pc?.avgLength ? { cycleDay: pc.cycleDay, daysToNext: pc.avgLength - pc.cycleDay + 1 } : null) || cyclePosition(log, today);
   const bleedingNow = ['light', 'medium', 'heavy', 'spotting'].includes(todays.flow);
+  // Dec 28 (Ameera: "every day it asks me about my PMS when I'm on my period"): on a period day the period card
+  // has no cycle day, so the old check fell through to "no estimate, ask anyway". Now a period day (logged or
+  // estimated) counts as bleeding, and PMS is only asked inside its window, never without an estimate.
+  const periodNow = bleedingNow || onPeriod || pc?.explain?.state === 'on';
   const inWindow = (n) => {
-    if (!posNow) return true;
-    if (n === 'period_pain') return bleedingNow || posNow.cycleDay <= 4 || posNow.daysToNext <= 2;
-    if (n === 'pms') return !bleedingNow && posNow.cycleDay > 5 && posNow.daysToNext <= 6;
+    if (n === 'period_pain') return periodNow || !posNow || posNow.cycleDay <= 4 || posNow.daysToNext <= 2;
+    if (n === 'pms') return !periodNow && Boolean(posNow) && posNow.cycleDay > 5 && posNow.daysToNext <= 6;
     return true;
   };
   const checkNeed = needs.find((n) => CHECKIN_BY_NEED[n] && todays[CHECKIN_BY_NEED[n].field] == null && inWindow(n));
-  if (checkNeed) {
+  // Her own question first (Dec 28: "it should ask you specific questions"): the symptom she logs most on these
+  // cycle days, worded for her. PMS is still never asked on a period day.
+  const mine = pb?.personal.find((m) => todays[m.field] == null && FIELD_OPTIONS[m.field] && !(m.field === 'pms' && periodNow));
+  // Jan 1 (Ameera: "when you log something the page shouldn't go away ... it should just have the answer you clicked
+  // and you can click change answer"): what she already answered today stays in the rundown as an answered page
+  // (her answer on it, changeable), ahead of the next question. Two at most, so it never becomes a form.
+  const answeredFields = new Set();
+  const addAnswered = (field, extra) => {
+    if (answeredFields.size >= 2 || answeredFields.has(field) || todays[field] == null || !FIELD_OPTIONS[field] || !FIELD_OPTIONS[field].values.includes(todays[field])) return;
+    answeredFields.add(field);
+    add({ key: `checkin:${field}:${today}`, category: 'symptom', topic: field, kind: 'checkin', kicker: 'Check-in', field, options: FIELD_OPTIONS[field], value: todays[field], ...extra });
+  };
+  if (input.hasProfile) {
+    (pb?.personal || []).forEach((m) => { if (!(m.field === 'pms' && periodNow)) addAnswered(m.field, { title: m.ask, symptom: m.id }); });
+    needs.forEach((n) => { const c = CHECKIN_BY_NEED[n]; if (c && inWindow(n)) addAnswered(c.field, { title: c.title }); });
+    ROTATE_CHECKINS.forEach((f) => addAnswered(f, { title: CHECKIN_TITLES[f] }));
+  }
+  if (mine) {
+    add({ key: `checkin:${mine.field}:${today}`, category: 'symptom', topic: mine.field, kind: 'checkin', kicker: 'Check-in', title: mine.ask, field: mine.field, options: FIELD_OPTIONS[mine.field], symptom: mine.id, body: `You logged ${mine.label.toLowerCase()} around day ${pb.cycleDay} in ${mine.hits} of your last ${pb.logged} cycles.` });
+  } else if (checkNeed) {
     const c = CHECKIN_BY_NEED[checkNeed];
-    add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Your check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field], body: 'One tap. It goes into your log and shapes tomorrow.' });
-  } else if (input.hasProfile && todays.sleep == null && !needs.some((n) => CHECKIN_BY_NEED[n] && inWindow(n) && todays[CHECKIN_BY_NEED[n].field] == null)) {
-    // No cycle need to ask about (no goal picked yet, or a goal like hot
-    // flashes that has no log field): one plain sleep check-in, so a first
-    // rundown still has something real to do. Only once she has a profile.
-    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Your check-in', title: CHECKIN_BY_NEED.cycle_sleep.title, field: 'sleep', options: FIELD_OPTIONS.sleep, body: 'One tap. It goes into your log, so ayna can see how you are doing over time.' });
+    add({ key: `checkin:${c.field}:${today}`, category: 'symptom', kind: 'checkin', kicker: 'Check-in', title: c.title, field: c.field, options: FIELD_OPTIONS[c.field] });
+  } else if (input.hasProfile) {
+    // Nothing from her goals fits today: one everyday question, rotating sleep, mood and energy by day so it isn't
+    // the same one every morning (Dec 28: "it's the same every day"). Skips anything she already logged today.
+    const k0 = Math.floor(Date.parse(`${today}T12:00:00Z`) / 864e5) % ROTATE_CHECKINS.length;
+    const pick = [...ROTATE_CHECKINS.slice(k0), ...ROTATE_CHECKINS.slice(0, k0)].find((f) => todays[f] == null);
+    if (pick) add({ key: `checkin:${pick}:${today}`, category: 'symptom', topic: pick, kind: 'checkin', kicker: 'Check-in', title: CHECKIN_TITLES[pick], field: pick, options: FIELD_OPTIONS[pick] });
+  }
+
+  // 4b. Last night without a watch (Dec 29, Ameera: "what happened to log your sleep and logging in the beginning"):
+  //     when no device or typed entry covers last night, the sleep log is always one of the first pages, next to
+  //     her symptom check-in. Once she types it, the Last night card takes over.
+  //     Dec 31 huddle (Puloma: "once you complete it, you can't go back to it ... I would want to go back to this
+  //     page"): when last night is one she typed herself, the page stays, with her times in it, so she can change it.
+  if ((!sl || input.sleepTyped) && input.hasProfile && !cards.some((c) => c.kind === 'checkin' && c.field === 'sleep')) {
+    add({ key: `checkin:sleep:${today}`, category: 'symptom', topic: 'sleep', kind: 'checkin', kicker: 'Check-in', title: 'How\u2019d you sleep?', field: 'sleep', options: FIELD_OPTIONS.sleep, sleepLog: true });
   }
 
   // 5. Patterns: cycle context when she is about to enter a window where a
@@ -486,6 +599,27 @@ export function buildRundown(input = {}) {
     add({ key: `community:${cm.id}`, category: 'community', kind: 'community', kicker: cm.isNew ? 'New in Community' : 'Community', title, body: cm.title, communityItem: cm, footnote: 'Experiences differ. The same symptom can have different causes.' });
   }
 
+  // 9b. Free product (Update #2, Dec 27; app design research Dec 16: "free-product progress as a Rundown card").
+  //     Only from the campaign's real status (utils/freeProductSteps.js), handed in by Rundown.jsx. Ready to pick:
+  //     every day until she picks it. In progress: at most once every 3 days, every day in the last 3 days.
+  //     Never when the campaign is off, she isn't signed in, or she already claimed. "Not useful" hides it.
+  if (reward?.state === 'ready') {
+    const readyEnds = reward.endsAt ? daysBetweenDays(today, endDayOf(reward.endsAt)) : null;
+    add({ key: 'reward:ready', category: 'reward', kind: 'reward', kicker: 'Free product', title: 'Your free product is ready', body: 'You earned every badge. Pick yours in a few taps.', cta: 'Pick it', reward, endsIn: readyEnds });
+  } else if (reward?.state === 'progress' && reward.total > 0) {
+    const endsIn = reward.endsAt ? daysBetweenDays(today, endDayOf(reward.endsAt)) : null;
+    const ending = endsIn != null && endsIn >= 0 && endsIn <= RUNDOWN_RULES.rewardEndingDays;
+    if (ending || shownOn(memory, 'reward:progress', today, RUNDOWN_RULES.rewardEveryDays - 1) === 0) {
+      const left = reward.total - reward.done;
+      add({
+        key: 'reward:progress', category: 'reward', kind: 'reward', kicker: 'Free product',
+        title: left === 1 ? 'One badge left for your free product' : 'Your free product is getting closer',
+        body: [nextStepLine(reward.next), ending ? (endsIn === 0 ? 'It ends today.' : `It ends in ${endsIn} ${endsIn === 1 ? 'day' : 'days'}.`) : ''].filter(Boolean).join(' '),
+        cta: 'Keep going', reward, endsIn,
+      });
+    }
+  }
+
   // 10. Extra: a plain count of her own check-ins this week.
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter((d) => log?.[d] && Object.keys(FIELD_OPTIONS).concat('flow', 'skin').some((f) => log[d][f] != null));
   if (days.length >= RUNDOWN_RULES.winMinDays) add({ key: `win:checkins:${today}`, category: 'win', kind: 'stat', kicker: 'Your week', title: `You checked in ${days.length} ${days.length === 1 ? 'day' : 'days'} this week.`, body: 'Each one makes your patterns clearer.' });
@@ -502,6 +636,8 @@ export function buildRundown(input = {}) {
     kept.push(c);
   }
   kept.sort((a, b) => CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category]);
+  // The free-product card never makes a rundown on its own (Update #2): with nothing else today, no rundown.
+  if (kept.length && kept.every((c) => c.category === 'reward')) { for (const c of kept) skipped.push({ key: c.key, why: 'alone' }); kept.length = 0; }
   // One card per topic among her data and "what changed" cards (no two sleep cards).
   for (let k = kept.length - 1; k >= 0; k -= 1) {
     const c = kept[k];
@@ -509,31 +645,87 @@ export function buildRundown(input = {}) {
     if (kept.slice(0, k).some((x) => ['change', 'data'].includes(x.category) && sameTopic(x.topic, c.topic))) { skipped.push({ key: c.key, why: 'same_topic' }); kept.splice(k, 1); }
   }
   // The one-tap check-in (one at most). Nov 9 it went last; Nov 11 it moved to the front (below).
-  const checkins = kept.filter((c) => c.kind === 'checkin').slice(0, 1);
+  // Dec 29: up to two, the sleep log first (it's the morning question), then her symptom check-in.
+  // Jan 1: plus what she already answered today (two at most), which stay as answered pages.
+  const allCheckins = kept.filter((c) => c.kind === 'checkin');
+  const checkins = [...allCheckins.filter((c) => c.sleepLog).slice(0, 1), ...allCheckins.filter((c) => !c.sleepLog && c.value != null).slice(0, 2), ...allCheckins.filter((c) => !c.sleepLog && c.value == null).slice(0, 1)];
   const body = kept.filter((c) => c.kind !== 'checkin');
   const protectedCards = body.filter((c) => c.protected);
   // Focus group, Nov 11 (Zoleka, and the founders' follow-up): the one-tap check-in is the first page
   // after the opening, so she never has to look for it. It counts toward the five.
   // Nov 16 (founder: "No daily fact"): the daily fact always shows, after the five, before the end.
   const factSlot = protectedCards.length || body.length || checkins.length ? 1 : 0;
-  const room = Math.max(0, RUNDOWN_RULES.maxContentCards - protectedCards.length - checkins.length);
+  // The sleep log is extra: it never pushes out her cycle card or anything else (Dec 29: her period page dropped out).
+  const room = Math.max(0, RUNDOWN_RULES.maxContentCards - protectedCards.length - Math.min(checkins.length, 1));
   const pool = body.filter((c) => !c.protected);
   const rest = pool.slice(0, room);
   // The daily pick always makes the cut (a shorter rundown still ends on something to try).
   const pick = pool.find((c) => c.category === 'match');
   if (pick && room > 0 && !rest.includes(pick)) rest.splice(rest.length - 1, 1, pick);
+  // Dec 27 ayna sync ("the routine is the thing that keeps me coming back"): her day always makes the cut too,
+  // in place of the last card that isn't the pick.
+  const day = pool.find((c) => c.kind === 'routine' || c.kind === 'routine_empty');
+  if (day && room > 1 && !rest.includes(day)) {
+    let k = rest.length - 1;
+    while (k >= 0 && rest[k] === pick) k -= 1;
+    if (k >= 0) rest.splice(k, 1, day); else rest.push(day);
+    rest.sort((x, y) => CATEGORY_RANK[x.category] - CATEGORY_RANK[y.category]);
+  }
   // Founder, Nov 11: a daily ayna fact, near the end; it never takes a content slot (and always shows).
-  const fact = factFor(today);
+  const fact = factFor(today, { noCycle: Boolean(input.pregnant || input.postCycle) });
   const factCard = { key: `fact:${fact.id}:${today}`, category: 'frame', kind: 'text', kicker: 'Daily health fact', title: fact.text, sources: [fact.source], basisLine: `From ${fact.source.label}.` };
   // Focus group, Nov 11 (10 pages was too long): the whole rundown is at most opening + 5 + the end.
   const main = [...protectedCards, ...rest];
-  const extras = factSlot ? [factCard] : [];
-  const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...main.filter((c) => c.category !== 'safety'), ...extras];
+  // Dec 27 ayna sync ("community needs people to start posting ... in the daily rundown we can encourage people to
+  // post more ... have a prompt and have them type it ... and just post it") and iOS Update #2 ("prompts and u can
+  // type and post directly"): every day, if she can post, a "Your turn" page near the end. The ideas to start with
+  // come from her own day (her cycle day, what she has logged before around now, her routine).
+  const cyc = content0Cycle(main);
+  const usual = (pb?.personal || [])[0];
+  const routineNext = (routine?.blocks || []).flatMap((b) => b.items || []).find((i) => i.state !== 'done' && i.type === 'activity');
+  const prompts = [
+    cyc ? `Day ${cyc} and I feel` : 'Today I feel',
+    usual?.label ? `What helps my ${String(usual.label).toLowerCase()}:` : 'Something that\u2019s helping me:',
+    // Dec 31 huddle (Puloma: "here's one of the products that you've been using in your routine, like a suggested prompt").
+    input.myProduct ? `A product I\u2019m using: ${String(input.myProduct).split(/\s+/).slice(0, 3).join(' ')}.` : routineNext?.title ? `On my list today: ${String(routineNext.title).toLowerCase()}.` : 'A question for everyone:',
+  ];
+  const postCard = input.canPost
+    ? { key: `post:${today}`, category: 'frame', kind: 'post', kicker: 'Community', title: cyc ? `Your turn: how\u2019s day ${cyc} going?` : 'Your turn: how\u2019s today going?', body: 'This posts to the ayna Community, where other members can read it.', prompts }
+    : null;
+  // Dec 28: "What you might feel" (personal, and it teaches) takes the daily fact's slot, right after her cycle card.
+  const extras = factSlot ? [feel ? null : factCard, postCard].filter(Boolean) : [];
+  const ordered = main.filter((c) => c.category !== 'safety');
+  if (feel && factSlot) { const k = ordered.findIndex((c) => c === pc); ordered.splice(k >= 0 ? k + 1 : 0, 0, feel); }
+  const content = [...protectedCards.filter((c) => c.category === 'safety'), ...checkins, ...ordered, ...extras];
   if (!content.length) return { cards: [], skipped };
-  const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown`, body: 'Here is your health in 60 seconds.' };
+  // Dec 27 sync (Eliz: a sleep log that works without a watch) + the Dec 28 mockup: when no device recorded last
+  // night, the sleep check-in also takes bedtime and wake-up time.
+  for (const c of content) if (c.kind === 'checkin' && c.field === 'sleep' && (!sl || input.sleepTyped)) { c.sleepLog = true; c.title = 'How\u2019d you sleep?'; }
+  const opening = { key: `opening:${today}`, category: 'frame', kind: 'opening', kicker: 'Your daily rundown', title: `Your ${weekday(today)} rundown` };
   // End of the rundown: Ask follow-ups about the cards she just saw (max 3).
   const followUps = [];
   for (const c of content) for (const q of c.followUps || []) if (!followUps.some((f) => f.question === q) && followUps.length < 3) followUps.push({ question: q, cardKey: c.key });
-  const closing = { key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'That is your rundown.', body: 'Come back tomorrow for a new one.', followUps };
+  // Dec 27 ayna sync: the end shows how her routine went this week and a reason to come back tomorrow.
+  const next = [...content, ...main].find((c) => c.kind === 'cycle' && c.explain?.daysToNext != null)?.explain?.daysToNext;
+  const tomorrow = next === 1 ? 'Tomorrow: your period may start.' : next === 2 ? 'Your period may start in about 2 days.' : null;
+  const closing = {
+    key: `closing:${today}`, category: 'frame', kind: 'closing', kicker: 'Done', title: 'See you tomorrow.',
+    // The week's % is the end card's giant number (RundownArt ClosingArt); the body is the reason to come back.
+    body: tomorrow || 'Come back tomorrow for a new one.',
+    weekPct: routine?.weekPct ?? null, monthPct: routine?.monthPct ?? null, week: routine?.week || null, followUps,
+    streak: input.streak || null,
+  };
+  // Dec 30: each check-in carries her last 7 days of that answer (from her own log), so the page shows her week, not
+  // an empty space. Only what she logged; a day with no answer stays empty.
+  for (const c of content) {
+    if (c.kind !== 'checkin' || !c.field || !c.options) continue;
+    const max = Math.max(...c.options.values);
+    c.week = Array.from({ length: 7 }, (_, k) => {
+      const day = addDaysKey(today, k - 6);
+      const v = log?.[day]?.[c.field];
+      const at = v == null ? -1 : c.options.values.indexOf(v);
+      return { day, level: at < 0 ? null : max > 0 ? v / max : 0, label: at < 0 ? null : c.options.labels[at] };
+    });
+  }
   return { cards: [opening, ...content, closing], skipped };
 }

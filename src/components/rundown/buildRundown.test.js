@@ -28,7 +28,8 @@ describe('Daily Rundown', () => {
     expect(r.cards[0].kind).toBe('opening');
     expect(r.cards.at(-1).kind).toBe('closing');
     // The check-in goes last (founder, Nov 9), so the order check skips it.
-    const content = r.cards.slice(1, -1).filter((c) => c.kind !== 'checkin').map((c) => c.category);
+    // Dec 28: "What you might feel" sits right after the cycle card (it takes the daily fact's slot), so skip it here.
+    const content = r.cards.slice(1, -1).filter((c) => c.kind !== 'checkin' && c.kind !== 'feel').map((c) => c.category);
     expect(content[0]).toBe('data'); // her data first: where she is in her cycle
     expect(content[1]).toBe('goal'); // then the due follow-up
     expect(content).toContain('pattern');
@@ -92,7 +93,8 @@ describe('Daily Rundown', () => {
     const product = { id: 'p-fan', name: 'Cooling fan' };
     const decision = decide(buildTodayState({ today: TODAY }));
     const r = buildRundown({ today: TODAY, decision, hasProfile: true, needLabels: { 'meno.hot_flashes': 'hot flashes' }, matches: [{ product, percent: 80, needId: 'meno.hot_flashes' }] });
-    expect(r.cards.find((c) => c.kind === 'checkin')).toMatchObject({ field: 'sleep' });
+    // One everyday question, rotating by day (Dec 28): sleep, mood or energy.
+    expect(['sleep', 'mood', 'energy']).toContain(r.cards.find((c) => c.kind === 'checkin').field);
     expect(r.cards.find((c) => c.kind === 'match').title).toBe('A match for your hot flashes goal');
     // Without a profile, nothing is made up.
     expect(buildRundown({ today: TODAY, decision }).cards).toEqual([]);
@@ -125,7 +127,9 @@ describe('Daily Rundown', () => {
     // the daily fact and the check-in included, fits in the cap.
     // Nov 16 (founder): plus the daily fact, which always shows.
     expect(r.cards.length - 2).toBeLessThanOrEqual(RUNDOWN_RULES.maxContentCards + 1);
-    expect(r.cards.at(-2).kicker).toBe('Daily health fact');
+    // The daily fact's slot goes to "What you might feel" when she has one (Dec 28).
+    if (r.cards.some((c) => c.kind === 'feel')) expect(r.cards.some((c) => c.kicker === 'Daily health fact')).toBe(false);
+    else expect(r.cards.at(-2).kicker).toBe('Daily health fact');
     const ci = r.cards.findIndex((c) => c.kind === 'checkin');
     // Nov 11 follow-up: the check-in is the first page after the opening (after any safety card).
     if (ci >= 0) expect(ci).toBe(1 + r.cards.filter((c) => c.category === 'safety').length);
@@ -135,10 +139,10 @@ describe('Daily Rundown', () => {
     const rows = Array.from({ length: 10 }, (_, i) => ({ metric: 'sleep_minutes', day: addDays(TODAY, -(i + 1)), value: 420 }));
     expect(sleepChange([...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }], TODAY).diff).toBe(-80);
     const r = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 340 }] });
-    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: 'You slept 5h 40m, about 1h 20m less than usual.', lastNight: 340, usual: 420 });
+    expect(r.cards.find((c) => c.kind === 'sleep')).toMatchObject({ title: '1h 20m less than usual.', lastNight: 340, usual: 420 });
     // Within her usual: still her data, but no "what it may affect" lines.
     const ok = buildRundown({ ...fromFixture(), healthRows: [...rows, { metric: 'sleep_minutes', day: TODAY, value: 400 }] }).cards.find((c) => c.kind === 'sleep');
-    expect(ok.title).toBe('You slept 6h 40m, close to your usual.');
+    expect(ok.title).toBe('Close to your usual.');
     expect(ok.mayAffect).toBeUndefined();
   });
 
@@ -184,7 +188,7 @@ describe('Rundown weighted to last night and recent context (data -> action)', (
   it('recovery signal below her own range: a card, no claimed meaning', () => {
     const r = buildRundown({ ...fromFixture(), healthRows: rowsFor('hrv_rmssd_ms', 50, 30) });
     const c = r.cards.find((x) => x.key.startsWith('change:hrv_rmssd_ms'));
-    expect(c.title).toBe('Your recovery signal is lower than your recent range.');
+    expect(c.title).toBe('Recovery signal lower than usual');
     expect(c.mayAffect).toBeUndefined();
     expect(c.seeData).toEqual({ tab: 'heart' });
     expect(buildRundown({ ...fromFixture(), healthRows: rowsFor('hrv_rmssd_ms', 50, 50) }).cards.some((x) => x.key.startsWith('change:hrv'))).toBe(false);
@@ -242,5 +246,75 @@ describe('Dec 16: check-in only asks what fits the day', () => {
     }
     const near = cyclePosition(fx.log, TODAY);
     expect(near.daysToNext).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('Daily Rundown v3 (Dec 27 ayna sync)', () => {
+  const routine = { blocks: [{ name: 'Morning', items: [{ key: 'act:a', type: 'activity', id: 'a', title: 'Magnesium', time: '08:00', state: 'done' }] }], done: 1, total: 3, weekPct: 64, week: [{ day: TODAY, share: 0.33 }], nudge: null };
+  it('her day always makes the cut, and the end says how her week went', () => {
+    const r = buildRundown(fromFixture('today', { routine }));
+    const day = r.cards.find((c) => c.kind === 'routine');
+    expect(day).toMatchObject({ title: '1 of 3 done', kicker: 'Your day' });
+    expect(r.cards.slice(1, -1).length).toBeLessThanOrEqual(RUNDOWN_RULES.maxContentCards + 1);
+    const end = r.cards.at(-1);
+    expect(end.title).toBe('See you tomorrow.');
+    expect(end.weekPct).toBe(64);
+    expect(end.week).toEqual(routine.week);
+  });
+  it('every day, if she can post, a "Your turn" page with ideas from her own day (Dec 29: "u can type and post directly")', () => {
+    const fx = fromFixture('today', { canPost: true });
+    for (const day of ['2026-10-24', '2026-10-25']) {
+      const r = buildRundown({ ...fx, today: day });
+      const post = r.cards.find((c) => c.kind === 'post');
+      expect(post).toBeTruthy();
+      expect(post.prompts).toHaveLength(3);
+      expect(r.cards.at(-2)).toBe(post); // last page before the end
+    }
+    expect(buildRundown({ ...fx, canPost: false }).cards.some((c) => c.kind === 'post')).toBe(false);
+  });
+});
+
+describe('Daily Rundown check-in fits the day (Dec 28)', () => {
+  const DAY = '2026-12-10';
+  const back = (n) => { const d = new Date(`${DAY}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  it('never asks about PMS on a period day, even with a PMS goal', () => {
+    const log = { [DAY]: { flow: 'medium' }, [back(1)]: { flow: 'heavy' } };
+    const decision = { items: [], debug: { needs: { pms: 1 } } };
+    const r = buildRundown({ today: DAY, decision, log, hasProfile: true });
+    expect(r.cards.some((c) => c.kind === 'checkin' && c.field === 'pms')).toBe(false);
+  });
+  it('never asks about PMS without a cycle estimate', () => {
+    const decision = { items: [], debug: { needs: { pms: 1 } } };
+    const r = buildRundown({ today: DAY, decision, log: {}, hasProfile: true });
+    expect(r.cards.some((c) => c.kind === 'checkin' && c.field === 'pms')).toBe(false);
+  });
+  it('rotates the everyday question across days', () => {
+    const decision = { items: [], debug: { needs: {} } };
+    const days = ['2026-12-10', '2026-12-11', '2026-12-12'].map((d) => buildRundown({ today: d, decision, hasProfile: true }).cards.filter((c) => c.kind === 'checkin'));
+    // Dec 29: with no watch and nothing typed, the sleep log is the first page every day; the everyday question follows it.
+    for (const list of days) { expect(list[0].field).toBe('sleep'); expect(list[0].sleepLog).toBe(true); expect(list.length).toBeLessThanOrEqual(2); }
+    const second = days.map((list) => list[1]?.field).filter(Boolean);
+    expect(new Set(second)).toEqual(new Set(['mood', 'energy']));
+  });
+  it('with last night recorded, there is no sleep log page', () => {
+    const fx = fromFixture('today', { hasProfile: true, healthRows: makeTodayFixture('today', TODAY).healthRows });
+    expect(buildRundown({ ...fx }).cards.some((c) => c.sleepLog)).toBe(false);
+    expect(buildRundown({ ...fx, healthRows: [] }).cards.some((c) => c.sleepLog)).toBe(true);
+  });
+});
+
+describe('Daily Rundown: her day and the daily fact fit her (Dec 29)', () => {
+  it('with nothing planned yet, her day is still a page, with the way to set it up', () => {
+    const fx = fromFixture('today', { canPlan: true });
+    const r = buildRundown({ ...fx, routine: null, plan: null });
+    expect(r.cards.some((c) => c.kind === 'routine_empty')).toBe(true);
+    expect(buildRundown({ ...fx, routine: null, plan: null, canPlan: false }).cards.some((c) => c.kind === 'routine_empty')).toBe(false);
+  });
+  it('no period facts when she is pregnant', async () => {
+    const { factFor } = await import('./dailyFacts.js');
+    for (let d = 1; d <= 28; d += 1) {
+      const day = `2026-12-${String(d).padStart(2, '0')}`;
+      expect(['walk-mood', 'gratitude']).toContain(factFor(day, { noCycle: true }).id);
+    }
   });
 });

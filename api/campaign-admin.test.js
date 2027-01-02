@@ -56,6 +56,29 @@ describe('api/campaign-admin', () => {
   });
 });
 
+describe('api/campaign-admin deadline', () => {
+  const team = (admin = mockSupabase()) => verifyUser.mockResolvedValue({ user: { id: 'u', email: 'team@aynahealth.co', email_confirmed_at: '2026-10-01T00:00:00Z' }, error: null, admin });
+  it('rejects a date that is not in the future', async () => {
+    team();
+    const res = mockRes();
+    await adminHandler(mockReq({ body: { action: 'campaign', state: 'deadline', endsAt: '2020-01-01T00:00:00Z' } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toBe('bad_date');
+  });
+  it('rejects junk', async () => {
+    team();
+    const res = mockRes();
+    await adminHandler(mockReq({ body: { action: 'campaign', state: 'deadline', endsAt: 'soon' } }), res);
+    expect(res.statusCode).toBe(400);
+  });
+  it('saves a future date', async () => {
+    team();
+    const res = mockRes();
+    await adminHandler(mockReq({ body: { action: 'campaign', state: 'deadline', endsAt: new Date(Date.now() + 14 * 864e5).toISOString() } }), res);
+    expect(res.statusCode).toBe(200);
+  });
+});
+
 describe('api/campaign-admin add_product', () => {
   const asAdmin = (admin) => verifyUser.mockResolvedValue({ user: { id: 'u', email: 'team@aynahealth.co', email_confirmed_at: '2026-10-01T00:00:00Z' }, error: null, admin });
 

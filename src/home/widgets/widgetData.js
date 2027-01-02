@@ -40,6 +40,11 @@ export function logStreak(log, today = todayKey()) {
   return { days: n, today: loggedSomething(log?.[today]) };
 }
 
+/** The last 7 days, oldest first: [{ day, on, today }] (on = she logged something that day). */
+export function logWeek(log, today = todayKey()) {
+  return Array.from({ length: 7 }, (_, i) => { const day = addDays(today, i - 6); return { day, on: Boolean(loggedSomething(log?.[day])), today: day === today }; });
+}
+
 /** What she logged today: [{ id, label, word }]. */
 export function loggedToday(log, today = todayKey()) {
   const e = log?.[today];

@@ -131,6 +131,8 @@ export default function CampaignAdminPage({ onBack }) {
   const [state, setState] = useState('loading');
   const [data, setData] = useState(null);
   const [msg, setMsg] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [minDeadline] = useState(() => new Date(Date.now() + 864e5).toISOString().slice(0, 10));
   const EMPTY_ITEM = { brand: '', name: '', size: '', imageUrl: '', productUrl: '', inventoryTotal: 1 };
   const [adding, setAdding] = useState(EMPTY_ITEM);
   const [open, setOpen] = useState(null);
@@ -205,12 +207,25 @@ export default function CampaignAdminPage({ onBack }) {
           {!c.starts_at && <ConfirmButton className="fp-btn is-ink ay-confirm" armedLabel="Tap again to launch now" onConfirm={() => act({ action: 'campaign', state: 'launch' })}>Launch</ConfirmButton>}
           {c.starts_at && live && <button type="button" className="fp-btn" onClick={() => act({ action: 'campaign', state: 'pause' })}>Pause</button>}
           {c.starts_at && !c.is_active && <button type="button" className="fp-btn" onClick={() => act({ action: 'campaign', state: 'resume' })}>Resume</button>}
-          {c.starts_at && !c.ends_at && <ConfirmButton className="fp-btn is-ghost ay-confirm" armedLabel="Tap again to end. No more spins or claims." onConfirm={() => act({ action: 'campaign', state: 'end' })}>End</ConfirmButton>}
+          {c.starts_at && !(c.ends_at && new Date(c.ends_at) <= new Date()) && <ConfirmButton className="fp-btn is-ghost ay-confirm" armedLabel="Tap again to end. No more spins or claims." onConfirm={() => act({ action: 'campaign', state: 'end' })}>End</ConfirmButton>}
           <button type="button" className="fp-btn is-ink" onClick={startTest}>Test the spinner</button>
           <button type="button" className="fp-btn is-ghost" onClick={() => downloadCsv(data.people)}>Export CSV</button>
           <button type="button" className="fp-btn is-ghost" onClick={onBack}>Back</button>
         </div>
       </header>
+      {/* Dec 30: a deadline members see as a countdown (Daily Rundown, progress page). */}
+      {c.starts_at && !(c.ends_at && new Date(c.ends_at) <= new Date()) && (
+        <div className="fp-notice tone-soft">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+            <b>{c.ends_at ? `Deadline: ${new Date(c.ends_at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : 'No deadline yet'}</b>
+            <label htmlFor="fp-deadline" className="sr-only">Deadline date</label>
+            <input id="fp-deadline" type="date" value={deadline} min={minDeadline} onChange={(e) => setDeadline(e.target.value)} />
+            <button type="button" className="fp-btn is-ink" disabled={!deadline} onClick={() => act({ action: 'campaign', state: 'deadline', endsAt: new Date(`${deadline}T23:59:59`).toISOString() })}>Set deadline</button>
+            {c.ends_at && <button type="button" className="fp-btn is-ghost" onClick={() => act({ action: 'campaign', state: 'deadline', endsAt: null })}>Remove</button>}
+            <span>Members see a countdown to the end of that day. The campaign ends itself then.</span>
+          </div>
+        </div>
+      )}
       {msg && <div className="fp-notice tone-soft" role="status"><div>{msg}</div></div>}
 
       <ul className="fp-steps" aria-label="Totals">
