@@ -462,6 +462,20 @@ export function buildRundown(input = {}) {
   // Her own question first (Dec 28: "it should ask you specific questions"): the symptom she logs most on these
   // cycle days, worded for her. PMS is still never asked on a period day.
   const mine = pb?.personal.find((m) => todays[m.field] == null && FIELD_OPTIONS[m.field] && !(m.field === 'pms' && periodNow));
+  // Jan 1 (Ameera: "when you log something the page shouldn't go away ... it should just have the answer you clicked
+  // and you can click change answer"): what she already answered today stays in the rundown as an answered page
+  // (her answer on it, changeable), ahead of the next question. Two at most, so it never becomes a form.
+  const answeredFields = new Set();
+  const addAnswered = (field, extra) => {
+    if (answeredFields.size >= 2 || answeredFields.has(field) || todays[field] == null || !FIELD_OPTIONS[field] || !FIELD_OPTIONS[field].values.includes(todays[field])) return;
+    answeredFields.add(field);
+    add({ key: `checkin:${field}:${today}`, category: 'symptom', topic: field, kind: 'checkin', kicker: 'Check-in', field, options: FIELD_OPTIONS[field], value: todays[field], ...extra });
+  };
+  if (input.hasProfile) {
+    (pb?.personal || []).forEach((m) => { if (!(m.field === 'pms' && periodNow)) addAnswered(m.field, { title: m.ask, symptom: m.id }); });
+    needs.forEach((n) => { const c = CHECKIN_BY_NEED[n]; if (c && inWindow(n)) addAnswered(c.field, { title: c.title }); });
+    ROTATE_CHECKINS.forEach((f) => addAnswered(f, { title: CHECKIN_TITLES[f] }));
+  }
   if (mine) {
     add({ key: `checkin:${mine.field}:${today}`, category: 'symptom', topic: mine.field, kind: 'checkin', kicker: 'Check-in', title: mine.ask, field: mine.field, options: FIELD_OPTIONS[mine.field], symptom: mine.id, body: `You logged ${mine.label.toLowerCase()} around day ${pb.cycleDay} in ${mine.hits} of your last ${pb.logged} cycles.` });
   } else if (checkNeed) {
@@ -632,7 +646,9 @@ export function buildRundown(input = {}) {
   }
   // The one-tap check-in (one at most). Nov 9 it went last; Nov 11 it moved to the front (below).
   // Dec 29: up to two, the sleep log first (it's the morning question), then her symptom check-in.
-  const checkins = kept.filter((c) => c.kind === 'checkin').sort((x, y) => Number(Boolean(y.sleepLog)) - Number(Boolean(x.sleepLog))).slice(0, 2).filter((c, k, all) => k === 0 || c.sleepLog || all[0].sleepLog);
+  // Jan 1: plus what she already answered today (two at most), which stay as answered pages.
+  const allCheckins = kept.filter((c) => c.kind === 'checkin');
+  const checkins = [...allCheckins.filter((c) => c.sleepLog).slice(0, 1), ...allCheckins.filter((c) => !c.sleepLog && c.value != null).slice(0, 2), ...allCheckins.filter((c) => !c.sleepLog && c.value == null).slice(0, 1)];
   const body = kept.filter((c) => c.kind !== 'checkin');
   const protectedCards = body.filter((c) => c.protected);
   // Focus group, Nov 11 (Zoleka, and the founders' follow-up): the one-tap check-in is the first page
