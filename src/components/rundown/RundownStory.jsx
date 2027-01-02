@@ -301,8 +301,13 @@ function Body({ card, h, done }) {
           {/* Dec 28 (mockup): one button to finish, the reminder as a small link. No recap chips. */}
           {/* Dec 29: this is the last page again, so it always has Done. Share sends a link only, never her data. */}
           <button type="button" className="ay-rd-primary" onClick={h.close}>Done</button>
-          {h.share && <button type="button" className="ay-rd-link" onClick={h.share}>{h.shared || 'Share ayna'}</button>}
-          {h.remindTomorrow && <button type="button" className="ay-rd-link" onClick={h.remindTomorrow}>Remind me tomorrow</button>}
+          {/* Jan 1: the two small links share one row (they were stacked with a gap, a long tail under Done). */}
+          {(h.share || h.remindTomorrow) && (
+            <span className="ay-p-endlinks">
+              {h.share && <button type="button" className="ay-rd-link" onClick={h.share}>{h.shared || 'Share ayna'}</button>}
+              {h.remindTomorrow && <button type="button" className="ay-rd-link" onClick={h.remindTomorrow}>Remind me tomorrow</button>}
+            </span>
+          )}
         </span>
       </>);
     case 'ask':
@@ -613,6 +618,8 @@ export default function RundownStory({ firstName = '', onPostNow = null, cards, 
                   its "Daily ayna fact" label (focus group, Nov 11: it read like a fact about her). */}
               {kickerText && <p className="ay-rd-kicker ays-kicker">{kickerText}</p>}
               {safety && <CareHero card={card} />}
+              {/* Jan 1 (visual first): the Ask page had words only. */}
+              {card.kind === 'ask' && <span className="ay-p-carehero is-ask" aria-hidden="true"><b className="ay-p-A">?</b></span>}
               <h2 id={`ay-rd-t-${i}`} className={`ay-rd-title ays-title${String(titleText || '').length > 56 ? ' is-long' : ''}`}>{phaseInfo && titleText.includes(', ') ? <>{titleText.split(', ')[0]}, <em>{titleText.split(', ').slice(1).join(', ')}</em></> : titleText}</h2>
               {card.because && card.kind !== 'match' && <p className="ay-rd-because">{card.because}</p>}
               {/* Dec 30 (Ameera: "isn't this a bit word heavy"): a care card with a glance shows the same words as a short
